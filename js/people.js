@@ -14,6 +14,8 @@ void pose(inout vec3 p, inout vec3 n){ float j=part.x, sit=max(act.z,0.), duck=m
  if(j>.5&&j<4.5){ if(j>2.5) bend(p,n,.49,0.,mix(-w*(.12+.95*max(0.,cos(ph))),-1.38,sit)); bend(p,n,.9,0.,mix(sin(ph)*.46*w+.06*w+duck*.7*max(0.,sin(ph)),1.42,sit)); }
  else if(j>4.5&&j<8.5){ if(j>6.5) bend(p,n,1.13,0.,mix(.16+w*(.35+.25*sin(ph+3.14)),1.05,sit)); bend(p,n,1.4,0.,mix(sin(ph+3.1416)*.46*w+sin(uTime*1.1+act.w*9.)*.03,.42,sit)); }
  else if(j>8.5){ float a=sin(uTime*.37+act.w*40.)*.55*smoothstep(.1,.9,abs(sin(uTime*.19+act.w*17.)))*(1.-w*.8), c=cos(a), s=sin(a); p.xz=vec2(p.x*c+p.z*s,p.z*c-p.x*s); n.xz=vec2(n.x*c+n.z*s,n.z*c-n.x*s); }
+ // a long coat opens with the step and lies over the knees of who sits
+ if(j<.5&&p.y<.8){ float k=smoothstep(.85,.25,p.y); p.z*=1.+w*.85*k*abs(sin(act.x)); if(sit>0.) bend(p,n,.88,0.,1.4*sit); }
  if(j<.5||j>4.5) p.z-=(p.y-.9)*.06*w; else if(j<.5) p.xz*=1.+sin(uTime*1.7+act.w*20.)*.008; p.y-=.32*sit+.065*w*pow(sin(act.x),2.);
  // leans forward to get through the door
  if(duck>0.&&(j<.5&&p.y>.86||j>4.5)) bend(p,n,.9,0.,-.42*duck*(j<.5?smoothstep(.86,1.05,p.y):1.)); p.y-=.07*duck; }

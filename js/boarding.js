@@ -1,7 +1,7 @@
 // How people wait, get on, sit down, get up and get off. Rules only, no drawing (see busmodel.js).
 // Everybody has a body: { bus: true inside (metres of the vehicle) or false outside (metres of the map), x, y, z, yaw, phase, swing, sit }.
 // Nobody walks through the vehicle: the only way in or out is the doorway, one at a time, those who leave first.
-import { buildingAt, groundAt } from './world.js';
+import { buildingAt, groundAt, collide, push } from './world.js';
 const FLOOR = .5, GAP = .56, clamp = (v, a, b) => Math.max(a, Math.min(b, v)), R = Math.random;
 const turnTo = (a, b, d) => { let q = (b - a) % 6.28319; if (q > 3.14159) q -= 6.28319; if (q < -3.14159) q += 6.28319; return a + clamp(q, -d, d); };
 // height of the feet in the doorway: ground, step, floor
@@ -96,6 +96,9 @@ export class Flow {
     // keep an arm's length from everybody else, and off the vehicle
     for (const o of this.people) { if (o === p || o.b.bus) continue; const ex = b.x - o.b.x, ez = b.z - o.b.z, e = Math.hypot(ex, ez) || .01; if (e < GAP) { const k = (GAP - e) * 3; px += ex / e * k; pz += ez / e * k; } if (e < .95 && d > .1 && -(ex * dx + ez * dz) / (e * d) > .6) { go *= o.b.v > .3 ? .6 : .35; px += -dz / d * .5; pz += dx / d * .5; } }
     const [lx, lz] = this.in(v, b.x, b.z), half = this.spec.length / 2 + .2; if (Math.abs(lz) < half && Math.abs(lx) < 1.42) { const k = (1.42 - Math.abs(lx)) * 4 * (Math.sign(lx) || 1), c = Math.cos(v.yaw), s = Math.sin(v.yaw); px += c * k; pz -= s * k; }
+    // and round the posts of the shelter, trees and lamp posts
+    const s = p.stop; if (s && d > .12 && !b.sit && Math.hypot(b.x - s.x, b.z - s.z) < 4) { const ax = b.x - s.x, az = b.z - s.z, al = ax * s.dx + az * s.dz, sd = ax * s.rx + az * s.rz; for (const [q, u] of [[-.32, 1.7], [-.32, -1.7], [.93, 1.7], [.93, -1.7], [-.55, -2.43]]) { const e1 = sd - q, e2 = al - u, e = Math.hypot(e1, e2) || .01; if (e < .36) { const k = (.36 - e) * 6 / e; px += (s.rx * e1 + s.dx * e2) * k; pz += (s.rz * e1 + s.dz * e2) * k; } } }
+    if (d > .12 && collide(b.x, b.z, .27, 0)) { px += (push.x - b.x) * 5; pz += (push.z - b.z) * 5; }
     b.v += (go - b.v) * Math.min(1, dt * 6); const mx = (d > .02 ? dx / d * b.v : 0) + px, mz = (d > .02 ? dz / d * b.v : 0) + pz; b.x += mx * dt; b.z += mz * dt; const sp = Math.hypot(mx, mz);
     if (sp > .25 && d > .12) b.yaw = turnTo(b.yaw, Math.atan2(-mx, -mz), dt * 7); else { b.yaw = turnTo(b.yaw, g.yaw, dt * 4); if (g.sit && d < .12) { b.sit = Math.min(1, b.sit + dt * 1.5); b.y = -.06 * b.sit; } }
     const was = b.v; b.v = Math.min(pace, sp); this.gait(b, dt); b.v = was; if (p.does === 'goes' && !p.clear && (d < .4 || p.t > 40) ) p.does = 'gone';
