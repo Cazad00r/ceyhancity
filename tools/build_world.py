@@ -308,6 +308,12 @@ if real.exists():
             row = [dm(o.x), dm(o.y), dm(w), dm(dd), round(a * 1000), int(fl), style]
             if g.area < mr.area * .86 or any(hit[k].intersection(mr).area > .05 for k in ht.query(mr, "intersects")): row.append(flat(list(orient(g).exterior.coords)[:-1]))
             fills.append(row)
+    # tall buildings the satellite data misses, measured from street photos: [x, y, width, depth, degrees, floors, colours]
+    for x, y, w, dd, deg, fl, _ in json.loads((real.parent / "added.json").read_text()):
+        p = Point(x, y); rg = line[lt.nearest(p)][1]; q = rg.interpolate(rg.project(p)); a = math.radians(deg)
+        best = max(range(4), key=lambda k: math.cos(a + k * math.pi / 2 + math.pi / 2 - math.atan2(q.y - y, q.x - x))); a += best * math.pi / 2
+        if best % 2: w, dd = dd, w
+        fills.append([dm(x), dm(y), dm(w), dm(dd), round(math.atan2(math.sin(a), math.cos(a)) * 1000), fl, 0])
     print("real footprints", len(fills), "left out", drop)
 else:
     order = sorted(rl, key=lambda q: q[0][0])
