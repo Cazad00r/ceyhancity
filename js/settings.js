@@ -8,11 +8,12 @@ const SET = {
   ultra: { view: 1400, trees: 650, grass: 60, dpr: 3, shadow: 2048, dof: .5, light: 2, mirror: 1 },
 };
 const VIEW = { 480: [200, 0], 800: [280, 30], 1000: [340, 40], 1400: [650, 60] };
-const LESS = [{}, { view: 800, trees: 240, grass: 24 }, { view: 600, trees: 200, grass: 0, light: 1 }];      // what the automatic level gives up, last of all
+// what the automatic level gives up before the picture loses its sharpness: first far things and their blur, then corner shadows and finer shadows, then the glow
+const LESS = [{}, { view: 800, trees: 240, grass: 20, dof: 0 }, { view: 700, trees: 210, grass: 0, dof: 0, light: 1, shadow: 1024 }, { view: 600, trees: 180, grass: 0, dof: 0, light: 0, shadow: 1024 }], SEEN = ['view', 'trees', 'grass'];
 export const FRESH = () => ({ preset: 'oto', res: 'oto', fps: 60, show: false, step: 1, bad: -1, own: {} });
 export function values(g, level = 0) {
   const q = { ...SET[g.preset === 'oto' ? 'yuksek' : g.preset] || SET.yuksek, ...g.own }; if (g.own.view) [q.trees, q.grass] = VIEW[g.own.view] || [q.trees, q.grass];
-  if (!g.own.view) for (const k in LESS[level]) q[k] = Math.min(q[k], LESS[level][k]); return q;
+  for (const k in LESS[level]) if (!(k in g.own) && !(g.own.view && SEEN.includes(k))) q[k] = Math.min(q[k], LESS[level][k]); return q;   // what the player chose stays
 }
 // The canvas itself never has more than 2.25 pixels per point on a phone: a sharper one costs the last pass and the screen a third more time and looks the same
 // at arm's length. Only "En yüksek" on a phone that has never been late gets every pixel (decided when the game starts, main.js).

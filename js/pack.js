@@ -17,6 +17,13 @@ class List {
 export const jobs = m => { const on = () => job = m.userData.list, off = () => job = null; m.onBeforeRender = m.onBeforeShadow = on; m.onAfterRender = m.onAfterShadow = off; m.frustumCulled = false; m.matrixAutoUpdate = false; return m; };
 export function hook(r) {
   const gl = r.getContext(), one = gl.drawElements.bind(gl), get = () => gl.getExtension('WEBGL_multi_draw'); let many = get(); r.domElement.addEventListener('webglcontextrestored', () => many = get());   // what was got before the chip was taken away draws nothing any more
+  // A piece of a large buffer goes through a small one and is copied by the graphics chip itself. Written straight into a buffer that is being drawn
+  // from, it makes a phone copy all of it first (48 MB), which was seen as a jerk.
+  const sub = gl.bufferSubData.bind(gl); let step = null; r.domElement.addEventListener('webglcontextrestored', () => step = null);
+  gl.bufferSubData = (to, at, a, from = 0, n = 0) => {
+    if (to !== gl.ARRAY_BUFFER || !ArrayBuffer.isView(a) || a.byteLength < 1e6 || !n) return sub(to, at, a, from, n); const B = a.BYTES_PER_ELEMENT;
+    gl.bindBuffer(gl.COPY_READ_BUFFER, step ||= gl.createBuffer()); gl.bufferData(gl.COPY_READ_BUFFER, a, gl.STREAM_DRAW, from, n); gl.copyBufferSubData(gl.COPY_READ_BUFFER, to, 0, at, n * B); gl.bindBuffer(gl.COPY_READ_BUFFER, null);
+  };
   gl.drawElements = (mode, n, type, at) => {
     const j = job; if (!j) return one(mode, n, type, at); if (!j.n) return;
     if (j.i) { if (many) many.multiDrawElementsInstancedWEBGL(mode, j.c, 0, type, j.s, 0, j.i, 0, j.n); else for (let k = 0; k < j.n; k++) gl.drawElementsInstanced(mode, j.c[k], type, j.s[k], j.i[k]); }
@@ -134,7 +141,7 @@ export class Pack {
         if (d + 2 * p.r > far || q.near < 1e5) { const w = hyp(q.x - X, q.y - Y, q.z - Z) - q.r; if (w > q.near || q.near < Infinity && w > (q.list.k.solid ? far + more : far)) continue; } if (!all) { const r = -q.r; if (L[0] * q.x + L[1] * q.y + L[2] * q.z + L[3] < r || L[4] * q.x + L[5] * q.y + L[6] * q.z + L[7] < r || L[8] * q.x + L[9] * q.y + L[10] * q.z + L[11] < r || L[12] * q.x + L[13] * q.y + L[14] * q.z + L[15] < r) continue; }
         if (q.list.k.name === 'ground' && q.near < Infinity && hyp(q.x - X, q.y - Y, q.z - Z) - q.r > flat) continue;   // painted ground that is a line of a few points at the horizon
         const c = q.c; if (c) { const x = q.x - X, z = q.z - Z; if (c[0] * x + c[1] * z > c[2] * Math.hypot(x, q.y - Y, z) + q.r) continue; }   // all of it looks away
-        q.list.add(q.first, q.n * 6); if (q.list.k.solid && hyp(q.x - X, q.y - Y, q.z - Z) - q.r < (q.near >= 1e5 ? 620 : 95)) D.add(q.first, q.n * 6);   // small things far away do not matter for the picture of distances
+        q.list.add(q.first, q.n * 6); if (q.list.k.solid && hyp(q.x - X, q.y - Y, q.z - Z) - q.r < (q.near >= 1e5 && this.blur ? 620 : 95)) D.add(q.first, q.n * 6);   // small things far away do not matter for the picture of distances
       }
     }
     for (const k of this.kinds.values()) { let l = k.lists[0]; if (k.lists.length > 1) { l = k.all ||= new List(); l.n = 0; for (const q of k.lists) for (let i = 0; i < q.n; i++) l.add(q.s[i], q.c[i]); } k.mesh.userData.list = l; k.mesh.visible = l.n > 0; }

@@ -3,11 +3,11 @@
 // a long calm stretch tries one rung up, at most once in five minutes for the same rung, and the rung that was too much is remembered for the next ride. When going all the way down does not help, the picture is not what is slow
 // (a phone in low power mode draws 30 times a second whatever we do), so the sharp picture comes back and stays.
 // The first rung is sharper than the chosen level: a phone that has time to spare gets there by itself after a calm stretch.
-const LADDER = [[1.17, 0], [1, 0], [.86, 0], [.74, 0], [.74, 1], [.64, 1], [.64, 2], [.54, 2]];
-const PLAIN = LADDER.map(r => [r[0], 0]);      // the player chose how far to see: only the sharpness gives way
+// .8 is 1520 points across on an iPhone: below that it looks blurred, so first everything else gives way (settings.js, LESS), and sharpness last of all.
+const LADDER = [[1.17, 0], [1, 0], [.89, 0], [.8, 0], [.8, 1], [.8, 2], [.8, 3], [.68, 3], [.57, 3]];
 export class Pace {
-  constructor(apply) { this.apply = apply; this.target = 60; this.detail = true; this.hz = 60; this.gaps = []; this.shown = 0; this.seen = 0; this.fps = 0; this.top = 0; this.bad = -1; this.reset(1); }
-  get steps() { return this.detail ? LADDER : PLAIN; }
+  constructor(apply) { this.apply = apply; this.target = 60; this.hz = 60; this.gaps = []; this.shown = 0; this.seen = 0; this.fps = 0; this.top = 0; this.bad = -1; this.reset(1); }
+  get steps() { return LADDER; }
   reset(rung) { this.rung = Math.max(this.top, Math.min(rung | 0, this.steps.length - 1)); this.hold = LADDER.map(() => 0); this.wait = LADDER.map(() => 300); if (this.bad > this.top) for (let i = 0; i <= this.bad && i < LADDER.length; i++) this.hold[i] = 600;   // what was too much last time is not tried again in the first ten minutes
     this.late = this.calm = this.t = 0; this.first = null; this.stuck = 0; this.low = false; this.rest(); }
   rest(s = 1.5) { this.skip = s; this.w = []; this.sum = 0; }      // after a load, a menu or a change the next moments do not count

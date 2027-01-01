@@ -46,12 +46,12 @@ sound.on = save.sound; let gearWas = 0, spWas = 0; sound.id = carOf(save.car).id
 // empties it. How much is really drawn (pace.js) changes behind it, so the player never sees a black frame.
 const pace = new Pace(() => { gfx.step = pace.rung; gfx.bad = pace.bad; fit(); if (pace.low) hud.say('Telefon düşük güç modunda görünüyor. 60 kare için kapatabilirsin', 7); });
 let box = [0, 0, 0], asked = false;
-function fit() { const q = values(gfx, pace.level); if (city) Object.assign(city.opt, { view: q.view, trees: q.trees, grass: q.grass, shadow: q.shadow }); if (look.view !== q.view) look.range(q.view); look.ao = q.light > 1; MIRROR.on = !!q.mirror; const p = pixels(gfx, q, pace.scale); look.size(box[0] * p.screen * p.part, box[1] * p.screen * p.part, p.part); }
+function fit() { const q = values(gfx, pace.level); if (city) Object.assign(city.opt, { view: q.view, trees: q.trees, grass: q.grass, shadow: q.shadow }); look.quality(q); MIRROR.on = !!q.mirror; const p = pixels(gfx, q, pace.scale); look.size(box[0] * p.screen * p.part, box[1] * p.screen * p.part, p.part); }
 function size() {
   const w = $('#view').clientWidth, h = $('#view').clientHeight, q = values(gfx, pace.level), { screen } = pixels(gfx, q, 1); asked = false; if (!w || !h) return;
   if (box[0] !== w || box[1] !== h || box[2] !== screen) { if (ctl && (box[0] > box[1]) !== (w > h)) { ctl.release(); eye = null; } box = [w, h, screen]; renderer.setPixelRatio(screen); renderer.setSize(w, h, false); cam.aspect = w / h; cam.updateProjectionMatrix(); pace.rest(); hud.refit(); } fit(); still = 12; if (!$('#garage').hidden) parts();
 }
-function graphics(fresh) { pace.target = gfx.fps; pace.detail = !gfx.own.view; if (fresh) gfx.bad = pace.bad = -1; gfx.full = gfx.preset === 'ultra' && !(gfx.bad > 0) && gfx.step === 0; { const q = values(gfx); pace.top = pixels(gfx, q, 1).part > .97 ? 1 : 0; } if (fresh) pace.reset(1); const q = values(gfx, pace.level); look.quality(q); size(); }
+function graphics(fresh) { pace.target = gfx.fps; if (fresh) gfx.bad = pace.bad = -1; gfx.full = gfx.preset === 'ultra' && !(gfx.bad > 0) && gfx.step === 0; { const q = values(gfx); pace.top = pixels(gfx, q, 1).part > .97 ? 1 : 0; } if (fresh) pace.reset(1); const q = values(gfx, pace.level); look.quality(q); size(); }
 for (const e of ['resize', 'orientationchange', 'pageshow']) addEventListener(e, () => { asked = true; setTimeout(() => asked = true, 350); }); new ResizeObserver(() => asked = true).observe($('#view'));   // iOS tells half-turned sizes while the phone rotates, so the canvas itself is measured
 // The phone may take the graphics memory away (another app, a long pause). three.js rebuilds everything when it comes back; if it does not, start again.
 let gone = 0; const view = $('#view');
@@ -205,7 +205,7 @@ export function frame(now) {
   const blink = clock % .8 < .4, sig = v.signal || v.hazard; if (running && sig && blink !== blinkWas) sound.tick(blink); blinkWas = blink;
   v.load = trip ? trip.aboard.length : 0; const inside = running && mode === 'cabin', lit = v.lights; if (!running && stage && stage !== 'settings') v.lights = true; bus.update(v, blink, inp.brake > .05, inside, dt); v.lights = lit; stops.update(trip, bus, v, cam.position, inside); cars.crowd.eye = cam.position; cars.update(traffic, blink); city.details.update(traffic.clock); camera(dt); rainy(dt); city.update(cam.position.x, cam.position.z); city.look(); sound.engine(v.rpm, running ? inp.gas : 0, v.horn, running, v.v);
   if (running) { if (v.gear !== gearWas) sound.gear(); const sp = Math.abs(v.v); if (sp < 2.2 && spWas >= 2.2 && inp.brake > .25) sound.brake(Math.min(1, .4 + inp.brake * .6)); spWas = sp; } gearWas = v.gear;
-  if (running) { hud.update(dt, v, trip, blink, save, eco.tank); hud.screen(bus, mode === 'cabin', dt, v); } MIRROR.render(look, bus, inside, pace.level ? 4 : 2, weather.list, cam); look.render(cam, dt, inside ? CABIN : running ? CHASE : STILL);
+  if (running) { hud.update(dt, v, trip, blink, save, eco.tank); hud.screen(bus, mode === 'cabin', dt, v); } MIRROR.render(look, bus, inside, pace.level > 1 ? 5 : pace.level ? 4 : 2, weather.list, cam); look.render(cam, dt, inside ? CABIN : running ? CHASE : STILL);
   if (running) { const jam = inp.gas > .4 && v.kmh < 1 && v.gear && !v.hand && !v.doorOpen && !v.limp; jamT = jam ? jamT + dt : v.off ? Math.min(4, jamT + dt * .6) : Math.max(0, jamT - dt * 2); const r = $('#rescueBtn'), show = jamT > 2.5; if (r.hidden === show) r.hidden = !show; }
   if (running) pace.tick(real); if (gfx.show) count(real);
 }
