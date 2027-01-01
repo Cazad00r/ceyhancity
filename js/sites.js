@@ -1,0 +1,93 @@
+// Schools, kindergartens and parks: facade, entrance, fence, gate, playground, sports court, flag, children.
+// Which building and yard belongs to which name comes from tools/details.json ("site" of a board).
+import * as T from '../vendor/three.module.min.js';
+import { W } from './world.js';
+import { Buf, rgb, shade } from './buf.js';
+import { person } from './people.js';
+
+const FONT = '"Barlow Semi Condensed",Arial,sans-serif', GAY = ['#e2503f', '#f4b92f', '#3f9f5c', '#3b82c4', '#8d5bb0', '#f08a3c'].map(rgb), WHITE = rgb('#f4f2ec'), STEEL = rgb('#9aa3a6');
+const paint = (w, h, f) => { const c = document.createElement('canvas'); c.width = w; c.height = h; f(c.getContext('2d'), w, h); const t = new T.CanvasTexture(c); t.colorSpace = T.SRGBColorSpace; t.anisotropy = 4; return t; };
+const E3 = new T.Euler(), Q = new T.Quaternion(), ONE = new T.Vector3(1, 1, 1), mat = (x, y, z, rx = 0, ry = 0, rz = 0) => new T.Matrix4().compose(new T.Vector3(x, y, z), Q.setFromEuler(E3.set(rx, ry, rz)).clone(), ONE);
+
+// painted wall of the kindergarten: sun, rainbow, hills, flowers and children holding hands
+const mural = () => paint(1024, 420, (g, w, h) => {
+  g.fillStyle = '#9fdcf2'; g.fillRect(0, 0, w, h); const disc = (x, y, r, c) => { g.fillStyle = c; g.beginPath(); g.arc(x, y, r, 0, 7); g.fill(); };
+  for (let i = 0; i < 12; i++) { g.save(); g.translate(130, 105); g.rotate(i * .5236); g.fillStyle = '#ffc93a'; g.fillRect(70, -7, 34, 14); g.restore(); } disc(130, 105, 58, '#ffd94f'); disc(112, 95, 6, '#5a3b16'); disc(148, 95, 6, '#5a3b16'); g.strokeStyle = '#5a3b16'; g.lineWidth = 6; g.beginPath(); g.arc(130, 108, 26, .4, 2.74); g.stroke();
+  ['#e2503f', '#f08a3c', '#f9d548', '#58b368', '#3b82c4', '#8d5bb0'].forEach((c, i) => { g.strokeStyle = c; g.lineWidth = 19; g.beginPath(); g.arc(560, 330, 262 - i * 19, Math.PI, 0); g.stroke(); });
+  for (const [x, y] of [[300, 80], [800, 70], [930, 140]]) for (const d of [-34, 0, 34]) disc(x + d, y + (d ? 8 : 0), d ? 24 : 32, '#ffffff');
+  g.fillStyle = '#6fbf57'; g.beginPath(); g.moveTo(0, h); for (let x = 0; x <= w; x += 16) g.lineTo(x, 318 + Math.sin(x * .008) * 26); g.lineTo(w, h); g.fill();
+  const P = ['#e2503f', '#f4b92f', '#3b82c4', '#8d5bb0', '#f08a3c', '#2f9c8c'], S = ['#e2b18b', '#d09b74', '#edc6a2']; for (let i = 0; i < 6; i++) { const x = 350 + i * 84, y = 268 + Math.sin(x * .008) * 20; g.strokeStyle = S[i % 3]; g.lineWidth = 9; g.beginPath(); g.moveTo(x - 42, y + 34); g.lineTo(x, y + 26); g.lineTo(x + 42, y + 34); g.stroke(); g.fillStyle = P[i]; g.beginPath(); if (i % 2) { g.moveTo(x, y + 8); g.lineTo(x + 28, y + 72); g.lineTo(x - 28, y + 72); } else g.rect(x - 15, y + 10, 30, 56); g.fill(); g.fillStyle = '#33415c'; g.fillRect(x - 12, y + 68, 9, 26); g.fillRect(x + 4, y + 68, 9, 26); disc(x, y - 8, 22, ['#3a2618', '#5b3a22', '#1f1712'][i % 3]); disc(x, y - 4, 19, S[i % 3]); disc(x - 7, y - 6, 2.6, '#26170f'); disc(x + 7, y - 6, 2.6, '#26170f'); g.strokeStyle = '#a3453a'; g.lineWidth = 2.5; g.beginPath(); g.arc(x, y, 8, .4, 2.74); g.stroke(); }
+  for (let i = 0; i < 16; i++) { const x = 20 + i * 66, y = 372 + (i * 37) % 30; g.fillStyle = '#3f8f45'; g.fillRect(x - 2, y, 4, 30); for (let k = 0; k < 5; k++) disc(x + Math.cos(k * 1.257) * 9, y + Math.sin(k * 1.257) * 9, 7, P[i % 6]); disc(x, y, 6, '#fff2b0'); }
+  g.strokeStyle = '#ffffff'; g.lineWidth = 14; g.strokeRect(7, 7, w - 14, h - 14);
+});
+const title = (name, kid) => paint(1024, 150, (g, w, h) => {
+  g.fillStyle = kid ? '#ffffff' : '#8f2a26'; g.fillRect(0, 0, w, h); g.strokeStyle = kid ? '#f4b92f' : '#f4f2ec'; g.lineWidth = 10; g.strokeRect(8, 8, w - 16, h - 16); let f = 92; do g.font = `700 ${f}px ${FONT}`; while (g.measureText(name).width > 940 && (f -= 3) > 30);
+  g.textAlign = 'left'; let x = (w - g.measureText(name).width) / 2; [...name].forEach((c, i) => { g.fillStyle = kid ? ['#e2503f', '#e08a12', '#2f8f4e', '#2f73b8', '#8d5bb0'][i % 5] : '#fff'; g.fillText(c, x, h / 2 + f * .36); x += g.measureText(c).width; });
+});
+const flagTex = () => paint(384, 256, (g, w, h) => { g.fillStyle = '#e30a17'; g.fillRect(0, 0, w, h); g.fillStyle = '#fff'; g.beginPath(); g.arc(128, 128, 64, 0, 7); g.fill(); g.fillStyle = '#e30a17'; g.beginPath(); g.arc(144, 128, 51, 0, 7); g.fill(); g.fillStyle = '#fff'; g.beginPath(); for (let i = 0; i < 10; i++) { const r = i % 2 ? 12.2 : 32, a = Math.PI + i * Math.PI / 5; g.lineTo(212 + Math.cos(a) * r, 128 + Math.sin(a) * r); } g.fill(); });
+
+export function addSites(city, scene, solid, sign) {
+  const deck = new Buf(), paintB = new Buf(); let flag, wall;
+  for (const s of W.sites) {
+    const kid = s.k === 'kinder', ccw = T.ShapeUtils.area(s.p.map(p => new T.Vector2(p[0], -p[1]))) > 0;
+    // ---------- building ----------
+    for (const b of s.b) {
+      const top = b.h, n = b.p.length, out = T.ShapeUtils.area(b.p.map(p => new T.Vector2(p[0], -p[1]))) > 0 ? 1 : -1, trim = rgb(b.look[1]);
+      for (let i = 0; i < n; i++) {
+        const a = b.p[i], e = b.p[(i + 1) % n], L = Math.hypot(e[0] - a[0], e[1] - a[1]); if (L < .4) continue; const ux = (e[0] - a[0]) / L, uz = (e[1] - a[1]) / L, nx = -uz * out, nz = ux * out, ang = Math.atan2(-uz, ux);
+        const bar = (t, w, y0, y1, d, c, o = 0) => solid.box(a[0] + ux * t + nx * (d / 2 + o), y0, y1, a[1] + uz * t + nz * (d / 2 + o), w / 2, d / 2, ang, c, true), m = Math.max(1, Math.round(L / 2.2));
+        for (let k = 0; k < m; k++) { bar((k + .5) * L / m, L / m, 0, .75, .07, kid ? GAY[(k + i) % 6] : shade(trim, .8)); if (kid) bar((k + .5) * L / m, L / m * .62, top, top + .5 + (k % 2) * .28, .12, GAY[(k + i + 2) % 6], -.14); }
+        for (let f = 1; f < (b.fl || 2); f++) bar(L / 2, L, f * 3.1 - .12, f * 3.1 + .16, .08, kid ? rgb('#ffffff') : trim);
+        bar(L / 2, L, top - .32, top + .06, .16, kid ? trim : shade(trim, .92)); if (!kid && L > 12) for (let t = 0; t <= L + .01; t += L / Math.round(L / 13.2)) bar(Math.min(L - .25, Math.max(.25, t)), .5, 0, top, .14, trim);
+      }
+    }
+    // ---------- entrance: canopy, door, steps, name; pencils and a mural at the kindergarten ----------
+    if (s.ent) {
+      const e = s.ent, ry = Math.atan2(e.nx, e.nz), ux = Math.cos(ry), uz = -Math.sin(ry), P = (u, o) => [e.x + ux * u + e.nx * o, e.z + uz * u + e.nz * o], box = (u, o, y0, y1, w, d, c) => { const p = P(u, o); solid.box(p[0], y0, y1, p[1], w, d, ry, c, true); }, trim = s.b[0] ? rgb(s.b[0].look[1]) : GAY[0], w = Math.min(4.2, Math.max(2.2, e.L * .3));
+      box(0, .1, 0, 2.7, 1.5, .12, rgb('#eef1f0')); for (const g of [-1, 1]) { box(g * .66, .2, .1, 2.35, .56, .06, rgb('#3e5a6b')); box(g * .1, .28, 1, 1.35, .03, .03, STEEL); } box(0, .9, 0, .14, 2, .9, rgb('#d8d2c6')); box(0, .6, 0, .26, 1.7, .6, rgb('#cac4b7'));
+      box(0, 1.2, 2.95, 3.2, w / 2 + .5, 1.3, kid ? GAY[1] : trim); for (const g of [-1, 1]) {
+        if (!kid) { box(g * w / 2, 2.2, 0, 2.95, .14, .14, WHITE); continue; }
+        const p = P(g * (w / 2 + .1), 2.1), c = GAY[g < 0 ? 0 : 3]; solid.geo(new T.CylinderGeometry(.24, .24, 3.5, 6), mat(p[0], 1.75, p[1]), c); solid.geo(new T.CylinderGeometry(.245, .245, .24, 6), mat(p[0], .2, p[1]), rgb('#f2a8b6')); solid.geo(new T.CylinderGeometry(.07, .24, .5, 6), mat(p[0], 3.75, p[1]), rgb('#eccb98')); solid.geo(new T.ConeGeometry(.07, .18, 6), mat(p[0], 4.09, p[1]), c);
+      }
+      const q = P(0, kid ? 2.56 : .32), tw = kid ? 5.4 : Math.min(9, Math.max(5, e.L * .8)); sign(title(s.name, kid), tw, tw * .147, q[0], kid ? 3.62 : 3.75, q[1], ry); if (kid) { box(0, 2.45, 3.2, 4.02, tw / 2, .05, WHITE); wall ||= mural(); const u = w / 2 + 3.9, side = e.L / 2 > u + 1 ? 1 : 0; if (side) { const m = P(u, .2); sign(wall, 5.2, 2.13, m[0], 1.95, m[1], ry); } }
+    }
+    // ---------- fence and gate ----------
+    if (s.k !== 'park') s.p.forEach((a, i) => {
+      const b = s.p[(i + 1) % s.p.length], L = Math.hypot(b[0] - a[0], b[1] - a[1]); if (L < .3) return; const ux = (b[0] - a[0]) / L, uz = (b[1] - a[1]) / L, ang = Math.atan2(-uz, ux), t0 = (s.gate.x - a[0]) * ux + (s.gate.z - a[1]) * uz, off = Math.abs((s.gate.x - a[0]) * -uz + (s.gate.z - a[1]) * ux), g = off < .4 && t0 > 0 && t0 < L ? t0 : -99;
+      const run = (p, q) => { const l = q - p; if (l < .2) return; const c = t => [a[0] + ux * t, a[1] + uz * t], m = c((p + q) / 2); solid.box(m[0], 0, .48, m[1], l / 2, .11, ang, rgb(kid ? '#f3e4bd' : '#ddd3c0')); const r = kid ? WHITE : rgb('#3d6b57'); for (const y of kid ? [.72, 1.2] : [.62, 1.5]) solid.box(m[0], y, y + .05, m[1], l / 2, .025, ang, r, true);
+        const n = Math.max(1, Math.round(l / (kid ? .34 : .42))); for (let k = 0; k <= n; k++) { const v = c(p + l * k / n), big = k % (kid ? 9 : 7) === 0; if (kid) { solid.box(v[0], .52, 1.34 + (k % 2) * .1, v[1], .07, .03, ang, GAY[Math.floor(k / 3) % 6]); } else if (!big) solid.box(v[0], .48, 1.55, v[1], .012, .012, ang, r); if (big) solid.box(v[0], 0, kid ? 1.5 : 1.75, v[1], .09, .09, ang, kid ? WHITE : rgb('#ddd3c0')); } };
+      if (g < 0) return run(0, L); run(0, g - 1.75); run(g + 1.75, L); for (const d of [-1.6, 1.6]) { const x = a[0] + ux * (g + d), z = a[1] + uz * (g + d); solid.box(x, 0, 2.85, z, .17, .17, ang, kid ? GAY[d < 0 ? 0 : 3] : rgb('#8f2a26')); }
+      for (const d of [-1, 1]) { const h = ang + d * 1.15, x = a[0] + ux * (g + d * 1.42), z = a[1] + uz * (g + d * 1.42), v = d * (ccw ? 1 : 1); for (let k = 0; k < 6; k++) { const o = .12 + k * .23, px = x - Math.cos(ang) * v * o * .42, pz = z + Math.sin(ang) * v * o * .42, qx = s.gate.nx * -o * .9, qz = s.gate.nz * -o * .9; solid.box(px + qx, .12, 1.5, pz + qz, .03, .03, h, kid ? GAY[k % 6] : rgb('#3d6b57')); } }
+    });
+    // ---------- what stands in the yard ----------
+    const play = [];
+    for (const t of s.items) {
+      const ring = (b, r, c, y = .02, n = 28) => { const k = typeof c === 'string' ? rgb(c) : c; for (let i = 0; i < n; i++) { const A = i / n * 6.2832, B = (i + 1) / n * 6.2832, p = A => [t.x + Math.cos(A) * r, y, t.z - Math.sin(A) * r]; b.quad([t.x, y, t.z], p(A), p(B), p(B), k); } };
+      const c = Math.cos(t.a), q = Math.sin(t.a), P = (u, v) => [t.x + c * u - q * v, t.z - q * u - c * v], box = (u, v, y0, y1, w, d, col, a = 0) => { const p = P(u, v); solid.box(p[0], y0, y1, p[1], w, d, t.a + a, typeof col === 'string' ? rgb(col) : col, true); }, geo = (g, u, v, y, col, rx = 0, ry = 0, rz = 0) => { const p = P(u, v); solid.geo(g, mat(p[0], y, p[1], rx, t.a + ry, rz), typeof col === 'string' ? rgb(col) : col); };
+      if (t.k === 'flag') { geo(new T.CylinderGeometry(.045, .08, 9, 8), 0, 0, 4.5, WHITE); box(0, 0, 0, .35, .6, .6, '#d8d2c6'); geo(new T.SphereGeometry(.1, 8, 6), 0, 0, 9.05, '#e0b53a'); flag ||= flagTex(); const g = new T.PlaneGeometry(2.1, 1.4, 10, 1), a = g.attributes.position; g.translate(1.1, 0, 0); for (let i = 0; i < a.count; i++) a.setZ(i, Math.sin(a.getX(i) * 3.4) * .09 * a.getX(i) / 2); g.computeVertexNormals(); const m = new T.Mesh(g, new T.MeshLambertMaterial({ map: flag, side: T.DoubleSide })); m.position.set(t.x, 8.1, t.z); m.rotation.y = .5; m.castShadow = true; scene.add(m); }
+      if (t.k === 'court') {
+        const w = t.r, d = t.d, quad = (u0, u1, v0, v1, y, col) => { const r = [P(u0, v0), P(u1, v0), P(u1, v1), P(u0, v1)].map(p => [p[0], y, p[1]]); paintB.quad(...r, rgb(col)); }; quad(-w, w, -d, d, .015, '#3f7f6a'); quad(-w + .7, w - .7, -d + .7, d - .7, .02, '#b8593f');
+        for (const [a, b, e, f] of [[-w + .7, w - .7, -d + .7, -d + .8], [-w + .7, w - .7, d - .8, d - .7], [-w + .7, -w + .8, -d + .7, d - .7], [w - .8, w - .7, -d + .7, d - .7], [-.05, .05, -d + .7, d - .7]]) quad(a, b, e, f, .025, '#f4f2ec');
+        for (const g of [-1, 1]) { const u = g * (w - .9), i = u - g * w * .36; quad(Math.min(u, i), Math.max(u, i), -1.7, 1.7, .022, '#3b6ea5'); geo(new T.CylinderGeometry(.09, .1, 3.4, 8), g * (w - .25), 0, 1.7, '#39506b'); box(g * (w - .75), 0, 3.2, 3.3, .55, .06, '#39506b'); box(g * (w - 1.3), 0, 2.85, 3.85, .03, .85, '#f4f2ec'); box(g * (w - 1.335), 0, 3.05, 3.5, .02, .28, '#d8432f'); geo(new T.TorusGeometry(.23, .02, 6, 16), g * (w - 1.6), 0, 3.02, '#e2622f', Math.PI / 2); }
+      }
+      if (t.k === 'play') {
+        play.push(t); ring(deck, t.r, '#4f9fc9', .015); ring(deck, t.r * .78, '#f0b63c', .02); ring(deck, t.r * .5, '#db5a48', .025);
+        // tower with two roofs, slide, ladder and climbing bars
+        for (const u of [-.75, .75]) for (const v of [-.75, .75]) geo(new T.CylinderGeometry(.065, .065, 3, 7), u, v, 1.5, GAY[3]); box(0, 0, 1.25, 1.37, .85, .85, GAY[1]); geo(new T.ConeGeometry(1.35, 1, 4), 0, 0, 3.45, GAY[0], 0, Math.PI / 4); for (const v of [-.78, .78]) box(0, v, 1.37, 1.95, .75, .04, GAY[v < 0 ? 2 : 4]);
+        geo(new T.BoxGeometry(2.7, .07, .66), 2, 0, .74, GAY[2], 0, 0, -.47); for (const v of [-.36, .36]) geo(new T.BoxGeometry(2.75, .24, .06), 2, v, .86, GAY[1], 0, 0, -.47); box(3.35, 0, .1, .17, .28, .33, GAY[2]);
+        for (let k = 0; k < 4; k++) box(-.95 - .1 * (3 - k), 0, .22 + k * .3, .29 + k * .3, .07, .38, GAY[0]); for (const v of [-.42, .42]) geo(new T.BoxGeometry(.06, 1.75, .06), -1.05, v, .78, WHITE, 0, 0, -.28);
+        if (t.r > 4.6) { const v0 = -t.r * .62; for (const u of [-1.7, 1.7]) for (const g of [-1, 1]) geo(new T.CylinderGeometry(.05, .05, 2.5, 6), u, v0 + g * .5, 1.2, GAY[0], g * .41); geo(new T.CylinderGeometry(.05, .05, 3.5, 6), 0, v0, 2.34, GAY[1], 0, 0, Math.PI / 2); for (const u of [-.75, .75]) { for (const d of [-.2, .2]) box(u + d, v0, .58, 2.34, .012, .012, STEEL); box(u, v0, .52, .58, .25, .12, GAY[u < 0 ? 3 : 2]); } }
+        if (t.r > 5.4) { const v0 = t.r * .6; geo(new T.BoxGeometry(2.9, .08, .24), -.6, v0, .52, GAY[4], 0, 0, .2); geo(new T.CylinderGeometry(.16, .22, .5, 8), -.6, v0, .25, STEEL); for (const g of [-1, 1]) box(-.6 + g * 1.05, v0, .55 + g * .21, .88 + g * .21, .025, .16, GAY[1]); geo(new T.CylinderGeometry(1, 1, .09, 14), 2.6, t.r * .5, .3, GAY[3]); geo(new T.CylinderGeometry(.07, .07, .8, 7), 2.6, t.r * .5, .6, STEEL); for (let k = 0; k < 4; k++) { const A = k * 1.571; box(2.6 + Math.cos(A) * .72, t.r * .5 + Math.sin(A) * .72, .34, .95, .03, .03, GAY[1]); } }
+      }
+      if (t.k === 'sand') { ring(deck, t.r, '#e8d29a', .02); for (let k = 0; k < 14; k++) { const A = k / 14 * 6.2832; box(Math.cos(A) * t.r, Math.sin(A) * t.r, 0, .32, t.r * .23, .11, GAY[k % 6], A + Math.PI / 2); } geo(new T.ConeGeometry(.6, .5, 10), .4, -.3, .25, '#dfc482'); geo(new T.CylinderGeometry(.14, .1, .24, 8), -.7, .5, .14, GAY[0]); geo(new T.CylinderGeometry(.14, .1, .24, 8), -.3, .9, .14, GAY[3]); play.push(t); }
+      if (t.k === 'table') { geo(new T.CylinderGeometry(.16, .2, .55, 8), 0, 0, .27, WHITE); geo(new T.SphereGeometry(.85, 14, 6, 0, 6.3, 0, 1.5), 0, 0, .5, GAY[0]); for (let k = 0; k < 7; k++) { const A = k * .9; geo(new T.SphereGeometry(.1, 7, 5), Math.cos(A) * .52, Math.sin(A) * .52, 1.13, WHITE); } for (let k = 0; k < 4; k++) { const A = k * 1.571 + .6, u = Math.cos(A) * 1.45, v = Math.sin(A) * 1.45; geo(new T.CylinderGeometry(.09, .12, .28, 7), u, v, .14, WHITE); geo(new T.SphereGeometry(.28, 10, 5, 0, 6.3, 0, 1.5), u, v, .26, GAY[k + 1]); } }
+      if (t.k === 'arbor') { for (const u of [-1.5, 1.5]) for (const v of [-1.2, 1.2]) box(u, v, 0, 2.5, .09, .09, '#8a5f3c'); geo(new T.ConeGeometry(2.6, 1, 4), 0, 0, 3, '#a8483a', 0, Math.PI / 4); box(0, 0, .7, .78, .8, .4, '#a4703f'); box(0, 0, 0, .7, .1, .1, '#6f4c30'); for (const v of [-.85, .85]) box(0, v, .4, .47, .8, .16, '#a4703f'); }
+    }
+    // ---------- children at play and a teacher; only drawn nearby ----------
+    if (play.length) {
+      const g = new T.Group(), R = k => { const v = Math.sin(k * 91.7 + s.p[0][0]) * 43758.5; return v - Math.floor(v); }; let n = 0; for (const t of play) for (let k = 0; k < (t.k === 'sand' ? 2 : 4); k++) { const A = R(n) * 6.28, r = t.r * (t.k === 'sand' ? .5 : .72 + R(n + 9) * .2), m = person([.93, .9, .965, .88][n % 4] + R(n + 3) * .01, false); m.scale.setScalar(.6 + R(n + 5) * .08); m.position.set(t.x + Math.cos(A) * r, .03, t.z - Math.sin(A) * r); m.rotation.y = A - Math.PI / 2 + (R(n + 7) - .5); g.add(m); n++; }
+      if (kid) { const t = play[0], m = person(.6, false); m.position.set(t.x + (s.gate.x - t.x) * .25, 0, t.z + (s.gate.z - t.z) * .25); g.add(m); } scene.add(g); city.far.push({ g, x: s.gate.x, z: s.gate.z, r: 30, near: 90 });
+    }
+  }
+  city.add(paintB, 'line', 14); city.add(deck, 'line', 14.5);
+}

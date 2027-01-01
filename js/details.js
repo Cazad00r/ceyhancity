@@ -4,6 +4,7 @@
 import * as T from '../vendor/three.module.min.js';
 import { W, lightOf } from './world.js';
 import { Buf, rgb, shade } from './buf.js';
+import { addSites } from './sites.js';
 
 const at = (x, y, z, rx = 0, ry = 0, rz = 0) => new T.Matrix4().compose(new T.Vector3(x, y, z), new T.Quaternion().setFromEuler(new T.Euler(rx, ry, rz)), new T.Vector3(1, 1, 1));
 const paint = (w, h, f) => { const c = document.createElement('canvas'); c.width = w; c.height = h; f(c.getContext('2d'), w, h); const t = new T.CanvasTexture(c); t.colorSpace = T.SRGBColorSpace; t.anisotropy = 4; return t; };
@@ -93,10 +94,11 @@ export function addDetails(city, scene) {
     else { const big = q.k === 'direction', y = big ? 4.2 : 2.35; for (const u of big ? [-1.1, 1.1] : [0]) { const p = P(0, u); solid.geo(new T.CylinderGeometry(.04, .04, y, 6, 1, true), at(p[0], y / 2, p[1]), steel); } plates.push({ k: q.k, x: q.x - c * .06, z: q.z + s * .06, y, ry: Math.atan2(-c, s), big }); }
   }
   for (const q of plates) { const w = q.big ? 2.9 : .68; sign(plate(q.k), w, q.big ? 1.45 : .68, q.x, q.y - (q.big ? .4 : 0), q.z, q.ry, q.big ? {} : { alphaTest: .5 }); }
+  addSites(city, scene, solid, sign);
   // ---------- name boards ----------
   const board = new Buf(), rows = Math.max(1, W.boards.length);
   W.boards.forEach((q, i) => {
-    const c = Math.cos(q.a), s = Math.sin(q.a), P = (u, y, o) => [q.x + c * o - s * u, y, q.z - s * o - c * u], w = 1.9, y0 = 1.9, y1 = 2.65, v = 1 - (i + 1) / rows, e = 1 / rows;
+    const c = Math.cos(q.a), s = Math.sin(q.a), P = (u, y, o) => [q.x + c * o - s * u, y, q.z - s * o - c * u], w = 1.9, y0 = 1.9 + q.up, y1 = 2.65 + q.up, v = 1 - (i + 1) / rows, e = 1 / rows;
     board.quad(P(-w, y0, .06), P(w, y0, .06), P(w, y1, .06), P(-w, y1, .06), [1, 1, 1], [0, v + e * .03, 1, v + e * .03, 1, v + e * .97, 0, v + e * .97]);
     solid.quad(P(w, y0, -.02), P(-w, y0, -.02), P(-w, y1, -.02), P(w, y1, -.02), steel); for (const u of [-1.6, 1.6]) { const p = P(u, 0, .02); solid.box(p[0], 0, y1 + .05, p[2], .05, .05, q.a, steel); }
   });

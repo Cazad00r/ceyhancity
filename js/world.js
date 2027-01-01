@@ -73,17 +73,22 @@ function prepare(raw) {
   W.things = dt.things.map(t => ({ k: t[0], x: t[1] / 10, z: -t[2] / 10, a: t[3] / 1000, w: t[4] / 10, d: t[5] / 10 }));
 
   W.buildings = raw.buildings.map(q => ({ k: meta.kinds[q[0]], h: q[1] / 10, name: q[2] < 0 ? '' : meta.names[q[2]], p: ring(q[3]) }));
+  // schools, kindergartens and parks: gate and entrance as { x, z, nx, nz } (looking outwards), fence line, equipment
+  const door = q => q.length ? { x: q[0] / 10, z: -q[1] / 10, a: q[2] / 1000, nx: Math.cos(q[2] / 1000), nz: -Math.sin(q[2] / 1000), L: (q[3] || 0) / 10 } : null;
+  W.sites = dt.sites.map(q => ({ k: q[0], name: q[1], gate: door(q[2]), ent: door(q[3]), p: ring(q[4]), items: q[5].map(t => ({ k: t[0], x: t[1] / 10, z: -t[2] / 10, a: t[3] / 1000, r: t[4] / 10, d: (t[5] || 0) / 10 })), b: [] }));
   const gone = new Set(dt.gone), colors = dt.colors.map(c => c.split('/'));
   for (const i in dt.realLook) { const [fl, c, shed] = dt.realLook[i], b = W.buildings[i]; if (fl) { b.fl = fl; b.h = fl * 3.1 + .5; } if (c >= 0) b.look = colors[c]; if (shed) { b.k = 'shed'; b.h = 5.5; } }
+  const settle = (b, key) => { const n = dt.siteOf[key]; if (n !== undefined) { b.k = 'school'; b.site = W.sites[n]; W.sites[n].b.push(b); } return b; };
+  W.buildings.forEach((b, i) => settle(b, 'b' + i));
   raw.fills.forEach((f, i) => {
     if (gone.has(i)) return; const k = dt.look[i], n = k ? k[0] : f[5];
     const x = f[0] / 10, z = -f[1] / 10, w = f[2] / 20, dd = f[3] / 20, ang = f[4] / 1000, co = Math.cos(ang), s = Math.sin(ang);
-    const pt = (u, v) => [x + co * u - s * v, z - (s * u + co * v)], shed = f[6] === 2;
-    W.buildings.push({ k: shed ? 'shed' : 'fill', h: shed ? 6.5 : n * 3.1 + (f[6] ? .7 : .4), fl: n, look: k && colors[k[1]], p: f[7] ? ring(f[7]) : [pt(-w, -dd), pt(w, -dd), pt(w, dd), pt(-w, dd)], rect: f[7] ? null : { x, z, w, d: dd, a: ang } });
+    const pt = (u, v) => [x + co * u - s * v, z - (s * u + co * v)], shed = f[6] === 2 && dt.siteOf['f' + i] === undefined;
+    W.buildings.push(settle({ k: shed ? 'shed' : 'fill', h: shed ? 6.5 : n * 3.1 + (f[6] ? .7 : .4), fl: n, look: k && colors[k[1]], p: f[7] ? ring(f[7]) : [pt(-w, -dd), pt(w, -dd), pt(w, dd), pt(-w, dd)], rect: f[7] ? null : { x, z, w, d: dd, a: ang } }, 'f' + i));
   });
   // shop fronts: a strip along a wall, with one kind of shop per slot; garden walls; street objects; name boards
   W.shopKinds = dt.shopKinds; W.shops = dt.shops.map(q => ({ a: [q[0] / 10, -q[1] / 10], b: [q[2] / 10, -q[3] / 10], k: q.slice(4) }));
-  W.yards = dt.yards.map(q => ({ p: ring(q.slice(0, 8)), big: q[8] === 2 })); W.boards = dt.boards.map(q => ({ x: q[0] / 10, z: -q[1] / 10, a: q[2] / 1000, name: q[3], k: q[4] }));
+  W.yards = dt.yards.map(q => ({ p: ring(q.slice(0, 8)), big: q[8] === 2 })); W.boards = dt.boards.map(q => ({ x: q[0] / 10, z: -q[1] / 10, a: q[2] / 1000, name: q[3], k: q[4], up: q[5] ? .95 : 0 }));
   W.posts = dt.posts.map(q => ({ k: dt.postKinds[q[0]], x: q[1] / 10, z: -q[2] / 10, a: q[3] / 1000 }));
 
   // solid things for collisions
@@ -92,6 +97,7 @@ function prepare(raw) {
     const o = box([q.p]); q.x = (o.x0 + o.x1) / 2; q.z = (o.z0 + o.z1) / 2; q.id = id;
     if (q.k !== 'roof') W.solid.add(o.x0 - 3, o.z0 - 3, o.x1 + 3, o.z1 + 3, q);
   });
+  for (const s of W.sites) if (s.k !== 'park') s.p.forEach((a, i) => { const b = s.p[(i + 1) % s.p.length]; W.fence.add(Math.min(a[0], b[0]) - 3, Math.min(a[1], b[1]) - 3, Math.max(a[0], b[0]) + 3, Math.max(a[1], b[1]) + 3, [a[0], a[1], b[0], b[1]]); });
   for (const w of W.walls) for (let i = 1; i < w.p.length; i++) {
     const [ax, az] = w.p[i - 1], [bx, bz] = w.p[i];
     W.fence.add(Math.min(ax, bx) - 3, Math.min(az, bz) - 3, Math.max(ax, bx) + 3, Math.max(az, bz) + 3, [ax, az, bx, bz]);

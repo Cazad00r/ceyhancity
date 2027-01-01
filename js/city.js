@@ -335,7 +335,7 @@ export class City {
       if (b.k === 'greenhouse') { this.wall(P, b, y, top, 4, rgb('#dfe9e6'), 1); roof(rgb('#e9f1ee')); continue; }
       if (b.k === 'mosque') { this.mosque(B, b, y); continue; }
       const fl = Math.max(1, b.fl || Math.round((b.h - .5) / 3.1)), big = fl > 2;
-      this.wall(big ? B.flat : B.house, b, y, top, big ? 6.6 : 3.3, b.k === 'school' || b.k === 'hospital' ? rgb(r < .5 ? '#f0dcb0' : '#f4f1ea') : c, fl);
+      this.wall(big ? B.flat : B.house, b, y, top, big ? 6.6 : 3.3, !b.site && (b.k === 'school' || b.k === 'hospital') ? rgb(r < .5 ? '#f0dcb0' : '#f4f1ea') : c, fl);
       if (b.rect && fl < 3 && r2 < .42 && !b.look) { this.hip(B.tile, P, b.rect, top); continue; }
       roof(r2 > .8 ? rgb('#a9776a') : roofC);
       if (fl > 2 && b.k !== 'school' && b.k !== 'hospital' && b.k !== 'station') this.balconies(P, b, y, fl, bal, c);

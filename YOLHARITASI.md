@@ -36,6 +36,7 @@ Bir iş bu dört maddeden birine hizmet etmiyorsa sıraya girmez.
 | 17 | Sürüş fiziği gerçekçi olsun: direksiyon, vites ve kalanı | Yapıldı (Prototip 6), Patron deneyecek |
 | 18 | Dolmuş şoförü dışarıdan görünsün, iç kamerada elleri ve kolları direksiyonla birlikte dönsün | Yapıldı (Prototip 6), Patron deneyecek |
 | 19 | Her kalem bitince ayrı ayrı GitHub'a kaydedilsin, agent dosyaları her kalemde güncellensin | Kalıcı kural |
+| 20 | 75. Yıl Cumhuriyet Anaokulu yazan yere gerçek bir anaokulu yapılsın; her yer olması gerektiği gibi olsun | Anaokulları, 8 okul ve 5 park yapıldı; fotoğrafı olmayan binaların görünüşü tahmin. Yeri belirsiz okul ve daireler bekliyor |
 
 ## Sıradaki aşamalar
 

@@ -30,3 +30,8 @@
 - Uzaklık düzeyleri: ağaç 45 m ve 125 m'de, park etmiş araç 95 m'de basitleşir. Tek parça büyük çizimler `city.spread` ile karelere bölünür. Hedef: en çok 1,3 milyon üçgen, 500 çizim.
 - Kare hızı en düşük çözünürlükte bile 38'in altındaysa oyun bulanıklık ve parlamayı kendisi kapatır (`pace`).
 - Robot testinde çarpma görülebilir (sefer başına 0-2); eski sürümde de 713,-292 köşesinde aynıydı.
+
+## Okullar, anaokulları, parklar
+- `tools/details.json` → `boards[].site`: `in` binanın içindeki nokta, `k` tür (kinder, school, park), `r` bahçe payı, `fl` kat, `c` duvar/şerit rengi. Bahçe, kapı, giriş, oyun alanı, saha `tools/details.py` içinde kendiliğinden yerleşir.
+- 75. Yıl Cumhuriyet Anaokulu: harita noktasının yanındaki 22 x 20 m bina izi (fills 13342). Cephesinin fotoğrafı yok, görünüş tahmindir.
+- Yalnız tabelası olanlar (binası kesin değil): Cengiz Topel İlkokulu, Sosyal Bilimler Lisesi, Yarsuvat Anadolu Lisesi, Ceyhan MYO, müftülük, muhtarlık, öğretmenevi, sağlık ocağı, spor salonu, Azerbaycan Parkı.

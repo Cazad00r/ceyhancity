@@ -145,6 +145,16 @@ for h in cfg["houses"]:
     own[k] = [h.get("fl", 0), cols.index(c) if c else -1, 1 if h.get("k") == "shed" else 0]
     if k[0] == "f": look[k[1]] = [h.get("fl") or fills[k[1]][5], cols.index(c) if c else (look.get(k[1]) or [0, -1])[1]]
 rlook = {k[1]: v for k, v in own.items() if k[0] == "b"}
+# schools, kindergartens and parks: the boards with a "site" in tools/details.json get their own building and yard
+siteb = {}
+for q in cfg["boards"]:
+    for p in q.get("site", {}).get("in", []):
+        t = q["site"]; i = int(ht0.nearest(Point(p))); k = hk0[i]
+        if hood[k].distance(Point(p)) > 6: print("no building for", q["name"], p); continue
+        if t["c"] not in cols: cols.append(t["c"])
+        siteb[k] = q["name"]; v = [t["fl"], cols.index(t["c"]), 0]
+        if k[0] == "f": look[k[1]] = v[:2]
+        else: rlook[k[1]] = v
 
 # ---------- shops: businesses stand where they really are, on the wall that looks at the street ----------
 KINDS = cfg["shopKinds"]; rules = [(re.compile(r), k) for k, r in cfg["shopRules"]]
@@ -155,6 +165,7 @@ MAINS = ("trunk", "primary", "secondary", "tertiary"); walls = []      # [outlin
 for k, g in hood.items():
     if k[0] == "f" and fills[k[1]][6] == 2 and g.area < 400: continue
     if k[0] == "b" and real[k[1]][0] in (2, 6, 7, 9): continue      # mosque, roof, greenhouse, station
+    if k in siteb: continue
     q = list(g.exterior.coords)
     for e, (a, b) in enumerate(zip(q, q[1:])):
         L = math.dist(a, b)
@@ -223,11 +234,102 @@ def tree(kind, x, y, gap):
         for j in (-1, 0, 1):
             if any(math.dist((x, y), q) < gap for q in taken.get((key[0] + i, key[1] + j), [])): return
     taken.setdefault(key, []).append((x, y)); treesx[kind].append([dm(x), dm(y), rnd.randrange(628)])
-btall = [g for k, g in hood.items() if fl_of(k) > 3 and g.area > 90]; ttree = STRtree(btall); shopb = unary_union([LineString([(q[0] / 10, q[1] / 10), (q[2] / 10, q[3] / 10)]).buffer(7) for q in shops]); psolid = prep(unary_union([solidb.buffer(1.3), *[Polygon(ring(m[1:])).buffer(1.5) for m in medians], *[q.buffer(.3) for q in used], ]))
+# ---------- name boards of schools, parks, mosques and public offices, at the street in front of them ----------
+bnames = []
+for q in cfg["boards"]:
+    p = Point(q["x"], q["y"]); rs = sorted((drive[i][3].distance(p) - drive[i][1] / 2, i) for i in dtree.query(p.buffer(q.get("reach", 90))) if drive[i][0] != "service")
+    if not rs: print("no street for", q["name"]); continue
+    r = drive[rs[0][1]]; t = r[3].project(p); m = r[3].interpolate(t); e = r[3].interpolate(min(r[3].length, t + 1)); o = r[3].interpolate(max(0, t - 1)); u = (e.x - o.x, e.y - o.y); l = math.hypot(*u); n = (-u[1] / l, u[0] / l); sd = 1 if n[0] * (p.x - m.x) + n[1] * (p.y - m.y) > 0 else -1; n = (n[0] * sd, n[1] * sd); d = r[1] / 2 + 2.9
+    boards.append([dm(m.x + n[0] * d), dm(m.y + n[1] * d), round(math.atan2(-n[1], -n[0]) * 1000), q["name"], q.get("k", "school")])
+# ---------- yards of schools and parks: fence line, gate, entrance, play area, court ----------
+from shapely.ops import polylabel
+sites = []; lawns = []; stones = []; sitep = []; ways = []; siteall = [g.buffer(.3) for g in hood.values() if g.area > 25]; takenp = unary_union(used + [Polygon(ring(m[1:])) for m in medians]); bigroads = [r for r in drive if r[0] != "service"]
+biggest = lambda g: max((h for h in getattr(g, "geoms", [g]) if h.geom_type == "Polygon"), key=lambda h: h.area, default=None)
+def spot(F, most, least):        # centre and radius of the largest free circle
+    best = None
+    for h in getattr(F, "geoms", [F]):
+        if h.geom_type != "Polygon" or h.area < 9: continue
+        c = polylabel(h, .4); d = h.exterior.distance(c)
+        for i in h.interiors: d = min(d, i.distance(c))
+        if d >= least and (not best or d > best[1]): best = (c, d)
+    return best and (best[0], min(most, best[1]))
+for q in cfg["boards"]:
+    t = q.get("site")
+    if not t: continue
+    ks = [k for k, n in siteb.items() if n == q["name"]]; B = unary_union([hood[k] for k in ks]) if ks else Point(q["x"], q["y"]); rest = unary_union([g.buffer(1.4) for k, g in hood.items() if k not in ks and g.area > 45 and g.distance(B) < 90])
+    Y = B.buffer(t["r"], join_style=2).intersection(near).difference(unary_union([carr, railb, takenp, rest] + sitep)).buffer(-1).buffer(1, join_style=2); Y = next((h for h in getattr(Y, "geoms", [Y]) if h.intersects(B)), biggest(Y))
+    if Y is None or Y.is_empty: print("no yard", q["name"]); continue
+    Y = orient(Polygon(Y.exterior).simplify(.5)); sitep.append(Y.buffer(.6)); ce = (B.centroid if ks else Y.centroid); E = []
+    wall1 = prep(unary_union([h for h in siteall if h.distance(ce) < 150] + [Y]))
+    for a, b in zip(Y.exterior.coords, Y.exterior.coords[1:]):
+        L = math.dist(a, b)
+        if L < 5: continue
+        l = LineString([a, b]); m = l.interpolate(min(max(l.project(ce), 2.6), L - 2.6)); n = ((b[1] - a[1]) / L, (a[0] - b[0]) / L); o = (m.x + n[0] * 1.8, m.y + n[1] * 1.8); best = None
+        for r in bigroads:      # shortest free way from here to a street
+            if r[3].distance(m) > 75: continue
+            for w in range(0, int(r[3].length) + 1, 4):
+                e = r[3].interpolate(w); d = e.distance(m)
+                if d > 78 or best and d - r[1] / 2 >= best[0]: continue
+                c = LineString([o, e])
+                if not wall1.intersects(c.buffer(1.3)): best = (d - r[1] / 2, LineString([(m.x, m.y), o, e]))
+        if best: E.append((best[0] + .25 * m.distance(ce), m, n, best[1]))
+    if not E: print("no gate", q["name"]); continue
+    _, G, N, out = min(E, key=lambda v: v[0]); out = out.buffer(1.4, cap_style=2, join_style=2).difference(unary_union([carr.buffer(-1.2), Y])); stones += [h for h in getattr(out, "geoms", [out]) if h.geom_type == "Polygon" and h.area > 2]; ways.append(out.buffer(.6)); gate = [dm(G.x), dm(G.y), round(math.atan2(N[1], N[0]) * 1000)]; ent = []; items = []; free = Y.buffer(-1.7)
+    if ks:
+        W = []
+        for g in [hood[k] for k in ks]:
+            for a, b in zip(g.exterior.coords, g.exterior.coords[1:]):
+                L = math.dist(a, b)
+                if L < 5: continue
+                m = ((a[0] + b[0]) / 2, (a[1] + b[1]) / 2); n = ((b[1] - a[1]) / L, (a[0] - b[0]) / L)
+                if not Y.contains(Point(m[0] + n[0] * 1.4, m[1] + n[1] * 1.4)) or any(h.contains(Point(m[0] + n[0], m[1] + n[1])) for h in [hood[k] for k in ks]): continue
+                W.append((math.dist(m, (G.x, G.y)) - .25 * L, m, n, L))
+        if W:
+            _, m, n, L = min(W, key=lambda v: v[0]); ent = [dm(m[0]), dm(m[1]), round(math.atan2(n[1], n[0]) * 1000), dm(L)]; o = (m[0] + n[0] * 2, m[1] + n[1] * 2); way = LineString([(G.x, G.y), (G.x - N[0] * 2, G.y - N[1] * 2), o, m]).buffer(1.5, cap_style=2, join_style=2).intersection(Y).difference(B); free = free.difference(way.buffer(.8))
+            if t["k"] == "kinder": stones += [h for h in getattr(way, "geoms", [way]) if h.geom_type == "Polygon"]
+        free = free.difference(B.buffer(2.4 if t["k"] == "kinder" else 3)).difference(Point(G.x, G.y).buffer(3))
+    def add(kind, r, least, a=0):
+        global free
+        f = spot(free, r, least)
+        if f: items.append([kind, dm(f[0].x), dm(f[0].y), a, dm(f[1])]); free = free.difference(f[0].buffer(f[1] + .8)); return f[0].buffer(f[1])
+    if t["k"] == "school":
+        g0 = B.minimum_rotated_rectangle.exterior.coords; ba = math.atan2(g0[1][1] - g0[0][1], g0[1][0] - g0[0][0]); x0, y0, x1, y1 = Y.bounds; hit = None; pf = prep(free)
+        for w, d in ((13, 7), (10.5, 6), (8, 5)):
+            for a in (ba, ba + math.pi / 2):
+                for i in range(int((x1 - x0) / 1.5)):
+                    for j in range(int((y1 - y0) / 1.5)):
+                        b = rotate(box(-w, -d, w, d), a, origin=(0, 0), use_radians=True); b = translate(b, x0 + i * 1.5, y0 + j * 1.5)
+                        if pf.contains(b): hit = hit or (x0 + i * 1.5, y0 + j * 1.5, a, w, d, b)
+                    if hit: break
+                if hit: break
+            if hit: break
+        if hit: items.append(["court", dm(hit[0]), dm(hit[1]), round(hit[2] * 1000), dm(hit[3]), dm(hit[4])]); free = free.difference(hit[5].buffer(1))
+    f = add("flag", 1.2, 1) if t["k"] != "park" else None
+    if t["k"] == "park": stones.append(Y.buffer(-3).difference(Y.buffer(-5.2))); free = Y.buffer(-6); stones.append(LineString([(G.x, G.y), (G.x - N[0] * 5, G.y - N[1] * 5)]).buffer(1.2, cap_style=2))
+    if t["k"] != "school" or "İLKOKUL" in q["name"]:
+        c = add("play", 7.5, 3.6)
+        if c: stones.append(c)
+    if t["k"] == "kinder":
+        c = add("sand", 3.4, 1.9)
+        if c: stones.append(c)
+        c = add("table", 2.6, 1.6)
+    if t["k"] == "park": add("arbor", 2.6, 2.4)
+    siteall.append(Y.buffer(.2)); (stones if t["k"] == "school" else lawns).append(Y); sites.append([t["k"], q["name"], gate, ent, [dm(v) for xy in Y.exterior.coords[:-1] for v in xy], items])
+    for b in boards:
+        if b[3] == q["name"]: b[:3] = gate; b[5:] = [1]
+    ex = biggest(Y.buffer(-1.25 if t["k"] != "park" else -1.6)).exterior
+    for h in getattr(ex, "geoms", [ex]):
+        for i in range(int(h.length / 6.5)):
+            p = h.interpolate(i * 6.5 + 2)
+            if p.distance(G) < 4 or p.distance(B) < (3.5 if ks else 0) or any(math.dist((p.x, p.y), (o[1] / 10, o[2] / 10)) < o[4] / 10 + 1.5 for o in items if o[0] != "court"): continue
+            tree(("small", "orange", "flower")[i % 3] if t["k"] != "park" else ("broad", "small", "plane", "flower")[i % 4], p.x, p.y, 4)
+    print(q["name"], t["k"], round(Y.area), "m2", [o[0] for o in items], "entrance" if ent else "-")
+sitep = [y.buffer(.2) for y in sitep] + ways; lawnu = unary_union(lawns)
+btall = [g for k, g in hood.items() if fl_of(k) > 3 and g.area > 90]; ttree = STRtree(btall); shopb = unary_union([LineString([(q[0] / 10, q[1] / 10), (q[2] / 10, q[3] / 10)]).buffer(7) for q in shops]); psolid = prep(unary_union([solidb.buffer(1.3), *[Polygon(ring(m[1:])).buffer(1.5) for m in medians], *[q.buffer(.3) for q in used], *sitep]))
 for q in getattr(block, "geoms", [block]):
     if q.area < 20: continue
     hs = [hood[hk[i]] for i in htree.query(q, "intersects")]; built = sum(h.area for h in hs) / q.area; tall = [btall[i] for i in ttree.query(q, "intersects")]
-    pave = unary_union([shopb] + [g.buffer(6.5, join_style=2) for g in tall] + [g.buffer(2.2, join_style=2) for g in hs]).intersection(q).simplify(.3) if hs else Polygon()
+    pave = unary_union([shopb] + [g.buffer(6.5, join_style=2) for g in tall] + [g.buffer(2.2, join_style=2) for g in hs]).intersection(q).difference(lawnu).simplify(.3) if hs else Polygon()
     kind = 1 if built < .05 else 0
     for g, k in ((q, kind), (pave, 2)):
         for r in getattr(g, "geoms", [g]):
@@ -263,13 +365,6 @@ for k, x, y in json.loads((R / "map-meters/objects.json").read_text()):
     fwd = -1 if r[2] & 1 or sd < 0 else 1     # a sign looks at the traffic that comes towards it
     posts.append((q.x, q.y, k, round(math.atan2(u[1] * fwd, u[0] * fwd) * 1000)))
 
-# ---------- name boards of schools, parks, mosques and public offices, at the street in front of them ----------
-bnames = []
-for q in cfg["boards"]:
-    p = Point(q["x"], q["y"]); rs = sorted((drive[i][3].distance(p) - drive[i][1] / 2, i) for i in dtree.query(p.buffer(q.get("reach", 90))) if drive[i][0] != "service")
-    if not rs: print("no street for", q["name"]); continue
-    r = drive[rs[0][1]]; t = r[3].project(p); m = r[3].interpolate(t); e = r[3].interpolate(min(r[3].length, t + 1)); o = r[3].interpolate(max(0, t - 1)); u = (e.x - o.x, e.y - o.y); l = math.hypot(*u); n = (-u[1] / l, u[0] / l); sd = 1 if n[0] * (p.x - m.x) + n[1] * (p.y - m.y) > 0 else -1; n = (n[0] * sd, n[1] * sd); d = r[1] / 2 + 2.9
-    boards.append([dm(m.x + n[0] * d), dm(m.y + n[1] * d), round(math.atan2(-n[1], -n[0]) * 1000), q["name"], q.get("k", "school")])
 strips = unary_union([Polygon(ring(m[1:])) for m in medians]).buffer(.8); no = []
 for k, t in enumerate(load("trees")):
     for j in range(1, len(t), 2):
@@ -291,7 +386,11 @@ for g in getattr(C, "geoms", [C]):
         for l in (lambda q: getattr(q, "geoms", [q]))(r.simplify(.06).intersection(keep)):
             if l.geom_type == "LineString" and l.length > 1.5: kerbs.append([dm(v) for xy in l.coords for v in xy])
 print("kerbs", len(kerbs), round(sum(LineString(ring(k)).length for k in kerbs)), "m, corners", len(fillets), sum(len(k) // 2 for k in kerbs), "points")
-out = dict(kerbs=kerbs, fillets=fillets, widths=widths, names=nms, medians=medians, lights=lights, plants=plants, gone=sorted(gone), look=look, realLook=rlook, colors=cols, shopKinds=KINDS, shops=shops, boards=boards, yards=yards, ground=ground, trees=treesx, postKinds=okind, posts=[[okind.index(z[2]), dm(z[0]), dm(z[1]), z[3]] for z in posts], noTrees=no, things=[[t["k"], dm(t["x"]), dm(t["y"]), round(math.radians(t["a"]) * 1000), dm(t.get("w", 0)), dm(t.get("d", 0))] for t in cfg["things"]])
+for k, l in ((0, lawns), (2, stones)):
+    for g in l:
+        for r in getattr(g, "geoms", [g]):
+            if r.geom_type == "Polygon" and r.area > 3: ground.append([k, [dm(v) for xy in r.exterior.coords[:-1] for v in xy]] + [[dm(v) for xy in h.coords[:-1] for v in xy] for h in r.interiors])
+out = dict(sites=sites, siteOf={k[0] + str(k[1]): next(i for i, z in enumerate(sites) if z[1] == n) for k, n in siteb.items() if any(z[1] == n for z in sites)}, kerbs=kerbs, fillets=fillets, widths=widths, names=nms, medians=medians, lights=lights, plants=plants, gone=sorted(gone), look=look, realLook=rlook, colors=cols, shopKinds=KINDS, shops=shops, boards=boards, yards=yards, ground=ground, trees=treesx, postKinds=okind, posts=[[okind.index(z[2]), dm(z[0]), dm(z[1]), z[3]] for z in posts], noTrees=no, things=[[t["k"], dm(t["x"]), dm(t["y"]), round(math.radians(t["a"]) * 1000), dm(t.get("w", 0)), dm(t.get("d", 0))] for t in cfg["things"]])
 (R / "data/details.json").write_text(json.dumps([out], ensure_ascii=False, separators=(",", ":")))
 print("walls", len(walls), "shop strips", len(shops), "yards", len(yards), "ground", len(ground), {k: len(v) for k, v in treesx.items()}, "posts", {k: sum(z[2] == k for z in posts) for k in okind}, "known shops", stats, "\nunknown", unknown)
 print("medians", len(medians), {k: len(v) for k, v in plants.items()}, "lights", [len(l[4]) for l in lights], "gone", len(gone), "look", len(look), "noTrees", len(no) // 2, "ON ROAD", bad)
