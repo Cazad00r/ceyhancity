@@ -68,7 +68,7 @@ export class Controls {
   shifter() {
     const s = $('#shifter'), k = this.knob = $('#knob'); let id = null, sx = 0, sy = 0, moved = 0;
     const at = e => { const r = s.getBoundingClientRect(); return [clamp(((e.clientX - r.left) / r.width - .2) / .3, 0, 2), clamp(((e.clientY - r.top) / r.height - .25) / .5, 0, 1)]; };
-    s.addEventListener('pointerdown', e => { id = e.pointerId; s.setPointerCapture(id); sx = e.clientX; sy = e.clientY; moved = 0; e.preventDefault(); });
+    s.addEventListener('pointerdown', e => { if (id !== null) return; id = e.pointerId; s.setPointerCapture(id); sx = e.clientX; sy = e.clientY; moved = 0; e.preventDefault(); });
     s.addEventListener('pointermove', e => { if (e.pointerId !== id) return; moved = Math.max(moved, Math.hypot(e.clientX - sx, e.clientY - sy)); let [x, y] = at(e); if (Math.abs(y - .5) > .18) x = Math.round(x); else y = .5; this.held = [x, y]; this.place(x, y); });
     const up = e => { if (e.pointerId !== id) return; id = null; this.held = null; const [x, y] = at(e), c = Math.round(x); if (e.type === 'pointerup') this.on.gear(Math.abs(y - .5) < .16 && moved > 8 ? 0 : [[1, 2], [3, 4], [5, 'R']][c][y < .5 ? 0 : 1]); };
     for (const t of ['pointerup', 'pointercancel', 'lostpointercapture']) s.addEventListener(t, up); this.free.push(() => { id = null; });

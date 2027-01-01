@@ -17,7 +17,7 @@ const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 export class Vehicle {
   constructor() { this.spec = carOf(); this.auto = true; this.gear = 1; this.v = 0; this.lights = false; this.wipers = false; this.hazard = false; this.signal = 0; this.horn = false; this.load = 0; }
   reset(x, z, yaw) {
-    Object.assign(this, { x, z, yaw, v: 0, vy: 0, steer: 0, gear: 1, rpm: .15, hand: false, door: 0, doorOpen: false, pitch: 0, roll: 0, sway: 0, dive: 0, spin: 0, acc: 0, road: null, bump: 0, odo: 0, shiftT: 0, rest: 0, thr: 0, press: 0, clutch: 1, turn: 0, slide: 0, kx: 0, kz: 0, kw: 0, shock: 0, ang: 0, heave: 0, rv: 0, pv: 0, hv: 0, t: 0, off: undefined, hold: 0, calm: 0, jerk: 0, lean: 0, nod: 0, lv: 0, nv: 0, slip: 0, wy: this.wy || [0, 0, 0, 0] }); this.wy.fill(0);
+    Object.assign(this, { x, z, yaw, v: 0, vy: 0, steer: 0, gear: 1, rpm: .15, hand: false, door: 0, doorOpen: false, pitch: 0, roll: 0, sway: 0, dive: 0, spin: 0, acc: 0, road: null, bump: 0, odo: 0, shiftT: 0, rest: 0, thr: 0, press: 0, clutch: 1, turn: 0, slide: 0, kx: 0, kz: 0, kw: 0, shock: 0, ang: 0, heave: 0, rv: 0, pv: 0, hv: 0, t: 0, off: undefined, hold: 0, calm: 0, jerk: 0, lean: 0, nod: 0, lv: 0, nv: 0, slip: 0, hit: 0, wy: this.wy || [0, 0, 0, 0] }); this.wy.fill(0);
     const g = groundAt(x, z, 50); this.y = g.y; this.road = g.road;
   }
   // yaw 0 looks north (-z); positive yaw turns left

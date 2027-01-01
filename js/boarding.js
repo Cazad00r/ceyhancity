@@ -21,6 +21,7 @@ export class Flow {
   in(v, X, Z) { const c = Math.cos(v.yaw), s = Math.sin(v.yaw), x = X - v.x, z = Z - v.z; return [c * x - s * z, s * x + c * z]; }
   get movers() { return this.people.filter(p => p.b.bus && p.does !== 'sits'); }
   get doorway() { return this.people.some(p => p.b.bus && p.does !== 'sits' && p.b.x > .42 && Math.abs(p.b.z - this.door) < .75); }
+  get leaving() { return this.people.some(p => p.b.bus && p.does === 'leaves'); }
   // ---------- seats ----------
   nearer(a, b) { return Math.sign(a.x - this.aisle) === Math.sign(b.x - this.aisle) && Math.abs(a.z - b.z) < .15 && Math.abs(a.x - this.aisle) < Math.abs(b.x - this.aisle); }
   pick(p) {

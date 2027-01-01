@@ -79,10 +79,10 @@ export class Trip {
     this.t += dt; const s = this.stop, dx = v.x - s.px, dz = v.z - s.pz;
     this.track(v);
     const along = dx * s.dx + dz * s.dz, side = Math.abs(dx * s.rx + dz * s.rz); this.near = Math.hypot(dx, dz);
-    const here = Math.abs(along) < 11 && side < 3.6 && Math.abs(this.along(v, s)) > .7;
+    const here = Math.abs(along) < 11 && side < 3.6 && this.along(v, s) > .7;
     this.at = here ? s : null; this.flow.step(dt, v, this); this.wish.step(dt, v);
     // comfort: hard braking, hard turns and crashes
-    const rough = Math.min(5, Math.max(0, Math.abs(v.acc) - 4.4)) + Math.max(0, Math.abs(v.lat) - 3.3) + Math.min(3, Math.max(0, Math.abs(v.jerk) - 16) * .07) + Math.min(4, Math.max(0, Math.abs(v.hv) - .3) * 9);   // also sudden changes, and kerbs taken too fast
+    const rough = Math.min(5, Math.max(0, Math.abs(v.acc) - 4.4)) + Math.max(0, Math.abs(v.lat) - 3.6) + Math.min(3, Math.max(0, Math.abs(v.jerk) - 16) * .07) + Math.min(4, Math.max(0, Math.abs(v.hv) - .3) * 9);   // also sudden changes, and kerbs taken too fast
     if (this.aboard.length) this.comfort = Math.max(0, this.comfort - rough * dt * 2.2 * (this.soft ?? 1));
     if (v.hit) { this.crashes = (this.crashes || 0) + 1; if (this.aboard.length) this.comfort = Math.max(0, this.comfort - v.hit * 2); this.emit('crash', v.hit); v.hit = 0; }
     if (here && v.door > .95 && v.kmh < 1) {
