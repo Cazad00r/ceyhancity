@@ -21,7 +21,7 @@ import { CityMap } from './map.js';
 import { Pace } from './pace.js';
 import { values, pixels, bind, FRESH } from './settings.js';
 import { Economy, UPGRADES, PRICE } from './economy.js';
-import { Sound } from './sound.js'; import { MENU } from './radio.js'; import { Talk, CAST } from './talk.js'; import { look as looks } from './people.js';
+import { Sound } from './sound.js'; import { MENU } from './radio.js'; import { Talk, CAST, voiceOf } from './talk.js'; import { look as looks } from './people.js';
 import { Traffic, prepareTraffic, LEVELS } from './traffic.js';
 import { TrafficView } from './trafficview.js';
 
@@ -87,9 +87,15 @@ function free(x = 190, z = 240) { trip = till.desk = null; stops.show(null); bus
 const till = new Till({ sound: k => sound.money(k), paid: o => { hear(o.kind === 'right' && o.tip >= 500 ? 'tip' : o.kind === 'much' ? '' : o.kind); trip.tips += o.tip / 100; if (o.kind === 'much') trip.cash -= o.by / 100; if (o.kind === 'short' || o.kind === 'late') trip.comfort = Math.max(0, trip.comfort - (o.kind === 'late' ? 2 : 1)); } });
 function desk(dt) { const d = trip.desk; if (d.now && v.kmh > 5) { const n = d.settle(); if (n) hud.say(n > 1 ? `${n} ödemenin üstünü yolda verdin` : 'Para üstünü yolda verdin'); } till.step(dt); }
 // what the people say (talk.js): who is there, what is going on, and the line that is due
-const kindOf = p => p.kind ??= looks(p.look).kind, farEnd = /hastane/i;
-function hear(on, who = trip?.aboard) { if (on && who?.length && running && save.voices && talk.any) talk.hear(on, who.map(kindOf), { hospital: !!trip && farEnd.test(title.toLocaleLowerCase('tr')), night: U.uNight.value > .5, rain: weather.rain > .2, radio: sound.radio.on }); }
-let stood = 0;
+const voice = p => p.voice ??= voiceOf(looks(p.look)), farEnd = /hastane/i;
+function hear(on, who = trip?.aboard, off = false) { if (on && who?.length && running && save.voices && talk.any) talk.hear(on, who.map(voice), { off, hospital: !!trip && farEnd.test(title.toLocaleLowerCase('tr')), night: U.uNight.value > .5, rain: weather.rain > .2, radio: sound.radio.on }); }
+let stood = 0, lifeT = 0, nextLife = 70, lastEzan = -1e9;
+// the sounds of the neighbourhood: birds and streets by day, crickets at night, cicadas in the heat; now and then a melon seller or a wedding, and near a mosque the call to prayer
+function around(dt) {
+  if ((lifeT += dt) < .5) return; nextLife -= lifeT; lifeT = 0; const n = U.uNight.value, wet = weather.rain, calm = 1 - Math.min(1, v.kmh / 60) * .6; sound.around((1 - n * .6) * calm * (1 - wet * .5), n * calm * (1 - wet), (1 - n) * calm * (1 - Math.min(1, wet * 2)));
+  if (nextLife > 0) return; nextLife = 12; if (wet > .2 || talk.now) return;
+  if (clock - lastEzan > 900 && W.places.some(p => p.k === 'place_of_worship' && Math.hypot(p.x - v.x, p.z - v.z) < 260)) { if (sound.street('ezan')) { lastEzan = clock; nextLife = 240; } } else if (sound.street(n > .5 || Math.random() < .3 ? 'davul' : 'karpuz')) nextLife = 170 + Math.random() * 130;
+}
 function chatter(dt) {
   if (!talk.any) return; if (trip && !trip.done && trip.aboard.length) {
     const s = trip.stop, n = trip.aboard.filter(p => p.to === s.i); if (n.length && trip.asked !== s.i && trip.distance < 170 && trip.distance > 45 && v.kmh > 12) { trip.asked = s.i; hear('ask', n); }
@@ -201,7 +207,7 @@ function camera(dt) {
 // ---------- rain ----------
 let told = false;
 function rainy(dt) {
-  weather.update(dt, v, cam, bus, running); v.slick = weather.wet; if (bus.screenRain.update(dt, v.wipers, Math.max(weather.rain, weather.wet * .6), mode === 'cabin') && running) sound.wipe(); sound.rain(running ? weather.rain : 0, mode === 'cabin'); sound.inside(mode === 'cabin');
+  weather.update(dt, v, cam, bus, running); v.slick = weather.wet; if (bus.screenRain.update(dt, v.wipers, Math.max(weather.rain, weather.wet * .6), mode === 'cabin') && running) sound.wipe(); sound.rain(running ? weather.rain : 0, mode === 'cabin'); sound.inside(mode === 'cabin'); if (running) around(dt);
   if (weather.rain > .2 && !told && running) { told = true; if (!v.wipers) hud.say('Yağmur başladı. Silecekleri aç, yol kaygan', 5); } else if (weather.rain < .02) told = false;
 }
 
@@ -243,7 +249,11 @@ let cn = 0, ct = 0, cw = 0; function count(dt) { cn++; ct += dt; cw = Math.max(c
 async function boot() {
   const bar = $('#bar'); await Promise.all(['700 20px "Barlow Semi Condensed"', '600 20px "Saira Extra Condensed"', '400 20px "Saira Extra Condensed"', '900 20px Doto'].map(f => document.fonts?.load?.(f, 'aşğİı').catch(() => 0))); await load(p => bar.style.width = p * 80 + '%'); $('#loadText').textContent = 'Ceyhan kuruluyor'; await new Promise(r => setTimeout(r, 30));
   city = new City(scene, { ...values(gfx), order: W.meta.areas }); bar.style.width = '92%'; await new Promise(r => setTimeout(r, 10));
+<<<<<<< HEAD
+  sound.prepare(talk.list.flatMap(l => l.say.map(q => q.file))); prepareTraffic(LINES.flatMap(d => [getLine(d), getLine(d, true)]).flatMap(l => l ? l.stops : [])); city.parked(W.parked); city.details.zebras(); traffic = new Traffic(event, touch); traffic.level = save.traffic in LEVELS ? save.traffic : 'normal'; cars = new TrafficView(scene, city); bus = new Bus(v.spec); scene.add(bus.g); stops = new StopView(scene, city.pack); map = new CityMap($('#map'), { go: p => { bus.used = true; free(p.x, p.z); } });
+=======
   prepareTraffic(LINES.flatMap(d => [getLine(d), getLine(d, true)]).flatMap(l => l ? l.stops : [])); city.along(LINES.map(d => getLine(d)).filter(Boolean).flatMap(l => { const o = []; for (let s = 0; s < l.stops.at(-1).s; s += 40) o.push(pointAt(l, s)); return o; })); city.parked(W.parked); city.details.zebras(); traffic = new Traffic(event, touch); traffic.level = save.traffic in LEVELS ? save.traffic : 'normal'; cars = new TrafficView(scene, city); bus = new Bus(v.spec); scene.add(bus.g); stops = new StopView(scene, city.pack); map = new CityMap($('#map'), { go: p => { bus.used = true; free(p.x, p.z); } });
+>>>>>>> origin/main
   ctl = new Controls({ press, gear, horn: on => v.horn = on && running, touch: () => running && sound.start() }); setView(Math.max(0, VIEWS.findIndex(q => q.id === save.cam))); pace.bad = gfx.bad ?? -1; pace.reset(gfx.step); graphics(); { const p = pointAt(getLine(LINES[0]), 825); v.reset(p.x - p.dz * 1.7, p.z + p.dx * 1.7, Math.atan2(-p.dx, -p.dz)); snap(); } camera(.016); $('#loadText').textContent = 'Işıklar hazırlanıyor'; bar.style.width = '96%'; await look.warm(cam);
   for (const b of document.querySelectorAll('[data-k]')) b.onclick = () => { press(b.dataset.k); b.blur(); };
   const h = $('#bHorn'); h.onpointerdown = e => { h.setPointerCapture(e.pointerId); sound.start(); v.horn = running; h.classList.add('on'); }; h.onpointerup = h.onpointercancel = () => { v.horn = false; h.classList.remove('on'); };
@@ -251,13 +261,18 @@ async function boot() {
   addEventListener('keydown', e => { if (!$('#menu').hidden && /^Arrow(Left|Right)$/.test(e.code)) turnSign(e.code === 'ArrowLeft' ? -1 : 1); });
   $('#freeBtn').onclick = () => { bus.used = true; free(); }; $('#rMenu').onclick = menu; $('#garOpen').onclick = () => { $('#gNote').textContent = ''; garage(); }; $('#gBack').onclick = menu; $('#mapx').onclick = () => bus.used ? play() : menu(); $('#mapOpen').onclick = () => { sheet('map'); map.open(v, null); };
   const A = $('#sGear'), S = $('#sSound'); A.value = save.auto ? 'oto' : 'duz'; S.value = save.sound ? 'acik' : 'kapali'; const C = $('#sCash'); C.value = save.change; C.onchange = () => { save.change = C.value; if (trip) trip.desk.settle(); store(); }; const F = $('#sTraf'); F.value = traffic.level; F.onchange = () => { save.traffic = traffic.level = F.value; traffic.fill(v); store(); };
-  const gate = () => document.body.classList.toggle('auto', v.auto); gate(); A.onchange = () => { v.auto = save.auto = A.value === 'oto'; gate(); store(); }; S.onchange = () => { save.sound = S.value === 'acik'; sound.mute(save.sound); store(); }; for (const [id, k, f] of [['#sMusic', 'music', on => sound.tunes(on)], ['#sTalk', 'voices', on => { sound.voices = on; if (!on) { talk.hush(); sound.hush(); } }]]) { const q = $(id); q.value = save[k] ? 'acik' : 'kapali'; q.onchange = () => { save[k] = q.value === 'acik'; f(save[k]); store(); }; } $('#sMusic').parentNode.hidden = !MENU; $('#sTalk').parentNode.hidden = !talk.any; addEventListener('click', () => { if (!running && !sound.c) sound.start(true); }); /* a browser lets music start only after a tap */
+  const gate = () => document.body.classList.toggle('auto', v.auto); gate(); A.onchange = () => { v.auto = save.auto = A.value === 'oto'; gate(); store(); }; S.onchange = () => { save.sound = S.value === 'acik'; sound.mute(save.sound); store(); }; for (const [id, k, f] of [['#sMusic', 'music', on => sound.tunes(on)], ['#sTalk', 'voices', on => { sound.voices = on; if (!on) { talk.hush(); sound.hush(); } }]]) { const q = $(id); q.value = save[k] ? 'acik' : 'kapali'; q.onchange = () => { save[k] = q.value === 'acik'; f(save[k]); store(); }; } $('#sMusic').parentNode.hidden = !MENU; $('#sTalk').parentNode.hidden = !talk.any; sound.rest(!running);
   const H = $('#sTime'); H.value = save.time; look.set(save.time); H.onchange = () => { save.time = H.value; look.set(H.value); store(); };
   const Y = $('#sSky'); Y.value = save.sky; weather.set(save.sky, true); Y.onchange = () => { save.sky = Y.value; weather.set(Y.value, true); store(); };
   driveSettings(save, store); bind(gfx, { change: () => { pace.bad = gfx.bad = -1; graphics(true); gfx.step = 1; store(); }, back: () => menu() }); $('#setOpen').onclick = () => sheet('settings'); const speed = bindSpeed({ look, cam, city, scene, renderer, sheet, menu, focus: CHASE, version: NEWS[0].name, rung: () => pace.rung, stop: () => renderer.setAnimationLoop(null), go: () => { last = performance.now(); renderer.setAnimationLoop(tick); }, logic: () => { const r = look.render; look.render = () => 0; running = true; const t = trip; frame(last + 16.7); running = false; look.render = r; },
     live: sec => new Promise(done => { const gaps = []; let t0 = 0, was = 0; running = true; last = performance.now(); renderer.setAnimationLoop(now => { if (!pace.due(now, gfx.fps)) return; frame(now); if (!t0) t0 = now; else if (now - t0 > 300) { if (was) gaps.push(now - was); was = now; } if (now - t0 > 300 + sec * 1000) { running = false; renderer.setAnimationLoop(null); done(gaps); } }); }) });
   const fs = $('#full'); if (!document.fullscreenEnabled) fs.hidden = true; fs.onclick = () => (document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen()).catch(() => { fs.hidden = true; });
+<<<<<<< HEAD
+  document.addEventListener('visibilitychange', () => { if (document.hidden) { if (running) menu(); sound.rest(true, true); } else if (!running) sound.rest(true); still = 12; wake(); });
+  $('#rescueMenu').onclick = () => { rescue(); play(); }; $('#newsOpen').onclick = () => news(() => sheet('more'), sheet); $('#ver').textContent = NEWS[0].name; $('#load').remove(); setTimeout(() => sound.radio.ahead(), 1500); if (save.seen !== NEWS[0].name && known) news(() => menu(), sheet); else menu(); save.seen = NEWS[0].name; store(); window.game = { v, eco, sound, choose, get bus() { return bus; }, save, garage, menu, traffic, W, scene, renderer, cam, city, look, ctl, start, free, LINES, getLine, get trip() { return trip; }, till, set mode(m) { if (m !== mode) setView(m === 'cabin' ? 4 : 0); }, view: i => setView(i), step, frame, pace, gfx, weather, speed }; renderer.setAnimationLoop(tick);
+=======
   document.addEventListener('visibilitychange', () => { if (document.hidden) { if (running) menu(); sound.rest(true, true); } still = 12; wake(); });
   $('#rescueMenu').onclick = () => { rescue(); play(); }; $('#newsOpen').onclick = () => news(() => sheet('menu'), sheet); $('#ver').textContent = NEWS[0].name; $('#load').remove(); if (save.seen !== NEWS[0].name && known) news(() => menu(), sheet); else menu(); save.seen = NEWS[0].name; store(); window.game = { v, eco, sound, choose, get bus() { return bus; }, save, garage, menu, traffic, W, scene, renderer, cam, city, look, ctl, start, free, LINES, getLine, get trip() { return trip; }, till, set mode(m) { if (m !== mode) setView(m === 'cabin' ? 4 : 0); }, view: i => setView(i), step, frame, pace, gfx, weather, speed }; renderer.setAnimationLoop(tick);
+>>>>>>> origin/main
 }
 boot().catch(e => { console.error(e); const t = $('#loadText'); if (t) t.textContent = 'Harita yüklenemedi. Sayfayı yenileyip tekrar dene.'; });
