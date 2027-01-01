@@ -38,7 +38,7 @@ export class CityMap {
     const path = (list) => { const p = new Path2D(); for (const l of list) l.forEach((q, i) => i ? p.lineTo(q[0], q[1]) : p.moveTo(q[0], q[1])); return p; };
     this.pa = Object.keys(COL).map(k => { const p = new Path2D(); for (const a of W.areas) if (a.k === k) for (const r of a.rings) { r.forEach((q, i) => i ? p.lineTo(q[0], q[1]) : p.moveTo(q[0], q[1])); p.closePath(); } return [COL[k], p]; });
     this.pr = RD.map(([k, c, w]) => [c, w, path(W.roads.filter(r => r.c === k || r.c === k + '_link' || k === 'footway' && (r.c === 'pedestrian' || r.c === 'steps')).map(r => r.n.map(n => [W.nx[n], W.nz[n]]))), k]);
-    this.ps = path(W.streams.map(s => s.p)); this.pl = path(W.rails.map(s => s.p)); this.pb = path(W.buildings.map(b => [...b.p, b.p[0]]));
+    const big = W.beyond.lines; this.pf = [1, 2, 3].map(k => [k, path(big.filter(r => (/^(motorway|trunk|primary)/.test(r.c) ? 3 : r.c === 'secondary' ? 2 : 1) === k).map(r => r.p))]); this.ps = path(W.streams.map(s => s.p)); this.pl = path(W.rails.map(s => s.p)); this.pb = path(W.buildings.map(b => [...b.p, b.p[0]]));
   }
   draw() {
     if (!this.pa) this.paths(); const night = true, P = PAL.night, N = 1, R = [P.past, P.road, P.mid, P.big], { w, h } = this.size(), d = Math.min(2, devicePixelRatio || 1), g = this.g, k = this.k;
@@ -46,6 +46,7 @@ export class CityMap {
     g.setTransform(d, 0, 0, d, 0, 0); g.fillStyle = night ? '#16242c' : '#e6e6c6'; g.fillRect(0, 0, w, h); g.setTransform(d * k, 0, 0, d * k, d * (w / 2 - this.x * k), d * (h / 2 - this.z * k)); g.lineJoin = g.lineCap = 'round';
     for (const [c, p] of this.pa) { g.fillStyle = c[N]; g.fill(p, 'evenodd'); }
     g.strokeStyle = COL.water[N]; g.lineWidth = Math.max(5, 1 / k); g.stroke(this.ps); if (k > .35) { g.fillStyle = P.build; g.fill(this.pb); }
+    for (const [c, p] of this.pf) { g.strokeStyle = R[c]; g.lineWidth = Math.max(4 + c * 2, (.6 + c * .4) / k); g.stroke(p); }   // the big streets of the closed part: lines only
     for (const [c, m, p, n] of this.pr) { if (k < .09 && ['service', 'footway', 'path', 'track'].includes(n)) continue; const big = m > 8, lw = Math.max(m, (big ? 2.4 : .8) / k); if (k > .12 || big) { g.strokeStyle = P.edge; g.lineWidth = lw + 1.6 / k; g.stroke(p); } g.strokeStyle = R[c]; g.lineWidth = lw; g.stroke(p); }
     g.strokeStyle = '#6a6460'; g.lineWidth = Math.max(3, 1.6 / k); g.setLineDash([12 / k, 6 / k]); g.stroke(this.pl); g.setLineDash([]);
     // closed neighbourhoods are greyed out

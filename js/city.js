@@ -43,7 +43,7 @@ export class City {
     };
     const m = this.mat, kinds = { ground: { mat: m.ground }, ao: { mat: m.ao, shadow: false } }; m.ao.defines = { PACKED }; GROUND.forEach((k, i) => kinds[k] = { into: 'ground', mat: m.ground, layer: i, uv: (tiles.uv[i] || 1) * (k === 'walk' ? .5 : 1) }); for (const k of ['deck', 'mark', 'house', 'flat', 'shop', 'stone', 'metal', 'tile', 'plain', 'kerb', 'sign', 'board', 'poster']) kinds[k] = { get mat() { return m[k]; }, solid: k !== 'mark' };
     this.pack = new Pack(scene, kinds); (scene.userData.sets ||= []).push(this.pack); this.pack.proxies({ one: new T.MeshLambertMaterial(), two: new T.MeshLambertMaterial({ side: T.DoubleSide }), deep: scene.userData.solid });
-    this.ground(); this.roads(); this.hills(); this.lines(); this.kerbs(); this.border(); this.treeKinds(); this.sort(); this.details = addDetails(this, scene);
+    this.ground(); this.roads(); this.hills(); this.lines(); this.kerbs(); this.border(); this.beyond(); this.treeKinds(); this.sort(); this.details = addDetails(this, scene);
   }
   // a picture that hangs somewhere: a sign, a name, a flag. near: metres from where on it is not drawn
   poster(img, geo, m, o = {}) { (this.posters ||= []).push([img, geo, m, o]); }
@@ -283,6 +283,13 @@ export class City {
       for (const o of [-2, 2]) { const q = at(o, 0, .1); p.box(q[0], 0, 3.5, q[2], .06, .06, a, grey); }
     }
     this.mat.sign = new T.MeshLambertMaterial({ vertexColors: true, map: X.soon() }); this.mat.sign.defines = { PACKED: '1.' }; this.add(f, 'metal', 32, 840); this.add(p, 'plain', 32, 400); this.add(s, 'sign', 32);
+  }
+
+  // What is seen over the fence: a row of plain houses that never changes, in one piece. The closed neighbourhoods themselves are not loaded
+  beyond() {
+    const f = new Buf(), p = new Buf(), roof = ['#b9b4aa', '#c27a5a', '#a9a59b', '#b0705a'].map(rgb);
+    W.beyond.houses.forEach((q, i) => { const co = Math.cos(q.a), s = Math.sin(q.a), b = { p: [[-q.w, -q.d], [q.w, -q.d], [q.w, q.d], [-q.w, q.d]].map(([u, v]) => [q.x + co * u - s * v, q.z - (s * u + co * v)]) }, r = hash(i, 77), pair = q.h > 9.5 ? PAIR[Math.floor(r * PAIR.length)][0] : TINT[Math.floor(r * TINT.length)]; this.wall(f, b, 0, q.h, 6.6, rgb(pair), Math.max(1, Math.round((q.h - .5) / 3.1))); this.poly(p, [b.p], q.h, roof[i % 4], 4); });
+    this.add(f, 'flat', 32, Infinity); this.add(p, 'plain', 32, Infinity);
   }
 
   // ---------- trees ----------

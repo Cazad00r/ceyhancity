@@ -1,7 +1,7 @@
 // Map data in game coordinates: 1 unit = 1 meter, x = east, z = SOUTH (so north is -z), y = up.
 // The origin is the roundabout where Orhan Ekinci and İnönü Bulvarı meet.
-const FILES = ['meta', 'nodes', 'roads', 'areas', 'buildings', 'fills', 'streams', 'rails', 'walls', 'wires', 'places', 'hoods', 'trees', 'zones', 'details'];
-const APPROX = 1.97e6; // total bytes, only for the progress bar
+// data/open.json holds only what belongs to the open neighbourhoods (tools/open.py); the rest of the city is never loaded
+const FILE = 'data/open.json', APPROX = 5.9e5; // total bytes, only for the progress bar
 
 // planting of the medians -> tree kind in city.js
 const PLANTS = [['plane', 7], ['small', 8], ['flower', 9], ['bush', 10], ['lamp', 11], ['arrow', 12]];
@@ -11,21 +11,13 @@ export const W = {};
 export const hyp = (a, b, c = 0) => Math.sqrt(a * a + b * b + c * c);
 
 export async function load(onProgress) {
-  let got = 0;
-  const all = await Promise.all(FILES.map(async f => {
-    const r = await fetch(`data/${f}.json`);
-    if (!r.ok) throw new Error(`data/${f}.json: ${r.status}`);
-    if (!r.body) return r.json();
-    const rd = r.body.getReader(), parts = [];
-    for (;;) {
-      const { done, value } = await rd.read();
-      if (done) break;
-      parts.push(value); got += value.length; onProgress(Math.min(1, got / APPROX));
-    }
-    return JSON.parse(await new Blob(parts).text());
-  }));
-  prepare(Object.fromEntries(FILES.map((f, i) => [f, all[i]])));
-  return W;
+  const r = await fetch(FILE); if (!r.ok) throw new Error(`${FILE}: ${r.status}`); let raw;
+  if (!r.body) raw = await r.json(); else {
+    const rd = r.body.getReader(), parts = []; let got = 0;
+    for (;;) { const { done, value } = await rd.read(); if (done) break; parts.push(value); got += value.length; onProgress(Math.min(1, got / APPROX)); }
+    raw = JSON.parse(await new Blob(parts).text());
+  }
+  prepare(raw); return W;
 }
 
 const ring = a => { const o = []; for (let i = 0; i < a.length; i += 2) o.push([a[i] / 10, -a[i + 1] / 10]); return o; };
@@ -65,6 +57,8 @@ function prepare(raw) {
   W.wires = raw.wires.map(s => ({ minor: s[0] === 1, p: ring(s[1]) }));
   W.places = raw.places.map(p => ({ name: p[0], k: p[1], x: p[2] / 10, z: -p[3] / 10 }));
   W.places.unshift({ name: 'Orhan Ekinci Bulvarı Meydanı', k: 'square', x: 0, z: 0 });
+  // behind the fence: a fixed row of houses (x, z, half sizes, angle, height) and the big streets, only as lines for the city map
+  W.beyond = { houses: raw.beyond.houses.map(q => ({ x: q[0] / 10, z: -q[1] / 10, w: q[2] / 20, d: q[3] / 20, a: q[4] / 1000, h: q[5] / 10 })), lines: raw.beyond.lines.map(q => ({ c: meta.classes[q[0]], p: ring(q[1]) })) };
   W.hoods = raw.hoods.map(p => ({ name: p[0], x: p[1] / 10, z: -p[2] / 10 }));
   W.trees = raw.trees.map(t => { const o = []; for (let i = 1; i < t.length; i += 2) o.push([t[i] / 10, -t[i + 1] / 10]); return o; });
   for (let i = dt.noTrees.length - 2; i >= 0; i -= 2) W.trees[dt.noTrees[i]].splice(dt.noTrees[i + 1], 1);

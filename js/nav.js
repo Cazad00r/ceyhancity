@@ -24,6 +24,7 @@ class Tiles {
     for (const a of W.areas) if (GREEN.has(a.k) || a.k === 'water' || a.k === 'pool' || a.k === 'city') put('area', ...box(a.rings[0]), a);
     for (const b of W.buildings) put('build', ...box(b.p), b.p);
     for (const r of W.roads) { if (SKIP.has(r.c)) continue; const p = r.n.map(n => [W.nx[n], W.nz[n]]), b = box(p); put('roads', b[0] - 8, b[1] - 8, b[2] + 8, b[3] + 8, { p, w: Math.max(5.4, r.w) * 1.12, k: rank(r.c) }); if (r.name) this.names(r, p, put); }
+    for (const r of W.beyond.lines) for (let i = 1; i < r.p.length; i++) { const p = [r.p[i - 1], r.p[i]], b = box(p); if (Math.hypot(p[0][0], p[0][1]) < 3500) put('roads', b[0] - 8, b[1] - 8, b[2] + 8, b[3] + 8, { p, w: 11, k: rank(r.c) }); }   // behind the fence: the big streets only
     for (const c of this.cells.values()) c.roads.sort((a, b) => a.k - b.k);
   }
   // one place for a street's name every 170 m
