@@ -8,7 +8,7 @@ const SHOTS = ['open', 'close', 'start', 'gear', 'hand', 'brake', 'tick', 'tock'
 const LEVEL = { dolmus: { eng: 1, open: .95, close: .8, start: .5, gear: .4, hand: .5, brake: .14, tick: .22, tock: .2, horn: .5 }, midibus: { eng: 1.05, open: .95, close: .7, start: .5, gear: .3, hand: .45, brake: .12, tick: .16, tock: .14, horn: .5 }, servis: { eng: 1.25, open: .8, close: .6, gear: .3, hand: .4, brake: .1, tick: .18, tock: .16, horn: .45 } };
 // sounds of the town and the cash box: [file, level, loop]. Loops hold on to themselves over one second (tools/loops.py), see ring()
 export const COMMON = {
-  coin: ['ortak-bozuk', .3], till: ['ortak-avuc', .5], note: ['ortak-kagit', .4], honk: ['ortak-korna', .34], honk2: ['ortak-korna2', .3], crash: ['ortak-carpma', .8], wipe: ['ortak-silecek', .3],
+  coin: ['ortak-bozuk', .3], till: ['ortak-avuc', .5], note: ['ortak-kagit', .4], honk: ['ortak-korna', .34], honk2: ['ortak-korna2', .3], crash: ['ortak-carpma', .8], skid: ['ortak-lastik', .3], wipe: ['ortak-silecek', .3],
   rain: ['ortak-yagmur', .55, 12], town: ['ortak-sehir', .3, 30], night: ['ortak-gece', .22, 20], heat: ['ortak-cicek', .12, 20],
 };
 // what comes past now and then, streamed from muzik/: [file, level, seconds it lasts]
@@ -101,7 +101,6 @@ export class Sound {
     aim(e.lp.frequency, 900 + rpm * 2600 + gas * 2600, t, .08); aim(e.eg.gain, run && t > this.starting ? LEVEL[this.id].eng * (.2 + Math.min(1, rpm) * .12 + gas * .2) : 0, t, .1);
     if (horn && !this.horn) this.horn = this.play('horn', 1, true) || null; else if (!horn && this.horn) { this.horn(); this.horn = null; }
   }
-<<<<<<< HEAD
   rain(k, cabin) { if (this.c) this.ring('rain', k * (cabin ? 1 : .8), .4); }
   wipe() { this.play('wipe'); }
   // the town around: how loud the street, crickets at night, cicadas in the sun (0 to 1)
@@ -113,13 +112,7 @@ export class Sound {
   }
   honk(d) { this.play(Math.random() < .6 ? 'honk' : 'honk2', 1 / (1 + d / 18), false, .88 + Math.random() * .3, this.muff); }
   door(open) { this.play(open ? 'open' : 'close'); } tick(a) { this.play(a ? 'tick' : 'tock'); } gear() { this.play('gear'); } hand() { this.play('hand'); } brake(k) { this.play('brake', k); }
-=======
-  burst(len, freq, vol) { if (!this.c) return; const c = this.c, s = c.createBufferSource(), f = c.createBiquadFilter(), g = c.createGain(), t = c.currentTime; s.buffer = this.noise; f.type = 'bandpass'; f.frequency.value = freq; g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(.001, t + len); s.connect(f).connect(g).connect(this.out); s.start(t); s.stop(t + len); }
-  tone(f, len, vol) { if (!this.c) return; const c = this.c, o = c.createOscillator(), g = c.createGain(), t = c.currentTime; o.frequency.value = f; g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(.001, t + len); o.connect(g).connect(this.out); o.start(t); o.stop(t + len); }
-  honk(d) { if (!this.c) return; const v = .09 / (1 + d / 18); for (const f of [420, 530]) { this.tone(f, .35, v); } }
-  door(open) { this.play(open ? 'open' : 'close') || this.burst(.55, 2600, .25); } tick(a) { this.play(a ? 'tick' : 'tock') || this.tone(a ? 1250 : 950, .03, .12); } gear() { this.play('gear') || this.burst(.07, 700, .3); } hand() { this.play('hand') || this.burst(.07, 700, .3); } brake(k) { this.play('brake', k); }
-  skid(k) { this.burst(.5, 950, .05 + k * .07); }   // tyres at their limit
->>>>>>> origin/main
+  skid(k) { const t = this.c?.currentTime; if (t > (this.slid || 0) && this.play('skid', .4 + k * .6, false, .92 + Math.random() * .16)) this.slid = t + 1; }   // tyres at their limit, one cry after the other
   // the cash desk: coin, note, right, wrong
   money(k) { if (k === 'coin') this.play('coin', 1, false, .94 + Math.random() * .14); else if (k === 'note') this.play('note'); else if (k === 'right') this.play('till'); }
   cash() { this.play('till'); } crash(p) { this.play('crash', Math.min(1, .3 + p * .08), false, .92 + Math.random() * .16); }

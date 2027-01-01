@@ -21,5 +21,6 @@ Karsan J9 ve Karsan Jest'in serbest lisanslı kaydı bulunamadı. Bulunursa ayn�
 | Yağmur | Yağmurda araç içi: Freesound 525239, ellanjellan, CC0 |
 | Silecek | Toyota Hiace: Freesound 171373, Kneedless, CC0 |
 | Trafik kornaları | Freesound 331542 (jmpeeples) ve 371853 (Iamgiorgio), CC0 |
+| Lastik | Asfaltta lastik: Freesound 104026, RutgerMuller, CC0 |
 | Çarpma | Gerçek araba çarpması: Freesound 346301, PauliusI, CC0 |
 | Bozuk para, avuç, kâğıt para | Freesound 334937 (dominictreis), 558991 (Gerent), 461890 (15FPanska_KristynaHaupt), CC0 |
