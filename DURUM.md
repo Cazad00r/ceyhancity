@@ -2,7 +2,7 @@
 
 Yeni bir oturum veya başka bir yapay zekâ [AGENTS.md](AGENTS.md) ile başlar. İstekler ve hedefler [YOLHARITASI.md](YOLHARITASI.md), kalıcı kararlar [BELLEK.md](BELLEK.md) dosyasında. Her adımda hepsi güncellenir ve kaydedilir.
 
-**Son güncelleme:** 1 Ocak 2027, 23:50. **Sürüm:** 0.18. `main` dalı çalışan son sürümdür.
+**Son güncelleme:** 2 Ocak 2027, 00:30. **Sürüm:** 0.19. `main` dalı çalışan son sürümdür.
 
 ### Devralan için: tam olarak nerede kaldık
 
@@ -13,6 +13,7 @@ Yeni bir oturum veya başka bir yapay zekâ [AGENTS.md](AGENTS.md) ile başlar. 
 
 ### Yapılan işin günlüğü (en yenisi üstte)
 
+- **Sürüm 0.19:** Teknik Şef: dört yaylı teker, yokuş desteği, ıslak tutuş, sarsıntıya bağlı konfor, trafikte yol verme; robotun 21 seferinde çarpma 0 (bir sefer önceki turda 2400 sn kilitlendi, yeniden olmadı, sebebi bilinmiyor). Görünüm Şefi: balkon, çatı, dükkân, tente, refüj çiçekleri, kanal, bulut ve ışık renkleri; çizim sayısı aynı, üçgen yaklaşık %5 arttı. Ses altyapısı (`js/talk.js`, `js/radio.js`, `js/voices.js`) birleşti, kayıt gelene kadar gizli. Güncelleme notları ana menüde, 0.1-0.5 eklendi. Depoya yanlışlıkla giren 46 deneme resmi çıkarıldı, `.gitignore` eklendi. Telefonda ölçülmedi.
 - **Sürüm 0.18:** `js/change.js` (kurallar) ve `js/till.js` (panel) Bozukluk Kasası, öğrenci bileti 17,50 TL. Kamera görünümleri `js/main.js` VIEWS, açı ve uzaklık `save.cams` içinde saklanır. Direksiyon varsayılanı 180 derece (`DRIVE.step` 3). Netlik: uzak ayrıntı, alan derinliği, köşe gölgesi, gölge boyu ve parlama, resim 1520×700'ün altına inmeden önce bırakılır. Ana resim 263 binden 197 bin üçgene, uzaklık resmi 102 binden 64 bine indi. Yeni araçlar: `tools/steer.mjs`, `views.mjs`, `shade.mjs`, `change.mjs`. Robot 4 hat, 7 sefer bitti, 5 hafif çarpma. iPhone'da ölçülecek.
 - **Sürüm 0.17:** **iPhone 13, 0.16 testi: 56 kare** (0.15'te 27), resim 1215×562, bir kare 12,5 ms; yol ve zemin 5,0, uzaklık resmi 2,3. Netlik çok düştü, hedef 60 kareyi koruyup netliği geri almak. 0.17: karenin ortasındaki dört veri gönderimi öne alındı (parçalı çizen telefon ekran kartlarında resmi belleğe yazıp geri okutuyor olabilir), gölge yaklaşık 8 metrede bir baştan çizilir, arada yalnız hareketliler (`look.js`), işlemci belleği 239'dan 145 MB'a indi. `tools/passes.mjs` geçişleri ve belleği sayar. Dikey ekran düzeni `css/style.css` portrait, `ui.mjs` dikeyi de dener. Her yeni sürümde telefonun öğrendiği basamak sıfırlanır. Robot 4 hat, 7 sefer, 0 çarpma.
 - **Sürüm 0.16:** iPhone 13, 0.15 testi: 27 kare, 2532×1170, bir kare 28,5 ms. Sebep: Patron'un ayarı tam netlikteydi ve akıcılık basamakları elle seçilen netliğe dokunmuyordu. Artık her ayarda basamaklar iner (`pace.js` PLAIN), tuval telefonda nokta başına en çok 2,25 piksel (yalnız hiç geç kalmamış telefonda ve "En yüksek"te 3). Piksel başına iş azaldı: köşe gölgesi 7,3'ten 2 okumaya, son geçiş 12'den 8'e, gökyüzü 12'den 8'e. `js/controls.js`: direksiyon yine döndürülür, pedallar düz (`DRIVE.step` 2 eski tercihi bir kez sıfırlar). `tools/apart.py` iç içe 943 bina çiftini 0'a indirdi (sıra: details.py, apart.py, tidy.py). Para üstünün üç oynanabilir tasarımı yapıt olarak gösterildi.
