@@ -65,6 +65,7 @@ S.aomap_fragment = `#if defined(USE_FOG) && (defined(MACRO) || defined(FIELD))
 { vec3 w1=cameraPosition+vRay;
 #ifdef FIELD
 vec3 n1=(vec4(normal,0.)*viewMatrix).xyz; gField=texture2D(tField,(w1.xz+n1.xz*1.9-uField.xy)*uField.zw); float op=mix(min(1.,gField.r*1.5),1.,smoothstep(-1.,15.,w1.y));
+float age=(gField.a-.5)*(1.-gGlass); reflectedLight.indirectDiffuse*=1.+age*.55; reflectedLight.directDiffuse*=1.+age*.55; reflectedLight.directDiffuse*=mix(vec3(.84,.79,.72),vec3(1.),smoothstep(-.1,1.5+age*3.,w1.y));   // sun and rain bleach one wall more than the other, mud splashes up its foot
 #else
 float op=gField.r;
 #endif
@@ -110,7 +111,8 @@ float pn=texture2D(tNoise,rf.xz*.35+cell*.37).g; outgoingLight=mix(outgoingLight
 #ifdef SHOP
 outgoingLight+=diffuseColor.rgb*vec3(1.,.84,.6)*gGlass*uNight*1.15;
 #else
-float on=step(.56,hs)*gGlass*uNight; outgoingLight=mix(outgoingLight,mix(vec3(1.,.6,.24),vec3(1.,.82,.55),fract(hs*7.))*(.4+.7*fract(hs*13.)),on*.9);
+float on=step(.56,hs)*gGlass*uNight, kd=fract(hs*17.), tv=step(.86,kd); vec3 lc=mix(mix(vec3(1.,.56,.2),vec3(1.,.82,.55),fract(hs*7.)),mix(vec3(.8,.92,1.),vec3(1.,.5,.42),step(.72,kd)),step(.6,kd)); lc=mix(lc,vec3(.34,.52,1.)*(.75+.25*sin(uTime*7.+hs*90.)*sin(uTime*2.3+hs*40.)),tv);   // warm lamps, white ones, a red curtain, a television
+outgoingLight=mix(outgoingLight,lc*(.4+.7*fract(hs*13.)),on*.9);
 #endif
 #else
 outgoingLight=mix(outgoingLight,sk*.8,min(.92,float(GLOSS)*(.14+.7*fr))); outgoingLight+=uGlow*sp*min(1.4,float(GLOSS))*2.;
@@ -150,7 +152,7 @@ let disc; export function blob() {
 }
 
 // light of street lamps and cars: round patches that brighten what is painted under them, and the bright lamp itself. Only there at night.
-export const POOL = new T.MeshBasicMaterial({ vertexColors: true, transparent: true, depthWrite: false, fog: false, blending: T.CustomBlending, blendSrc: T.DstColorFactor, blendDst: T.OneFactor, side: T.DoubleSide }), BULB = new T.MeshBasicMaterial({ color: '#fff', fog: false });
+export const POOL = new T.MeshBasicMaterial({ vertexColors: true, transparent: true, depthWrite: false, fog: false, blending: T.CustomBlending, blendSrc: T.DstColorFactor, blendDst: T.OneFactor, side: T.DoubleSide }), BULB = new T.MeshBasicMaterial({ color: '#fff', fog: false, vertexColors: true, transparent: true, depthWrite: false, side: T.DoubleSide, blending: T.CustomBlending, blendSrc: T.OneFactor, blendDst: T.OneFactor, blendSrcAlpha: T.ZeroFactor, blendDstAlpha: T.OneFactor });
 let ring; export function pool() {
   if (!ring) { const p = [0, 0, 0], c = [1, .72, .38], i = [], N = 20; for (const [r, k] of [[.3, .62], [.6, .24], [1, 0]]) for (let j = 0; j < N; j++) { const a = j / N * 6.2832; p.push(Math.cos(a) * r, 0, Math.sin(a) * r); c.push(k, k * .72, k * .38); } for (let j = 0; j < N; j++) { const q = 1 + j, r = 1 + (j + 1) % N; i.push(0, r, q); for (const o of [0, N]) i.push(q + o, r + o, q + o + N, r + o, r + o + N, q + o + N); } ring = new T.BufferGeometry(); ring.setAttribute('position', new T.Float32BufferAttribute(p, 3)); ring.setAttribute('color', new T.Float32BufferAttribute(c, 3)); ring.setIndex(i); ring.computeBoundingSphere(); }
   return ring;

@@ -5,6 +5,7 @@ import * as T from '../vendor/three.module.min.js';
 import { W, lightOf } from './world.js';
 import { Buf, rgb, shade } from './buf.js';
 import { addSites } from './sites.js';
+import { addLife } from './life.js';
 
 const at = (x, y, z, rx = 0, ry = 0, rz = 0) => new T.Matrix4().compose(new T.Vector3(x, y, z), new T.Quaternion().setFromEuler(new T.Euler(rx, ry, rz)), new T.Vector3(1, 1, 1));
 const paint = (w, h, f) => { const c = document.createElement('canvas'); c.width = w; c.height = h; f(c.getContext('2d'), w, h); const t = new T.CanvasTexture(c); t.colorSpace = T.SRGBColorSpace; t.anisotropy = 8; return t; };
@@ -94,7 +95,7 @@ export function addDetails(city, scene) {
     else { const big = q.k === 'direction', y = big ? 4.2 : 2.35; for (const u of big ? [-1.1, 1.1] : [0]) { const p = P(0, u); solid.geo(new T.CylinderGeometry(.04, .04, y, 6, 1, true), at(p[0], y / 2, p[1]), steel); } plates.push({ k: q.k, x: q.x - c * .06, z: q.z + s * .06, y, ry: Math.atan2(-c, s), big }); }
   }
   for (const q of plates) { const w = q.big ? 2.9 : .68; sign(plate(q.k), w, q.big ? 1.45 : .68, q.x, q.y - (q.big ? .4 : 0), q.z, q.ry); }
-  addSites(city, scene, solid, sign, fine);
+  addSites(city, scene, solid, sign, fine); addLife(city, solid, fine);
   // ---------- name boards ----------
   const board = new Buf(), rows = Math.max(1, W.boards.length);
   W.boards.forEach((q, i) => {
