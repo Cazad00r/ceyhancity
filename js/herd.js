@@ -18,7 +18,9 @@ herdAt=int(roll(int(roll(int(grp)))+gl_InstanceID))*HERD; herdM=transpose(mat4(h
 ` + S.uv_vertex;
 S.color_vertex += '\n#ifdef HERD_TINT\nvColor.rgb*=mix(vec3(1.),herd(3).rgb,vColor.a); vColor.a=1.;\n#endif';
 S.morphnormal_vertex += '\n#ifdef HERD\n{ mat3 im=mat3(herdM); objectNormal/=vec3(dot(im[0],im[0]),dot(im[1],im[1]),dot(im[2],im[2])); objectNormal=im*objectNormal; }\n#endif';
-S.morphtarget_vertex += '\n#ifdef HERD\ntransformed=(herdM*vec4(transformed,1.)).xyz;\n#endif';
+S.morphtarget_vertex += '\n#ifdef HERD\ntransformed=(herdM*vec4(transformed,1.)).xyz;\n#ifdef LAMPS\n{ vec3 eR=vec3(viewMatrix[0][0],viewMatrix[1][0],viewMatrix[2][0]), eU=vec3(viewMatrix[0][1],viewMatrix[1][1],viewMatrix[2][1]);\nif(position.y>50.) transformed=(herdM*vec4(0.,0.,0.,1.)).xyz+(eR*position.x+eU*(position.y-100.))*length(herdM[0].xyz);   // a glow faces the eye\nelse if(position.z>50.) transformed=(herdM*vec4(0.,position.y,0.,1.)).xyz+normalize(vec3(eR.x,0.,eR.z))*position.x*length(herdM[0].xyz);\nif(position.y<0.&&transformed.y<-.05&&uWet<.02) transformed=vec3(0.); }\n#endif\n#endif';
+S.color_pars_vertex += '\n#ifdef LAMPS\nuniform float uWet;\n#endif';
+S.color_vertex += '\n#ifdef LAMPS\nif(position.y<0.&&(herdM*vec4(0.,position.y,0.,1.)).y<-.05) vColor.rgb*=uWet;\n#endif';   // mirror pictures in a wet street
 
 // which copies are drawn in one pass, sorted by model
 class Roll {

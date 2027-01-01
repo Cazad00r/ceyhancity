@@ -5,10 +5,11 @@ import { W } from './world.js';
 import { U } from './look.js';
 import { Crowd } from './people.js';
 import { OWN } from './herd.js';
+import { Animals, LAMP } from './life.js';
 
 const MAX = 60, tint = new T.Color(), m = new T.Matrix4(), q = new T.Quaternion(), e = new T.Euler(0, 0, 0, 'YXZ'), p = new T.Vector3(), one = new T.Vector3(1, 1, 1), big = new T.Vector3(), m2 = new T.Matrix4(), m3 = new T.Matrix4();
 const at = (x, y, z, rx = 0, ry = 0, rz = 0) => new T.Matrix4().compose(new T.Vector3(x, y, z), new T.Quaternion().setFromEuler(new T.Euler(rx, ry, rz)), one);
-const HEAD = new T.Color(5, 4.6, 3.8), TAIL = new T.Color(1.6, .08, .05), WHITE = '#ffffff', GLASS = '#1e2930', DARK = '#1d1f21';
+const HEAD = new T.Color(5, 4.6, 3.8), TAIL = new T.Color(1.6, .08, .05), RAYS = [new T.Color(1.6, 2, 3), new T.Color(1.5, .12, .12)], WHITE = '#ffffff', GLASS = '#1e2930', DARK = '#1d1f21';
 // paint takes the colour of the car, everything else keeps its own
 const own = (c, f = 1) => rgb(c).map(v => v * f + OWN);
 // solid between two rectangles: z0..z1 by half width w at the bottom, Z0..Z1 by w2 at the top
@@ -72,16 +73,17 @@ export const carMat = new T.MeshLambertMaterial({ vertexColors: true }); carMat.
 
 export class TrafficView {
   constructor(scene, city) {
-    this.city = city; const l = this.lamp = new T.InstancedMesh(new T.PlaneGeometry(1, 1), new T.MeshBasicMaterial(), MAX * 4); l.frustumCulled = false; l.count = 0; l.setColorAt(0, tint.set(WHITE)); scene.add(l); this.crowd = new Crowd(scene, 60);
+    this.city = city; const l = this.lamp = new T.InstancedMesh(new T.PlaneGeometry(1, 1), new T.MeshBasicMaterial(), MAX * 4); l.frustumCulled = false; l.count = 0; l.setColorAt(0, tint.set(WHITE)); scene.add(l); this.crowd = new Crowd(scene, 60); this.wild = city.wild = new Animals(CAR_GEO.length);
   }
   set(i, mat, c) { const n = i.count; if (n >= i.instanceMatrix.count) return; i.setMatrixAt(n, mat); if (c) i.setColorAt(n, tint.set(c)); i.count = n + 1; }
   update(tr, blink) {
-    const { cars, spots, pools } = this.city, l = this.lamp, night = U.uNight.value > .3, eye = this.crowd.eye; l.count = 0; cars.begin(); spots.begin(); pools.begin();
+    const { cars, spots, pools, bulbs } = this.city, K = cars.kinds, wet = U.uWet.value > .02, streak = (x, y, z, col) => { p.set(x, y, z).applyMatrix4(m); const id = bulbs.put(LAMP.streak, m3.makeScale(.5, p.y * 1.3, .5).setPosition(p.x, 0, p.z).elements); if (id >= 0) bulbs.extra(id, 3, col.r, col.g, col.b, 1); }, l = this.lamp, night = U.uNight.value > .3, eye = this.crowd.eye; l.count = 0; cars.begin(); spots.begin(); pools.begin(); bulbs.begin();
     for (const c of tr.cars) {
-      e.set((c.pitch || 0) + c.nod, c.yaw, c.lean); m.compose(p.set(c.x, c.y + .01, c.z), q.setFromEuler(e), one); const id = cars.put(((c.x - eye.x) ** 2 + (c.z - eye.z) ** 2 < 3600 ? 0 : 5) + c.kind, m.elements); if (id >= 0) { tint.set(c.color); cars.extra(id, 3, tint.r, tint.g, tint.b, 1); } if (c.kind === 4) continue;
+      e.set((c.pitch || 0) + c.nod, c.yaw, c.lean); m.compose(p.set(c.x, c.y + .01, c.z), q.setFromEuler(e), one); const id = cars.put(((c.x - eye.x) ** 2 + (c.z - eye.z) ** 2 < 3600 ? 0 : K) + c.kind, m.elements); if (id >= 0) { tint.set(c.color); cars.extra(id, 3, tint.r, tint.g, tint.b, 1); } if (c.kind === 4) continue;
       if (c.y < 1) spots.put(0, m3.multiplyMatrices(m, m2.makeScale(1.25, 1, c.len * .62).setPosition(0, .03, 0)).elements);
       const L = c.len / 2, lamp = (x, y, z, w, h, col, front) => { m2.compose(p.set(x, y, z), q.setFromEuler(e.set(0, front ? Math.PI : 0, 0)), big.set(w, h, 1)); this.set(l, m3.multiplyMatrices(m, m2), col); }, X = c.kind === 2 ? .7 : .6, Y = c.kind === 2 ? .86 : c.kind === 1 ? .76 : .72;
       if (night) for (const s of [-1, 1]) { lamp(s * X, Y, -L - .05, .3, .14, HEAD, true); if (!c.stop) lamp(s * X, Y, L + .05, .26, .12, TAIL); pools.put(0, m3.multiplyMatrices(m, m2.makeScale(1.7, 1, 5.5).setPosition(s * .7, .06, -L - 5.5)).elements); }
+      if (night && wet) for (const s of [-1, 1]) { streak(s * X, Y, -L - .1, RAYS[0]); streak(s * X, Y, L + .1, RAYS[1]); }
       if (c.stop) for (const s of [-1, 1]) lamp(s * X, Y, L + .05, .28, .13, '#ff3422'); if (blink && (c.halt > 0 || c.turn)) for (const s of [-1, 1]) if (c.halt > 0 || c.turn === s) { lamp(s * (X + .2), Y - .1, L + .06, .13, .13, '#ffa51f'); lamp(s * (X + .2), Y - .1, -L - .06, .13, .13, '#ffa51f', true); }
     }
     this.crowd.begin();
@@ -89,6 +91,6 @@ export class TrafficView {
       const h = this.crowd.look(w).h, k = w.swing; e.set(0, w.yaw, 0); m.compose(p.set(w.x, .02, w.z), q.setFromEuler(e), big.setScalar(h));
       spots.put(0, m3.multiplyMatrices(m, m2.makeScale(.42, 1, .42)).elements); this.crowd.add(w, m, w.phase, k);
     }
-    this.crowd.end(); cars.finish(); spots.finish(); pools.finish(); l.visible = l.count > 0; if (l.visible) for (const [a, n] of [[l.instanceMatrix, 16], [l.instanceColor, 3]]) { a.clearUpdateRanges(); a.addUpdateRange(0, l.count * n); a.needsUpdate = true; }
+    this.wild.update(cars, spots, eye, this.bus); this.crowd.end(); cars.finish(); spots.finish(); pools.finish(); bulbs.finish(); l.visible = l.count > 0; if (l.visible) for (const [a, n] of [[l.instanceMatrix, 16], [l.instanceColor, 3]]) { a.clearUpdateRanges(); a.addUpdateRange(0, l.count * n); a.needsUpdate = true; }
   }
 }
