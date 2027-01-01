@@ -12,7 +12,7 @@ export class Buf {
     const ux = b[0] - a[0], uy = b[1] - a[1], uz = b[2] - a[2], vx = c[0] - a[0], vy = c[1] - a[1], vz = c[2] - a[2];
     let nx = uy * vz - uz * vy, ny = uz * vx - ux * vz, nz = ux * vy - uy * vx;
     const l = Math.hypot(nx, ny, nz) || 1; nx /= l; ny /= l; nz /= l;
-    const k = [a, b, c, d].map((q, j) => this.v(q[0], q[1], q[2], nx, ny, nz, uv[2 * j], uv[2 * j + 1], col));
+    const many = Array.isArray(col[0]), k = [a, b, c, d].map((q, j) => this.v(q[0], q[1], q[2], nx, ny, nz, uv[2 * j], uv[2 * j + 1], many ? col[j] : col));   // one color, or one per corner
     this.i.push(k[0], k[1], k[2], k[0], k[2], k[3]);
   }
   // box with half sizes w, d, turned by angle a (counter-clockwise from east, as in the map data)

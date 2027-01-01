@@ -28,10 +28,14 @@ Bir iş bu dört maddeden birine hizmet etmiyorsa sıraya girmez.
 | 9 | Mapillary'de bütün Ceyhan taransın, kullanılabilecek her bina, dükkân, sokak ve yol eklensin | Tarama bitti, açık mahallelere işlendi, merkez verisi hazır bekliyor |
 | 10 | Dükkânlar, evler, apartmanlar, parklar, tabelalar, ışıklar, kaldırımlar gerçek yerinde ve büyüklüğünde olsun, gereken modeller yapılsın | Sürüyor |
 | 11 | Şehit Tuncay Ateş İmam Hatip Okulu ve M. Sepetçioğlu Bulvarı eklensin | Bulvar eklendi. Okul levhası Prof. Dr. Kemal Dal Caddesi'ne kondu, yeri onay bekliyor |
-| 12 | Genel düzen oturunca grafik, derinlik ve ışıklandırma ayrıntıları | Sırada |
+| 12 | Genel düzen oturunca grafik, derinlik ve ışıklandırma ayrıntıları | Başladı, bkz. 16 |
 | 13 | Oyuncu gerçek Ceyhan'da sürüyormuş gibi hissetsin, yabancılık çekmesin, keyif alsın, oyun sorunsuz olsun (misyon) | Kalıcı hedef |
 | 14 | En yüksek öncelik Cumhuriyet ve Namık Kemal: her şey gerçek görüntünün oyuna yansıması gibi olsun, teknikler burada denensin, sonra diğer mahallelere aynısı uygulansın. Merkez şimdilik kapalı kalsın | Sürüyor |
 | 15 | Her aşama, istek ve hedef bu depoda güncel tutulsun, başka yapay zekâ da kolayca devam edebilsin | Kalıcı kural, her aşama anında yazılır |
+| 16 | Grafikler üst seviyeye çıksın, oyunun temasında kalsın: insanlar, ağaçlar, ışık, yol, kaldırım, ambiyans, alan derinliği | Sürüyor (Prototip 6) |
+| 17 | Sürüş fiziği gerçekçi olsun: direksiyon, vites ve kalanı | Sırada (Prototip 6) |
+| 18 | Dolmuş şoförü dışarıdan görünsün, iç kamerada elleri ve kolları direksiyonla birlikte dönsün | Sırada (Prototip 6) |
+| 19 | Her kalem bitince ayrı ayrı GitHub'a kaydedilsin, agent dosyaları her kalemde güncellensin | Kalıcı kural |
 
 ## Sıradaki aşamalar
 

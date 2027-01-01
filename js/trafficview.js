@@ -2,10 +2,11 @@
 import * as T from '../vendor/three.module.min.js';
 import { Buf, rgb } from './buf.js';
 import { W } from './world.js';
+import { blob, pool, U } from './look.js';
 
 const MAX = 60, tint = new T.Color(), m = new T.Matrix4(), q = new T.Quaternion(), e = new T.Euler(0, 0, 0, 'YXZ'), p = new T.Vector3(), one = new T.Vector3(1, 1, 1), m2 = new T.Matrix4(), m3 = new T.Matrix4();
 const at = (x, y, z, rx = 0, ry = 0, rz = 0) => new T.Matrix4().compose(new T.Vector3(x, y, z), new T.Quaternion().setFromEuler(new T.Euler(rx, ry, rz)), one);
-const WHITE = '#ffffff', GLASS = '#39444c', DARK = '#1d1f21';
+const HEAD = new T.Color(5, 4.6, 3.8), TAIL = new T.Color(1.6, .08, .05), WHITE = '#ffffff', GLASS = '#39444c', DARK = '#1d1f21';
 // solid between two rectangles: z0..z1 by half width w at the bottom, Z0..Z1 by w2 at the top
 function frustum(b, y0, y1, w, z0, z1, w2, Z0, Z1, col) {
   const c = rgb(col), L = [[-w, y0, z1], [w, y0, z1], [w, y0, z0], [-w, y0, z0]], U = [[-w2, y1, Z1], [w2, y1, Z1], [w2, y1, Z0], [-w2, y1, Z0]]; for (let i = 0; i < 4; i++) { const j = (i + 1) % 4; b.quad(L[i], L[j], U[j], U[i], c); } b.quad(...U, c);
@@ -33,7 +34,7 @@ export class TrafficView {
     const face = b => { b.geo(s(.115, 10, 8), at(0, 1.64, -.01), skin); b.geo(new T.CylinderGeometry(.055, .06, .12, 7), at(0, 1.5, 0), skin); };
     this.heads = ['#2a211b', '#8b8884'].map(h => inst(mk(b => { face(b); b.geo(new T.SphereGeometry(.126, 10, 6, 0, 6.3, 0, 1.5), at(0, 1.655, .02, .35), rgb(h)); }), N)); this.scarf = inst(mk(b => { face(b); }), N); this.cloth = inst(mk(b => { b.geo(new T.SphereGeometry(.148, 10, 8, 0, 6.3, 0, 2.1), at(0, 1.645, .03, .45), w); b.geo(new T.ConeGeometry(.2, .22, 9, 1, true), at(0, 1.48, .02), w); }), N);
     this.leg = inst(mk(b => { b.geo(new T.CapsuleGeometry(.082, .66, 2, 7), at(0, -.42, 0), w); b.geo(new T.BoxGeometry(.1, .08, .25), at(0, -.83, -.04), rgb('#4a4643')); }), N * 2); this.arm = inst(mk(b => { b.geo(new T.CapsuleGeometry(.053, .46, 2, 6), at(0, -.26, 0), w); b.geo(s(.055, 6, 5), at(0, -.57, 0), skin); }), N * 2);
-    this.zebra(scene);
+    this.blobs = blob(MAX + N); this.blobs.frustumCulled = false; this.blobs.count = 0; this.beams = pool(MAX * 2); this.beams.frustumCulled = false; this.beams.count = 0; scene.add(this.blobs, this.beams); this.zebra(scene);
   }
   zebra(scene) {
     const b = new Buf(), c = rgb('#eceae2'); for (const z of W.zebras) for (let o = -z.w / 2 + .5; o < z.w / 2 - .3; o += 1) { const P = (u, v) => [z.x + z.dx * u - z.dz * v, 0, z.z + z.dz * u + z.dx * v]; b.quad(P(-1.6, o), P(-1.6, o + .5), P(1.6, o + .5), P(1.6, o), c); }
@@ -41,16 +42,18 @@ export class TrafficView {
   }
   set(i, mat, c) { const n = i.count; if (n >= i.instanceMatrix.count) return; i.setMatrixAt(n, mat); if (c) i.setColorAt(n, tint.set(c)); i.count = n + 1; }
   update(tr, blink) {
-    const all = [...this.cars, this.lamp, this.torso, ...this.heads, this.scarf, this.cloth, this.leg, this.arm]; for (const i of all) i.count = 0;
+    const all = [...this.cars, this.lamp, this.torso, ...this.heads, this.scarf, this.cloth, this.leg, this.arm, this.blobs, this.beams], night = U.uNight.value > .3; for (const i of all) i.count = 0;
     for (const c of tr.cars) {
       e.set(c.pitch || 0, c.yaw, 0); m.compose(p.set(c.x, c.y + .01, c.z), q.setFromEuler(e), one); this.set(this.cars[c.kind], m, c.color); if (c.kind === 4) continue;
+      if (c.y < 1) this.set(this.blobs, m3.multiplyMatrices(m, m2.makeScale(1.25, 1, c.len * .62).setPosition(0, .03, 0)));
       const L = c.len / 2, lamp = (x, y, z, w, h, col, front) => { m2.compose(p.set(x, y, z), q.setFromEuler(e.set(0, front ? Math.PI : 0, 0)), new T.Vector3(w, h, 1)); this.set(this.lamp, m3.multiplyMatrices(m, m2), col); }, X = c.kind === 2 ? .7 : .6, Y = c.kind === 2 ? .86 : c.kind === 1 ? .76 : .72;
+      if (night) for (const s of [-1, 1]) { lamp(s * X, Y, -L - .05, .3, .14, HEAD, true); if (!(c.a < -.8 || c.v < .2)) lamp(s * X, Y, L + .05, .26, .12, TAIL); this.set(this.beams, m3.multiplyMatrices(m, m2.makeScale(1.7, 1, 5.5).setPosition(s * .7, .06, -L - 5.5))); }
       if (c.a < -.8 || c.v < .2) for (const s of [-1, 1]) lamp(s * X, Y, L + .05, .28, .13, '#ff3422'); if (blink && (c.halt > 0 || c.turn)) for (const s of [-1, 1]) if (c.halt > 0 || c.turn === s) { lamp(s * (X + .2), Y - .1, L + .06, .13, .13, '#ffa51f'); lamp(s * (X + .2), Y - .1, -L - .06, .13, .13, '#ffa51f', true); }
     }
     const TOP = ['#7a2f35', '#33506e', '#e4dfd2', '#4c6b4a', '#3a3f45', '#b98a3e', '#8596a3', '#6a4a72'], LEG = ['#3a4049', '#55677f', '#6b5b4a', '#2c3035'];
     for (const w of tr.walkers) {
       const top = TOP[Math.floor(w.seed * 8)], leg = LEG[Math.floor(w.seed * 97 % 4)], h = .92 + (w.seed * 31 % 1) * .14, k = Math.min(1, w.v), sw = Math.sin(w.phase) * .52 * k; e.set(0, Math.atan2(-w.fx, -w.fz), 0); m.compose(p.set(w.x, .03 + Math.abs(Math.cos(w.phase)) * .035 * k, w.z), q.setFromEuler(e), new T.Vector3(h, h, h));
-      this.set(this.torso, m, top); const r = w.seed * 53 % 1; if (r < .3) { this.set(this.scarf, m); this.set(this.cloth, m, TOP[Math.floor(w.seed * 71 % 8)]); } else this.set(this.heads[r > .82 ? 1 : 0], m);
+      this.set(this.blobs, m3.multiplyMatrices(m, m2.makeScale(.42, 1, .42))); this.set(this.torso, m, top); const r = w.seed * 53 % 1; if (r < .3) { this.set(this.scarf, m); this.set(this.cloth, m, TOP[Math.floor(w.seed * 71 % 8)]); } else this.set(this.heads[r > .82 ? 1 : 0], m);
       for (const s of [-1, 1]) { m2.compose(p.set(s * .1, .9, 0), q.setFromEuler(e.set(s * sw, 0, 0)), one); this.set(this.leg, m3.multiplyMatrices(m, m2), leg); m2.compose(p.set(s * .25, 1.4, 0), q.setFromEuler(e.set(-s * sw * .8, 0, s * .07)), one); this.set(this.arm, m3.multiplyMatrices(m, m2), top); }
     }
     for (const i of all) { i.visible = i.count > 0; i.instanceMatrix.needsUpdate = true; if (i.instanceColor) i.instanceColor.needsUpdate = true; }

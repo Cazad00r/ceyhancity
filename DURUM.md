@@ -2,10 +2,11 @@
 
 Yeni bir oturum veya başka bir yapay zekâ [AGENTS.md](AGENTS.md) ile başlar. İstekler ve hedefler [YOLHARITASI.md](YOLHARITASI.md), kalıcı kararlar [BELLEK.md](BELLEK.md) dosyasında. Her adımda hepsi güncellenir ve kaydedilir.
 
-**Son güncelleme:** 1 Ocak 2027. **Sürüm:** Prototip 5. **Şu an yapılan:** İki açık mahallenin gerçek görünümü (en yüksek öncelik).
+**Son güncelleme:** 1 Ocak 2027. **Sürüm:** Prototip 5 yayında, Prototip 6 yapılıyor. **Şu an yapılan:** Grafik ve sürüş yenilemesi (ışık, ağaç, zemin, insan, şoför, fizik).
 
 ### Yapılan işin günlüğü (en yenisi üstte)
 
+- **Işık ve ambiyans (Prototip 6, kalem 1):** `js/look.js` eklendi. Güneş rengi ve sis güneşe göre değişir, bulutların gölgesi sokakta gezer, camlar göğü yansıtır, duvar dipleri ve araç altları koyulaşır. Alan derinliği, parlama ve renk ayarı son geçişte yapılır ("Hızlı" görüntüde kapalı). Menüde Saat: gündüz, akşamüstü, gece, akan zaman. Gece pencereler, dükkânlar, sokak lambaları ve farlar yanar.
 - **Prototip 5 yayında.** Testler: 4 hat, 7 sefer, normal trafikte en çok 2 çarpma, kaçan durak 0. Yollara taşan bina, duvar, ağaç taraması temiz (kalanlar yalnız mahalle sınırı çitleri). En yoğun görüntü 1,25 milyon üçgen, 384 çizim. Gerçek telefonda hız ölçülmedi.
 - **Sokak adları:** OSM'de adı olmayan 13 cadde ve bulvar işletme adreslerinden adlandırıldı: Orhan Ekinci, Şehitler, Seyit Ahmet Arvasi, Hasan Cerit, Mehmet Sepetçioğlu, Yavuz Bülent Bakiler, Serdengeçti, Adnan Menderes bulvarları ve Ebulfez Elçibey, Prof. Dr. Kemal Dal, Fazıl Güleç, Ziya Paşa caddeleri (`tools/details.json`, `streets`). Demiryolunun güneyindeki bulvar İnönü değil, Orhan Ekinci'dir.
 - **Araç sesleri:** Her araca ayrı motor (rölanti, orta, yüksek devir), çalıştırma, kapı, vites, el freni, fren, sinyal, korna kaydı (`sound/`, kaynaklar `sound/KAYNAKLAR.md`). Servisin motoru ve kapısı gerçek Sprinter. Dolmuş ve midibüs yakın araçların kaydı, Karsan'ın serbest kaydı bulunamadı.
@@ -29,12 +30,12 @@ Yeni bir oturum veya başka bir yapay zekâ [AGENTS.md](AGENTS.md) ile başlar. 
 | 4b | Mahalle sistemi | Bitti | Açık alan, çevresinde şantiye çiti, yollarda tabela, haritada gri kapalı bölge, mahalleye göre hatlar |
 | 4c | Fotoğraflardan ayrıntı | İki ana bulvar bitti | Mapillary fotoğraflarına bakılarak Orhan Ekinci ve Uğur Mumcu bulvarları: orta refüj, boyalı bordür, zakkum, çınar, çift kollu lamba, bina boyu ve renkleri, balkon, 8 tür dükkân, 2 kavşakta çalışan trafik ışığı, levhalar, hemzemin geçit, CEYHAN yazısı, çay bahçeleri, pembe depolar, bayrak direği. Başka sokaklarda fotoğraf yok |
 | 5 | Ekonomi ve ilerleme | Bitti, fiyatlar ince ayar bekliyor | Yakıt, aşınma, tamir, garajda 3 geliştirme, günün görevi. Yakıt bitince araç 18 km/sa ile gider, yolda kalmaz. Garajda 3 araçtan biri ücretsiz seçilir. Para üstü henüz yok, yeni hatlar mahalle açıldıkça gelir |
-| 6 | Hava ve saat | Bekliyor | Gece, farların yolu aydınlatması, yağmur ve çalışan silecek, aynalarda görüntü |
+| 6 | Hava ve saat | Gece bitti | Gündüz, akşamüstü, gece, akan zaman, sokak lambaları, farlar hazır. Kalan: yağmur ve çalışan silecek, aynalarda görüntü |
 | 7 | Modeller ve grafik | Araçlar bitti, kalanı en son | 3 araç dışı ve kabiniyle hazır: klasik dolmuş, şehir midibüsü, servis minibüsü. Kalan: insanlar, trafikteki araçlar, kaplama ve ışık çeşitleri |
 
 ## Bilinen eksikler
 
-- Silecek ve far düğmelerinin lambası yanıyor, yağmur ve gece henüz yok (aşama 6).
+- Silecek düğmesinin lambası yanıyor, yağmur henüz yok (aşama 6).
 - Trafik ışığı yalnız fotoğraflarda görülen 2 kavşakta var. Yayalar ışığa uymaz, yaya geçidini kullanır.
 - Dikiz aynaları görüntü göstermez (aşama 6).
 - Yaya geçitleri, park etmiş araçlar ve trafik haritada yok, oyun için üretildi.
@@ -57,6 +58,7 @@ Derleme adımı yok. `index.html` bir web sunucusundan açılır: `npx http-serv
 | `js/city.js`, `js/textures.js`, `js/buf.js` | Şehrin çizimi |
 | `tools/zones.json`, `tools/zones.py` | Hangi mahalle açık: `data/zones.json` dosyasını üretir |
 | `js/traffic.js`, `js/trafficview.js` | Araç ve yaya kuralları, çizimleri |
+| `js/look.js` | Işık ve ambiyans: ortak gölgelendirici ekleri (pus, bulut gölgesi, cam yansıması, rüzgâr, gece pencereleri, far), gökyüzü, günün saatleri (`TIMES`), alan derinliği, parlama, renk ayarı |
 | `js/economy.js` | Yakıt, tamir, geliştirme, günün görevi kuralları, çizim içermez |
 | `js/vehicle.js` | Araç fiziği, çizim içermez. Ayar değerleri dosyanın başında |
 | `js/line.js` | Hatlar, duraklar, yolcu ve ücret kuralları, çizim içermez |

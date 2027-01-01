@@ -15,6 +15,7 @@ Hangi yapay zekâ olursan ol buradan başla. Proje, gerçek Ceyhan haritasında 
 
 - Proje sahibiyle Türkçe ve sade konuş. Aşama sırası ve kod mimarisi sana bırakıldı, temel konuları sorma.
 - Her adımdan sonra DURUM.md, YOLHARITASI.md ve gerekiyorsa BELLEK.md güncellenir, kaydedilir ve `main` dalına gönderilir. Yarım iş de ara kayıtla gönderilir.
+- Her kalem (ör. ağaçlar, insanlar, fizik) bitince ayrı kayıt yapılır, kalemler biriktirilmez.
 - Proje sahibi yeni bir şey isteyince önce YOLHARITASI.md içindeki istek listesine yazılır.
 - Depo herkese açıktır: kişisel bilgi, parola, anahtar yazılmaz. Fotoğraf dosyası konmaz.
 - Google Street View kaynak olarak kullanılmaz. İzinli kaynaklar BELLEK.md içinde.

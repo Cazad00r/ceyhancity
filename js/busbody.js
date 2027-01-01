@@ -4,6 +4,7 @@
 import * as T from '../vendor/three.module.min.js';
 import { Buf, rgb, shade } from './buf.js';
 import { person, textTexture } from './busmodel.js';
+import { blob } from './look.js';
 
 const M = (x, y, z, rx = 0, ry = 0, rz = 0) => new T.Matrix4().compose(new T.Vector3(x, y, z), new T.Quaternion().setFromEuler(new T.Euler(rx, ry, rz)), new T.Vector3(1, 1, 1));
 const FONT = '"Barlow Semi Condensed",Arial', K = '#17191c', lerp = (a, b, t) => a + (b - a) * t, clamp = (v, a, b) => Math.max(a, Math.min(b, v));
@@ -260,7 +261,7 @@ export class Bus {
     this.g.position.set(v.x, v.y, v.z); this.g.rotation.set(v.pitch, v.yaw, 0, 'YXZ'); this.body.rotation.set(v.dive, 0, v.sway); this.body.position.y = -v.bump * .06;
     const d = v.door; for (const l of this.leaves) if (l.h) l.p.rotation.y = -l.h * d * 1.45; else l.p.position.set(l.px + .07 * Math.min(1, d * 4), 0, l.hz + d * (this.car.door[1] - this.car.door[0] - .04));
     this.wheel.rotation.z = -v.steer * 4.2; this.wheels.forEach((w, i) => { w.rotation.y = i < 2 ? -v.steer * .5 : 0; w.w.rotation.x = -v.spin; });
-    this.head.material.color.set(v.lights ? '#fffbe2' : '#dfe6e6'); this.tail.material.color.set(braking ? '#ff3020' : v.lights ? '#c3241c' : '#8a1a16');
+    if (v.lights) this.head.material.color.setRGB(4, 3.8, 3.1); else this.head.material.color.set('#dfe6e6'); this.tail.material.color.set(braking ? '#ff3020' : v.lights ? '#c3241c' : '#8a1a16');
     this.left.material.color.set(blink && (v.hazard || v.signal < 0) ? '#ffa51f' : '#a8641c'); this.right.material.color.set(blink && (v.hazard || v.signal > 0) ? '#ffa51f' : '#a8641c');
     this.riders.forEach((r, i) => r.visible = i < riders); if (cabin && (this.t = (this.t + 1) % 5) === 0) this.dash(v);
   }
