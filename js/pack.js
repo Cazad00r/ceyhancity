@@ -9,7 +9,12 @@ import { groundAt, hyp } from './world.js';
 // ---------- many pieces in one order ----------
 let job = null;
 class List {
-  constructor() { this.s = new Int32Array(64); this.c = new Int32Array(64); this.n = 0; }
+  constructor() { this.s = new Int32Array(64); this.c = new Int32Array(64); this.n = 0; this.of = null; this.nr = 0; }
+  // the same for a part of a parcel: a few faces between two parts that are needed are sent with them, because one more order costs more than they do
+  part(p, i) {
+    const q = p.parts[i], n = this.n; if (n && this.of === p && i > this.nr + 1) { const gap = q.first - this.s[n - 1] - this.c[n - 1] * 4; if (gap > 0 && gap <= 480) { let j = this.nr + 1; while (j < i && p.parts[j].list === q.list) j++; if (j === i) this.c[n - 1] += gap / 4; } }
+    this.of = p; this.nr = i; this.add(q.first, q.n * 6);
+  }
   // pieces that lie behind each other in the buffers become one
   add(first, count) { const n = this.n; if (n && this.s[n - 1] + this.c[n - 1] * 4 === first) { this.c[n - 1] += count; return; } if (n === this.s.length) for (const k of ['s', 'c']) { const a = new Int32Array(n * 2); a.set(this[k]); this[k] = a; } this.s[n] = first; this.c[n] = count; this.n = n + 1; }
 }
@@ -137,11 +142,11 @@ export class Pack {
     const flat = Math.max(280, (Y - groundAt(X, Z).y) * 110);
     for (const p of this.live) {
       if (p.sent < p.F.n) continue; const d = hyp(p.x - X, p.y - Y, p.z - Z) - p.r; if (d > far + more && p.near < Infinity || d > p.near) continue; let all = true, out = false; for (let i = 0; i < 16; i += 4) { const s = L[i] * p.x + L[i + 1] * p.y + L[i + 2] * p.z + L[i + 3]; if (s < -p.r) { out = true; break; } if (s < p.r) all = false; } if (out) continue;
-      for (const q of p.parts) {
+      for (let i = 0; i < p.parts.length; i++) { const q = p.parts[i];
         if (d + 2 * p.r > far || q.near < 1e5) { const w = hyp(q.x - X, q.y - Y, q.z - Z) - q.r; if (w > q.near || q.near < Infinity && w > (q.list.k.solid ? far + more : far)) continue; } if (!all) { const r = -q.r; if (L[0] * q.x + L[1] * q.y + L[2] * q.z + L[3] < r || L[4] * q.x + L[5] * q.y + L[6] * q.z + L[7] < r || L[8] * q.x + L[9] * q.y + L[10] * q.z + L[11] < r || L[12] * q.x + L[13] * q.y + L[14] * q.z + L[15] < r) continue; }
         if (q.list.k.name === 'ground' && q.near < Infinity && hyp(q.x - X, q.y - Y, q.z - Z) - q.r > flat) continue;   // painted ground that is a line of a few points at the horizon
         const c = q.c; if (c) { const x = q.x - X, z = q.z - Z; if (c[0] * x + c[1] * z > c[2] * Math.hypot(x, q.y - Y, z) + q.r) continue; }   // all of it looks away
-        q.list.add(q.first, q.n * 6); if (q.list.k.solid && hyp(q.x - X, q.y - Y, q.z - Z) - q.r < (q.near >= 1e5 && this.blur ? 620 : 95)) D.add(q.first, q.n * 6);   // small things far away do not matter for the picture of distances
+        q.list.part(p, i); if (q.list.k.solid && hyp(q.x - X, q.y - Y, q.z - Z) - q.r < (q.near >= 1e5 && this.blur ? 620 : 95)) D.part(p, i);   // small things far away do not matter for the picture of distances
       }
     }
     for (const k of this.kinds.values()) { let l = k.lists[0]; if (k.lists.length > 1) { l = k.all ||= new List(); l.n = 0; for (const q of k.lists) for (let i = 0; i < q.n; i++) l.add(q.s[i], q.c[i]); } k.mesh.userData.list = l; k.mesh.visible = l.n > 0; }

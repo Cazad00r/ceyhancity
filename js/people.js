@@ -33,23 +33,23 @@ S.color_vertex += '\n#ifdef PEOPLE\n{ vec4 a=herd(4), b=herd(5), c=herd(6); vCol
 const mat = new T.MeshLambertMaterial({ vertexColors: true, side: T.DoubleSide }); mat.defines = { PEOPLE: '' };
 const M = (x, y, z, rx = 0, ry = 0, rz = 0, sx = 1, sy = sx, sz = sx) => new T.Matrix4().compose(new T.Vector3(x, y, z), new T.Quaternion().setFromEuler(new T.Euler(rx, ry, rz)), new T.Vector3(sx, sy, sz));
 const g1 = k => [k, k, k], BODY = 0, HEAD = 9, FIX = 0, TOP = 1, LEG = 2, HAIR = 3, SKIN = 4;
-// lite: the same person with a third of the triangles, for more than a few metres away
+// lite 1: the same person with a third of the triangles, for more than a few metres away; 2: a handful, for a figure of some 20 points, and for shadows
 class Kit {
   constructor(lite) { this.b = new Buf(); this.q = []; this.lite = lite; }
   put(geo, m, part, slot, col = 1) { const n = this.b.p.length / 3; this.b.geo(geo, m, typeof col === 'number' ? g1(col) : typeof col === 'string' ? rgb(col) : col); for (let i = n; i < this.b.p.length / 3; i++) this.q.push(part, slot); }
   // a round solid along y from y0 to y1, both ends rounded
-  limb(x, z, y0, y1, r0, r1, part, slot, col = 1, rz = 0, n = 7) { if (this.lite) n = 5; const p = []; for (const a of this.lite ? [-1.5, 0] : [-1.5, -.8, 0]) p.push(new T.Vector2(Math.cos(a) * r0, y0 + Math.sin(a) * r0 * .8)); for (const a of this.lite ? [0, 1.5] : [0, .8, 1.5]) p.push(new T.Vector2(Math.cos(a) * r1, y1 + Math.sin(a) * r1 * .8)); this.put(new T.LatheGeometry(p, n), M(x, 0, z, 0, 0, rz), part, slot, col); }
-  ball(x, y, z, r, part, slot, col = 1, sx = 1, sy = 1, sz = 1, w = 8, h = 6, rx = 0) { if (this.lite) { if (r < .023 && slot !== FIX) return; w = Math.max(5, w * .6 | 0); h = r > .1 ? 5 : 3; } this.put(new T.SphereGeometry(r, w, h), M(x, y, z, rx, 0, 0, sx, sy, sz), part, slot, col); }
+  limb(x, z, y0, y1, r0, r1, part, slot, col = 1, rz = 0, n = 7) { if (this.lite) n = this.lite > 1 ? 4 : 5; const p = []; if (this.lite > 1) p.push(new T.Vector2(r0, y0 - r0 * .5), new T.Vector2(r1, y1 + r1 * .5)); else for (const a of this.lite ? [-1.5, 0] : [-1.5, -.8, 0]) p.push(new T.Vector2(Math.cos(a) * r0, y0 + Math.sin(a) * r0 * .8)); if (this.lite < 2 || !this.lite) for (const a of this.lite ? [0, 1.5] : [0, .8, 1.5]) p.push(new T.Vector2(Math.cos(a) * r1, y1 + Math.sin(a) * r1 * .8)); this.put(new T.LatheGeometry(p, n), M(x, 0, z, 0, 0, rz), part, slot, col); }
+  ball(x, y, z, r, part, slot, col = 1, sx = 1, sy = 1, sz = 1, w = 8, h = 6, rx = 0) { if (this.lite) { if (r < .023 && slot !== FIX || this.lite > 1 && r < .045) return; w = Math.max(5, w * .6 | 0); h = this.lite > 1 ? 3 : r > .1 ? 5 : 3; } this.put(new T.SphereGeometry(r, w, h), M(x, y, z, rx, 0, 0, sx, sy, sz), part, slot, col); }
   // one skin over oval rings [x, y, z, half width, half depth] from the top down; a shoulder runs into the arm and a wrist into the hand without a joint
   tube(rows, part, slot, col = 1, n = 8) {
-    if (this.lite) { n = 5; rows = rows.filter((r, i) => i % 2 === 0 || i === rows.length - 1); } const v = [], t = [], m = rows.length, g = new T.BufferGeometry();
+    if (this.lite) { n = this.lite > 1 ? 4 : 5; rows = rows.filter((r, i) => i % 2 === 0 || i === rows.length - 1); } const v = [], t = [], m = rows.length, g = new T.BufferGeometry();
     for (const [x, y, z, w, d] of rows) for (let i = 0; i < n; i++) { const a = (i + .5) / n * 6.2832; v.push(x + Math.cos(a) * w, y, z + Math.sin(a) * d); }
     for (let r = 1; r < m; r++) for (let i = 0; i < n; i++) { const a = (r - 1) * n + i, b = (r - 1) * n + (i + 1) % n, c = a + n, d = b + n; t.push(a, b, c, b, d, c); }
     for (let i = 2; i < n; i++) { t.push(0, i, i - 1); const o = (m - 1) * n; t.push(o, o + i - 1, o + i); }
     g.setAttribute('position', new T.Float32BufferAttribute(v, 3)); g.setIndex(t); g.computeVertexNormals(); this.put(g, M(0, 0, 0), part, slot, col);
   }
   // rings of the trunk [y, radius]; gap leaves the front open
-  trunk(rows, slot, col = 1, gap = 0, k = .7, n = 14, part = BODY) { if (this.lite) { n = 8; if (rows.length > 6) rows = rows.filter((r, i) => i !== 1 && i !== 5 && i !== 7); } const g = new T.LatheGeometry(rows.map(([y, r]) => new T.Vector2(r, y)), n, Math.PI + gap, 6.2832 - gap * 2), q = g.attributes.position; for (let i = 0; i < q.count; i++) { const x = q.getX(i), z = q.getZ(i), r = Math.hypot(x, z), f = r > .01 ? r / (Math.abs(x / r) ** 2.5 + Math.abs(z / r) ** 2.5) ** .4 / r : 1; q.setX(i, x * f); q.setZ(i, z * f); } this.put(g, M(0, 0, 0, 0, 0, 0, 1, 1, k), part, slot, col); }   // a chest is flatter than a pipe
+  trunk(rows, slot, col = 1, gap = 0, k = .7, n = 14, part = BODY) { if (this.lite) { n = this.lite > 1 ? 6 : 8; if (rows.length > 6) rows = rows.filter((r, i) => i !== 1 && i !== 5 && i !== 7); } const g = new T.LatheGeometry(rows.map(([y, r]) => new T.Vector2(r, y)), n, Math.PI + gap, 6.2832 - gap * 2), q = g.attributes.position; for (let i = 0; i < q.count; i++) { const x = q.getX(i), z = q.getZ(i), r = Math.hypot(x, z), f = r > .01 ? r / (Math.abs(x / r) ** 2.5 + Math.abs(z / r) ** 2.5) ** .4 / r : 1; q.setX(i, x * f); q.setZ(i, z * f); } this.put(g, M(0, 0, 0, 0, 0, 0, 1, 1, k), part, slot, col); }   // a chest is flatter than a pipe
   build() { const P = this.b.p; for (let i = 0; i < this.q.length; i += 2) if (this.q[i] === HEAD) { const o = i / 2 * 3; P[o] *= .91; P[o + 1] = 1.55 + (P[o + 1] - 1.55) * .93; P[o + 2] *= .93; } const g = this.b.build(); g.setAttribute('part', new T.Float32BufferAttribute(this.q, 2)); g.deleteAttribute('uv'); return g; }
 }
 const TRUNK = [[.84, .02], [.85, .15], [.95, .165], [1.08, .152], [1.28, .184], [1.37, .182], [1.43, .15], [1.475, .095], [1.5, .05]];
@@ -118,10 +118,12 @@ export function give(m) { m.removeFromParent(); figures.delete(m); }
 
 // everybody, drawn with one order: n walkers and the figures
 export class Crowd {
-  constructor(scene, n) { this.scene = scene; const K = MAKE.map((f, k) => k); this.K = K.length; this.herd = new Herd(scene, { models: [K.map(k => geo(k)), K.map(k => geo(k, true))], mat, cells: 7, size: 1.1, room: n + 120, casts: () => true, deep: scene.userData.solid, deepTo: 1 }); this.who = new WeakMap(); this.eye = { x: 0, z: 0 }; }
+  constructor(scene, n) { this.scene = scene; const K = MAKE.map((f, k) => k); this.K = K.length; this.herd = new Herd(scene, { models: [K.map(k => geo(k)), K.map(k => geo(k, 1)), K.map(k => geo(k, 2))], shade: 2, mat, cells: 7, size: 1.1, room: n + 120, casts: () => true, deep: scene.userData.solid, deepTo: 1 }); this.who = new WeakMap(); this.eye = { x: 0, z: 0 }; }
   begin() { this.herd.begin(); }
   look(w) { let l = this.who.get(w); if (!l) this.who.set(w, l = look(w.seed)); return l; }
-  one(l, big, e, cast, phase, swing, sit) { const h = this.herd, id = h.put((big ? 0 : this.K) + l.kind, e, cast); if (id < 0) return; const c = colors(l); h.extra(id, 3, phase, swing, sit, l.seed); for (let k = 0; k < 3; k++) h.extra(id, 4 + k, c[k * 4], c[k * 4 + 1], c[k * 4 + 2], c[k * 4 + 3]); }
-  add(w, mat4, phase, swing) { this.one(this.look(w), (w.x - this.eye.x) ** 2 + (w.z - this.eye.z) ** 2 < 210, mat4.elements, 1, phase, swing, 0); }
-  end() { for (const f of figures) { let q = f, on = true, top; while (q) { on &&= q.visible; top = q; q = q.parent; } if (!on || top !== this.scene) continue; f.updateWorldMatrix(true, false); this.one(f.l, f.big, f.matrixWorld.elements, f.only ? 2 : f.castShadow ? 1 : 0, f.phase, f.swing, f.sit); } this.herd.finish(); }
+  one(l, big, e, cast, phase, swing, sit) { const h = this.herd, id = h.put(big * this.K + l.kind, e, cast); if (id < 0) return; const c = colors(l); h.extra(id, 3, phase, swing, sit, l.seed); for (let k = 0; k < 3; k++) h.extra(id, 4 + k, c[k * 4], c[k * 4 + 1], c[k * 4 + 2], c[k * 4 + 3]); }
+  // the model for this distance: every detail up to 14 m, the far one from 36 m on
+  far(x, z) { const d = (x - this.eye.x) ** 2 + (z - this.eye.z) ** 2; return d < 210 ? 0 : d < 1300 ? 1 : 2; }
+  add(w, mat4, phase, swing) { this.one(this.look(w), this.far(w.x, w.z), mat4.elements, 1, phase, swing, 0); }
+  end() { for (const f of figures) { let q = f, on = true, top; while (q) { on &&= q.visible; top = q; q = q.parent; } if (!on || top !== this.scene) continue; f.updateWorldMatrix(true, false); const E = f.matrixWorld.elements; this.one(f.l, Math.max(f.big ? 0 : 1, this.far(E[12], E[14])), f.matrixWorld.elements, f.only ? 2 : f.castShadow ? 1 : 0, f.phase, f.swing, f.sit); } this.herd.finish(); }
 }
