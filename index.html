@@ -39,7 +39,7 @@
 <section class="sheet" id="menu" hidden>
   <h1 class="name">Müsait Bir Yerde<small>Ceyhan Dolmuş Simülatörü</small></h1>
   <nav id="acts"><button id="resume"><svg viewBox="0 0 52 52" aria-hidden="true"><circle cx="26" cy="26" r="24" fill="#17171b" stroke="#6d6d76" stroke-width="2.500"/><circle cx="26" cy="26" r="17" fill="#2c2c33" stroke="#0c0c0f" stroke-width="2"/><path d="M26 4.500v5M41.500 10.500l-3.400 3.600M47 26h-5" stroke="#fff6e6" stroke-width="2.500" stroke-linecap="round"/><g transform="rotate(45 26 26)"><rect x="22.500" y="13" width="7" height="26" rx="3.500" fill="#ffb648"/><path d="M26 17v6" stroke="#7a4700" stroke-width="2" stroke-linecap="round"/></g></svg><span>Kontağı çevir<small id="resumeText"></small></span></button><button id="freeBtn">Serbest sür</button><button id="garOpen">Garaj</button><button id="mapOpen">Haritadan yer seç</button><button id="setOpen">Ayarlar</button><button id="moreOpen">Diğer</button></nav>
-  <div id="purse"><b id="money"></b><span id="trips"></span><div id="task"><span id="taskText"></span> <em id="taskGoal"></em><i></i></div><button class="btn go" id="update" hidden>Yeni sürüm hazır, yenile</button><p id="turn" hidden>Tam ekran için telefonu yan çevir.</p></div>
+  <div id="purse"><b id="money"></b><span id="trips"></span><div id="task"><span id="taskText"></span> <em id="taskGoal"></em><i></i></div><button class="btn go" id="update" hidden>Yeni sürüm hazır, yenile</button><p id="turn" hidden>Yan da dik de oynanır, telefonu çevirmen yeter.</p></div>
   <div id="sign"><div><span id="signInfo"></span><span id="signNo"></span></div><button id="signPrev" aria-label="Önceki hat"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><button id="signGo" class="led"><span id="signTo"></span><small id="signBy"></small></button><button id="signNext" aria-label="Sonraki hat"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button></div>
 </section>
 <section class="sheet page" id="more" hidden><header><button class="b" id="moreBack" aria-label="Menüye dön"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><h2 class="led">Diğer</h2></header><div>
@@ -66,7 +66,6 @@
     <label>Hassasiyet<select id="dSens"><option value="0.75">Düşük</option><option value="1">Normal</option><option value="1.35">Yüksek</option></select></label>
     <label>Pedallar<select id="dPedal"><option value="tam">Düz: bas ve bırak</option><option value="kademeli">Kademeli: yukarısı daha sert</option></select></label>
     <label>Kamera dokunuşu<select id="dCam"><option value="0.6">Yavaş</option><option value="1">Normal</option><option value="1.6">Hızlı</option></select></label>
-    <p class="small">Kabindeyken direksiyonu sola sağa kaydırarak çevirirsin.</p>
   </div><div class="set" hidden>
     <label>Vites<select id="sGear"><option value="oto">Otomatik</option><option value="duz">Düz</option></select></label>
     <label>Trafik<select id="sTraf"><option value="yok">Yok</option><option value="az">Az</option><option value="normal">Normal</option><option value="yogun">Yoğun</option></select></label>
@@ -87,7 +86,7 @@
 <section class="sheet page" id="news" hidden><header><button class="b" id="newsClose" aria-label="Kapat"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><h2 class="led">Neler yeni?</h2></header><div id="newsList"></div></section>
 <section class="sheet page" id="howto" hidden><header><button class="b" id="howClose" aria-label="Kapat"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><h2 class="led">Ana ekrana ekle</h2></header><div>
   
-  <ol id="howApple"><li>Safari'de alttaki veya üstteki <b>Paylaş</b> düğmesine dokun. Görmüyorsan önce <b>üç nokta</b> düğmesine dokun.</li><li><b>Ana Ekrana Ekle</b> seçeneğine, sonra <b>Ekle</b> düğmesine dokun.</li><li>Oyunu ana ekrandaki simgesinden aç ve telefonu yan çevir.</li></ol>
+  <ol id="howApple"><li>Safari'de alttaki veya üstteki <b>Paylaş</b> düğmesine dokun. Görmüyorsan önce <b>üç nokta</b> düğmesine dokun.</li><li><b>Ana Ekrana Ekle</b> seçeneğine, sonra <b>Ekle</b> düğmesine dokun.</li><li>Oyunu ana ekrandaki simgesinden aç.</li></ol>
   <ol id="howOther"><li>Tarayıcının menüsünü aç.</li><li><b>Ana ekrana ekle</b> veya <b>Uygulamayı yükle</b> seçeneğine dokun.</li><li>Oyunu ana ekrandaki simgesinden aç.</li></ol>
 </div></section>
 <div id="load"><h1 class="name">Müsait Bir Yerde<small>Ceyhan Dolmuş Simülatörü</small></h1><span id="loadText">Harita yükleniyor</span><div><div id="bar"></div></div></div>

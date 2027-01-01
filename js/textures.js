@@ -98,23 +98,59 @@ export const grain = () => canvas(256, 256, (g, w, h) => {
   speck(g, w, h, 2600, .09);
 });
 const strew = (g, w, h, n, f) => { for (let i = 0; i < n; i++) { const x = R() * w, y = R() * h; for (const dx of x < 40 ? [0, w] : x > w - 40 ? [0, -w] : [0]) for (const dy of y < 40 ? [0, h] : y > h - 40 ? [0, -h] : [0]) f(x + dx, y + dy, i); } };
+const wrap = (g, w, h, x, y, r, f) => { for (const dx of [-w, 0, w]) for (const dy of [-h, 0, h]) if (x + dx > -r && x + dx < w + r && y + dy > -r && y + dy < h + r) f(x + dx, y + dy); };
+const cloud = (g, w, h, n, r0, r1, c) => { for (let i = 0; i < n; i++) { const r = r0 + R() * (r1 - r0), q = c[i % c.length]; wrap(g, w, h, R() * w, R() * h, r, (x, y) => { const l = g.createRadialGradient(x, y, 0, x, y, r); l.addColorStop(0, `rgba(${q})`); l.addColorStop(1, `rgba(${q.slice(0, q.lastIndexOf(','))},0)`); g.fillStyle = l; g.fillRect(x - r, y - r, 2 * r, 2 * r); }); } };
+// the stones in the bitumen: dark gaps, pale faces
+const gravel = (g, x, y, w, h, n, k = 1) => { for (let i = 0; i < n; i++) { const v = R(); g.fillStyle = v < .52 ? `rgba(34,34,40,${(.05 + R() * .13) * k})` : v < .97 ? `rgba(255,252,242,${(.06 + R() * .2) * k})` : `rgba(214,190,150,${.3 * k})`; const s = R() < .74 ? 1 : 2; g.fillRect(x + R() * w, y + R() * h, s, R() < .5 ? s : 1); } };
+const crack = (g, x, y, a, n, step, bend) => { g.beginPath(); g.moveTo(x, y); for (let i = 0; i < n; i++) { a += (R() - .5) * bend; x += Math.cos(a) * step; y += Math.sin(a) * step; g.lineTo(x, y); } g.stroke(); };
 export const asphalt = () => canvas(512, 512, (g, w, h) => {
-  g.fillStyle = '#e9e9ea'; g.fillRect(0, 0, w, h); let k = 0; const keep = [];
-  for (let i = 0; i < 26; i++) { const r = 30 + R() * 70, v = R() < .5 ? '0,0,0' : '255,255,255', x = R() * w, y = R() * h; for (const dx of [-w, 0, w]) for (const dy of [-h, 0, h]) { const l = g.createRadialGradient(x + dx, y + dy, 0, x + dx, y + dy, r); l.addColorStop(0, `rgba(${v},.045)`); l.addColorStop(1, `rgba(${v},0)`); g.fillStyle = l; g.fillRect(0, 0, w, h); } }
-  for (let i = 0; i < 15000; i++) { const v = R(); g.fillStyle = v < .5 ? `rgba(60,60,68,${.03 + R() * .08})` : `rgba(255,252,244,${.04 + R() * .13})`; const s = R() < .8 ? 1 : 2; g.fillRect(R() * w, R() * h, s, s); }
-  g.lineCap = 'round'; for (let c = 0; c < 3; c++) { let x = 60 + R() * 390, y = 60 + R() * 390, a = R() * 6.28; g.strokeStyle = 'rgba(25,25,30,.22)'; g.lineWidth = 1.3; g.beginPath(); g.moveTo(x, y); for (let i = 0; i < 16; i++) { a += (R() - .5) * .9; x = Math.max(12, Math.min(500, x + Math.cos(a) * 11)); y = Math.max(12, Math.min(500, y + Math.sin(a) * 11)); g.lineTo(x, y); } g.stroke(); }
+  g.fillStyle = '#e6e5e4'; g.fillRect(0, 0, w, h); cloud(g, w, h, 30, 30, 110, ['20,20,26,.085', '255,252,244,.10', '60,44,26,.05']); cloud(g, w, h, 6, 9, 18, ['18,16,20,.12']); gravel(g, 0, 0, w, h, 30000, .72);
+  g.lineCap = g.lineJoin = 'round'; const at = () => 90 + R() * 330;
+  for (const [x, y, a] of [[at(), at(), .3], [at(), at(), 1.9]]) { g.strokeStyle = 'rgba(22,21,25,.42)'; g.lineWidth = 1.2; crack(g, x, y, a, 15, 8, .9); }
+  // cracks that were sealed with bitumen: wide, dark and smooth
+  let x = 70, y = 150, a = .2; for (const [lw, c] of [[5, 'rgba(38,37,41,.34)']]) { g.strokeStyle = c; g.lineWidth = lw; g.beginPath(); g.moveTo(x, y); for (let i = 0; i < 20; i++) { a += (R() - .5) * .8; a *= .9; x += Math.cos(a) * 11; y += Math.sin(a) * 11; g.lineTo(x, y); } g.stroke(); g.lineWidth = 3.5; crack(g, x - 60, y - 6, 1.5, 12, 10, .7); }
+});
+// things let into a road, 2 x 2 pictures: lid of a sewer, fresh patch, grating at the kerb, old patch with a net of cracks. Order in COVER.
+export const COVER = { old: [0, 0], lid: [0, 1], patch: [1, 1], grate: [1, 0] };
+export const covers = () => canvas(512, 512, (g, w, h) => {
+  g.fillStyle = '#e2e1e0'; g.fillRect(0, 0, w, h); gravel(g, 0, 0, w, h, 20000); g.lineJoin = g.lineCap = 'round';
+  // lid (top left)
+  g.fillStyle = 'rgba(40,38,40,.30)'; g.fillRect(10, 10, 236, 236); gravel(g, 10, 10, 236, 236, 5000); g.strokeStyle = 'rgba(20,19,22,.6)'; g.lineWidth = 4; g.strokeRect(11, 11, 234, 234);
+  g.save(); g.translate(128, 128); g.fillStyle = '#4a4744'; g.beginPath(); g.arc(0, 0, 96, 0, 7); g.fill(); g.strokeStyle = '#a39d95'; g.lineWidth = 5; g.beginPath(); g.arc(0, 0, 93, 0, 7); g.stroke(); g.strokeStyle = '#1d1c1c'; g.lineWidth = 3; g.beginPath(); g.arc(0, 0, 85, 0, 7); g.stroke(); g.fillStyle = '#7d7872'; g.beginPath(); g.arc(0, 0, 83, 0, 7); g.fill();
+  g.beginPath(); g.arc(0, 0, 80, 0, 7); g.clip(); for (let y = -80; y < 80; y += 16) for (let x = -80; x < 80; x += 16) { g.fillStyle = (x + y) / 16 & 1 ? '#a49e96' : '#5a5652'; g.fillRect(x + 2, y + 2, 12, 12); g.fillStyle = 'rgba(255,255,255,.22)'; g.fillRect(x + 2, y + 2, 12, 2); } g.fillStyle = '#8b857e'; g.beginPath(); g.arc(0, 0, 24, 0, 7); g.fill(); g.strokeStyle = '#3c3937'; g.lineWidth = 3; g.stroke(); g.fillStyle = '#1b1a1a'; for (const q of [-58, 58]) g.fillRect(q - 9, -4, 18, 8); g.fillStyle = 'rgba(120,70,30,.14)'; g.fillRect(-90, -90, 180, 180); g.restore();
+  // fresh patch (top right)
+  g.fillStyle = 'rgba(30,30,36,.40)'; g.fillRect(266, 10, 236, 236); gravel(g, 266, 10, 236, 236, 7000, .8); g.strokeStyle = 'rgba(16,16,19,.62)'; g.lineWidth = 7; g.strokeRect(267, 11, 234, 234);
+  // old patch (bottom left)
+  g.fillStyle = 'rgba(255,250,240,.24)'; g.fillRect(10, 266, 236, 236); g.strokeStyle = 'rgba(30,29,33,.5)'; g.lineWidth = 3; g.strokeRect(11, 267, 234, 234); g.save(); g.beginPath(); g.rect(12, 268, 232, 232); g.clip(); g.lineWidth = 1.6; g.strokeStyle = 'rgba(28,27,31,.42)'; for (let i = 0; i < 9; i++) { crack(g, 10, 275 + i * 27, 0, 24, 11, .9); crack(g, 20 + i * 27, 264, 1.57, 24, 11, .9); } g.restore();
+  // grating (bottom right)
+  g.fillStyle = '#9b968e'; g.fillRect(262, 262, 244, 244); g.fillStyle = '#5c5854'; g.fillRect(274, 274, 220, 220); for (let x = 282; x < 486; x += 23) { g.fillStyle = '#121212'; g.fillRect(x, 284, 13, 95); g.fillRect(x, 391, 13, 95); g.fillStyle = 'rgba(255,255,255,.25)'; g.fillRect(x - 3, 284, 2, 202); }
+});
+// road paint that tyres have worn thin
+export const paint = () => canvas(512, 512, (g, w, h) => {
+  g.fillStyle = '#fff'; g.fillRect(0, 0, w, h); cloud(g, w, h, 22, 20, 80, ['90,88,86,.16', '120,110,96,.12']);
+  for (let i = 0; i < 2600; i++) { g.fillStyle = `rgba(96,94,95,${.12 + R() * .4})`; const s = 1 + R() * R() * 5; g.fillRect(R() * w, R() * h, s, s * (.5 + R())); }
+  g.lineCap = 'round'; g.strokeStyle = 'rgba(86,84,86,.34)'; g.lineWidth = 1.6; for (let i = 0; i < 9; i++) crack(g, R() * w, R() * h, R() * 6, 10, 9, 1.1);
+});
+// dry ground: dust, small stones, a few cracks and blades of straw
+export const soil = () => canvas(512, 512, (g, w, h) => {
+  g.fillStyle = '#dedad2'; g.fillRect(0, 0, w, h); cloud(g, w, h, 46, 18, 90, ['96,66,34,.13', '255,246,222,.17', '92,98,46,.11']); gravel(g, 0, 0, w, h, 15000, .8);
+  g.lineCap = 'round'; for (let i = 0; i < 46; i++) { g.strokeStyle = 'rgba(84,58,34,.17)'; g.lineWidth = .8 + R(); crack(g, R() * w, R() * h, R() * 6.3, 5 + R() * 6, 6, 1.4); }
+  strew(g, w, h, 460, (x, y, i) => { const r = .8 + (i * 7 % 10) * .25; g.fillStyle = 'rgba(60,42,26,.34)'; g.beginPath(); g.ellipse(x + 1, y + 1.2, r * 1.2, r, 0, 0, 7); g.fill(); g.fillStyle = i % 3 ? '#efe9dc' : '#c9bda8'; g.beginPath(); g.ellipse(x, y, r * 1.15, r * .85, 0, 0, 7); g.fill(); });
+  for (let i = 0; i < 1500; i++) { const x = R() * w, y = R() * h, a = R() * 6.3, l = 2 + R() * 5; g.strokeStyle = i % 3 ? 'rgba(250,236,186,.34)' : 'rgba(110,112,58,.34)'; g.lineWidth = 1; g.beginPath(); g.moveTo(x, y); g.lineTo(x + Math.cos(a) * l, y + Math.sin(a) * l); g.stroke(); }
 });
 export const lawn = () => canvas(512, 512, (g, w, h) => {
-  g.fillStyle = '#d6d8cc'; g.fillRect(0, 0, w, h); strew(g, w, h, 90, (x, y, i) => { g.fillStyle = i % 2 ? 'rgba(40,60,20,.10)' : 'rgba(255,250,190,.13)'; g.beginPath(); g.ellipse(x, y, 30, 22, i, 0, 7); g.fill(); });
-  for (let i = 0; i < 9000; i++) { const x = R() * w, y = R() * h, a = -1.57 + (R() - .5) * 1.5, l = 5 + R() * 8, v = R(); g.strokeStyle = v < .5 ? `rgba(70,96,34,${.06 + R() * .1})` : `rgba(250,255,190,${.08 + R() * .16})`; g.lineWidth = 1.4 + R() * 1.4; g.beginPath(); g.moveTo(x, y); g.lineTo(x + Math.cos(a) * l, y + Math.sin(a) * l); g.stroke(); }
-  for (let i = 0; i < 26; i++) { g.fillStyle = ['#fff', '#fff6b8', '#ffe27a'][i % 3]; g.beginPath(); g.arc(R() * w, R() * h, 1.8, 0, 7); g.fill(); }
+  g.fillStyle = '#cfcfc0'; g.fillRect(0, 0, w, h); cloud(g, w, h, 54, 20, 95, ['44,70,24,.20', '255,240,168,.20', '120,92,48,.13', '60,92,40,.15']);
+  for (let i = 0; i < 13000; i++) { const x = R() * w, y = R() * h, a = -1.57 + (R() - .5) * 1.9, l = 4 + R() * 9, v = R(); g.strokeStyle = v < .5 ? `rgba(52,74,26,${.08 + R() * .17})` : v < .93 ? `rgba(248,252,190,${.08 + R() * .2})` : `rgba(214,182,110,${.2 + R() * .2})`; g.lineWidth = .9 + R() * 1.3; g.beginPath(); g.moveTo(x, y); g.lineTo(x + Math.cos(a) * l, y + Math.sin(a) * l); g.stroke(); }
+  for (let i = 0; i < 30; i++) { const x = R() * w, y = R() * h; g.fillStyle = 'rgba(50,80,26,.30)'; for (let k = 0; k < 5; k++) { g.beginPath(); g.arc(x + Math.cos(k * 1.26) * 3, y + Math.sin(k * 1.26) * 3, 2.3, 0, 7); g.fill(); } }
+  for (let i = 0; i < 30; i++) { g.fillStyle = ['#fff', '#fff6b8', '#ffe27a'][i % 3]; g.beginPath(); g.arc(R() * w, R() * h, 1.7, 0, 7); g.fill(); }
 });
 export const furrow = () => canvas(64, 64, (g, w, h) => { g.fillStyle = '#f2f2f2'; g.fillRect(0, 0, w, h); for (let x = 0; x < 64; x += 16) { const l = g.createLinearGradient(x, 0, x + 16, 0); l.addColorStop(0, 'rgba(0,0,0,.2)'); l.addColorStop(.5, 'rgba(0,0,0,0)'); l.addColorStop(1, 'rgba(0,0,0,.2)'); g.fillStyle = l; g.fillRect(x, 0, 16, h); } speck(g, w, h, 200, .1); });
 // small interlocking blocks, as laid on most pavements of Ceyhan
-export const paving = () => canvas(256, 256, (g, w, h) => {
-  g.fillStyle = '#a9a59d'; g.fillRect(0, 0, w, h); const W2 = 32, H2 = 16;
-  for (let y = 0; y < 16; y++) for (let x = -1; x < 8; x++) { const q = ((x * 7 + y * 13) % 11 + 11) % 11, v = 222 + q * 3, r = (y % 8 === 0) ? 1 : 0, X = x * W2 + (y % 2) * 16, Y = y * H2; g.fillStyle = r ? `rgb(${v - 4},${v - 52},${v - 66})` : `rgb(${v},${v - 2},${v - 6})`; for (const d of [0, w]) { g.fillRect(X + d + 1, Y + 1, W2 - 2, H2 - 2); } g.fillStyle = 'rgba(255,255,255,.28)'; for (const d of [0, w]) g.fillRect(X + d + 1, Y + 1, W2 - 2, 1.5); g.fillStyle = 'rgba(40,30,20,.14)'; for (const d of [0, w]) g.fillRect(X + d + 1, Y + H2 - 3, W2 - 2, 2); }
-  speck(g, w, h, 900, .08);
+export const paving = () => canvas(512, 512, (g, w, h) => {
+  g.fillStyle = '#8f8a80'; g.fillRect(0, 0, w, h); const W2 = 32, H2 = 16;
+  for (let y = 0; y < 32; y++) for (let x = 0; x < 16; x++) { const q = R(), v = 206 + q * 40, red = y % 8 === 0, X = x * W2 + (y % 2) * 16, Y = y * H2, t = R(), c = red ? [v - 2, v - 54, v - 72] : t < .05 ? [v - 44, v - 47, v - 52] : t < .1 ? [v + 6, v - 2, v - 20] : [v, v - 3, v - 9];
+    for (const d of X + W2 > w ? [0, -w] : [0]) { g.fillStyle = `rgb(${c.map(Math.round)})`; g.fillRect(X + d + 1, Y + 1, W2 - 2, H2 - 2); g.fillStyle = 'rgba(255,255,255,.30)'; g.fillRect(X + d + 1, Y + 1, W2 - 2, 1.5); g.fillRect(X + d + 1, Y + 1, 1.5, H2 - 2); g.fillStyle = 'rgba(40,30,20,.20)'; g.fillRect(X + d + 1, Y + H2 - 3, W2 - 2, 2); g.fillRect(X + d + W2 - 3, Y + 1, 2, H2 - 2); if (t > .86) { g.fillStyle = 'rgba(70,96,34,.42)'; g.fillRect(X + d + 2, Y + H2 - 1.5, W2 * R(), 2.2); } } }
+  cloud(g, w, h, 18, 24, 90, ['60,48,34,.11', '255,250,236,.10']); cloud(g, w, h, 14, 4, 11, ['30,26,24,.24']); gravel(g, 0, 0, w, h, 7000, .6);
 });
 
 // leaves: 4 x 2 pictures, the first one is plain so that trunks can use the same material. Order in LEAF.

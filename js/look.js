@@ -38,14 +38,14 @@ float w=(.25+smoothstep(.8,6.,transformed.y))*float(WIND)*step(.01,uv.x+uv.y); t
 S.fog_pars_fragment = '#ifdef USE_FOG\nuniform vec3 fogColor; varying float vFogDepth; varying vec3 vRay;\n#ifdef FOG_EXP2\nuniform float fogDensity;\n#else\nuniform float fogNear, fogFar;\n#endif\n' + DECL + '\n#endif\nfloat gGlass=0., gOwn=0.;';
 S.map_pars_fragment = `#ifdef USE_MAP
 #ifdef LAYERS
-uniform highp sampler2DArray map; float gMac, gWet; const float LM[7]=float[7](.5,.5,.3,.34,.55,0.,0.), LW[7]=float[7](0.,0.,.6,1.,0.,0.,0.);
+uniform highp sampler2DArray map; float gMac, gWet; const float LM[8]=float[8](.62,.5,.3,.34,.72,0.,0.,.34), LW[8]=float[8](0.,0.,.6,1.,0.,0.,0.,1.);
 #else
 uniform sampler2D map;
 #endif
 #endif`;
 S.map_fragment = `#ifdef USE_MAP
 #if defined(LAYERS)
-int la=int(vColor.a*255.+.5); gMac=LM[la]; gWet=LW[la]; vec4 sampledDiffuseColor = texture( map, vec3(vMapUv,float(min(la,5))), uBias ); if(la>5) sampledDiffuseColor=vec4(1.);
+int la=int(vColor.a*255.+.5); gMac=LM[la]; gWet=LW[la]; vec4 sampledDiffuseColor = texture( map, vec3(vMapUv,float(la)), uBias );
 #elif defined(USE_FOG)
 vec4 sampledDiffuseColor = texture2D( map, vMapUv, uBias );
 #else
@@ -148,8 +148,8 @@ function noise(n = 256) {
 // sun height and direction (compass), then colours; the night is moonlight
 const TIMES = {
   gunduz: { alt: 50, az: 228, sun: '#fff0d6', si: 3.5, sky: '#bcd9f2', soil: '#b9a27c', hi: 1.75, top: '#2c7cc6', mid: '#7ebbe6', hor: '#d3e6ee', glow: '#fff0c8', ground: '#9a917c', night: 0, cloud: .55, exp: 1.42 },
-  aksam: { alt: 13, az: 262, sun: '#ffae62', si: 3.6, sky: '#a9b4dc', soil: '#c79a70', hi: 1.35, top: '#4a6fae', mid: '#d6a892', hor: '#ffcb92', glow: '#ffb45e', ground: '#8f7a63', night: 0, cloud: .45, exp: 1.4 },
-  gece: { alt: 42, az: 150, sun: '#8fb0ff', si: .55, sky: '#4a63a0', soil: '#3a3a4a', hi: .75, top: '#060d22', mid: '#111f40', hor: '#2c3a5c', glow: '#9fb4e8', ground: '#20242e', night: 1, cloud: .2, exp: 1.7 },
+  aksam: { alt: 13, az: 262, sun: '#ffae62', si: 3.7, sky: '#c6bfc8', soil: '#cfa27a', hi: 1.6, top: '#4a6fae', mid: '#d6a892', hor: '#ffcb92', glow: '#ffb45e', ground: '#8f7a63', night: 0, cloud: .45, exp: 1.4 },
+  gece: { alt: 42, az: 150, sun: '#8fb0ff', si: .6, sky: '#6677a4', soil: '#4c4a50', hi: 1.05, top: '#060d22', mid: '#111f40', hor: '#2c3a5c', glow: '#9fb4e8', ground: '#20242e', night: 1, cloud: .2, exp: 1.7 },
 };
 
 // pictures of signs, screens and dashboards that were painted again since the last frame
