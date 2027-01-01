@@ -8,7 +8,7 @@ const SHOTS = ['open', 'close', 'start', 'gear', 'hand', 'brake', 'tick', 'tock'
 const LEVEL = { dolmus: { eng: 1, open: .95, close: .8, start: .5, gear: .4, hand: .5, brake: .14, tick: .22, tock: .2, horn: .5 }, midibus: { eng: 1.05, open: .95, close: .7, start: .5, gear: .3, hand: .45, brake: .12, tick: .16, tock: .14, horn: .5 }, servis: { eng: 1.25, open: .8, close: .6, gear: .3, hand: .4, brake: .1, tick: .18, tock: .16, horn: .45 } };
 // sounds of the town and the cash box: [file, level, loop]. Loops hold on to themselves over one second (tools/loops.py), see ring()
 export const COMMON = {
-  coin: ['ortak-bozuk', .3], till: ['ortak-avuc', .5], note: ['ortak-kagit', .4], honk: ['ortak-korna', .34], honk2: ['ortak-korna2', .3], crash: ['ortak-carpma', .8], wipe: ['ortak-silecek', .3],
+  coin: ['ortak-bozuk', .3], till: ['ortak-avuc', .5], note: ['ortak-kagit', .4], honk: ['ortak-korna', .34], honk2: ['ortak-korna2', .3], crash: ['ortak-carpma', .8], skid: ['ortak-lastik', .3], wipe: ['ortak-silecek', .3],
   rain: ['ortak-yagmur', .55, 12], town: ['ortak-sehir', .3, 30], night: ['ortak-gece', .22, 20], heat: ['ortak-cicek', .12, 20],
 };
 // what comes past now and then, streamed from muzik/: [file, level, seconds it lasts]
@@ -112,7 +112,7 @@ export class Sound {
   }
   honk(d) { this.play(Math.random() < .6 ? 'honk' : 'honk2', 1 / (1 + d / 18), false, .88 + Math.random() * .3, this.muff); }
   door(open) { this.play(open ? 'open' : 'close'); } tick(a) { this.play(a ? 'tick' : 'tock'); } gear() { this.play('gear'); } hand() { this.play('hand'); } brake(k) { this.play('brake', k); }
-  skid(k) { this.play('brake', .25 + k * .4); }   // tyres at their limit: recorded, never made up
+  skid(k) { const t = this.c?.currentTime; if (t > (this.slid || 0) && this.play('skid', .4 + k * .6, false, .92 + Math.random() * .16)) this.slid = t + 1; }   // tyres at their limit, one cry after the other
   // the cash desk: coin, note, right, wrong
   money(k) { if (k === 'coin') this.play('coin', 1, false, .94 + Math.random() * .14); else if (k === 'note') this.play('note'); else if (k === 'right') this.play('till'); }
   cash() { this.play('till'); } crash(p) { this.play('crash', Math.min(1, .3 + p * .08), false, .92 + Math.random() * .16); }

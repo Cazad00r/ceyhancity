@@ -25,7 +25,7 @@ def do(n, f, *a, **k):
     if not only or n in only: f(n, *a, **k)
 do('bozuk', shot, 'fs-coin6', 0, 1.2, 300); do('avuc', shot, 'fs-coin5', .5, .8, 300); do('kagit', shot, 'fs-note1', 0, .55, 200)
 do('korna', shot, 'fs-honk1', 0, .5); do('korna2', shot, 'fs-honk2', .1, .55); do('carpma', shot, 'fs-crash1', 3.4, 2.2, 40)
-do('silecek', shot, 'fs-wipe2', 0, 1, 90, 6000, .6); do('yagmur', loop, 'fs-rain5', 24, 12, 350)
+do('lastik', shot, 'fs-skid1', 0, 1.5, 200, 9000, .7); do('silecek', shot, 'fs-wipe2', 0, 1, 90, 6000, .6); do('yagmur', loop, 'fs-rain5', 24, 12, 350)
 do('sehir', loop, 'fs-park', 1, 30, 120); do('gece', loop, 'aporee_37508_42950', 40, 20, 400); do('cicek', loop, 'aporee_37507_42951', 8, 20, 900)
 for n, s in [('fidayda', 'fidayda'), ('sut-ictim', 'sut'), ('uskudar', 'uskudar'), ('agri-dagi', 'agri'), ('rampi', 'rampi'), ('misket', 'misket'), ('saza-niye', 'saza'), ('aman-avci', 'avci'), ('atas-ver', 'atas'), ('macka', 'macka')]: do(n, song, 'tk-' + s)
 do('menu', song, 'tk-harmandali', ch=2, q='112k', lufs=-18)
