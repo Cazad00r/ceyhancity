@@ -53,7 +53,12 @@ export function addLife(city, solid, fine) {
   // ---------- bougainvillea climbs up other plain end walls ----------
   const climb = new Buf(); for (const b of W.buildings) {
     if (!b.rect || b.site || b.blind !== undefined || !nearAt(b.x, b.z) || b.k !== 'fill' && b.k !== 'house' || hash(b.id, 65) > .3) continue; const E = city.fronts(b), e = E.find((q, i) => q.i % 2 && (i > 0 || E.length < 3) && q.L >= 5); if (!e) continue;
-    const at = (t, o = .1) => [e.p[0] + e.ux * e.L * t + e.nx * o, e.p[1] + e.uz * e.L * t + e.nz * o], r = hash(b.id, 66), w = Math.min(.5, 4.5 / e.L), t = r > .5 ? .02 : .98 - w; if ([.1, .5, .9].some(k => { const q = at(t + w * k, .7); return buildingAt(...q) || asphaltAt(...q); }) || city.shopBy(...at(.5), e.L / 2)) continue; const h = Math.min((b.h || 6) - .6, 3 + r * 2.4); city.strip(climb, at(t), at(t + w), h, 0, EDGE.hang, r, r + .2); city.strip(climb, at(t + w * .1, .24), at(t + w * .8, .24), h * .7, 0, EDGE.hang, r + .4, r + .53);
+    const at = (t, o = .1) => [e.p[0] + e.ux * e.L * t + e.nx * o, e.p[1] + e.uz * e.L * t + e.nz * o], r = hash(b.id, 66), w = Math.min(.5, 4.5 / e.L), t = r > .5 ? .02 : .98 - w; if ([.1, .5, .9].some(k => { const q = at(t + w * k, .7); return buildingAt(...q) || asphaltAt(...q); }) || city.shopBy(...at(.5), e.L / 2)) continue; const h = Math.min((b.h || 6) - .6, 3 + r * 2.4); const u = Math.floor(hash(b.id, 68) * 4) / 4; city.strip(climb, at(t), at(t + w), h, 0, EDGE.hang, u, u + .25); city.strip(climb, at(t + w * .1, .24), at(t + w * .8, .24), h * .7, 0, EDGE.hang, u + .25, u);
+  }
+  // ---------- painted advertisements on the long walls of sheds and halls ----------
+  for (const b of W.buildings) {
+    if (!b.rect || b.site || b.k !== 'shed' && b.k !== 'industrial' || !nearAt(b.x, b.z) || b.h < 4.4) continue; const E = city.fronts(b).filter(q => q.L >= 13); E.forEach((e, k) => { if (hash(b.id, 67 + k) > .6) return; const h = Math.min(3.4, b.h - 1.5), w = h * 2, t = .25 + hash(b.id, 69 + k) * .5, m = Math.min(e.L - w / 2 - 1, Math.max(w / 2 + 1, e.L * t)), at = (u, o = .12) => [e.p[0] + e.ux * u + e.nx * o, e.p[1] + e.uz * u + e.nz * o]; if (city.shopBy(...at(m), w / 2 + 1) || [3, 9].some(o => buildingAt(...at(m, o)))) return;
+      const u = Math.floor(hash(b.id, 71 + k) * 4) / 4 + .002, v = 1 - (EDGE.ads + 1) / 8 + .004, L = at(m - w / 2 * e.g), R = at(m + w / 2 * e.g); climb.quad([L[0], 1, L[1]], [R[0], 1, R[1]], [R[0], 1 + h, R[1]], [L[0], 1 + h, L[1]], [.94, .94, .94], [u, v, u + .246, v, u + .246, v + .117, u, v + .117]); });
   }
   city.add(climb, 'edge', 32, 320);
   // ---------- a band of tiles around public buildings: schools, the health centre ----------
