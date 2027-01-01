@@ -9,7 +9,7 @@ const climb = x => x > 1.3 ? 0 : x > 1.02 ? .26 * (1.3 - x) / .28 : x > .72 ? .2
 
 export class Flow {
   constructor(line, spec, seats) { this.line = line; this.people = []; this.vehicle(spec, seats); for (const s of line.stops) { this.wait(s); } }
-  vehicle(spec, seats) { this.spec = spec; this.door = (spec.door[0] + spec.door[1]) / 2; this.seats = seats.filter(q => q[1] > -1.2).map(([x, z]) => ({ x, z, p: null })); this.aisle = .22; }
+  vehicle(spec, seats) { this.spec = spec; this.door = (spec.door[0] + spec.door[1]) / 2; this.seats = seats.filter(q => q[1] > -1.2).map(([x, z]) => ({ x, z, p: null })); this.aisle = .22; this.count = 0; }
   // ---------- the stop ----------
   // places to wait, in the order of the queue: loosely behind each other, some on the bench
   wait(s) {
@@ -32,13 +32,18 @@ export class Flow {
   // ---------- getting on and off ----------
   // who of these gets off next: the one nearest to the door, neighbours on the aisle first
   nextOff(list) { const k = p => Math.abs(p.seat.z - this.door) + Math.abs(p.seat.x - this.aisle) * .5 + (this.seats.some(o => this.nearer(o, p.seat) && o.p && o.p.to !== p.to) ? .3 : 0); return list.filter(p => p.does === 'sits').sort((a, b) => k(a) - k(b))[0]; }
+  // whoever sits between this seat and the aisle gets up, steps into the aisle on the side away from the door, and sits down again after
+  ask(p, q) { const row = q.z - .36, far = Math.sign(row - this.door) || 1; for (const o of this.seats) if (o.p && o.p !== p && this.nearer(o, q) && o.p.does === 'sits') { const n = o.p; n.does = 'yields'; n.for = p; n.way = [[o.x, row], [this.aisle, row], [this.aisle, row + far * .75]]; n.up = false; } }
   leave(p) {
-    const q = p.seat, row = q.z - .36, far = Math.sign(row - this.door) || 1; for (const o of this.seats) if (o.p && o.p !== p && this.nearer(o, q) && o.p.does === 'sits') { const n = o.p; n.does = 'yields'; n.for = p; n.way = [[o.x, row], [this.aisle, row], [this.aisle, row + far * .75]]; n.up = false; }
-    q.p = null; p.does = 'leaves'; p.way = [[q.x, row], [this.aisle, row], [this.aisle, this.door], [.72, this.door], [1.36, this.door]]; p.up = false;
+    const q = p.seat, row = q.z - .36; this.ask(p, q);
+    q.p = null; p.n = ++this.count; p.does = 'leaves'; p.way = [[q.x, row], [this.aisle, row], [this.aisle, this.door], [.72, this.door], [1.36, this.door]]; p.up = false;
   }
-  enter(p, v) { const q = this.pick(p); q.p = p; p.seat = q; p.does = 'enters'; const [x, z] = this.in(v, p.b.x, p.b.z), row = q.z - .36; Object.assign(p.b, { bus: true, x, z, yaw: p.b.yaw - v.yaw }); p.way = [[1.34, this.door], [.72, this.door], [this.aisle, this.door], [this.aisle, row], [q.x, row]]; }
+  enter(p, v) { const q = this.pick(p); q.p = p; p.seat = q; p.n = ++this.count; p.does = 'enters'; this.ask(p, q); const [x, z] = this.in(v, p.b.x, p.b.z), row = q.z - .36; Object.assign(p.b, { bus: true, x, z, yaw: p.b.yaw - v.yaw }); p.way = [[1.34, this.door], [.72, this.door], [this.aisle, this.door], [this.aisle, row], [q.x, row]]; }
   // first of the queue, if standing ready beside the door
-  head(s, v) { const p = s.wait.find(p => p.b.ready); return p; }
+  head(s, v) { const p = s.wait.find(p => p.b.ready); if (!p) return p; const [X, Z] = this.out(v, 1.4, this.door); return this.people.some(o => o.does === 'goes' && Math.hypot(o.b.x - X, o.b.z - Z) < .75) ? null : p; }
+  // the next one may get up: nobody is making room, nobody is still looking for a seat, and not everybody at the same time
+  get calm() { let n = 0; for (const p of this.people) if (p.b.bus) { if (p.does === 'yields' || p.does === 'enters') return false; if (p.does === 'leaves') n++; } return n < 4; }
+  get roomy() { return !this.people.some(p => p.does === 'yields' || p.for); }
   get still() { return !this.people.some(p => p.does === 'leaves' || p.does === 'yields'); }
   get empty() { return !this.doorway; }
 
@@ -54,9 +59,12 @@ export class Flow {
     for (const p of this.people) if (p.b.bus) this.inside(p, dt, v); else if (Math.hypot(p.b.x - v.x, p.b.z - v.z) < 190) this.outside(p, dt, v);
   }
   // walks along p.way inside the vehicle; true when the end is reached. Keeps behind whoever is in front.
+  // Who is ahead is clear between any two people, so they never wait for each other.
+  rest(p) { let d = 0, x = p.b.x, z = p.b.z; for (const [a, b] of p.way) { d += Math.hypot(a - x, b - z); x = a; z = b; } return d; }
+  ahead(o, p) { const k = { yields: 0, enters: 1, leaves: 2 }; if (o.for === p) return o.way.length > 0; if (p.for === o) return false; if (o.does !== p.does) return k[o.does] < k[p.does]; if (o.does !== 'leaves') return o.n < p.n; const a = this.rest(o), b = this.rest(p); return a < b - .001 || a < b + .001 && o.n < p.n; }
   follow(p, dt, pace) {
     const b = p.b, g = p.way[0]; if (!g) { b.v = 0; return true; } const dx = g[0] - b.x, dz = g[1] - b.z, d = Math.hypot(dx, dz); if (d < .03) { p.way.shift(); return this.follow(p, dt, pace); }
-    let go = pace * (b.x > .6 && b.x < 1.4 ? .72 : 1); for (const o of this.people) if (o !== p && o.b.bus && o.does !== 'sits') { const ex = o.b.x - b.x, ez = o.b.z - b.z, e = Math.hypot(ex, ez); if (e < GAP + .12 && (ex * dx + ez * dz) / (e * d + 1e-6) > .35 && !(o.does === p.does && this.people.indexOf(o) > this.people.indexOf(p) && e < .2)) go = 0; }
+    let go = pace * (b.x > .6 && b.x < 1.4 ? .72 : 1); for (const o of this.people) if (o !== p && o.b.bus && o.does !== 'sits') { const ex = o.b.x - b.x, ez = o.b.z - b.z, e = Math.hypot(ex, ez); if (e < GAP + .12 && ((ex * dx + ez * dz) / (e * d + 1e-6) > .35 || e < (p.does === 'leaves' ? .52 : .42) && o.does === p.does) && this.ahead(o, p)) go = 0; }
     b.v += (go - b.v) * Math.min(1, dt * 9); const k = Math.min(d, b.v * dt); b.x += dx / d * k; b.z += dz / d * k; if (b.v > .15) b.yaw = turnTo(b.yaw, Math.atan2(-dx, -dz), dt * 8); return false;
   }
   gait(b, dt) { b.phase += b.v * dt * 3.9; b.swing += (Math.min(1, b.v * 1.1) - b.swing) * Math.min(1, dt * 9); }
@@ -65,13 +73,14 @@ export class Flow {
     const b = p.b; if (p.does === 'sits') { b.v = 0; this.gait(b, dt); return; }
     if (p.does === 'enters') {
       if (!p.way.length) { b.v = 0; b.yaw = turnTo(b.yaw, 0, dt * 7); if (Math.abs(Math.sin(b.yaw / 2)) < .12) { b.yaw = 0; b.sit = Math.min(1, b.sit + dt * 1.9); const k = b.sit; b.x = p.seat.x; b.z = p.seat.z - .36 * (1 - k); b.y = FLOOR - .02 * k; if (k === 1) p.does = 'sits'; } this.gait(b, dt); return; }
-      this.follow(p, dt, 1.15);
+      // waits at the door end until the neighbour has made room
+      const q = p.seat, close = Math.abs(q.z - .36 - this.door) < .85 ? 4 : 2; if (p.way.length <= close && this.people.some(n => n.for === p && (!n.up || n.way.length))) b.v = 0; else this.follow(p, dt, 1.15);
     } else if (p.does === 'leaves') {
       if (!p.up) { if (this.people.some(n => n.for === p && n.way?.length > 0)) { b.v = 0; return; } p.up = this.rise(p, dt); return; }
       if (this.follow(p, dt, 1.2)) { const [x, z] = this.out(v, b.x, b.z); Object.assign(b, { bus: false, x, z, y: 0, yaw: b.yaw + v.yaw, lean: 0 }); p.does = 'goes'; p.clear = this.out(v, 1.95, this.door - 1.3); this.away(p, v); return; }
     } else if (p.does === 'yields') {
       if (!p.up) { p.up = this.rise(p, dt); return; }
-      if (this.follow(p, dt, 1)) { const o = p.for; if (o.b.bus && o.does === 'leaves' && Math.abs(o.b.x - this.aisle) > .12 && Math.abs(o.b.z - p.seat.z) < .8) { this.gait(b, dt); return; } if (o.b.bus && Math.abs(o.b.z - p.seat.z) < .8 && Math.abs(o.b.z - this.door) > .8) { this.gait(b, dt); return; } p.for = null; p.does = 'enters'; p.way = [[this.aisle, p.seat.z - .36], [p.seat.x, p.seat.z - .36]]; }
+      if (this.follow(p, dt, 1)) { const o = p.for, row = p.seat.z - .36, past = !o.b.bus || (o.does === 'leaves' ? o.way.length < 4 && (Math.abs(o.b.z - this.door) < Math.abs(row - this.door) - .35 || o.b.x > .7) : o.way.length < 2 && Math.abs(o.b.x - this.aisle) > Math.abs(p.seat.x - this.aisle) + .1 || o.does === 'sits'); if (!past) { b.v = 0; b.yaw = turnTo(b.yaw, Math.atan2(-(p.seat.x - b.x), -(row - b.z)), dt * 4); this.gait(b, dt); return; } p.for = null; p.does = 'enters'; p.way = [[this.aisle, row], [p.seat.x, row]]; }
     }
     b.y = climb(b.x); b.lean = clamp(1 - Math.abs(b.x - .98) / .42, 0, 1); this.gait(b, dt);
   }

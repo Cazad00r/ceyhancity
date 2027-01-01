@@ -86,11 +86,11 @@ export class Trip {
     if (here && v.door > .95 && v.kmh < 1) {
       // one at a time through the door: first everybody who leaves, then the queue
       this.served = s; const F = this.flow, off = this.aboard.filter(p => p.to === s.i); this.ready = false;
-      if (F.empty) {
-        const p = off.length && F.nextOff(off);
+      if (F.empty || off.length) {
+        const p = off.length && F.calm && F.nextOff(off);
         if (p) { this.aboard.splice(this.aboard.indexOf(p), 1); this.carried++; F.leave(p); this.emit('off', p); }
         else if (off.length || !F.still) { /* somebody is still on the way to the door */ }
-        else if (s.wait.length && this.aboard.length < this.seats) { const q = F.head(s, v); if (q) { s.wait.splice(s.wait.indexOf(q), 1); this.aboard.push(q); if (this.line.def.kind !== 'servis') this.cash += FARE; F.enter(q, v); this.emit('on', q); } }
+        else if (s.wait.length && F.roomy && this.aboard.length < this.seats) { const q = F.head(s, v); if (q) { s.wait.splice(s.wait.indexOf(q), 1); this.aboard.push(q); if (this.line.def.kind !== 'servis') this.cash += FARE; F.enter(q, v); this.emit('on', q); } }
         else this.ready = true;
       }
     } else this.ready = false;

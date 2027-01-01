@@ -75,7 +75,7 @@ const quadTex = (tex, w, h, m, parent, basic = true) => { const q = new T.Mesh(n
 const PLATE = () => textTexture(256, 60, (c, w, h) => { c.fillStyle = '#f5f5f3'; c.fillRect(0, 0, w, h); c.fillStyle = '#20489c'; c.fillRect(0, 0, 26, h); c.fillStyle = '#111'; c.font = `700 46px ${FONT}`; c.textAlign = 'center'; c.fillText('01 M 1909', 142, 47); });
 
 // ---------- the three models ----------
-const MODELS = {
+export const MODELS = {
   // classic turquoise and white dolmuş
   dolmus: {
     rows: [[.3, -3.24, 3.24, .97, .22, .12], [.5, -3.32, 3.28, 1, .26, .14], [.78, -3.3, 3.28, 1.02, .3, .14], [1.02, -3.2, 3.28, 1.025, .32, .15], [1.18, -3.02, 3.27, 1.025, .32, .15], [1.28, -2.86, 3.27, 1.02, .3, .15], [2.1, -2.36, 3.2, .95, .26, .18], [2.34, -2.2, 3.14, .92, .28, .22], [2.52, -1.98, 3.02, .84, .32, .28], [2.62, -1.7, 2.8, .66, .3, .3], [2.66, -1.3, 2.4, .3, .2, .2]],
