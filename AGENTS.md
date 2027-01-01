@@ -16,6 +16,7 @@ Hangi yapay zekâ olursan ol buradan başla. Proje, gerçek Ceyhan haritasında 
 - Proje sahibiyle Türkçe ve sade konuş. Aşama sırası ve kod mimarisi sana bırakıldı, temel konuları sorma.
 - Her adımdan sonra DURUM.md, YOLHARITASI.md ve gerekiyorsa BELLEK.md güncellenir, kaydedilir ve `main` dalına gönderilir. Yarım iş de ara kayıtla gönderilir.
 - Oyun dosyası değişen her kayıttan önce `python3 tools/app.py` çalıştırılır (telefon uygulamasının sürümünü yeniler). `sw.js`, `manifest.json` ve `data/` elle düzenlenmez, araçlar üretir.
+- Oyuncunun fark edeceği her yayında `js/news.js` başına kısa bir not yazılır, sürüm adı oradan gelir.
 - `main` dalına gönderilen her şey GitHub Pages ile birkaç dakikada oyunculara gider. Bozuk iş gönderme.
 - Her kalem (ör. ağaçlar, insanlar, fizik) bitince ayrı kayıt yapılır, kalemler biriktirilmez.
 - Proje sahibi yeni bir şey isteyince önce YOLHARITASI.md içindeki istek listesine yazılır.
@@ -31,6 +32,7 @@ node tools/robot.mjs normal dolmus      # bütün hatları kendi süren test (su
 NODE_MODULES=/yol/node_modules/ node tools/robot.mjs normal   # Playwright başka yerde kuruluysa
 OUT=/tmp node tools/shot.mjs '[["anaokulu",527,-777,-15,4]]'  # bir yerin ekran görüntüsü
 node tools/perf.mjs                     # üçgen ve çizim sayısı
+node tools/ui.mjs                       # sürüş ekranı: resimler ve üst üste binen düğmeler
 node tools/screen.mjs                   # siyah kare, ayarlar ve otomatik kalite
 python3 tools/app.py                    # her kayıttan önce
 python3 tools/build_world.py map-meters/ceyhan_meters.json data   # haritayı yeniden üret (shapely gerekir)

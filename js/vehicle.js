@@ -49,14 +49,14 @@ export class Vehicle {
     a -= Math.sin(this.pitch) * 9.8 * .55;                        // slopes
     const drag = .1 * Math.sign(this.v) + this.v * sp * .0011 + (off ? this.v * .16 : 0);
     // the pedal is gentle at first and bites deeper down; full buses need longer
-    this.press = go(this.press, input.brake, dt * (input.brake > this.press ? 5.5 : 9)); const pr = this.press; let stop = pr * (.52 + .48 * pr) * 7.8 / (1 + this.load * .007) + (this.hand ? 5 : 0);
+    this.press = go(this.press, input.brake, dt * (input.brake > this.press ? 5.5 : 9)); const pr = this.press; let stop = pr * (.52 + .48 * pr) * 7.8 / (1 + this.load * .007) * (1 - .16 * (this.slick || 0)) + (this.hand ? 5 : 0);
     this.v += a * dt;
     const dv = (Math.abs(drag) + stop) * dt; this.v = Math.abs(this.v) <= dv && (Math.abs(a) < stop + .35) ? 0 : this.v - Math.sign(this.v) * dv;
 
     // steering: heavy while standing, lighter when rolling; the front wheels push wide when the turn is too fast
     const k = (input.steer - this.steer) * Math.min(1, dt * 14), most = (2.4 + Math.min(2.6, sp * .9)) * dt; this.steer += clamp(k, -most, most);
     const ang = this.steer * this.spec.lock / (1 + sp * .03);
-    let w = -this.v * Math.tan(ang) / (this.spec.base * (1 + sp * sp * .0016)); const grip = this.spec.grip * Math.sqrt(1 - Math.min(.6, (stop / 12) ** 2)) * (off ? .8 : 1) / Math.max(1, sp), ask = Math.abs(w) / grip; this.slide = Math.max(0, ask - 1); w = Math.sign(w) * grip * (ask < .7 ? ask : .7 + .3 * Math.tanh((ask - .7) / .3));
+    let w = -this.v * Math.tan(ang) / (this.spec.base * (1 + sp * sp * .0016)); const grip = this.spec.grip * (1 - .12 * (this.slick || 0)) * Math.sqrt(1 - Math.min(.6, (stop / 12) ** 2)) * (off ? .8 : 1) / Math.max(1, sp), ask = Math.abs(w) / grip; this.slide = Math.max(0, ask - 1); w = Math.sign(w) * grip * (ask < .7 ? ask : .7 + .3 * Math.tanh((ask - .7) / .3));
     this.turn += (w - this.turn) * Math.min(1, dt * (sp < 3 ? 30 : 15)); w = this.turn;
     this.yaw += w * dt;
     // the yaw point is the rear axle

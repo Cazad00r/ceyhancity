@@ -39,6 +39,9 @@ Bir iş bu dört maddeden birine hizmet etmiyorsa sıraya girmez.
 | 20 | 75. Yıl Cumhuriyet Anaokulu yazan yere gerçek bir anaokulu yapılsın; her yer olması gerektiği gibi olsun | Anaokulları, 8 okul ve 5 park yapıldı; fotoğrafı olmayan binaların görünüşü tahmin. Yeri belirsiz okul ve daireler bekliyor |
 | 21 | Oyuna isim bulunsun; telefonda ana ekrana uygulama olarak eklensin, tam ekran açılsın, saat ve pil görünmesin | Ad "Müsait Bir Yerde" (Patron seçti). Uygulama dosyaları hazır; GitHub Pages açıldı, Patron telefona kurup deneyecek |
 | 22 | Telefonda bulanıklık, siyah ekran ve takılma giderilsin; iPhone 13 ve 18 Pro Max öncelikli, hedef her zaman 60 kare; Ayarlar'a kalite ve akıcılık seçenekleri gelsin; ışık, alan derinliği ve ayrıntılar çok güzel görünsün | Yapıldı (Prototip 8), iPhone'da denenecek |
+| 23 | Yatay ekranda düğmeler iç içe girmesin, ekranı kapatmasın; iç ve dış kameranın kendi düzeni olsun | Yapıldı (Prototip 9) |
+| 24 | Her güncelleme oyunda duyuru paneliyle güncelleme notu olarak gösterilsin | Yapıldı, kalıcı kural |
+| 25 | iPhone 13'te yüksek grafikte kare sayısı 60'ın altına inmesin, telefona gereksiz yük binmesin, takılma ve bulanıklık olmasın (ölçüm: 40-45) | Sürüyor |
 
 ## Sıradaki aşamalar
 
@@ -46,6 +49,6 @@ Bir iş bu dört maddeden birine hizmet etmiyorsa sıraya girmez.
 1. **Gerçek sokaklar (şimdi):** Mapillary'nin konumlu nesneleri (tabela, lamba, direk, trafik levhası, ışık) ve fotoğraflar bütün şehir için işlenir. Önce açık iki mahalle, ardından komşu sokaklar.
 2. **Gerçek araç sesleri:** bağlandı, ayarı proje sahibinin kulağına göre yapılacak.
 3. **Parklar, bahçeler, müstakil evler, kaldırımlar:** fotoğrafta görülen düzen ve ölçü.
-4. **Hava:** yağmur, silecek, aynalar. Gölge, gökyüzü, gece ve sokak lambaları bitti.
+4. **Hava:** bitti.
 5. **Yeni mahalleler:** aynı yöntemle sırayla açılır, yeni hatlar eklenir.
 6. **İnce ayar:** para üstü, fiyatlar, trafik, gerçek telefonda hız.

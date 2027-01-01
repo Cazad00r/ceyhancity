@@ -6,6 +6,7 @@ import { Buf, rgb, shade } from './buf.js';
 import { textTexture } from './busmodel.js';
 import { person, give, Driver } from './people.js';
 import { blob } from './look.js';
+import { Screen, Mirror } from './weather.js';
 import { wheelAngle } from './controls.js';
 
 const M = (x, y, z, rx = 0, ry = 0, rz = 0) => new T.Matrix4().compose(new T.Vector3(x, y, z), new T.Quaternion().setFromEuler(new T.Euler(rx, ry, rz)), new T.Vector3(1, 1, 1));
@@ -66,7 +67,8 @@ const S = (s, z0, z1, y0, y1) => s > 0 ? [[z1, y0], [z0, y0], [z0, y1], [z1, y1]
 // ---------- small parts shared by the cabins ----------
 const face = (x, y, z, tilt) => m => M(x, y, z, -tilt).multiply(m);      // local +z looks at the driver
 const vent = (b, x, y, z, r, ring, tilt = .15) => { const f = face(x, y, z, tilt); b.geo(new T.CylinderGeometry(r, r, .03, 18), f(M(0, 0, 0, Math.PI / 2)), rgb('#0e1012')); b.geo(new T.TorusGeometry(r, r * .13, 6, 20), f(M(0, 0, .015)), rgb(ring)); for (const k of [-.45, 0, .45]) b.geo(new T.BoxGeometry(r * 1.6 * (k ? .85 : 1), r * .1, .02), f(M(0, k * r, .02)), rgb('#33383c')); b.geo(new T.CylinderGeometry(r * .25, r * .25, .02, 10), f(M(0, 0, .028, Math.PI / 2)), rgb('#4b5156')); };
-const mirror = (b, x, y, z) => { block(b, x - .15, x + .15, y - .045, y + .045, z - .02, z, '#202326'); block(b, x - .135, x + .135, y - .035, y + .035, z, z + .004, '#a9bcc6'); tube(b, [x, y + .04, z - .01], [x, y + .12, z - .05], .01, '#202326'); };
+export const MIRROR = new Mirror();
+const mirror = (b, x, y, z, bus) => { block(b, x - .19, x + .19, y - .06, y + .06, z - .02, z, '#202326'); block(b, x - .175, x + .175, y - .049, y + .049, z, z + .004, '#a9bcc6'); bus.mirrors.push(MIRROR.pane(bus.body, .35, .098, M(x, y, z + .008), [.68, .32], [.34, .74])); tube(b, [x, y + .04, z - .01], [x, y + .12, z - .05], .01, '#202326'); };
 function ring(b, r, t, c) { b.geo(new T.TorusGeometry(r, t, 8, 30), M(0, 0, 0), rgb(c)); }
 const spoke = (b, a, r0, r1, w, c, z = 0) => b.geo(new T.BoxGeometry(w, r1 - r0, .022), M(Math.sin(a) * (r0 + r1) / 2, -Math.cos(a) * (r0 + r1) / 2, z, 0, 0, a), rgb(c));
 const quadTex = (tex, w, h, m, parent, basic = true) => { const q = new T.Mesh(new T.PlaneGeometry(w, h), basic ? new T.MeshBasicMaterial({ map: tex }) : new T.MeshLambertMaterial({ map: tex })); q.applyMatrix4(m); parent.add(q); return q; };
@@ -94,7 +96,7 @@ const MODELS = {
       // face: teardrop lamps, barred grille, white bumper with fog lamps
       k.patch(b, 'f', F(-.5, .5, .72, 1), '#14181a'); for (let i = 0; i < 4; i++) k.patch(b, 'f', F(-.47, .47, .755 + i * .062, .778 + i * .062), '#8b9699', .03); k.disc(b, 'f', 0, .87, .1, '#d7dcde', .045); k.disc(b, 'f', 0, .87, .078, '#14181a', .05);
       k.pair(b, 'f', [[.95, .8], [.54, .7], [.56, 1], [.9, 1.02]], '#b9c6c9', .01); k.pair(b, 'f', F(.5, .8, .4, .54), '#e0dfd8', .01); for (const s of [-1, 1]) { k.disc(b, 'f', s * .64, .47, .065, '#dfe7e6', .03); k.disc(b, 'f', s * .8, .87, .07, '#5f6d72', .025); }
-      k.patch(b, 'f', F(-.45, .45, .335, .4), '#3a3e40'); k.pair(b, 'f', F(.06, .78, 1.27, 1.31), '#1b1d1f', .03);
+      k.patch(b, 'f', F(-.45, .45, .335, .4), '#3a3e40');
       for (const s of [-1, 1]) { for (const z of [-2.3, -1.4, 1.35]) k.patch(b, s, S(s, z, z + .09, .86, .9), '#e8841c'); k.patch(b, s, S(s, -1.2, -1.19, .5, 1.36), '#14747d'); k.patch(b, s, S(s, -2.04, -2.03, .8, 1.36), '#14747d'); k.patch(b, s, S(s, -1.36, -1.24, 1.14, 1.18), K, .03); }
       block(b, -.5, .5, 2.64, 2.72, .2, 2.1, '#e9e8e2'); block(b, -.4, .4, 2.72, 2.76, .4, 1.9, '#d4d4ce');
       k.pair(b, 'r', R(.72, .93, .7, 1.05), '#8e1c19', .015); k.patch(b, 'r', R(-.62, .62, .86, .9), '#14747d'); k.patch(b, 'r', R(-.01, .01, .5, 1.36), '#14747d'); block(b, -.94, .94, .34, .48, 3.24, 3.35, '#ecebe5');
@@ -109,9 +111,9 @@ const MODELS = {
       prism(b, [[-2.21, .98], [-2.19, 1.2], [-2.17, 1.19], [-2.17, .99]], .02, .46, l); block(b, .04, .44, 1.06, 1.068, -2.175, -2.16, '#3d4143'); block(b, .5, .92, 1.0, 1.17, -2.205, -2.185, '#26292b'); block(b, .52, .78, 1.0, 1.04, -2.19, -2.12, '#c9c08a'); block(b, .84, .92, 1.04, 1.17, -2.19, -2.17, '#15171a'); for (let i = 0; i < 4; i++) block(b, .85, .91, 1.055 + i * .03, 1.065 + i * .03, -2.17, -2.165, '#4a4e51');
       block(b, -.16, -.02, 1.03, 1.18, -2.2, -2.18, '#1c1f21'); for (let i = 0; i < 6; i++) block(b, -.15 + (i % 2) * .065, -.095 + (i % 2) * .065, 1.05 + Math.floor(i / 2) * .042, 1.08 + Math.floor(i / 2) * .042, -2.18, -2.172, i === 3 ? '#b23a2c' : '#3e4346');
       prism(b, [[-2.5, .5], [-2.45, .93], [-1.95, .86], [-1.55, .78], [-1.5, .5]], -.12, .32, '#54585b'); prism(b, [[-2.1, .885], [-2.1, .9], [-1.65, .815], [-1.65, .8]], -.06, .26, '#3f4346'); tube(b, [.02, .8, -1.68], [.0, 1.08, -1.72], .013, '#2b2e30'); b.geo(new T.SphereGeometry(.035, 10, 8), M(0, 1.09, -1.72), rgb('#17191b'));
-      for (const x of [-.52, .52]) tube(b, [x - .2, 1.35, -2.84], [x + .22, 1.36, -2.82], .008, '#17191b'); for (const x of [-.48, .5]) b.geo(new T.BoxGeometry(.6, .17, .02), M(x, 2.13, -2.2, .9), rgb('#bdbab0'));
+      for (const x of [-.48, .5]) b.geo(new T.BoxGeometry(.6, .17, .02), M(x, 2.13, -2.2, .9), rgb('#bdbab0'));
       for (const s of [-1, 1]) { tube(b, [s * .88, 1.42, -2.58], [s * .85, 1.78, -2.4], .016, '#222527'); block(b, s > 0 ? .93 : -.97, s > 0 ? .97 : -.93, .75, 1.2, -1.9, -1.3, '#4d5154'); }
-      mirror(b, .02, 2.0, -2.26); for (let k = 0; k < 15; k++) b.geo(new T.ConeGeometry(.018, .06, 5), M(-.8 + k * .114, 2.15, -2.3, Math.PI), rgb('#a8242a')); for (let k = 0; k < 16; k++) { const a = k / 16 * 6.28; b.geo(new T.SphereGeometry(.011, 5, 4), M(.02 + Math.sin(a) * .035, 1.83 + Math.cos(a) * .1, -2.25), rgb('#7a3b1e')); }
+      mirror(b, .02, 2.0, -2.26, bus); for (let k = 0; k < 15; k++) b.geo(new T.ConeGeometry(.018, .06, 5), M(-.8 + k * .114, 2.15, -2.3, Math.PI), rgb('#a8242a')); for (let k = 0; k < 16; k++) { const a = k / 16 * 6.28; b.geo(new T.SphereGeometry(.011, 5, 4), M(.02 + Math.sin(a) * .035, 1.83 + Math.cos(a) * .1, -2.25), rgb('#7a3b1e')); }
       bus.cluster({ w: .5, h: .16, m: M(-.5, 1.235, -2.2, -.12), style: 'classic' });
       return { at: [-.5, 1.18, -2.02], tilt: -.72, r: .225, lever: [0, 1.09, -1.72], make(s) { ring(s, .225, .018, '#4b4f52'); spoke(s, 0, .03, .22, .05, '#54585b'); for (const a of [2.2, -2.2]) spoke(s, a, .03, .22, .042, '#54585b'); s.geo(new T.BoxGeometry(.13, .1, .03), M(0, 0, .01), rgb('#5b5f62')); } };
     },
@@ -137,7 +139,7 @@ const MODELS = {
       // face: one black mask with round lamps, blue bonnet strip, low grille
       k.pair(b, 'f', [[1.0, .7], [.42, .62], [.42, .9], [.97, 1.04]], '#16181b', .012); k.patch(b, 'f', [[.43, .6], [-.43, .6], [-.43, .92], [.43, .92]], '#1b1e21', .012); for (let i = 0; i < 4; i++) k.patch(b, 'f', F(-.38, .38, .65 + i * .065, .668 + i * .065), '#33383c', .02);
       k.patch(b, 'f', [[.5, .34], [-.5, .34], [-.6, .5], [.6, .5]], '#1b1e21', .012); k.patch(b, 'f', F(-.13, .13, .69, .84), '#c8ced1', .028); k.patch(b, 'f', F(-.1, .1, .715, .815), '#b2352c', .034); for (const s of [-1, 1]) { k.disc(b, 'f', s * .73, .88, .05, '#cfd9dc', .03); k.disc(b, 'f', s * .74, .42, .055, '#e5ecec', .025); for (let i = 0; i < 4; i++) k.disc(b, 'f', s * (.58 + i * .07), .715 + i * .008, .016, '#dfe9ec', .03); }
-      k.patch(b, 'f', F(-.28, .28, 1.07, 1.1), '#7895a8', .02); k.patch(b, 'f', F(-.75, .1, 1.42, 1.45), '#101214', .03); k.patch(b, 'f', F(.05, .8, 1.36, 1.39), '#101214', .03);
+      k.patch(b, 'f', F(-.28, .28, 1.07, 1.1), '#7895a8', .02);
       for (const s of [-1, 1]) { k.patch(b, s, S(s, 1.95, 2.0, .6, 1.34), '#87afcf', .006); k.patch(b, s, S(s, -1.28, -1.2, .8, .84), s > 0 ? '#9dc6e6' : '#e8841c'); k.patch(b, s, S(s, 1.3, 1.39, .8, .84), '#e8841c'); } k.patch(b, 1, S(1, .26, .38, 1.02, 1.14), '#2f7fd0', .01); k.patch(b, 1, S(1, .26, .38, .88, 1.0), '#2f7fd0', .01);
       prism(b, [[.6, 2.56], [1.0, 2.8], [2.1, 2.82], [2.3, 2.56]], -.62, .62, '#a9cdea'); block(b, -.45, .45, 2.8, 2.84, 1.15, 1.95, '#8fb4d2');
       k.pair(b, 'r', R(.78, .97, .62, 1.2), '#16181b', .012); for (const s of [-1, 1]) { k.disc(b, 'r', s * .87, 1.08, .065, '#7a1714', .02); } k.patch(b, 'r', R(-.7, .7, .95, .97), '#87afcf'); block(b, -.92, .92, .3, .44, 2.9, 3.0, '#8fb7d6');
@@ -151,7 +153,7 @@ const MODELS = {
       // tower with the touch screen, turned to the driver
       const t = new T.Matrix4().makeTranslation(.33, 0, -2.12).multiply(new T.Matrix4().makeRotationY(-.22)), q = new Buf(); prism(q, [[-.18, .8], [-.18, 1.52], [-.12, 1.54], [.02, 1.13], [.16, 1.05], [.2, .92], [.1, .8]], -.24, .24, '#25282b'); prism(q, [[-.185, 1.5], [-.19, 1.56], [-.1, 1.56], [-.1, 1.5]], -.2, .2, '#8f9699'); for (let i = 0; i < 8; i++) q.geo(new T.BoxGeometry(.036, .022, .012), M(-.175 + i * .05, 1.105, .05, -.5), rgb(i === 0 || i === 2 ? '#d5392b' : '#454b4f')); q.geo(new T.CylinderGeometry(.03, .034, .03, 16), M(0, 1.07, .12, .5), rgb('#b9c0c3')); q.geo(new T.TorusGeometry(.036, .005, 5, 18), M(0, 1.065, .12, -1.1), rgb('#4aa3ff')); b.geo(q.build(), t, '#fff'); { const c = q.c, n = b.c.length - c.length; for (let i = 0; i < c.length; i++) b.c[n + i] = c[i]; }
       bus.screen({ w: .38, h: .24, m: t.clone().multiply(M(0, 1.325, -.035, -.33)), style: 'tower' }); prism(b, [[-1.9, .95], [-1.9, 1.03], [-1.45, 1.03], [-1.4, .95]], -.22, -.14, '#232629');
-      for (const s of [-1, 1]) { tube(b, [s * .93, 1.55, -2.5], [s * .9, 1.95, -2.32], .02, '#b9c0c4'); } block(b, -1.0, -.95, .7, 1.3, -1.95, -1.42, '#232629'); mirror(b, .1, 2.05, -2.3);
+      for (const s of [-1, 1]) { tube(b, [s * .93, 1.55, -2.5], [s * .9, 1.95, -2.32], .02, '#b9c0c4'); } block(b, -1.0, -.95, .7, 1.3, -1.95, -1.42, '#232629'); mirror(b, .1, 2.05, -2.3, bus);
       for (const [x, z] of [[.4, -1.3], [.4, .12], [-.02, 1.4]]) tube(b, [x, .5, z], [x, 2.5, z], .02, '#f0c31f'); for (const x of [-.02, .4]) tube(b, [x, 2.3, -1.1], [x, 2.3, 2.5], .018, '#f0c31f'); tube(b, [.4, 1.2, -1.3], [.95, 1.2, -1.34], .018, '#f0c31f'); tube(b, [.4, 1.2, .12], [.95, 1.2, .14], .018, '#f0c31f');
       bus.cluster({ w: .42, h: .18, m: M(-.48, 1.385, -2.165, -.3), style: 'digital' });
       tube(b, [-.18, 1.02, -1.68], [-.18, 1.11, -1.7], .012, '#15171a'); b.geo(new T.SphereGeometry(.03, 10, 8), M(-.18, 1.125, -1.7), rgb('#101214'));
@@ -180,7 +182,7 @@ const MODELS = {
     outside(b, k, body, bus) {
       const d = '#3a3d40';
       k.patch(b, 'f', [[.5, .3], [-.5, .3], [-.6, .5], [.6, .5]], d, .012); k.pair(b, 'f', [[.98, .4], [.5, .32], [.52, .54], [.99, .58]], d, .012); k.patch(b, 'f', [[.37, .6], [-.37, .6], [-.47, .98], [.47, .98]], '#1a1d1f', .014); for (let i = 0; i < 3; i++) k.patch(b, 'f', [[.38 + i * .03, .68 + i * .09], [-.38 - i * .03, .68 + i * .09], [-.39 - i * .03, .705 + i * .09], [.39 + i * .03, .705 + i * .09]], '#c3c9cc', .03);
-      k.disc(b, 'f', 0, .81, .125, '#d9dddf', .045); k.disc(b, 'f', 0, .81, .1, '#24282b', .05); k.disc(b, 'f', 0, .81, .035, '#d9dddf', .055); k.pair(b, 'f', [[.97, .88], [.55, .78], [.56, .93], [.92, 1.04]], '#2a2e31', .012); k.pair(b, 'f', [[.95, .91], [.58, .81], [.59, .9], [.9, 1.01]], '#c9d4d9', .02); for (const s of [-1, 1]) k.disc(b, 'f', s * .74, .45, .05, '#dfe7e9', .03); k.pair(b, 'f', F(.05, .75, 1.235, 1.27), '#17191b', .03);
+      k.disc(b, 'f', 0, .81, .125, '#d9dddf', .045); k.disc(b, 'f', 0, .81, .1, '#24282b', .05); k.disc(b, 'f', 0, .81, .035, '#d9dddf', .055); k.pair(b, 'f', [[.97, .88], [.55, .78], [.56, .93], [.92, 1.04]], '#2a2e31', .012); k.pair(b, 'f', [[.95, .91], [.58, .81], [.59, .9], [.9, 1.01]], '#c9d4d9', .02); for (const s of [-1, 1]) k.disc(b, 'f', s * .74, .45, .05, '#dfe7e9', .03);
       for (const s of [-1, 1]) { k.patch(b, s, S(s, -1.06, -1.05, .5, 2.1), '#c9cac8', .006); k.patch(b, s, S(s, -1.9, -1.89, .8, 1.3), '#c9cac8', .006); k.patch(b, s, S(s, -1.24, -1.12, 1.12, 1.16), '#2b2e31', .03); for (const z of [-1.7, .45, 1.1, 2.7]) k.patch(b, s, S(s, z, z + .09, .65, .7), '#ef8a1e', .012); } k.patch(b, -1, S(-1, -1, 3, 1.14, 1.16), '#dcdcd9', .008); k.patch(b, 1, S(1, .3, 1.6, 1.14, 1.17), '#cfd0ce', .01);
       k.patch(b, 1, S(1, .36, .48, .96, 1.08), '#b6342d', .012); k.patch(b, 1, S(1, .62, .76, .98, 1.06), '#2f8b4a', .012); k.patch(b, 1, S(1, 2.2, 2.32, 1.7, 1.82), '#2f8b4a', .012); block(b, 1.0, 1.14, .3, .34, -.9, .1, '#c98a2c');
       prism(b, [[.7, 2.7], [1.0, 2.86], [2.5, 2.88], [2.8, 2.7]], -.6, .6, '#f2f2f0'); tube(b, [.1, 2.3, -1.72], [.1, 2.78, -1.58], .008, '#222');
@@ -196,7 +198,7 @@ const MODELS = {
       for (let i = 0; i < 7; i++) block(b, 0 + i * .042, .03 + i * .042, 1.045, 1.062, -1.885, -1.875, '#5a6064'); block(b, -.02, .3, .93, .98, -1.95, -1.91, '#1b1e20'); for (let i = 0; i < 5; i++) block(b, .01 + i * .058, .05 + i * .058, .945, .965, -1.91, -1.902, i === 2 ? '#d5392b' : '#4d5357');
       prism(b, [[-2.1, .7], [-2.0, .9], [-1.72, .84], [-1.66, .78], [-1.7, .7]], -.12, .36, '#33373a'); b.geo(new T.ConeGeometry(.085, .1, 4, 1), M(.0, .88, -1.79, .25, .785), rgb('#17191b')); tube(b, [0, .9, -1.79], [0, 1.0, -1.765], .015, '#1b1d1f'); b.geo(new T.SphereGeometry(.036, 12, 9), M(0, 1.02, -1.76), rgb('#101214')); for (const x of [.18, .28]) { b.geo(new T.CylinderGeometry(.042, .038, .03, 16), M(x, .862, -1.8, .2), rgb('#101214')); b.geo(new T.TorusGeometry(.042, .005, 5, 16), M(x, .878, -1.8, Math.PI / 2 + .2), rgb('#5a6064')); }
       for (const s of [-1, 1]) { block(b, s > 0 ? .93 : -.97, s > 0 ? .97 : -.93, .6, 1.25, -1.8, -1.1, '#33373a'); block(b, s > 0 ? .9 : -.94, s > 0 ? .94 : -.9, .95, 1.0, -1.6, -1.25, '#1f2225'); tube(b, [s * .91, 1.08, -1.66], [s * .91, 1.12, -1.55], .012, c); }
-      prism(b, [[-1.66, 2.2], [-1.6, 2.08], [-1.5, 2.1], [-1.45, 2.32]], -.14, .18, '#2c2f32'); mirror(b, .02, 1.97, -1.64); block(b, .0, .09, 1.27, 1.32, -2.02, -1.98, '#8f979b');
+      prism(b, [[-1.66, 2.2], [-1.6, 2.08], [-1.5, 2.1], [-1.45, 2.32]], -.14, .18, '#2c2f32'); mirror(b, .02, 1.97, -1.64, bus); block(b, .0, .09, 1.27, 1.32, -2.02, -1.98, '#8f979b');
       bus.cluster({ w: .44, h: .15, m: M(-.48, 1.265, -1.935, -.18), style: 'twin' }); bus.screen({ w: .33, h: .15, m: M(.14, 1.2, -1.9, -.22), style: 'wide' });
       return { at: [-.48, 1.16, -1.74], tilt: -.55, r: .205, lever: [0, 1.02, -1.76], make(s) { ring(s, .205, .021, '#1b1e20'); s.geo(new T.CylinderGeometry(.075, .08, .035, 20), M(0, 0, .012, Math.PI / 2), rgb('#1f2224')); s.geo(new T.TorusGeometry(.036, .005, 6, 22), M(0, 0, .034), rgb('#dfe4e6')); s.geo(new T.CylinderGeometry(.012, .012, .01, 10), M(0, 0, .034, Math.PI / 2), rgb('#dfe4e6')); for (const x of [-1, 1]) { s.geo(new T.BoxGeometry(.125, .045, .02), M(x * .128, .012, .004, 0, 0, x * .1), rgb('#202326')); s.geo(new T.BoxGeometry(.12, .009, .022), M(x * .128, -.016, .008, 0, 0, x * .1), rgb('#c9ced1')); } s.geo(new T.BoxGeometry(.05, .12, .02), M(0, -.135, .004), rgb('#b4bbbf')); s.geo(new T.BoxGeometry(.012, .1, .024), M(0, -.135, .006), rgb('#2b2f32')); } };
     },
@@ -222,13 +224,13 @@ const SCREEN = {
 // ---------- the vehicle as the game uses it ----------
 export class Bus {
   constructor(car) {
-    const g = this.g = new T.Group(), body = this.body = new T.Group(), k = MODELS[car.id], o = new Buf(), i = new Buf(); this.car = car; this.k = k; this.signs = []; this.t = 0; g.userData.bus = true; g.add(body);
+    const g = this.g = new T.Group(), body = this.body = new T.Group(), k = MODELS[car.id], o = new Buf(), i = new Buf(); this.car = car; this.k = k; this.signs = []; this.mirrors = []; this.t = 0; g.userData.bus = true; g.add(body);
     const mesh = (b, mat = lam, cast = true) => { const m = new T.Mesh(b.build(), mat); m.castShadow = cast; body.add(m); return m; }, [d0, d1] = car.door, skin = new Skin(k.rows, k.ys, k.zs, k.bow), W = y => skin.row(y)[3];
     const q = skin.build(k.paint, k.lining), pane = (b, mat, n) => { const m = mesh(b, mat, false); m.renderOrder = 60 + n; return m; };
     k.outside(o, skin, body, this);
     // wheel arches, mirrors, underside
     const zf = car.axle - car.base / 2, zr = car.axle + car.base / 2, r = k.wheel; for (const s of [-1, 1]) for (const z of [zf, zr]) { const n = 16, x = W(.6) * s; for (let a = 0; a < n; a++) { const A = a / n * Math.PI * 1.16 - .25, B = (a + 1) / n * Math.PI * 1.16 - .25, p = (u, e) => [s * (W(Math.max(.3, r + Math.sin(u) * e)) + .014), r + Math.sin(u) * e, z + Math.cos(u) * e]; const c = [s * (W(.4) + .012), r, z]; const P = [c, p(A, r + .1), p(B, r + .1)]; if (s < 0) P.reverse(); o.quad(P[0], P[s > 0 ? 2 : 1], P[s > 0 ? 1 : 2], P[s > 0 ? 1 : 2], rgb('#121416')); } o.geo(new T.TorusGeometry(r + .11, .022, 5, 18, Math.PI), M(s * (W(.7) + .008), r, z, 0, Math.PI / 2), rgb(car.id === 'servis' ? '#3a3d40' : car.id === 'midibus' ? '#8fb7d6' : '#1b8f99')); }
-    const mz = skin.frontZ(.9, 1.5) + .12; for (const s of [-1, 1]) { const x = s * (W(1.6) - .02), w = car.id === 'dolmus' ? .11 : .1, X = s * (W(1.6) + .2); tube(o, [x, 1.72, mz], [X, 1.74, mz - .08], .022, K); tube(o, [x, 1.42, mz], [X, 1.44, mz - .08], .022, K); o.geo(new T.BoxGeometry(w * 2, .4, .09), M(X + s * .05, 1.58, mz - .1, 0, s * -.18), rgb(K)); o.geo(new T.BoxGeometry(w * 1.7, .34, .01), M(X + s * .05, 1.58, mz - .05, 0, s * -.18), rgb('#b7c9d1')); }
+    const mz = skin.frontZ(.9, 1.5) + .12; for (const s of [-1, 1]) { const x = s * (W(1.6) - .02), w = car.id === 'dolmus' ? .11 : .1, X = s * (W(1.6) + .2); tube(o, [x, 1.72, mz], [X, 1.74, mz - .08], .022, K); tube(o, [x, 1.42, mz], [X, 1.44, mz - .08], .022, K); o.geo(new T.BoxGeometry(w * 2, .4, .09), M(X + s * .05, 1.58, mz - .1, 0, s * -.18), rgb(K)); o.geo(new T.BoxGeometry(w * 1.7, .34, .01), M(X + s * .05, 1.58, mz - .05, 0, s * -.18), rgb('#b7c9d1')); this.mirrors.push(MIRROR.pane(body, w * 1.7, .34, M(X + s * .05, 1.58, mz - .05, 0, s * -.18).multiply(M(0, 0, .008)), s < 0 ? [.88, .88 - w * 1.18] : [.12 + w * 1.18, .12], [.02, .98])); }
     const u = new Buf(); block(u, -.9, .9, .24, .3, k.rows[0][1] + .3, k.rows[0][2] - .2, '#1b1d1f'); mesh(u, two, false); mesh(q.out, paint); mesh(o, two);
     // ---------- inside ----------
     const back = k.rows[2][2] - .12, fl = '#7c8084'; block(i, -.96, .96, .44, .5, zf - .2, back, fl); this.seats = k.seats; const seat = (x, z, c) => { const e = shade(rgb(c), 1); i.geo(new T.BoxGeometry(.41, .13, .44), M(x, .91, z), e); i.geo(new T.BoxGeometry(.41, .62, .11), M(x, 1.3, z + .24, -.12), e); i.geo(new T.BoxGeometry(.26, .17, .09), M(x, 1.7, z + .29, -.12), shade(e, .82)); i.geo(new T.BoxGeometry(.09, .36, .09), M(x, .68, z + .05), rgb('#2a2d30')); };
@@ -255,7 +257,7 @@ export class Bus {
     for (let a = 0; a < 6; a++) ty.geo(new T.BoxGeometry(.24, r * .6, r * .15), M(0, Math.cos(a * 1.0472) * r * .32, Math.sin(a * 1.0472) * r * .32, a * 1.0472), rgb(k.hub)); ty.geo(new T.CylinderGeometry(r * .17, r * .17, .25, 12), M(0, 0, 0, 0, 0, Math.PI / 2), rgb(k.white ? '#b2352c' : '#8d9497'));
     const geo = ty.build(); this.wheels = [[-1, zf], [1, zf], [-1, zr], [1, zr]].map(([s, z]) => { const h = new T.Group(), w = new T.Mesh(geo, lam); w.castShadow = true; h.position.set(s * (W(.5) - .1), r, z); h.add(w); h.w = w; h.rotation.order = 'YXZ'; g.add(h); return h; });
     this.riders = k.seats.map(([x, z], n) => { const m = person((n * .377 + .13) % 1, true); m.position.set(x, .48, z); m.visible = false; body.add(m); return m; }); this.driver = new Driver(body, k.eye, col, col.lever);
-    this.board('SERBEST');
+    this.screenRain = new Screen(body, skin, car.id); this.board('SERBEST');
   }
   sign({ w, h, m, bg, ink, clear, up = 0 }) { const H = 64, tex = textTexture(Math.round(H * w / h), H, () => { }), q = new T.Mesh(new T.PlaneGeometry(w, h), clear ? new T.MeshLambertMaterial({ map: tex, transparent: true, alphaTest: .3 }) : new T.MeshBasicMaterial({ map: tex })); q.applyMatrix4(m); this.body.add(q); this.signs.push({ tex, bg, ink, clear }); }
   cluster({ w, h, m, style }) { this.ctex = textTexture(512, Math.round(512 * h / w), () => { }); this.cstyle = style; quadTex(this.ctex, w, h, m, this.body); }
@@ -270,5 +272,5 @@ export class Bus {
     this.left.material.color.set(blink && (v.hazard || v.signal < 0) ? '#ffa51f' : '#a8641c'); this.right.material.color.set(blink && (v.hazard || v.signal > 0) ? '#ffa51f' : '#a8641c');
     this.riders.forEach((r, i) => r.visible = i < riders); if (cabin && (this.t = (this.t + 1) % 5) === 0) this.dash(v);
   }
-  dispose() { this.riders.forEach(give); this.driver.free(); this.g.removeFromParent(); const keep = new Set([lam, two, paint, ...Object.values(GLASS)]); this.g.traverse(m => { m.geometry?.dispose(); if (m.material && !keep.has(m.material) && m.material.map) { m.material.map.dispose(); m.material.dispose(); } }); }
+  dispose() { this.riders.forEach(give); this.driver.free(); this.g.removeFromParent(); const keep = new Set([lam, two, paint, ...Object.values(GLASS)]); this.g.traverse(m => { m.geometry?.dispose(); if (m.userData.mirror) return; if (m.material && !keep.has(m.material) && m.material.map) { m.material.map.dispose(); m.material.dispose(); } }); }
 }

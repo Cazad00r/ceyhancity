@@ -16,6 +16,7 @@ export class Sound {
       this.hg = g(0, this.out); for (const f of [392, 494]) { const o = c.createOscillator(); o.type = 'square'; o.frequency.value = f; o.connect(this.hg); o.start(); }
       const nb = c.createBuffer(1, c.sampleRate, c.sampleRate), d = nb.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; this.noise = nb;
       const rf = c.createBiquadFilter(), road = c.createBufferSource(); rf.type = 'lowpass'; rf.frequency.value = 300; road.buffer = nb; road.loop = true; this.rf = rf; this.rg = g(0, this.out); road.connect(rf); rf.connect(this.rg); road.start();   // tyres and wind
+      const wf = this.wf = c.createBiquadFilter(), wh = c.createBiquadFilter(), ws = c.createBufferSource(); wf.type = 'lowpass'; wf.frequency.value = 5200; wh.type = 'highpass'; wh.frequency.value = 500; ws.buffer = nb; ws.loop = true; ws.playbackRate.value = .83; this.wg = g(0, this.out); ws.connect(wh).connect(wf).connect(this.wg); ws.start();   // rain
       this.load(this.id);
     } catch { this.c = null; }
   }
@@ -38,6 +39,8 @@ export class Sound {
     const b = this.set?.[n]; if (!b || !this.c) return false; const c = this.c, s = c.createBufferSource(), g = c.createGain(), t = c.currentTime; s.buffer = b; g.gain.value = (LEVEL[this.id][n] ?? .4) * k; s.connect(g).connect(this.out);
     if (loop) { s.loop = true; s.loopStart = b.duration * .3; s.loopEnd = b.duration * .7; } s.start(t); return () => { const u = c.currentTime; g.gain.setTargetAtTime(0, u, .03); s.stop(u + .2); };
   }
+  rain(k, cabin) { if (!this.c) return; const t = this.c.currentTime; this.wg.gain.setTargetAtTime(k * (cabin ? .13 : .09), t, .4); this.wf.frequency.setTargetAtTime(cabin ? 2100 : 5200, t, .2); }
+  wipe() { this.burst(.16, 480, .05); }
   // rpm: .14 idle to 1.05 red line, speed in m/s
   engine(rpm, gas, horn, run, speed = 0) {
     if (!this.c) return; const t = this.c.currentTime, e = this.eng, wind = run ? Math.min(1, Math.abs(speed) / 22) : 0; this.rg.gain.setTargetAtTime(wind * .16, t, .2); this.rf.frequency.setTargetAtTime(220 + wind * 700, t, .2);

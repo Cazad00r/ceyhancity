@@ -52,7 +52,7 @@ export class Controls {
     this.kg = go(this.kg || 0, up ? 1 : 0, up ? 2.2 : 6); this.kb = go(this.kb || 0, dn ? 1 : 0, dn ? 1 : 7); if (dn) this.kb = Math.max(this.kb, .35);
     this.gas = Math.max(this.ped.gas, this.kg); this.brake = Math.max(this.ped.brake, this.kb); if (this.down('Space')) this.brake = 1;
     this.look.t += dt; this.wel.style.transform = `rotate(${this.turn * LOCK}rad)`;
-    const k = this.gas.toFixed(2) + this.brake.toFixed(2); if (k !== this.pk) { this.pk = k; $('#gas').style.setProperty('--p', this.gas.toFixed(2)); $('#brake').style.setProperty('--p', this.brake.toFixed(2)); }
+    const k = this.gas.toFixed(2) + this.brake.toFixed(2); if (k !== this.pk) { this.pk = k; $('#gas').style.setProperty('--p2', this.gas.toFixed(2)); $('#brake').style.setProperty('--p2', this.brake.toFixed(2)); }
     if (!this.held) this.place(...SLOT[v.gear]);
   }
 }

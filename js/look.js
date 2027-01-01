@@ -9,13 +9,13 @@ import * as T from '../vendor/three.module.min.js';
 const V = (x, y, z) => new T.Vector3(x, y, z), C = h => new T.Color(h);
 export const U = {
   uTime: { value: 0 }, uSun: { value: V(-.55, .8, .5).normalize() }, uSunCol: { value: C('#fff0d2') }, uTop: { value: C('#3f8fd0') }, uMid: { value: C('#8cc0e2') }, uHor: { value: C('#d6e4ea') }, uGlow: { value: C('#fff1d0') }, uGround: { value: C('#8b8574') },
-  uNight: { value: 0 }, uCloud: { value: .5 }, uHeadP: { value: V(0, 0, 0) }, uHeadD: { value: V(0, 0, -1) }, uHeadI: { value: 0 }, uBias: { value: 0 }, tNoise: { value: null },
+  uNight: { value: 0 }, uCloud: { value: .5 }, uHeadP: { value: V(0, 0, 0) }, uHeadD: { value: V(0, 0, -1) }, uHeadI: { value: 0 }, uBias: { value: 0 }, uRain: { value: 0 }, uWet: { value: 0 }, tNoise: { value: null },
 };
 // every material sees the same values
 T.Material.prototype.onBeforeCompile = function (s) { Object.assign(s.uniforms, U); };
 
 const S = T.ShaderChunk, DECL = `
-uniform float uTime, uNight, uCloud, uHeadI, uBias; uniform vec3 uSun, uSunCol, uTop, uMid, uHor, uGlow, uGround, uHeadP, uHeadD; uniform sampler2D tNoise;
+uniform float uTime, uNight, uCloud, uHeadI, uBias, uRain, uWet; uniform vec3 uSun, uSunCol, uTop, uMid, uHor, uGlow, uGround, uHeadP, uHeadD; uniform sampler2D tNoise;
 vec3 skyAt(vec3 d){ float h=max(d.y,0.); vec3 c=mix(uHor,uMid,smoothstep(0.,.22,h)); c=mix(c,uTop,smoothstep(.12,.8,h)); float s=max(dot(d,uSun),0.); return c+uGlow*(pow(s,6.)*.16+pow(s,48.)*.3)*(1.-uNight); }
 `;
 S.fog_pars_vertex = '#ifdef USE_FOG\nvarying float vFogDepth; varying vec3 vRay;\n#endif\n#ifdef WIND\nuniform float uTime;\n#endif';
@@ -56,6 +56,10 @@ outgoingLight+=diffuseColor.rgb*uSunCol*pow(max(dot(rd,uSun),0.),3.)*.35*(1.-uNi
 #endif
 #ifndef BARE
 { float cl=texture2D(tNoise,wp.xz*.0019+uTime*vec2(.0026,.0011)).r; outgoingLight*=1.-uCloud*.3*smoothstep(.52,.66,cl); }
+#endif
+#ifdef WETS
+// a wet road is darker and mirrors the sky, most of all in the puddles and far away
+if(uWet>0.){ float pu=smoothstep(.5,.6,texture2D(tNoise,wp.xz*.043).r*.7+texture2D(tNoise,wp.zx*.21).g*.3), rn=uRain*smoothstep(40.,8.,vFogDepth); vec2 rp=(texture2D(tNoise,wp.xz*.9+uTime*vec2(.31,.17)).gb+texture2D(tNoise,wp.zx*1.3-uTime*vec2(.23,.29)).gb-1.)*rn*.16; vec3 rf=normalize(reflect(rd,normalize(vec3(rp.x,1.,rp.y)))); float fr=pow(1.-clamp(-rd.y,0.,1.),4.), m=uWet*float(WETS)*(.05+.62*fr)*(.38+.62*pu); outgoingLight*=1.-uWet*(.24+.16*pu); outgoingLight=mix(outgoingLight,skyAt(rf),m); }
 #endif
 #if defined(GLASS) || defined(GLOSS)
 { vec3 nw=normalize((vec4(normal,0.)*viewMatrix).xyz); vec3 rf=reflect(rd,nw); float fr=pow(1.-clamp(dot(-rd,nw),0.,1.),4.);
@@ -122,7 +126,7 @@ const TIMES = {
   gece: { alt: 42, az: 150, sun: '#8fb0ff', si: .55, sky: '#4a63a0', soil: '#3a3a4a', hi: .75, top: '#060d22', mid: '#111f40', hor: '#2c3a5c', glow: '#9fb4e8', ground: '#20242e', night: 1, cloud: .2, exp: 1.7 },
 };
 
-const quadGeo = new T.BufferGeometry(); quadGeo.setAttribute('position', new T.Float32BufferAttribute([-1, -1, 0, 3, -1, 0, -1, 3, 0], 3));
+const GREY = new T.Color(), quadGeo = new T.BufferGeometry(); quadGeo.setAttribute('position', new T.Float32BufferAttribute([-1, -1, 0, 3, -1, 0, -1, 3, 0], 3));
 const pass = (frag, uniforms, defines = {}) => new T.RawShaderMaterial({ glslVersion: T.GLSL3, depthTest: false, depthWrite: false, uniforms, defines, vertexShader: 'in vec3 position; out vec2 uv; void main(){ uv=position.xy*.5+.5; gl_Position=vec4(position.xy,0.,1.); }', fragmentShader: 'precision highp float; in vec2 uv; out vec4 o;\n' + frag });
 const DEPTH = 'uniform highp sampler2D tDepth; uniform vec2 uCam; float dist(vec2 p){ float z=texture(tDepth,p).r*2.-1.; return 2.*uCam.x*uCam.y/(uCam.y+uCam.x-z*(uCam.y-uCam.x)); }\nuniform vec4 uFocus; float coc(float d){ return max(smoothstep(uFocus.y,uFocus.z,d)*step(d,2500.), 1.-smoothstep(uFocus.x*.35,uFocus.x,d)); }\n';
 
@@ -137,11 +141,11 @@ float fbm(vec2 p){ return texture2D(tNoise,p).r*.5+texture2D(tNoise,p*2.3+.31).r
 void main(){ vec3 d=normalize(vD); vec3 c=skyAt(d); float s=dot(d,uSun);
  if(uNight>0.){ vec2 q=d.xz/(1.2+d.y)*42.; vec2 id=floor(q); float h=fract(sin(dot(id,vec2(127.1,311.7)))*43758.5); vec2 pp=fract(q)-.5-(vec2(fract(h*17.),fract(h*53.))-.5)*.7; c+=uNight*step(.86,h)*smoothstep(.09,.0,length(pp))*(.5+.5*sin(uTime*2.+h*90.))*smoothstep(0.,.25,d.y)*1.1; }
  // disc of the sun or the moon
- c+=mix(uSunCol*7.,vec3(1.5,1.6,1.8),uNight)*smoothstep(mix(.99965,.9996,uNight),mix(.99985,.9997,uNight),s);
+ c+=(1.-uRain)*mix(uSunCol*7.,vec3(1.5,1.6,1.8),uNight)*smoothstep(mix(.99965,.9996,uNight),mix(.99985,.9997,uNight),s);
  // the Taurus mountains stand in the north
  float az=atan(d.x,-d.z), e=clamp((1.75-abs(az+.1))*1.3,0.,1.); float r1=e*(.045+.016*sin(az*9.+1.)+.011*sin(az*23.)+.006*sin(az*57.)), r2=e*(.026+.012*sin(az*13.+4.)+.008*sin(az*31.+2.)); vec3 m=mix(uHor,uMid*.82,.55); c=mix(c,mix(uHor,m,.55),smoothstep(r1+.0016,r1-.0016,d.y)*step(0.,d.y)*.9); c=mix(c,mix(uHor,m*.93,.75),smoothstep(r2+.0016,r2-.0016,d.y)*step(0.,d.y)*.9);
  // two layers of round summer clouds, lit from the sun's side
- if(d.y>.015){ vec2 p=d.xz/(d.y+.3)*1.25; vec2 w=uTime*vec2(.0016,.0007); vec2 l=normalize(uSun.xz+1e-4)*.035; float a=fbm(p*.12+w), b=fbm(p*.12+w+l*.5); float k=smoothstep(.5,.575,a)*smoothstep(.02,.12,d.y); float li=clamp((a-b)*7.+.62,0.,1.); vec3 lit=mix(mix(uSunCol,vec3(1.),.6)*1.08+uGlow*pow(max(s,0.),5.)*.5,vec3(.045,.06,.11),uNight), sh=mix(mix(uMid,uHor,.55)*.9,vec3(.02,.03,.06),uNight); c=mix(c,mix(sh,lit,li),k*.93);
+ if(d.y>.015){ vec2 p=d.xz/(d.y+.3)*1.25; vec2 w=uTime*vec2(.0016,.0007); vec2 l=normalize(uSun.xz+1e-4)*.035; float a=fbm(p*.12+w), b=fbm(p*.12+w+l*.5); float k=smoothstep(.5-uRain*.3,.575-uRain*.16,a)*smoothstep(.02,.12,d.y); float li=clamp((a-b)*7.+.62,0.,1.); vec3 lit=mix(mix(uSunCol,vec3(1.),.6)*1.08+uGlow*pow(max(s,0.),5.)*.5,vec3(.045,.06,.11),uNight), sh=mix(mix(uMid,uHor,.55)*.9,vec3(.02,.03,.06),uNight); lit=mix(lit,mix(uMid,uHor,.7),uRain*.85*(1.-uNight)); sh=mix(sh,uMid*.82,uRain*(1.-uNight)); c=mix(c,mix(sh,lit,li),k*.93);
   float h=smoothstep(.52,.78,fbm(p*vec2(.03,.055)+w*.5+.4)); c=mix(c,mix(uHor,lit,.5),h*.3*smoothstep(.05,.3,d.y)); }
  gl_FragColor=vec4(c,1.);
  #include <tonemapping_fragment>
@@ -182,16 +186,24 @@ void main(){ vec3 c=sharp();
   // one of the names in TIMES, or "akan" for a day that passes while you drive
   set(name) { this.time = name; if (name !== 'akan') this.mix(TIMES[name] || TIMES.gunduz, null, 0); else this.flow(0); }
   flow(dt) { this.day = ((this.day ?? .02) + dt / 720) % 1; const K = [[0, 'gunduz'], [.38, 'gunduz'], [.5, 'aksam'], [.6, 'aksam'], [.67, 'gece'], [.88, 'gece'], [.95, 'aksam'], [1, 'gunduz']]; let i = 1; while (this.day > K[i][0]) i++; const t = (this.day - K[i - 1][0]) / (K[i][0] - K[i - 1][0]); this.mix(TIMES[K[i - 1][1]], TIMES[K[i][1]], t); }
+  // rain 0..1: a grey sky, little sun, soft light from everywhere
+  weather(k) { U.uRain.value = k; if (this.args) this.mix(...this.args); if (this.view) this.range(this.view); }
+  cloudy(k) {
+    if (!k) return; const d = 1 - this.night * .9, g = (c, h, a) => c.lerp(GREY.set(h).multiplyScalar(d), k * a); g(U.uTop.value, '#748592', .85); g(U.uMid.value, '#93a2ac', .85); g(U.uHor.value, '#b4bec4', .8); U.uGlow.value.multiplyScalar(1 - .85 * k); U.uCloud.value *= 1 - k; this.sun.intensity *= 1 - .8 * k; g(this.hemi.color, '#c3ced6', .8); g(this.hemi.groundColor, '#8d8a84', .6); this.hemi.intensity *= 1 + .22 * k;
+  }
   mix(a, b, t) {
+    this.args = [a, b, t];
     const n = k => b ? a[k] + (b[k] - a[k]) * t : a[k], c = (k, o) => { o.set(a[k]); if (b && t) o.lerp(new T.Color(b[k]), t); return o; }, D = Math.PI / 180, alt = n('alt') * D, az = n('az') * D;
     U.uSun.value.set(Math.sin(az) * Math.cos(alt), Math.sin(alt), -Math.cos(az) * Math.cos(alt)); c('sun', this.sun.color); this.sun.intensity = n('si'); c('sky', this.hemi.color); c('soil', this.hemi.groundColor); this.hemi.intensity = n('hi');
-    c('sun', U.uSunCol.value); c('top', U.uTop.value); c('mid', U.uMid.value); c('hor', U.uHor.value); c('glow', U.uGlow.value); c('ground', U.uGround.value); U.uNight.value = n('night'); U.uCloud.value = n('cloud'); this.exp = n('exp'); this.night = n('night'); const k = Math.max(0, this.night * 1.4 - .4); POOL.visible = BULB.visible = k > 0; POOL.color.setScalar(.55 * k); BULB.color.setRGB(6 * k, 4.4 * k, 2.4 * k);
+    c('sun', U.uSunCol.value); c('top', U.uTop.value); c('mid', U.uMid.value); c('hor', U.uHor.value); c('glow', U.uGlow.value); c('ground', U.uGround.value); U.uNight.value = n('night'); U.uCloud.value = n('cloud'); this.exp = n('exp'); this.night = n('night'); const k = Math.max(0, this.night * 1.4 - .4); POOL.visible = BULB.visible = k > 0; POOL.color.setScalar(.55 * k); BULB.color.setRGB(6 * k, 4.4 * k, 2.4 * k); this.cloudy(U.uRain.value);
   }
   quality(q) {
     const x = this.r.extensions; this.hdr = x.has('EXT_color_buffer_half_float') || x.has('EXT_color_buffer_float'); this.dof = q.dof || 0; this.glow = q.light > 0; this.ao = q.light > 1; this.range(q.view); const on = q.shadow > 0, s = this.sun.shadow;
     if (this.r.shadowMap.enabled !== on) { this.r.shadowMap.enabled = on; this.scene.traverse(o => o.material && (o.material.needsUpdate = true)); } this.sun.castShadow = on; if (on && s.mapSize.x !== q.shadow) { s.mapSize.set(q.shadow, q.shadow); s.map?.dispose(); s.map = null; }
   }
-  range(view) { this.view = view; const f = this.scene.fog ||= new T.Fog('#fff', 1, 2); f.near = view * .35; f.far = view * 1.02; }
+  range(view) { this.view = view; const f = this.scene.fog ||= new T.Fog("#fff", 1, 2), k = U.uRain.value; f.near = view * .35 * (1 - .6 * k); f.far = view * 1.02 * (1 - .25 * k); }
+  // a second look at the scene for the mirrors
+  rear(rt, cam) { const r = this.r, sh = r.shadowMap.autoUpdate; cam.updateMatrixWorld(); this.dome.position.copy(cam.position); this.dome.scale.setScalar(cam.far / 4200); this.dome.updateMatrixWorld(); this.floor.visible = false; r.shadowMap.autoUpdate = false; r.toneMapping = T.NoToneMapping; r.setRenderTarget(rt); r.render(this.scene, cam); r.shadowMap.autoUpdate = sh; }
   // w, h: pixels of the inner picture; part: how much of the screen's own resolution that is
   size(w, h, part = 1) {
     w = Math.round(w); h = Math.round(h); U.uBias.value = Math.max(-1, Math.log2(part) * .8 - .2); this.pOut.uniforms.uSharp.value = part > .99 ? .09 : .15; if (this.rt && this.w === w && this.h === h) return;
