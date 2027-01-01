@@ -1,9 +1,9 @@
 // Schools, kindergartens and parks: facade, entrance, fence, gate, playground, sports court, flag, children.
 // Which building and yard belongs to which name comes from tools/details.json ("site" of a board).
 import * as T from '../vendor/three.module.min.js';
-import { W } from './world.js';
+import { W, buildingAt, asphaltAt } from './world.js';
 import { Buf, rgb, shade } from './buf.js';
-import { person } from './people.js';
+import { person, wear, kid as child } from './people.js';
 
 const FONT = '"Barlow Semi Condensed",Arial,sans-serif', GAY = ['#e2503f', '#f4b92f', '#3f9f5c', '#3b82c4', '#8d5bb0', '#f08a3c'].map(rgb), WHITE = rgb('#f4f2ec'), STEEL = rgb('#9aa3a6');
 const paint = (w, h, f) => { const c = document.createElement('canvas'); c.width = w; c.height = h; f(c.getContext('2d'), w, h); const t = new T.CanvasTexture(c); t.colorSpace = T.SRGBColorSpace; t.anisotropy = 8; return t; };
@@ -26,9 +26,22 @@ const title = (name, kid) => paint(1024, 150, (g, w, h) => {
 });
 const flagTex = () => paint(384, 256, (g, w, h) => { g.fillStyle = '#e30a17'; g.fillRect(0, 0, w, h); g.fillStyle = '#fff'; g.beginPath(); g.arc(128, 128, 64, 0, 7); g.fill(); g.fillStyle = '#e30a17'; g.beginPath(); g.arc(144, 128, 51, 0, 7); g.fill(); g.fillStyle = '#fff'; g.beginPath(); for (let i = 0; i < 10; i++) { const r = i % 2 ? 12.2 : 32, a = Math.PI + i * Math.PI / 5; g.lineTo(212 + Math.cos(a) * r, 128 + Math.sin(a) * r); } g.fill(); });
 
+// free ground in a yard: as far as possible from its edge, from trees and from what stands there already
+function spot(s, r, room) {
+  const P = s.p, X = P.map(p => p[0]), Z = P.map(p => p[1]), trees = W.trees.flat().filter(t => t[0] > Math.min(...X) - 4 && t[0] < Math.max(...X) + 4 && t[1] > Math.min(...Z) - 4 && t[1] < Math.max(...Z) + 4); let best = null, top = room;
+  const inside = (x, z) => { let o = false; for (let i = 0, j = P.length - 1; i < P.length; j = i++) if (P[i][1] > z !== P[j][1] > z && x < (P[j][0] - P[i][0]) * (z - P[i][1]) / (P[j][1] - P[i][1]) + P[i][0]) o = !o; return o; };
+  for (let x = Math.min(...X) + 2; x < Math.max(...X); x += 2) for (let z = Math.min(...Z) + 2; z < Math.max(...Z); z += 2) { if (!inside(x, z) || buildingAt(x, z) || asphaltAt(x, z) || [0, 1, 2, 3, 4, 5, 6, 7].some(k => { const a = x + Math.cos(k * .785) * (r + 1), b = z + Math.sin(k * .785) * (r + 1); return !inside(a, b) || buildingAt(a, b) || asphaltAt(a, b); })) continue; const d = Math.min(9, ...s.items.map(t => Math.hypot(t.x - x, t.z - z) - (t.r || 2)), ...trees.map(t => Math.hypot(t[0] - x, t[1] - z) - .8), s.gate ? Math.hypot(s.gate.x - x, s.gate.z - z) : 9) - r; if (d > top) { top = d; best = { x, z }; } }
+  return best;
+}
+let stone; const stele = () => stone ||= paint(256, 256, (g, w) => { g.fillStyle = '#f4f1e8'; g.fillRect(0, 0, w, w); g.strokeStyle = '#8a6a34'; g.lineWidth = 4; g.strokeRect(8, 8, w - 16, w - 16); g.textAlign = 'center'; g.fillStyle = '#7a5a28'; g.font = `700 50px ${FONT}`; g.fillText('ATATÜRK', 128, 176); g.font = `600 23px ${FONT}`; g.fillText('Yurtta sulh, cihanda sulh', 128, 214, 224);
+  // moon and star in a wreath of laurel
+  g.save(); g.translate(128, 76); for (const s of [-1, 1]) for (let i = 0; i < 8; i++) { const a = .35 + i * .3; g.save(); g.scale(s, 1); g.rotate(-a + Math.PI / 2); g.translate(48, 0); g.rotate(1.1); g.beginPath(); g.ellipse(0, 0, 11, 4.4, 0, 0, 7); g.fill(); g.restore(); } g.fillStyle = '#c8322c'; g.beginPath(); g.arc(-5, 0, 24, 0, 7); g.fill(); g.fillStyle = '#f4f1e8'; g.beginPath(); g.arc(2, 0, 19, 0, 7); g.fill(); g.fillStyle = '#c8322c'; g.beginPath(); for (let i = 0; i < 10; i++) { const r = i % 2 ? 4 : 10.5, a = Math.PI + i * Math.PI / 5; g.lineTo(17 + Math.cos(a) * r, Math.sin(a) * r); } g.fill(); g.restore(); });
+
 export function addSites(city, scene, solid, sign, fine) {
   const deck = new Buf(), paintB = new Buf(); let flag, wall;
   for (const s of W.sites) {
+    if (s.k === 'park') { const a = s.items[0]?.a || 0, f = spot(s, 2.6, .5); if (f) s.items.push({ k: 'fountain', ...f, a, r: 2.6 }); if (!s.items.some(t => t.k === 'arbor')) { const q = spot(s, 2.2, .4); if (q) s.items.push({ k: 'arbor', ...q, a, r: 2.4 }); } for (let n = 0; n < 2; n++) { const q = spot(s, 1, .3); if (q) s.items.push({ k: 'seat', ...q, a: a + n * 1.571, r: 1.2 }); } }
+    if (s.k === 'school') { const t = s.items.find(t => t.k === 'flag'); if (t) for (const o of [3, -3, 4.5, -4.5]) { const x = t.x + Math.cos(t.a) * o, z = t.z - Math.sin(t.a) * o; if (![0, 1, 2, 3].some(k => buildingAt(x + Math.cos(k * 1.571) * 1.3, z + Math.sin(k * 1.571) * 1.3))) { s.items.push({ k: 'bust', x, z, a: t.a, r: 1 }); break; } } }
     const kid = s.k === 'kinder', ccw = T.ShapeUtils.area(s.p.map(p => new T.Vector2(p[0], -p[1]))) > 0;
     // ---------- building ----------
     for (const b of s.b) {
@@ -65,6 +78,20 @@ export function addSites(city, scene, solid, sign, fine) {
       const ring = (b, r, c, y = .02, n = 28) => { const k = typeof c === 'string' ? rgb(c) : c; for (let i = 0; i < n; i++) { const A = i / n * 6.2832, B = (i + 1) / n * 6.2832, p = A => [t.x + Math.cos(A) * r, y, t.z - Math.sin(A) * r]; b.quad([t.x, y, t.z], p(A), p(B), p(B), k); } };
       const c = Math.cos(t.a), q = Math.sin(t.a), P = (u, v) => [t.x + c * u - q * v, t.z - q * u - c * v], box = (u, v, y0, y1, w, d, col, a = 0) => { const p = P(u, v); solid.box(p[0], y0, y1, p[1], w, d, t.a + a, typeof col === 'string' ? rgb(col) : col, true); }, geo = (g, u, v, y, col, rx = 0, ry = 0, rz = 0) => { const p = P(u, v); solid.geo(g, mat(p[0], y, p[1], rx, t.a + ry, rz), typeof col === 'string' ? rgb(col) : col); };
       if (t.k === 'flag') { geo(new T.CylinderGeometry(.045, .08, 9, 8), 0, 0, 4.5, WHITE); box(0, 0, 0, .35, .6, .6, '#d8d2c6'); geo(new T.SphereGeometry(.1, 8, 6), 0, 0, 9.05, '#e0b53a'); flag ||= flagTex(); const g = new T.PlaneGeometry(2.1, 1.4, 10, 1), a = g.attributes.position; g.translate(1.1, 0, 0); for (let i = 0; i < a.count; i++) a.setZ(i, Math.sin(a.getX(i) * 3.4) * .09 * a.getX(i) / 2); g.computeVertexNormals(); city.poster(flag.image, g, mat(t.x, 8.1, t.z, 0, .5), { both: true, cast: true }); }
+      // the memorial of every school yard: a stone of white marble with his name and his words in bronze, flowers at its foot; it looks to the gate
+      if (t.k === 'bust') {
+        const g = Math.atan2(-(s.gate.z - t.z), s.gate.x - t.x), q0 = Math.cos(g), q1 = Math.sin(g), at = (u, v) => [t.x + q0 * u - q1 * v, t.z - q1 * u - q0 * v], B = (u, v, y0, y1, w, d, col) => { const p = at(u, v); solid.box(p[0], y0, y1, p[1], w, d, g, rgb(col)); };
+        B(0, 0, 0, .16, 1, 1.5, '#cfc9ba'); B(0, 0, .16, .32, .7, 1.2, '#e4dfd2'); B(-.1, 0, .32, 2.3, .16, .82, '#f4f1e8'); B(-.1, 0, 2.3, 2.38, .22, .9, '#dcd6c6'); for (const v of [-.98, .98]) { B(-.1, v, .32, 1.7, .13, .13, '#e9e4d8'); B(-.1, v, 1.7, 1.78, .17, .17, '#dcd6c6'); }
+        const n = at(.075, 0); sign(stele(), 1.3, 1.3, n[0], 1.45, n[1], g + Math.PI / 2); for (let k = 0; k < 12; k++) { const A = k / 12 * 6.283, p = at(.48 + (k & 1) * .12, (k - 5.5) * .17); fine.geo(new T.IcosahedronGeometry(.09, 0), mat(p[0], .38, p[1]), rgb(k % 2 ? '#d8322c' : '#f4f2ec')); }
+      }
+      // a fountain as in a mosque yard: eight sides with tiles, water, a brass jet
+      if (t.k === 'fountain') {
+        const side = (r, y0, y1, w, d, col) => { for (let k = 0; k < 8; k++) { const A = k * .7854, p = P(Math.cos(A) * r, Math.sin(A) * r); solid.box(p[0], y0, y1, p[1], d, w, t.a + A, rgb(typeof col === 'string' ? col : col[k % 2])); } };
+        ring(deck, 2.9, '#cbbfa8', .016, 24); side(1.72, 0, .5, .73, .1, ['#1f6f86', '#f2e8d2']); side(1.72, .5, .6, .8, .19, '#efe9db'); { const k = P(0, 0); solid.geo(new T.CircleGeometry(1.64, 12), mat(k[0], .44, k[1], -Math.PI / 2), rgb('#5fb4c8')); }
+        for (let k = 0; k < 8; k++) { const A = k * .7854, p = P(Math.cos(A) * 1.83, Math.sin(A) * 1.83); fine.box(p[0], .18, .36, p[1], .012, .1, t.a + A, rgb(k % 2 ? '#1f6f86' : '#b5322b')); }
+        geo(new T.CylinderGeometry(.14, .22, .95, 8), 0, 0, .47, '#efe9db'); geo(new T.CylinderGeometry(.62, .2, .2, 12), 0, 0, 1.02, '#efe9db'); geo(new T.CylinderGeometry(.07, .1, .4, 8), 0, 0, 1.3, '#efe9db'); geo(new T.SphereGeometry(.1, 8, 6), 0, 0, 1.55, '#d9a23c'); for (let k = 0; k < 4; k++) { const A = k * 1.571 + .4; geo(new T.CylinderGeometry(.018, .03, .62, 4), Math.cos(A) * .74, Math.sin(A) * .74, .72, '#e4f4f8'); } W.post.add(t.x - 4, t.z - 4, t.x + 4, t.z + 4, [t.x, t.z, 1.8]);
+      }
+      if (t.k === 'seat') { for (const v of [-.18, 0, .18]) box(0, v, .42, .47, .85, .07, '#a4703f'); for (const u of [-.65, .65]) box(u, 0, 0, .42, .05, .2, '#1f5f72'); for (const y of [.62, .8]) box(0, .27, y, y + .1, .85, .03, '#a4703f'); for (const u of [-1.25, 1.25]) { box(u, 0, 0, .42, .2, .2, '#b9674a'); geo(new T.IcosahedronGeometry(.27, 0), u, 0, .58, '#5b8a3c'); for (let k = 0; k < 4; k++) geo(new T.IcosahedronGeometry(.08, 0), u + Math.cos(k * 1.6) * .18, Math.sin(k * 1.6) * .18, .76, k % 2 ? '#e0567c' : '#d8322c'); } }
       if (t.k === 'court') {
         const w = t.r, d = t.d, quad = (u0, u1, v0, v1, y, col) => { const r = [P(u0, v0), P(u1, v0), P(u1, v1), P(u0, v1)].map(p => [p[0], y, p[1]]); paintB.quad(...r, rgb(col)); }; quad(-w, w, -d, d, .015, '#3f7f6a'); quad(-w + .7, w - .7, -d + .7, d - .7, .02, '#b8593f');
         for (const [a, b, e, f] of [[-w + .7, w - .7, -d + .7, -d + .8], [-w + .7, w - .7, d - .8, d - .7], [-w + .7, -w + .8, -d + .7, d - .7], [w - .8, w - .7, -d + .7, d - .7], [-.05, .05, -d + .7, d - .7]]) quad(a, b, e, f, .025, '#f4f2ec');
@@ -85,7 +112,7 @@ export function addSites(city, scene, solid, sign, fine) {
     }
     // ---------- children at play and a teacher; only drawn nearby ----------
     if (play.length) {
-      const g = new T.Group(), R = k => { const v = Math.sin(k * 91.7 + s.p[0][0]) * 43758.5; return v - Math.floor(v); }; let n = 0; for (const t of play) for (let k = 0; k < (t.k === 'sand' ? 2 : 4); k++) { const A = R(n) * 6.28, r = t.r * (t.k === 'sand' ? .5 : .72 + R(n + 9) * .2), m = person([.93, .9, .965, .88][n % 4] + R(n + 3) * .01, false); m.scale.setScalar(.6 + R(n + 5) * .08); m.position.set(t.x + Math.cos(A) * r, .03, t.z - Math.sin(A) * r); m.rotation.y = A - Math.PI / 2 + (R(n + 7) - .5); g.add(m); n++; }
+      const g = new T.Group(), R = k => { const v = Math.sin(k * 91.7 + s.p[0][0]) * 43758.5; return v - Math.floor(v); }; let n = 0; for (const t of play) for (let k = 0; k < (t.k === 'sand' ? 2 : 4); k++) { const A = R(n) * 6.28, r = t.r * (t.k === 'sand' ? .5 : .72 + R(n + 9) * .2), m = wear(child(R(n + 3)), false); m.position.set(t.x + Math.cos(A) * r, .03, t.z - Math.sin(A) * r); m.rotation.y = A - Math.PI / 2 + (R(n + 7) - .5); g.add(m); n++; }
       if (kid) { const t = play[0], m = person(.6, false); m.position.set(t.x + (s.gate.x - t.x) * .25, 0, t.z + (s.gate.z - t.z) * .25); g.add(m); } scene.add(g); city.far.push({ g, x: s.gate.x, z: s.gate.z, r: 30, near: 90 });
     }
   }

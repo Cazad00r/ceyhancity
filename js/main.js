@@ -5,7 +5,7 @@ import { load, W, nearestNode, hillAt, buildingAt, groundAt, hoodAt } from './wo
 import { City } from './city.js';
 import { Field } from './field.js'; import { Look, U } from './look.js';
 import { Vehicle } from './vehicle.js';
-import { StopView } from './busmodel.js';
+import { StopView, medal } from './busmodel.js';
 import { Bus, RADIO, MIRROR } from './busbody.js';
 import { Weather } from './weather.js';
 import { FLEET, carOf } from './fleet.js';
@@ -82,7 +82,7 @@ function start(def, back = false) {
   const s = line.stops[0], p = pointAt(line, Math.max(1, s.s - 24)), o = Math.max(0, (groundAt(p.x, p.z, 1).road?.w || 5) / 2 - 1.5); v.reset(p.x - p.dz * o, p.z + p.dx * o, Math.atan2(-p.dx, -p.dz));
   hud.later = null; trip = new Trip(line, event, v.spec, bus.k.seats); trip.desk = till.desk = new Desk(); { const rest = tea.use(); trip.soft = eco.softness * rest; trip.rest = rest; } trip.s = Math.max(0, s.s - 24); lost.begin(trip); stops.show(line); stops.target(s); bus.board(title = def.name.split(' – ').at(back ? 0 : -1).toLocaleUpperCase('tr')); snap(); play(); hud.say(trip.rest < 1 ? `Çay iyi geldi, yolcular daha rahat. ${s.name} durağına yanaş` : first.on && !save.trips ? `Hoş geldin kaptan! Yolcular ileride, ${s.name} durağında` : `${s.name} durağına yanaş, dur ve kapıyı aç`, first.on ? 3.5 : 6);
 }
-function free(x = 190, z = 240) { trip = till.desk = null; lost.at = null; if (lost.sign) lost.sign.visible = false; stops.show(null); bus.board(title = 'SERBEST'); putOnRoad(x, z); play(); }
+function free(x = 190, z = 240) { trip = till.desk = null; lost.at = null; if (lost.sign) lost.sign.visible = false; stops.show(getLine(LINES[0])); stops.target(null); bus.board(title = 'SERBEST'); putOnRoad(x, z); play(); }
 // the cash desk: runs beside everything else. Driving off settles what is still open; upright it lies over the pedals, so closing the door puts it away
 const till = new Till({ sound: k => sound.money(k), paid: o => { hear(o.kind === 'right' && o.tip >= 500 ? 'tip' : o.kind === 'much' ? '' : o.kind); trip.tips += o.tip / 100; if (o.kind === 'much') trip.cash = Math.max(0, trip.cash - o.by / 100); if (o.kind === 'short' || o.kind === 'late') trip.comfort = Math.max(0, trip.comfort - (o.kind === 'late' ? 2 : 1)); } });
 function desk(dt) { const d = trip.desk; if (d.now && v.kmh > 5) { const n = d.settle(); if (n) hud.say(n > 1 ? `${n} ödemenin üstünü yolda verdin` : 'Para üstünü yolda verdin'); } till.step(dt); }
@@ -138,10 +138,10 @@ function result(t) {
 // Behind a menu stands one still picture of the vehicle in the evening. It is drawn a few times until everything is loaded, then
 // nothing is drawn any more until something changes (still counts the pictures left). [camera, aim] in metres from the vehicle, angle
 const POSE = { menu: [3.2, .75, -7.5, -.2, 1.75, 0, 46], garage: [5.6, 1.5, -6.6, .3, .95, -.3, 42], result: [5.5, 1.4, 5.5, -1, 1.5, -.5, 48], settings: [-1.2, 3.5, 11, -6.4, .8, -4, 52] }, PV = new T.Vector3(), PQ = new T.Vector3();
-let stage = null, side = 1, wide = 1, signs = [], turn = 0;
+let disc = null, stage = null, side = 1, wide = 1, signs = [], turn = 0;
 function sheet(id) {
   for (const s of document.querySelectorAll('.sheet')) s.hidden = s.id !== id; running = !id; document.body.classList.toggle('playing', running); if (!running) { v.horn = false; ctl?.release(); talk.hush(); sound.rest(true); }
-  const was = stage; stage = running ? null : id in POSE ? id : id === 'photo' ? 'photo' : id === 'speed' ? 'settings' : 'menu'; still = 24; if (stage && stage !== was && stage !== 'photo') { let best = 1e9; for (const [q, w] of stage === 'settings' ? [[1, 1], [-1, 1]] : [[1, 1], [-1, 1], [1, .45], [-1, .45]]) { const n = hidden(stage, q, w); if (n < best) { best = n; side = q; wide = w; } } } $('#garage').classList.toggle('flip', side < 0);
+  const was = stage; stage = running ? null : id in POSE ? id : id === 'photo' ? 'photo' : id === 'speed' ? 'settings' : 'menu'; still = 24; if (stage && stage !== was && stage !== 'photo') { let best = 1e9; for (const [q, w] of stage === 'settings' ? [[1, 1], [-1, 1]] : [[1, 1], [-1, 1], [1, .45], [-1, .45]]) { const n = hidden(stage, q, w); if (n < best) { best = n; side = q; wide = w; } } } $('#garage').classList.toggle('flip', side < 0); if (stage === 'garage') { if (!disc) scene.add(disc = medal()); disc.position.set(v.x, v.y + .05, v.z); } if (disc) disc.visible = stage === 'garage';
   const light = stage === 'photo' ? look.time : running || stage === 'settings' ? save.time : 'aksam'; if (look.time !== light) look.set(light); wake();
 }
 function spot(x, y, z, out) { const c = Math.cos(v.yaw), s = Math.sin(v.yaw); return out.set(v.x + x * c + z * s, v.y + y, v.z - x * s + z * c); }

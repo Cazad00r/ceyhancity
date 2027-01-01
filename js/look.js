@@ -56,6 +56,10 @@ vec4 sampledDiffuseColor = texture2D( map, vMapUv );
 #endif
 #ifdef GLASS
 gGlass = 1.-smoothstep(.52,.72,sampledDiffuseColor.a); gOwn = 1.-smoothstep(.82,.94,sampledDiffuseColor.a); sampledDiffuseColor.a = 1.;
+#if defined(SHOP) && defined(USE_FOG)
+// the room stands half a metre behind the glass: what is seen of it moves with the eye. 8 x 4 pictures, the window from .06 to .66 of one, the door from .715 to .92
+if(gGlass>.3){ vec3 rv=normalize(vRay), nv=normalize((vec4(normalize(vNormal),0.)*viewMatrix).xyz); vec2 cl=vec2(8.,4.), c0=floor(vMapUv*cl), lc=vMapUv*cl-c0; float pr=max(-dot(rv,nv),.35); vec2 sh=vec2(dot(rv,vec3(nv.z,0.,-nv.x)),rv.y)/pr*vec2(.055,.05); vec2 lo=lc.x<.69?vec2(.06,.10):vec2(.718,.13), hi=lc.x<.69?vec2(.66,.70):vec2(.918,.69); if(lc.y<.72) sampledDiffuseColor.rgb=texture2DGradEXT(map,(c0+clamp(lc+clamp(sh,-.09,.09),lo,hi))/cl,dFdx(vMapUv),dFdy(vMapUv)).rgb*mix(vec3(.80,.76,.71),vec3(.95),uNight); }
+#endif
 #endif
 diffuseColor *= sampledDiffuseColor;
 #endif
@@ -229,7 +233,7 @@ void main(){ vec3 d=normalize(vD); vec3 c=skyAt(d); float s=dot(d,uSun);
  // disc of the sun or the moon
  c+=(1.-uRain)*mix(uSunCol*7.,vec3(1.5,1.6,1.8),uNight)*smoothstep(mix(.99965,.9996,uNight),mix(.99985,.9997,uNight),s);
  // the Taurus mountains stand in the north
- float az=atan(d.x,-d.z), e=clamp((1.75-abs(az+.1))*1.3,0.,1.); float r1=e*(.045+.016*sin(az*9.+1.)+.011*sin(az*23.)+.006*sin(az*57.)), r2=e*(.026+.012*sin(az*13.+4.)+.008*sin(az*31.+2.)); vec3 m=mix(uHor,uMid*.82,.55); c=mix(c,mix(uHor,m,.55),smoothstep(r1+.0016,r1-.0016,d.y)*step(0.,d.y)*.9); c=mix(c,mix(uHor,m*.93,.75),smoothstep(r2+.0016,r2-.0016,d.y)*step(0.,d.y)*.9);
+ float az=atan(d.x,-d.z), e=clamp((1.75-abs(az+.1))*1.3,0.,1.); float r1=e*(.072+.021*sin(az*9.+1.)+.013*sin(az*23.)+.007*sin(az*57.)+.003*sin(az*131.)), r2=e*(.041+.014*sin(az*13.+4.)+.009*sin(az*31.+2.)+.004*sin(az*83.)); vec3 m=mix(uHor,uMid*.72,.8); float sn=smoothstep(.066,.088,r1)*smoothstep(r1-.016,r1-.002,d.y)*(1.-uNight)*.5; c=mix(c,mix(mix(uHor,m,.62),uSunCol*.98,sn),smoothstep(r1+.0016,r1-.0016,d.y)*step(0.,d.y)*.92); c=mix(c,mix(uHor,m*.9,.8),smoothstep(r2+.0016,r2-.0016,d.y)*step(0.,d.y)*.9);
  // two layers of round summer clouds, lit from the sun's side
  if(d.y>.015){ vec2 p=d.xz/(d.y+.3)*1.25; vec2 w=uTime*vec2(.0016,.0007); vec2 l=normalize(uSun.xz+1e-4)*.035; vec2 q0=p*.12+w, q1=q0+l*.5; float a1=texture2D(tNoise,q0).r*.5+texture2D(tNoise,q0*2.3+.31).r*.3, a=a1+texture2D(tNoise,q0*5.1).r*.13+texture2D(tNoise,q0*9.).g*.07;  float k=smoothstep(.475-uRain*.28,.56-uRain*.15,a)*smoothstep(.02,.12,d.y); vec3 lit=mix(mix(uSunCol,vec3(1.),.6)*1.08+uGlow*pow(max(s,0.),5.)*.5,vec3(.045,.06,.11),uNight); lit=mix(lit,mix(uMid,uHor,.7),uRain*.85*(1.-uNight));
  if(k>0.){ float b=textureLod(tNoise,q1,0.).r*.5+textureLod(tNoise,q1*2.3+.31,0.).r*.3, ab=(a1-b)*1.15, li=clamp(ab*7.+.62,0.,1.); vec3 sh=mix(mix(uMid,uHor,.55)*.9,vec3(.02,.03,.06),uNight); sh=mix(sh,uMid*.82,uRain*(1.-uNight)); c=mix(c,mix(sh,lit,li),k*.93); }

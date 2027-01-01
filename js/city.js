@@ -1,7 +1,7 @@
 // Builds everything you see of the map. Flat ground is painted in layers (no depth test, fixed order),
 // so streets, squares and water never flicker against each other. Houses and trees load around the camera.
 import * as T from '../vendor/three.module.min.js';
-import { W, hillAt, inCity, nearAt, buildingAt, groundAt } from './world.js';
+import { W, hillAt, inCity, nearAt, openAt, buildingAt, groundAt, asphaltAt } from './world.js';
 import { Buf, rgb, shade } from './buf.js';
 import * as X from './textures.js';
 import { LEVELS as CARS, carMat } from './trafficview.js';
@@ -40,10 +40,10 @@ export class City {
     const PACKED = '1.'; this.mat = {
       ground: lam({ map: tiles.map, depthTest: false, depthWrite: false, defines: { PACKED, LAYERS: '', MACRO: 'gMac', WETS: 'gWet' } }),
       deck: lam({ map: grain, side: T.DoubleSide, defines: { PACKED } }), mark: lam({ polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -4, defines: { PACKED } }),
-      house: lam({ map: half(X.house()), defines: { PACKED, GLASS: '1.', FIELD: '', CELL: 'vec2(2.,2.)' } }), flat: lam({ map: half(X.flat()), defines: { PACKED, GLASS: '1.', FIELD: '', CELL: 'vec2(4.,2.)' } }), shop: lam({ map: X.shops(W.shopKinds), defines: { PACKED, GLASS: '.55', SHOP: '', FIELD: '' } }), stone: lam({ map: X.stone(), defines: { PACKED, FIELD: '' } }), metal: lam({ map: X.metal(), defines: { PACKED, FIELD: '' } }), tile: lam({ map: X.tiles(), defines: { PACKED } }), plain: lam({ defines: { PACKED } }), kerb: lam({ side: T.DoubleSide, defines: { PACKED } }),
-      tree: lam({ side: T.DoubleSide, map: X.leaves(), alphaTest: .42, alphaToCoverage: true, defines: { WIND: '.055', LEAF: '' } }), ao: SOFT.clone(), poster: lam({ alphaTest: .5, defines: { PACKED } }), wire: new T.LineBasicMaterial({ color: '#3c4145', transparent: true, opacity: .55 }),
+      house: lam({ map: half(X.house()), defines: { PACKED, GLASS: '1.', FIELD: '', CELL: 'vec2(2.,2.)' } }), flat: lam({ map: half(X.flat()), defines: { PACKED, GLASS: '1.', FIELD: '', CELL: 'vec2(4.,2.)' } }), shop: lam({ map: X.shops(W.shopKinds), defines: { PACKED, GLASS: '.36', SHOP: '', FIELD: '' } }), stone: lam({ map: X.stone(), defines: { PACKED, FIELD: '' } }), metal: lam({ map: X.metal(), defines: { PACKED, FIELD: '' } }), tile: lam({ map: X.tiles(), defines: { PACKED } }), plain: lam({ defines: { PACKED } }), kerb: lam({ side: T.DoubleSide, defines: { PACKED } }),
+      tree: lam({ side: T.DoubleSide, map: X.leaves(), alphaTest: .42, alphaToCoverage: true, defines: { WIND: '.055', LEAF: '' } }), ao: SOFT.clone(), poster: lam({ alphaTest: .5, defines: { PACKED } }), edge: lam({ map: X.edges(), alphaTest: .42, alphaToCoverage: true, defines: { PACKED } }), wire: new T.LineBasicMaterial({ color: '#3c4145', transparent: true, opacity: .55 }),
     };
-    const m = this.mat, kinds = { ground: { mat: m.ground }, ao: { mat: m.ao, shadow: false } }; m.ao.defines = { PACKED }; GROUND.forEach((k, i) => kinds[k] = { into: 'ground', mat: m.ground, layer: i, uv: (tiles.uv[i] || 1) * (k === 'walk' ? .5 : 1) }); for (const k of ['deck', 'mark', 'house', 'flat', 'shop', 'stone', 'metal', 'tile', 'plain', 'kerb', 'sign', 'board', 'poster']) kinds[k] = { get mat() { return m[k]; }, solid: k !== 'mark' };
+    const m = this.mat, kinds = { ground: { mat: m.ground }, ao: { mat: m.ao, shadow: false } }; m.ao.defines = { PACKED }; GROUND.forEach((k, i) => kinds[k] = { into: 'ground', mat: m.ground, layer: i, uv: (tiles.uv[i] || 1) * (k === 'walk' ? .5 : 1) }); for (const k of ['deck', 'mark', 'house', 'flat', 'shop', 'stone', 'metal', 'tile', 'plain', 'kerb', 'sign', 'board', 'poster', 'edge']) kinds[k] = { get mat() { return m[k]; }, solid: k !== 'mark' };
     this.pack = new Pack(scene, kinds); (scene.userData.sets ||= []).push(this.pack); this.pack.proxies({ one: new T.MeshLambertMaterial(), two: new T.MeshLambertMaterial({ side: T.DoubleSide }) });
     this.ground(); this.roads(); this.plan(); this.hills(); this.lines(); this.kerbs(); this.border(); this.beyond(); this.treeKinds(); this.sort(); this.details = addDetails(this, scene); this.lampLight(this.lamps);
   }
@@ -285,11 +285,18 @@ export class City {
 
   // ---------- site fence around the open neighbourhoods ----------
   border() {
-    const f = new Buf(), p = new Buf(), s = new Buf(), blue = rgb('#5f8299'), rim = rgb('#e4e2da'), red = rgb('#c23a2e'), white = rgb('#f2f0ea'), grey = rgb('#8d9297');
+    // walls of stone and of plaster with a belt of tiles, hedges, rails with climbers, reeds at the water; it changes every sixty metres or so. Poplars and billboards stand behind it
+    const f = new Buf(), p = new Buf(), s = new Buf(), red = rgb('#c23a2e'), white = rgb('#f2f0ea'), grey = rgb('#8d9297'), pier = rgb('#d9cfba'), E = X.EDGE, water = W.streams.flatMap(r => r.p), R = W.beyond.houses;
+    const KIND = [[E.rubble, 1.45], [E.white, 1.6], [E.hedge, 1.75], [E.rubble, 1.45], [E.rail, 1.9], [E.white, 1.6], [E.hedge, 1.75]]; let run = 0, last = null, was = -1, n = 0;
     for (const [ax, az, bx, bz] of W.border) {
-      const x = (ax + bx) / 2, z = (az + bz) / 2; if (buildingAt(x, z)) continue; const L = Math.hypot(bx - ax, bz - az), a = Math.atan2(az - bz, bx - ax), n = L / 2;
-      for (const g of [1, -1]) { const u = g > 0 ? [ax, az, bx, bz] : [bx, bz, ax, az]; f.quad([u[0], .1, u[1]], [u[2], .1, u[3]], [u[2], 2.1, u[3]], [u[0], 2.1, u[1]], blue, [0, 0, n, 0, n, 1, 0, 1]); }
-      p.box(x, 2.1, 2.2, z, L / 2, .05, a, rim); p.box(ax, 0, 2.3, az, .05, .05, a, grey);
+      const x = (ax + bx) / 2, z = (az + bz) / 2, L = Math.hypot(bx - ax, bz - az), ux = (bx - ax) / L, uz = (bz - az) / L; if (!last || Math.hypot(last[0] - ax, last[1] - az) > .5) run = 0; last = [bx, bz]; if (buildingAt(x, z) || L < .05) continue;
+      const wet = water.some(q => Math.hypot(q[0] - x, q[1] - z) < 22), cell = Math.floor(hash(Math.floor(x / 62), Math.floor(z / 62) + 9) * 7), [k, h] = wet ? [E.reed, 2.5] : KIND[cell], r0 = run / 12, r1 = (run + L) / 12; run += L; n++; this.strip(f, [ax, az], [bx, bz], 0, h, k, r0, r1);
+      if (k === E.hedge) { const d = .32; this.strip(f, [ax - uz * d, az + ux * d], [bx - uz * d, bz + ux * d], 0, h * .97, k, r0 + .37, r1 + .37); } if (k !== was) { if (!wet) { p.box(ax, 0, 1.95, az, .2, .2, Math.atan2(-uz, ux), pier); p.box(ax, 1.95, 2.05, az, .26, .26, Math.atan2(-uz, ux), rgb('#b9674a')); } was = k; }
+      if (k === E.white && hash(n >> 2, 31) < .5 || k === E.rubble && hash(n >> 2, 32) < .3) for (const g of [1, -1]) { const d = .06 * g, A = [ax - uz * d, az + ux * d], B = [bx - uz * d, bz + ux * d]; this.strip(f, A, B, .55, h + .12, E.hang, r0, r1); }
+      // behind it: the side without open ground
+      const side = [1, -1].find(g => !openAt(x - uz * g * 4, z + ux * g * 4)), free = (a, b) => !openAt(a, b) && !buildingAt(a, b) && !asphaltAt(a, b); if (!side) continue; const nx = -uz * side, nz = ux * side;
+      if (n % 4 === 0) { const d = 22 + hash(n, 5) * 130, l = 26, t = (hash(n, 6) - .5) * .5, c = Math.cos(t), q = Math.sin(t), vx = ux * c - uz * q, vz = ux * q + uz * c, at = e => [x + nx * d + vx * e * l, z + nz * d + vz * e * l]; if (![-1, -.75, -.5, -.25, 0, .25, .5, .75, 1].some(e => { const o = at(e); return !free(...o) || R.some(y => Math.hypot(y.x - o[0], y.z - o[1]) < 16 + y.w); })) { const u = hash(n, 8); this.strip(f, at(-1), at(1), 0, 13, E.poplar, u, u + .5); } }
+      if (n % 29 === 20) { const d = 5, o = e => [x + nx * d + ux * e, z + nz * d + uz * e], [A, B] = side > 0 ? [o(3), o(-3)] : [o(-3), o(3)], u = Math.floor(hash(n, 12) * 4) / 4; if (free(...A) && free(...B) && free(...o(0))) { const v = [1 - (E.ads + 1) / 8 + .004, 1 - E.ads / 8 - .004]; f.quad([A[0], 2.6, A[1]], [B[0], 2.6, B[1]], [B[0], 5.6, B[1]], [A[0], 5.6, A[1]], [1, 1, 1], [u + .002, v[0], u + .248, v[0], u + .248, v[1], u + .002, v[1]]); const m = o(0), w = Math.atan2(-uz, ux); p.box(m[0] + nx * .12, 2.5, 5.7, m[1] + nz * .12, 3.1, .08, w, grey, true); for (const e of [-2, 2]) { const q = o(e); p.box(q[0] + nx * .2, 0, 2.6, q[1] + nz * .2, .09, .09, w, grey); } } }
     }
     const used = []; for (const g of W.gates) {
       if (used.some(q => Math.hypot(q.x - g.x, q.z - g.z) < 9)) continue; used.push(g); const a = Math.atan2(-g.dz, g.dx) + Math.PI / 2, rx = -g.dz, rz = g.dx, w = Math.min(g.w / 2, 6), px = g.x - g.dx * 1.5, pz = g.z - g.dz * 1.5;
@@ -297,7 +304,13 @@ export class City {
       const at = (o, y, d) => [g.x - g.dx * d + rx * o, y, g.z - g.dz * d + rz * o]; s.quad(at(-2.3, 2.3, .25), at(2.3, 2.3, .25), at(2.3, 3.5, .25), at(-2.3, 3.5, .25), white); p.quad(at(2.3, 2.3, .2), at(-2.3, 2.3, .2), at(-2.3, 3.5, .2), at(2.3, 3.5, .2), grey);
       for (const o of [-2, 2]) { const q = at(o, 0, .1); p.box(q[0], 0, 3.5, q[2], .06, .06, a, grey); }
     }
-    this.mat.sign = new T.MeshLambertMaterial({ vertexColors: true, map: X.soon() }); this.mat.sign.defines = { PACKED: '1.' }; this.add(f, 'metal', 32, 840); this.add(p, 'plain', 32, 400); this.add(s, 'sign', 32);
+    this.mat.sign = new T.MeshLambertMaterial({ vertexColors: true, map: X.soon() }); this.mat.sign.defines = { PACKED: '1.' }; this.add(f, 'edge', 32, 840); this.add(p, 'plain', 32, 400); this.add(s, 'sign', 32);
+  }
+
+  // a piece of a strip of the picture with edges (EDGE), seen from both sides; what grows is lit from above
+  strip(b, p, q, y0, y1, k, u0, u1) {
+    const v0 = 1 - (k + 1) / 8 + .003, v1 = 1 - k / 8 - .003, L = Math.hypot(q[0] - p[0], q[1] - p[1]) || 1, wall = k < 2, nx = -(q[1] - p[1]) / L, nz = (q[0] - p[0]) / L;
+    for (const g of [1, -1]) { const [a, c, s, t] = g > 0 ? [p, q, u0, u1] : [q, p, u1, u0], N = wall ? [nx * g, 0, nz * g] : [nx * g * .45, .89, nz * g * .45], lo = wall ? [1, 1, 1] : [.72, .72, .72], hi = [1, 1, 1], m = b.v(a[0], y0, a[1], ...N, s, v0, lo); b.v(c[0], y0, c[1], ...N, t, v0, lo); b.v(c[0], y1, c[1], ...N, t, v1, hi); b.v(a[0], y1, a[1], ...N, s, v1, hi); b.i.push(m, m + 1, m + 2, m, m + 2, m + 3); }
   }
 
   // What is seen over the fence: a row of plain houses that never changes, in one piece. The closed neighbourhoods themselves are not loaded
