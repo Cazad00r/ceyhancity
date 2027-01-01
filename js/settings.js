@@ -1,10 +1,11 @@
 // Picture and smoothness settings: the ready-made levels, the player's own changes and the settings screen.
 const $ = s => document.querySelector(s), touch = matchMedia('(pointer:coarse)').matches;
 // view and trees in metres, dpr: drawn pixels per point of the screen, shadow: size of its picture, light: 1 glow, 2 glow and soft corner shadows
+// The blur of far things needs pixels of twice the size (64 bits, look.js): on a phone hardly visible and never worth that, so there only who asks for it gets it
 const SET = {
   dusuk: { view: 480, trees: 200, grass: 0, dpr: 1.3, shadow: 0, dof: 0, light: 0, mirror: 0 },
   orta: { view: 800, trees: 280, grass: 30, dpr: 1.8, shadow: 1024, dof: .5, light: 1, mirror: 1 },
-  yuksek: { view: 1000, trees: 340, grass: 40, dpr: 2.25, shadow: 2048, dof: .5, light: 2, mirror: 1 },
+  yuksek: { view: 1000, trees: 340, grass: 40, dpr: 2.25, shadow: 2048, dof: touch ? 0 : .5, light: 2, mirror: 1 },
   ultra: { view: 1400, trees: 650, grass: 60, dpr: 3, shadow: 2048, dof: .5, light: 2, mirror: 1 },
 };
 const VIEW = { 480: [200, 0], 800: [280, 30], 1000: [340, 40], 1400: [650, 60] };
