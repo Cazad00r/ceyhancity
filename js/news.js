@@ -1,6 +1,12 @@
 // What changed in each version, newest first, in the player's words. Shown once after an update and from the menu.
 // Every published version gets an entry here (rule in AGENTS.md).
 export const NEWS = [
+  { name: 'Sürüm 0.13', date: '1 Ocak 2027', items: [
+    'Gölgelerin kenarındaki siyah noktalar gitti, gölgeler artık düzgün ve yumuşak.',
+    'Telefonda siyah leke veya üçgen olarak görünebilen hatalı yüzeyler onarıldı.',
+    'Kaldırımların arasından görünen ince çim çizgileri kapatıldı.',
+    'Gece lambaları orta refüjü sarıya boyamıyor, çimen yeşil kalıyor.',
+  ] },
   { name: 'Sürüm 0.12', date: '1 Ocak 2027', items: [
     'Yeni navigasyon: harita seninle döner, yol çizgisini, sıradaki numaralı durakları, dönüş yönünü ve kalan metreyi gösterir. Hattan çıkarsan geri dönüş yolunu çizer.',
     'Kasa, yolcu, konfor, yakıt, uyarılar, menü, garaj ve ayarlar baştan tasarlandı.',
