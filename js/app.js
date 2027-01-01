@@ -23,11 +23,11 @@ if (own) {
   for (const t of ['gesturestart', 'dblclick']) document.addEventListener(t, e => e.preventDefault(), { passive: false });
 
   if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
-    const had = !!navigator.serviceWorker.controller, up = $('#update');
+    let asked = Date.now(); const had = !!navigator.serviceWorker.controller, up = $('#update');
     navigator.serviceWorker.register('sw.js').then(r => {
       const ready = () => { if (!r.waiting || !had) return; up.hidden = false; up.onclick = () => { up.disabled = true; r.waiting.postMessage('go'); }; };
       ready(); r.addEventListener('updatefound', () => r.installing?.addEventListener('statechange', ready));
-      document.addEventListener('visibilitychange', () => { if (!document.hidden) r.update().catch(() => 0); });
+      document.addEventListener('visibilitychange', () => { if (!document.hidden && Date.now() - asked > 6e5) { asked = Date.now(); r.update().catch(() => 0); } });
     }).catch(() => 0);
     if (had) navigator.serviceWorker.addEventListener('controllerchange', () => location.reload());
   }

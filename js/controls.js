@@ -21,8 +21,10 @@ export class Controls {
     });
     addEventListener('keyup', e => { this.keys.delete(e.code); if (K[e.code]) on.horn(false); });
     addEventListener('blur', () => { this.keys.clear(); on.horn(false); });
-    this.wheel(); this.pedals(); this.soft = { gas: 0, brake: 0 }; this.shifter(); this.drag();
+    this.free = []; this.wheel(); this.pedals(); this.soft = { gas: 0, brake: 0 }; this.shifter(); this.drag();
   }
+  // a menu opened under the fingers: whatever they held is let go
+  release() { for (const f of this.free) f(); this.keys.clear(); this.held = null; }
   down(...c) { return c.some(k => this.keys.has(k)); }
   // The finger may land anywhere on the wheel. What counts is how far it moves along the rim, so near the hub a small
   // movement does not throw the wheel around, and the finger may leave the wheel without letting go.
@@ -34,12 +36,13 @@ export class Controls {
       if (DRIVE.way === 'kaydir' || document.body.classList.contains('cabin')) this.turn = clamp(this.turn + dx * DRIVE.sens / (R * 1.5), -1, 1);
       else { const r = Math.max(R * .62, Math.hypot(cx, cy)); this.turn = clamp(this.turn + (cx * dy - cy * dx) / (r * r) * DRIVE.sens / full(), -1, 1); }
     });
-    const up = e => { if (e.pointerId === id) { id = null; this.grab = false; } }; for (const t of ['pointerup', 'pointercancel', 'lostpointercapture']) w.addEventListener(t, up); this.wel = w.firstElementChild; this.ark = w.querySelector('#ark g');
+    const up = e => { if (e.pointerId === id) { id = null; this.grab = false; } }; for (const t of ['pointerup', 'pointercancel', 'lostpointercapture']) w.addEventListener(t, up); this.free.push(() => { id = null; this.grab = false; }); this.wel = w.firstElementChild; this.ark = w.querySelector('#ark g');
   }
   // pressing nearer the top of a pedal presses it harder; the finger may slide from one pedal to the other
   pedals() {
     const P = [['#gas', 'gas'], ['#brake', 'brake']].map(([s, k]) => ({ e: $(s), k })), on = new Map();
     const set = e => { const q = on.get(e.pointerId); let b = P.find(p => p === q.p); const in_ = p => e.clientX > p.box.left - 6 && e.clientX < p.box.right + 6; if (!in_(b)) { const o = P.find(p => p !== b && in_(p)); if (o) { q.p = o; this.ped[b.k] = 0; b = o; } } this.ped[b.k] = DRIVE.pedal === 'tam' ? 1 : clamp(1.15 - (e.clientY - b.box.top) / b.box.height * .95, .25, 1); };
+    this.free.push(() => { on.clear(); this.ped.gas = this.ped.brake = 0; });
     for (const p of P) {
       p.e.addEventListener('pointerdown', e => { for (const q of P) q.box = q.e.getBoundingClientRect(); on.set(e.pointerId, { p }); p.e.setPointerCapture(e.pointerId); set(e); e.preventDefault(); }); p.e.addEventListener('pointermove', e => on.has(e.pointerId) && set(e));
       const up = e => { const q = on.get(e.pointerId); if (q) { on.delete(e.pointerId); this.ped[q.p.k] = 0; } }; for (const t of ['pointerup', 'pointercancel', 'lostpointercapture']) p.e.addEventListener(t, up);
@@ -50,14 +53,14 @@ export class Controls {
     const at = e => { const r = s.getBoundingClientRect(); return [clamp(((e.clientX - r.left) / r.width - .2) / .3, 0, 2), clamp(((e.clientY - r.top) / r.height - .25) / .5, 0, 1)]; };
     s.addEventListener('pointerdown', e => { id = e.pointerId; s.setPointerCapture(id); sx = e.clientX; sy = e.clientY; moved = 0; e.preventDefault(); });
     s.addEventListener('pointermove', e => { if (e.pointerId !== id) return; moved = Math.max(moved, Math.hypot(e.clientX - sx, e.clientY - sy)); let [x, y] = at(e); if (Math.abs(y - .5) > .18) x = Math.round(x); else y = .5; this.held = [x, y]; this.place(x, y); });
-    const up = e => { if (e.pointerId !== id) return; id = null; this.held = null; const [x, y] = at(e), c = Math.round(x); if (e.type !== 'pointercancel') this.on.gear(Math.abs(y - .5) < .16 && moved > 8 ? 0 : [[1, 2], [3, 4], [5, 'R']][c][y < .5 ? 0 : 1]); };
-    s.addEventListener('pointerup', up); s.addEventListener('pointercancel', up);
+    const up = e => { if (e.pointerId !== id) return; id = null; this.held = null; const [x, y] = at(e), c = Math.round(x); if (e.type === 'pointerup') this.on.gear(Math.abs(y - .5) < .16 && moved > 8 ? 0 : [[1, 2], [3, 4], [5, 'R']][c][y < .5 ? 0 : 1]); };
+    for (const t of ['pointerup', 'pointercancel', 'lostpointercapture']) s.addEventListener(t, up); this.free.push(() => { id = null; });
   }
   place(x, y) { this.knob.style.left = 20 + x * 30 + '%'; this.knob.style.top = 25 + y * 50 + '%'; }
   drag() {
     const c = $('#view'), P = new Map(); c.addEventListener('pointerdown', e => { P.set(e.pointerId, [e.clientX, e.clientY]); c.setPointerCapture(e.pointerId); this.on.touch(); });
     c.addEventListener('pointermove', e => { const o = P.get(e.pointerId); if (!o) return; this.look.x += (e.clientX - o[0]) * .005 * DRIVE.cam; this.look.y = clamp(this.look.y + (e.clientY - o[1]) * .004 * DRIVE.cam, -.6, .9); this.look.t = 0; P.set(e.pointerId, [e.clientX, e.clientY]); });
-    for (const t of ['pointerup', 'pointercancel']) c.addEventListener(t, e => P.delete(e.pointerId));
+    for (const t of ['pointerup', 'pointercancel', 'lostpointercapture']) c.addEventListener(t, e => P.delete(e.pointerId)); this.free.push(() => P.clear());
   }
   update(dt, v) {
     const L = this.down('KeyA', 'ArrowLeft'), R = this.down('KeyD', 'ArrowRight'), t = (R ? 1 : 0) - (L ? 1 : 0), go = (a, b, r) => a + clamp(b - a, -r * dt, r * dt);

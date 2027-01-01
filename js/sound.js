@@ -5,10 +5,12 @@ const ENGINE = {"dolmus": [[22.0, 2.9091], [46, 2.0], [61, 1.9672]], "midibus": 
 const TOP = { dolmus: 92, midibus: 108, servis: 112 };      // firing frequency at the red line
 const SHOTS = ['open', 'close', 'start', 'gear', 'hand', 'brake', 'tick', 'tock', 'horn'], NONE = { servis: ['start'] };
 const LEVEL = { dolmus: { eng: 1, open: .95, close: .8, start: .5, gear: .4, hand: .5, brake: .14, tick: .22, tock: .2, horn: .5 }, midibus: { eng: 1.05, open: .95, close: .7, start: .5, gear: .3, hand: .45, brake: .12, tick: .16, tock: .14, horn: .5 }, servis: { eng: 1.25, open: .8, close: .6, gear: .3, hand: .4, brake: .1, tick: .18, tock: .16, horn: .45 } };
+// A value glides to where it should be. Every such order stays in the phone's list for a while, so nothing is said twice.
+const aim = (p, v, t, k) => { if (p.to !== undefined && Math.abs(v - p.to) <= Math.abs(v) * .004) return; p.to = v; p.setTargetAtTime(v, t, k); };
 export class Sound {
   constructor() { this.on = true; this.sets = {}; this.id = 'dolmus'; }
   start() {
-    if (this.c) { this.c.resume?.(); return; }
+    this.rest(false); if (this.c) { if (this.c.state !== 'running') this.c.resume?.()?.catch(() => 0); return; }
     try {
       const c = this.c = new (window.AudioContext || window.webkitAudioContext)(), g = (v, to) => { const n = c.createGain(); n.gain.value = v; n.connect(to); return n; };
       this.out = g(this.on ? .5 : 0, c.destination); const lp = c.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 420; this.lp = lp; this.eg = g(.0, this.out); lp.connect(this.eg);
@@ -20,6 +22,8 @@ export class Sound {
       this.load(this.id);
     } catch { this.c = null; }
   }
+  // behind a menu and in a hidden page nothing is heard, so the phone need not mix it either
+  rest(on, now) { clearTimeout(this.nap); if (on) this.nap = setTimeout(() => this.c?.suspend?.()?.catch(() => 0), now ? 0 : 1200); }
   mute(on) { this.on = on; if (this.c) this.out.gain.value = on ? .5 : 0; }
   vehicle(id) { if (!ENGINE[id] || id === this.id && this.set) return; this.id = id; if (this.c) this.load(id); }
   async load(id) {
@@ -39,19 +43,19 @@ export class Sound {
     const b = this.set?.[n]; if (!b || !this.c) return false; const c = this.c, s = c.createBufferSource(), g = c.createGain(), t = c.currentTime; s.buffer = b; g.gain.value = (LEVEL[this.id][n] ?? .4) * k; s.connect(g).connect(this.out);
     if (loop) { s.loop = true; s.loopStart = b.duration * .3; s.loopEnd = b.duration * .7; } s.start(t); return () => { const u = c.currentTime; g.gain.setTargetAtTime(0, u, .03); s.stop(u + .2); };
   }
-  rain(k, cabin) { if (!this.c) return; const t = this.c.currentTime; this.wg.gain.setTargetAtTime(k * (cabin ? .13 : .09), t, .4); this.wf.frequency.setTargetAtTime(cabin ? 2100 : 5200, t, .2); }
+  rain(k, cabin) { if (!this.c) return; const t = this.c.currentTime; aim(this.wg.gain, k * (cabin ? .13 : .09), t, .4); aim(this.wf.frequency, cabin ? 2100 : 5200, t, .2); }
   wipe() { this.burst(.16, 480, .05); }
   // rpm: .14 idle to 1.05 red line, speed in m/s
   engine(rpm, gas, horn, run, speed = 0) {
-    if (!this.c) return; const t = this.c.currentTime, e = this.eng, wind = run ? Math.min(1, Math.abs(speed) / 22) : 0; this.rg.gain.setTargetAtTime(wind * .16, t, .2); this.rf.frequency.setTargetAtTime(220 + wind * 700, t, .2);
+    if (!this.c) return; const t = this.c.currentTime, e = this.eng; if (horn === this.h0 && run === this.r0 && Math.abs(t - this.t0) < .045) return; this.t0 = t; this.h0 = horn; this.r0 = run; const wind = run ? Math.min(1, Math.abs(speed) / 22) : 0; aim(this.rg.gain, wind * .16, t, .2); aim(this.rf.frequency, 220 + wind * 700, t, .2);
     if (e) {
       const L = e.loops, f = Math.max(L[0].f * .8, L[0].f + (rpm - .14) / .9 * (TOP[this.id] - L[0].f)), w = L.map(() => 0); let i = 0; while (i < L.length - 1 && f > L[i + 1].f) i++;
       if (i === L.length - 1 || f <= L[0].f) w[i] = 1; else { const k = Math.log(f / L[i].f) / Math.log(L[i + 1].f / L[i].f); w[i] = Math.cos(k * Math.PI / 2); w[i + 1] = Math.sin(k * Math.PI / 2); }
-      L.forEach((l, j) => { l.q.playbackRate.setTargetAtTime(Math.min(2.2, Math.max(.6, f / l.f)), t, .04); l.g.gain.setTargetAtTime(w[j], t, .05); });
-      e.lp.frequency.setTargetAtTime(900 + rpm * 2600 + gas * 2600, t, .08); e.eg.gain.setTargetAtTime(run && t > this.starting ? LEVEL[this.id].eng * (.2 + Math.min(1, rpm) * .12 + gas * .2) : 0, t, .1); this.eg.gain.setTargetAtTime(0, t, .05);
-      if (horn && !this.horn) this.horn = this.play('horn', 1, true) || null; else if (!horn && this.horn) { this.horn(); this.horn = null; } this.hg.gain.setTargetAtTime(0, t, .01); return;
+      L.forEach((l, j) => { aim(l.q.playbackRate, Math.min(2.2, Math.max(.6, f / l.f)), t, .04); aim(l.g.gain, w[j], t, .05); });
+      aim(e.lp.frequency, 900 + rpm * 2600 + gas * 2600, t, .08); aim(e.eg.gain, run && t > this.starting ? LEVEL[this.id].eng * (.2 + Math.min(1, rpm) * .12 + gas * .2) : 0, t, .1); aim(this.eg.gain, 0, t, .05);
+      if (horn && !this.horn) this.horn = this.play('horn', 1, true) || null; else if (!horn && this.horn) { this.horn(); this.horn = null; } aim(this.hg.gain, 0, t, .01); return;
     }
-    const f = 34 + rpm * 92; for (const o of this.osc) o.frequency.setTargetAtTime(f * o.k, t, .05); this.lp.frequency.setTargetAtTime(260 + rpm * 500 + gas * 420, t, .08); this.eg.gain.setTargetAtTime(run ? .1 + gas * .09 : 0, t, .08); this.hg.gain.setTargetAtTime(horn ? .07 : 0, t, .01);
+    const f = 34 + rpm * 92; for (const o of this.osc) aim(o.frequency, f * o.k, t, .05); aim(this.lp.frequency, 260 + rpm * 500 + gas * 420, t, .08); aim(this.eg.gain, run ? .1 + gas * .09 : 0, t, .08); aim(this.hg.gain, horn ? .07 : 0, t, .01);
   }
   burst(len, freq, vol) { if (!this.c) return; const c = this.c, s = c.createBufferSource(), f = c.createBiquadFilter(), g = c.createGain(), t = c.currentTime; s.buffer = this.noise; f.type = 'bandpass'; f.frequency.value = freq; g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(.001, t + len); s.connect(f).connect(g).connect(this.out); s.start(t); s.stop(t + len); }
   tone(f, len, vol) { if (!this.c) return; const c = this.c, o = c.createOscillator(), g = c.createGain(), t = c.currentTime; o.frequency.value = f; g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(.001, t + len); o.connect(g).connect(this.out); o.start(t); o.stop(t + len); }

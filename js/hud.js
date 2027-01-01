@@ -36,7 +36,10 @@ export class Hud {
     this.text('#knob', v.gear === 'R' ? 'G' : v.gear === 0 ? 'B' : String(v.gear)); this.text('#kmh b', String(Math.round(v.kmh)));
     if ((this.slow += dt) > .12) { this.values(v, trip, save, tank); this.guide(this.nav.think(this.slow, v, trip), trip); this.slow = 0; }
     // the moving map: at most 30 pictures a second, the vehicle's own screen 4
-    this.gap = (this.gap || 0) + dt; if (this.gap > .031) { this.gap = 0; const [q, w, h, d] = this.fit(this.map); if (w) this.nav.draw(q, w, h, d, v); }
+    this.gap = (this.gap || 0) + dt; if (this.gap > .031) { this.gap = 0; const at = v.x + v.z * 3 + v.yaw * 900; this.same = Math.abs(at - this.was) < .002 ? (this.same || 0) + 1 : 0; this.was = at; if (this.same > 90 && this.same % 15 && this.map.size) return this.hint(v, trip); const [q, w, h, d] = this.fit(this.map); if (w) this.nav.draw(q, w, h, d, v); }
+    this.hint(v, trip);
+  }
+  hint(v, trip) {
     const open = v.doorOpen ? (!trip || trip.ready || !trip.at) : !!trip?.at && v.kmh < 2 && trip.served !== trip.at; this.flag('#bDoor', 'ask', open); this.text('#bDoor span', open ? v.doorOpen ? 'Kapıyı kapat' : 'Kapıyı aç' : 'Kapı');
     const o = this.nav.info, hint = !trip || open ? '' : trip.at ? v.doorOpen ? 'Yolcu bekle' : trip.served === trip.at ? '' : 'Dur' : o.stop < 70 && !o.lost && o.kind !== 'wrong' ? 'Sağa yanaş' : ''; this.show('#hint', hint); if (hint) this.text('#hint', hint);
   }

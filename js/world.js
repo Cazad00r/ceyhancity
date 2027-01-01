@@ -144,9 +144,9 @@ export function inRing(r, x, z) {
   }
   return c;
 }
-export const openAt = (x, z) => inBoxes([W.open], x, z);   // can be driven
-export const nearAt = (x, z) => inBoxes([W.near], x, z);   // gets full detail
-const inBoxes = (l, x, z) => l.some(p => x > p.x0 && x < p.x1 && z > p.z0 && z < p.z1 && inRing(p.rings[0], x, z) && !p.rings.slice(1).some(h => inRing(h, x, z)));
+export const openAt = (x, z) => inBox(W.open, x, z);   // can be driven
+export const nearAt = (x, z) => inBox(W.near, x, z);   // gets full detail
+const inBox = (p, x, z) => { if (!(x > p.x0 && x < p.x1 && z > p.z0 && z < p.z1 && inRing(p.rings[0], x, z))) return false; for (let i = 1; i < p.rings.length; i++) if (inRing(p.rings[i], x, z)) return false; return true; }, inBoxes = (l, x, z) => { for (const p of l) if (inBox(p, x, z)) return true; return false; };
 export const inWater = (x, z) => inBoxes(W.water, x, z);
 export const inCity = (x, z) => inBoxes(W.cityPolys, x, z);
 
@@ -183,25 +183,26 @@ export const push = { x: 0, z: 0, nx: 0, nz: 0 };
 function edge(ax, az, bx, bz) {
   const dx = bx - ax, dz = bz - az, t = Math.max(0, Math.min(1, ((push.x - ax) * dx + (push.z - az) * dz) / (dx * dx + dz * dz || 1)));
   const ex = push.x - ax - dx * t, ez = push.z - az - dz * t;
-  return [Math.hypot(ex, ez), ex, ez];
+  E.x = ex; E.z = ez; return E.l = Math.hypot(ex, ez);
 }
+const E = { l: 0, x: 0, z: 0 };
 function shove(nx, nz, m) { push.x += nx * m; push.z += nz * m; push.nx += nx; push.nz += nz; }
 export function collide(x, z, rad, lift) {
   push.x = x; push.z = z; push.nx = push.nz = 0;
   if (lift > 4) return false;                                // up on a viaduct
   let any = false;
   for (const b of W.solid.at(x, z)) {
-    const inside = inRing(b.p, push.x, push.z); let best = null;
+    const inside = inRing(b.p, push.x, push.z); let bl = 1e9, bx = 0, bz = 0;
     for (let i = 0, j = b.p.length - 1; i < b.p.length; j = i++) {
-      const e = edge(b.p[j][0], b.p[j][1], b.p[i][0], b.p[i][1]); if (!best || e[0] < best[0]) best = e;
+      if (edge(b.p[j][0], b.p[j][1], b.p[i][0], b.p[i][1]) < bl) { bl = E.l; bx = E.x; bz = E.z; }
     }
-    if (!inside && best[0] >= rad) continue;
-    const l = best[0] || 1e-3, s = inside ? -1 : 1;
-    shove(best[1] / l * s, best[2] / l * s, inside ? rad + l : rad - l); any = true;
+    if (!inside && bl >= rad) continue;
+    const l = bl || 1e-3, s = inside ? -1 : 1;
+    shove(bx / l * s, bz / l * s, inside ? rad + l : rad - l); any = true;
   }
   for (const s of W.fence.at(x, z)) {
-    const e = edge(...s), r = rad + .15;
-    if (e[0] < r && e[0] > 1e-4) { shove(e[1] / e[0], e[2] / e[0], r - e[0]); any = true; }
+    const l = edge(s[0], s[1], s[2], s[3]), r = rad + .15;
+    if (l < r && l > 1e-4) { shove(E.x / l, E.z / l, r - l); any = true; }
   }
   for (const p of W.trunk.at(x, z)) {
     const ex = push.x - p[0], ez = push.z - p[1], l = Math.hypot(ex, ez), r = rad + .18;
@@ -258,7 +259,7 @@ export function route(x0, z0, x1, z1) {
   return null;
 }
 export function hoodAt(x, z) {
-  const own = W.zones.find(q => inBoxes([q], x, z)); if (own) return own.name;
+  const own = W.zones.find(q => inBox(q, x, z)); if (own) return own.name;
   let b = null, bd = 1e18; const open = openAt(x, z);
   for (const h of W.hoods) { if (W.zones.some(q => q.name === h.name) !== open) continue; const d = (h.x - x) ** 2 + (h.z - z) ** 2; if (d < bd) { bd = d; b = h; } }
   return bd < 1600 ** 2 ? b.name : 'Çukurova';

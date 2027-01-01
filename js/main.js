@@ -53,7 +53,7 @@ for (const e of ['resize', 'orientationchange', 'pageshow']) addEventListener(e,
 // The phone may take the graphics memory away (another app, a long pause). three.js rebuilds everything when it comes back; if it does not, start again.
 let gone = 0; const view = $('#view');
 view.addEventListener('webglcontextlost', e => { e.preventDefault(); if (gone === 0) { gone = 1; $('#lost').hidden = false; v.horn = false; store(); wait(); } });
-view.addEventListener('webglcontextrestored', () => { gone = 0; $('#lost').hidden = true; look.size(0, 0); pace.reset(Math.min(pace.rung + 1, 3)); look.quality(values(gfx, pace.level)); renderer.shadowMap.needsUpdate = true; fit(); still = 30; last = performance.now(); });
+view.addEventListener('webglcontextrestored', () => { gone = 0; $('#lost').hidden = true; look.size(0, 0); pace.reset(Math.min(pace.rung + 1, 3)); look.quality(values(gfx, pace.level)); renderer.shadowMap.needsUpdate = true; fit(); for (const s of look.sets) s.again?.(); still = 30; last = performance.now(); });
 function wait(t = 0) { setTimeout(() => { if (!gone) return; if (document.hidden) return wait(t); if (t >= 5) location.reload(); else wait(t + 1); }, 1000); }
 
 // ---------- placing the bus ----------
@@ -100,9 +100,9 @@ function result(t) {
 const POSE = { menu: [3.2, .75, -7.5, -.2, 1.75, 0, 46], garage: [5.6, 1.5, -6.6, .3, .95, -.3, 42], result: [5.5, 1.4, 5.5, -1, 1.5, -.5, 48], settings: [-1.2, 3.5, 11, -6.4, .8, -4, 52] }, PV = new T.Vector3(), PQ = new T.Vector3();
 let stage = null, side = 1, wide = 1, signs = [], turn = 0;
 function sheet(id) {
-  for (const s of document.querySelectorAll('.sheet')) s.hidden = s.id !== id; running = !id; document.body.classList.toggle('playing', running); if (!running) v.horn = false;
+  for (const s of document.querySelectorAll('.sheet')) s.hidden = s.id !== id; running = !id; document.body.classList.toggle('playing', running); if (!running) { v.horn = false; ctl?.release(); sound.rest(true); }
   const was = stage; stage = running ? null : id in POSE ? id : id === 'speed' ? 'settings' : 'menu'; still = 24; if (stage && stage !== was) { let best = 1e9; for (const [q, w] of stage === 'settings' ? [[1, 1], [-1, 1]] : [[1, 1], [-1, 1], [1, .45], [-1, .45]]) { const n = hidden(stage, q, w); if (n < best) { best = n; side = q; wide = w; } } } $('#garage').classList.toggle('flip', side < 0);
-  const light = running || stage === 'settings' ? save.time : 'aksam'; if (look.time !== light) look.set(light);
+  const light = running || stage === 'settings' ? save.time : 'aksam'; if (look.time !== light) look.set(light); wake();
 }
 function spot(x, y, z, out) { const c = Math.cos(v.yaw), s = Math.sin(v.yaw); return out.set(v.x + x * c + z * s, v.y + y, v.z - x * s + z * c); }
 // how much stands between the camera and the vehicle on this side; a house counts most. The narrow view (w) keeps to the lane
@@ -116,7 +116,7 @@ function menu() {
   turn = going() ? Math.max(0, signs.findIndex(q => trip ? q.def === trip.line.def : q.free)) : Math.min(turn, signs.length - 1); store(); sheet('menu'); turnSign(0);
 }
 const going = () => bus.used && (trip ? !trip.done && trip : { free: true });
-function turnSign(d) { turn = (turn + d + signs.length) % signs.length; const s = sign(signs, turn, going()); signs.here = s.here; bus.board(shown = s.text); still = Math.max(still, 8); }
+function turnSign(d) { turn = (turn + d + signs.length) % signs.length; const s = sign(signs, turn, going()); signs.here = s.here; bus.board(shown = s.text); still = Math.max(still, 8); wake(); }
 function ignite() { const q = signs[turn]; if (signs.here) return play(); bus.used = true; if (q.free) free(); else if (q.line) start(q.def); }
 // where the jobs of the garage sit on the vehicle
 function parts() {
@@ -143,14 +143,15 @@ function shift(d) { if (v.auto) { gear(d < 0 ? 'R' : 1); } else v.shift(d); }
 function gear(g) { if (!running) return; if (v.auto) g = g === 'R' ? 'R' : g === 0 ? 0 : v.gear === 'R' || v.gear === 0 ? 1 : v.gear; const r = v.setGear(g); if (r === false) hud.say(g === 'R' ? 'Geri vites için önce dur' : 'İleri vites için önce dur'); }
 
 // ---------- camera ----------
+const lens = [0, 0, 0];
 const STILL = [3, 130, 620, 1], CHASE = [4.5, 130, 620, 1], CABIN = [.25, 110, 560, 1];   // depth of field: sharp from, blur starts, full blur (metres)
-let nightWas = false, eye = null; const tgt = new T.Vector3(), want = new T.Vector3(), aim = new T.Vector3();
+const HQ = new T.Quaternion(), HE = new T.Euler(0, 0, 0, 'YXZ'); let nightWas = false, eye = null; const tgt = new T.Vector3(), want = new T.Vector3(), aim = new T.Vector3();
 function camera(dt) {
-  if (!running && stage) { pose(stage); look.follow(v.x, v.y, v.z, 0, 0); const L2 = v.spec.length / 2; U.uHeadP.value.set(v.x + v.fx * L2, v.y + .9, v.z + v.fz * L2); U.uHeadD.value.set(v.fx, -.07, v.fz).normalize(); U.uHeadI.value = stage === 'settings' ? 0 : .6; return; }
+  if (!running && stage) { lens[0] = 0; pose(stage); look.follow(v.x, v.y, v.z, 0, 0); const L2 = v.spec.length / 2; U.uHeadP.value.set(v.x + v.fx * L2, v.y + .9, v.z + v.fz * L2); U.uHeadD.value.set(v.fx, -.07, v.fz).normalize(); U.uHeadI.value = stage === 'settings' ? 0 : .6; return; }
   const L = ctl.look; if (mode === 'chase' && L.t > 2.5 && v.kmh > 4) { L.x *= Math.exp(-dt * 2); L.y *= Math.exp(-dt * 2); }
   if (mode === 'cabin') {
     bus.body.updateWorldMatrix(true, false); cam.position.set(...bus.k.eye).applyMatrix4(bus.body.matrixWorld); L.x = Math.max(-2.6, Math.min(2.6, L.x)); cam.rotation.set(0, 0, 0);
-    cam.quaternion.setFromRotationMatrix(bus.body.matrixWorld).multiply(new T.Quaternion().setFromEuler(new T.Euler((cam.aspect > 1 ? -.315 : -.2) - L.y * .8, -L.x - v.steer * .16, 0, 'YXZ'))); cam.near = .12; cam.fov = cam.aspect > 1 ? 66 : 82;
+    cam.quaternion.setFromRotationMatrix(bus.body.matrixWorld).multiply(HQ.setFromEuler(HE.set((cam.aspect > 1 ? -.315 : -.2) - L.y * .8, -L.x - v.steer * .16, 0))); cam.near = .12; cam.fov = cam.aspect > 1 ? 66 : 82;
   } else {
     const a = v.yaw - L.x + (v.gear === 'R' ? 0 : 0), h = 4 + L.y * 7 + 0, p = cam.aspect > 1 ? 11.5 : 14; tgt.set(v.x + v.fx * 2.5, v.y + (cam.aspect > 1 ? .7 : 1.2), v.z + v.fz * 2.5); let d = p;
     for (let k = 3.5; k <= p; k += .8) { const b = buildingAt(v.x + Math.sin(a) * k, v.z + Math.cos(a) * k); if (b && b.h + hillAt(b.x, b.z) > v.y + 1.5 + h * k / p) { d = Math.max(4, k - 1.2); break; } }
@@ -159,7 +160,7 @@ function camera(dt) {
   }
   // a blow shakes the picture for a moment
   if (v.shock > .02) { const k = v.shock * v.shock * (mode === 'cabin' ? .05 : .22), t = clock * 61; cam.position.x += Math.sin(t) * k; cam.position.y += Math.sin(t * 1.37 + 2) * k * .8; cam.rotateZ(Math.sin(t * .83 + 1) * k * .12); }
-  cam.updateProjectionMatrix(); look.follow(v.x, v.y, v.z, v.fx, v.fz); const n = U.uNight.value, L2 = v.spec.length / 2; U.uHeadP.value.set(v.x + v.fx * L2, v.y + .9, v.z + v.fz * L2); U.uHeadD.value.set(v.fx, -.07, v.fz).normalize(); U.uHeadI.value = v.lights ? .12 + n * 1.5 : 0; if (n > .5 && !nightWas) v.lights = true; nightWas = n > .5;
+  if (cam.fov !== lens[0] || cam.near !== lens[1] || cam.aspect !== lens[2]) { lens[0] = cam.fov; lens[1] = cam.near; lens[2] = cam.aspect; cam.updateProjectionMatrix(); } look.follow(v.x, v.y, v.z, v.fx, v.fz); const n = U.uNight.value, L2 = v.spec.length / 2; U.uHeadP.value.set(v.x + v.fx * L2, v.y + .9, v.z + v.fz * L2); U.uHeadD.value.set(v.fx, -.07, v.fz).normalize(); U.uHeadI.value = v.lights ? .12 + n * 1.5 : 0; if (n > .5 && !nightWas) v.lights = true; nightWas = n > .5;
 }
 
 // ---------- rain ----------
@@ -197,14 +198,18 @@ export function frame(now) {
 }
 
 // Called on every refresh of the screen. Behind a menu the picture stands still and costs nothing; the map covers everything.
-function tick(now) { if (!running && (!$('#map').hidden || still <= 0)) { last = now; return; } if (pace.due(now, running ? gfx.fps : 30)) { still--; frame(now); } }
+// When nothing is left to draw the loop itself stops as well, and is asked some times a second if there is something new.
+let nap = 0; const loop = renderer.setAnimationLoop.bind(renderer); renderer.setAnimationLoop = f => { clearInterval(nap); nap = 0; loop(f); };
+const idle = () => !running && (!$('#map').hidden || still <= 0) && !asked;
+function wake() { if (nap && !idle()) { renderer.setAnimationLoop(tick); last = performance.now(); } }
+function tick(now) { if (idle()) { last = now; loop(null); nap = nap || setInterval(wake, 120); return; } if (pace.due(now, running ? gfx.fps : 30)) { still--; frame(now); } }
 let cn = 0, ct = 0, cw = 0; function count(dt) { cn++; ct += dt; cw = Math.max(cw, dt); if (ct < .5) return; $('#fps').textContent = `${Math.round(cn / ct)} kare/sn, en uzun ${Math.round(cw * 1000)} ms, ${look.w}×${look.h}`; cn = ct = cw = 0; }
 
 async function boot() {
   const bar = $('#bar'); await Promise.all(['700 20px "Barlow Semi Condensed"', '600 20px "Saira Extra Condensed"', '400 20px "Saira Extra Condensed"', '900 20px Doto'].map(f => document.fonts?.load?.(f, 'aşğİı').catch(() => 0))); await load(p => bar.style.width = p * 80 + '%'); $('#loadText').textContent = 'Ceyhan kuruluyor'; await new Promise(r => setTimeout(r, 30));
   city = new City(scene, { ...values(gfx), order: W.meta.areas }); bar.style.width = '92%'; await new Promise(r => setTimeout(r, 10));
   prepareTraffic(LINES.flatMap(d => [getLine(d), getLine(d, true)]).flatMap(l => l ? l.stops : [])); city.parked(W.parked); city.details.zebras(); traffic = new Traffic(event, touch); traffic.level = save.traffic in LEVELS ? save.traffic : 'normal'; cars = new TrafficView(scene, city); bus = new Bus(v.spec); scene.add(bus.g); stops = new StopView(scene, city.pack); map = new CityMap($('#map'), { go: p => { bus.used = true; free(p.x, p.z); } });
-  ctl = new Controls({ press, gear, horn: on => v.horn = on && running, touch: () => sound.start() }); pace.reset(gfx.step); graphics(); { const p = pointAt(getLine(LINES[0]), 825); v.reset(p.x - p.dz * 1.7, p.z + p.dx * 1.7, Math.atan2(-p.dx, -p.dz)); snap(); } camera(.016); $('#loadText').textContent = 'Işıklar hazırlanıyor'; bar.style.width = '96%'; await look.warm(cam);
+  ctl = new Controls({ press, gear, horn: on => v.horn = on && running, touch: () => running && sound.start() }); pace.reset(gfx.step); graphics(); { const p = pointAt(getLine(LINES[0]), 825); v.reset(p.x - p.dz * 1.7, p.z + p.dx * 1.7, Math.atan2(-p.dx, -p.dz)); snap(); } camera(.016); $('#loadText').textContent = 'Işıklar hazırlanıyor'; bar.style.width = '96%'; await look.warm(cam);
   for (const b of document.querySelectorAll('[data-k]')) b.onclick = () => { press(b.dataset.k); b.blur(); };
   const h = $('#bHorn'); h.onpointerdown = e => { h.setPointerCapture(e.pointerId); sound.start(); v.horn = running; h.classList.add('on'); }; h.onpointerup = h.onpointercancel = () => { v.horn = false; h.classList.remove('on'); };
   $('#resume').onclick = $('#signGo').onclick = ignite; $('#signPrev').onclick = () => turnSign(-1); $('#signNext').onclick = () => turnSign(1); $('#carPrev').onclick = () => change(-1); $('#carNext').onclick = () => change(1); $('#moreOpen').onclick = () => { $('#rescueMenu').hidden = !bus.used; sheet('more'); }; $('#moreBack').onclick = menu; $('#settings').addEventListener('change', () => { still = 30; const t = save.time; if (look.time !== t) look.set(t); });
@@ -217,7 +222,7 @@ async function boot() {
   driveSettings(save, store); bind(gfx, { change: () => { graphics(true); gfx.step = 1; store(); }, back: () => menu() }); $('#setOpen').onclick = () => sheet('settings'); const speed = bindSpeed({ look, cam, city, scene, renderer, sheet, menu, focus: CHASE, version: NEWS[0].name, stop: () => renderer.setAnimationLoop(null), go: () => { last = performance.now(); renderer.setAnimationLoop(tick); }, logic: () => { const r = look.render; look.render = () => 0; running = true; const t = trip; frame(last + 16.7); running = false; look.render = r; },
     live: sec => new Promise(done => { const gaps = []; let t0 = 0, was = 0; running = true; last = performance.now(); renderer.setAnimationLoop(now => { if (!pace.due(now, gfx.fps)) return; frame(now); if (!t0) t0 = now; else if (now - t0 > 300) { if (was) gaps.push(now - was); was = now; } if (now - t0 > 300 + sec * 1000) { running = false; renderer.setAnimationLoop(null); done(gaps); } }); }) });
   const fs = $('#full'); if (!document.fullscreenEnabled) fs.hidden = true; fs.onclick = () => (document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen()).catch(() => { fs.hidden = true; });
-  document.addEventListener('visibilitychange', () => { if (document.hidden && running) menu(); still = 12; });
+  document.addEventListener('visibilitychange', () => { if (document.hidden) { if (running) menu(); sound.rest(true, true); } still = 12; wake(); });
   $('#rescueMenu').onclick = () => { rescue(); play(); }; $('#newsOpen').onclick = () => news(() => sheet('more'), sheet); $('#ver').textContent = NEWS[0].name; $('#load').remove(); if (save.seen !== NEWS[0].name && known) news(() => menu(), sheet); else menu(); save.seen = NEWS[0].name; store(); window.game = { v, eco, sound, choose, get bus() { return bus; }, save, garage, menu, traffic, W, scene, renderer, cam, city, look, ctl, start, free, LINES, getLine, get trip() { return trip; }, set mode(m) { if (m !== mode) press('camera'); }, step, frame, pace, gfx, weather, speed }; renderer.setAnimationLoop(tick);
 }
 boot().catch(e => { console.error(e); const t = $('#loadText'); if (t) t.textContent = 'Harita yüklenemedi. Sayfayı yenileyip tekrar dene.'; });
