@@ -145,7 +145,7 @@ export const MODELS = {
       for (const s of [-1, 1]) { tube(b, [s * .88, 1.42, -2.58], [s * .85, 1.78, -2.4], .016, '#222527'); block(b, s > 0 ? .93 : -.97, s > 0 ? .97 : -.93, .75, 1.2, -1.9, -1.3, '#4d5154'); }
       mirror(b, .02, 2.0, -2.26, bus); bus.cosy(b);
       bus.cluster({ w: .5, h: .16, m: M(-.5, 1.235, -2.2, -.12), style: 'classic' });
-      return { at: [-.5, 1.18, -2.02], tilt: -.72, r: .225, lever: [-.01, 1.265, -1.9], foot: [.01, .87, -1.84], beads: true, make(s) {
+      return { at: [-.5, 1.18, -2.02], tilt: -.72, r: .225, lever: [-.115, 1.4, -1.9], foot: [-.03, .87, -1.84], beads: true, make(s) {
         // rim bound with cord, rubbed bright where the hands lie; the binding is left open at the spokes
         const cord = rgb('#3a2519'), pale = rgb('#a47a4f'), bare = rgb('#33373a'), edge = rgb('#15100c'); s.geo(new T.TorusGeometry(.225, .0185, 7, 72), M(0, 0, 0), (x, y) => { const a = Math.atan2(y, x), i = Math.round(a / 6.2832 * 72), w = Math.max(0, Math.cos((Math.abs(a - 1.5708) - 1.05) * 2.2)) ** 3 * (y > 0 ? 1 : .2), open = Math.abs(Math.abs(Math.atan2(x, -y)) - 2.2) < .1 || Math.abs(Math.atan2(x, -y)) < .12; return open ? bare : i % 3 === 0 ? edge : cord.map((v, k) => v + (pale[k] - v) * w * .75); });
         spoke(s, 0, .03, .22, .046, '#4b4f52'); for (const a of [2.2, -2.2]) spoke(s, a, .03, .22, .038, '#4b4f52'); s.geo(new T.CylinderGeometry(.068, .076, .034, 22), M(0, 0, .008, Math.PI / 2), rgb('#2a2d30')); s.geo(new T.TorusGeometry(.05, .004, 5, 24), M(0, 0, .027), rgb('#b9c0c3')); s.geo(new T.CylinderGeometry(.034, .034, .008, 18), M(0, 0, .026, Math.PI / 2), rgb('#6b1f1c'));

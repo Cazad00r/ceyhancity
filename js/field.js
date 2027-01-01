@@ -13,8 +13,14 @@ export class Field {
     this.x = x0 - 70; this.z = z0 - 70; const w = this.w = Math.ceil((x1 - x0 + 140) / CELL), h = this.h = Math.ceil((z1 - z0 + 140) / CELL); this.high = new Float32Array(w * h); this.px = new Uint8Array(w * h * 4); this.low = new Uint8Array(w * h);
     this.houses(); this.sky(); const N = noiseSize, k = CELL * .0105 * N;   // the same blotches as before, no second picture needed for them
     for (let j = 0, o = 3; j < h; j++) for (let i = 0; i < w; i++, o += 4) { const u = (this.x / CELL + i) * k, v = (this.z / CELL + j) * k, a = ((Math.floor(u) % N + N) % N), b = ((Math.floor(v) % N + N) % N), q = (b * N + a) * 4; this.px[o] = noise[q] * .62 + noise[q + 1] * .38; }
-    const t = this.tex = new T.DataTexture(this.px, w, h); t.magFilter = t.minFilter = T.LinearFilter; t.wrapS = t.wrapT = T.RepeatWrapping; t.needsUpdate = true;
+    this.tar(); const t = this.tex = new T.DataTexture(this.px, w, h); t.magFilter = t.minFilter = T.LinearFilter; t.wrapS = t.wrapT = T.RepeatWrapping; t.needsUpdate = true;
     this.at = new T.Vector4(this.x, this.z, 1 / (w * CELL), 1 / (h * CELL));
+  }
+  // where there is asphalt: the lowest bit of alpha (mirror pictures of lamps in the wet, see herd.js)
+  tar() {
+    const { w, h, px } = this; for (let o = 3; o < px.length; o += 4) px[o] &= 254;
+    for (const { rings } of W.plan?.road || []) { const R = rings.map(r => r.map(([x, z]) => [(x - this.x) / CELL, (z - this.z) / CELL])); let a = 1e9, c = -1e9; for (const q of R[0]) { a = Math.min(a, q[1]); c = Math.max(c, q[1]); }
+      for (let j = Math.max(0, Math.ceil(a - .5)); j <= Math.min(h - 1, c - .5); j++) { const y = j + .5, cut = []; for (const p of R) for (let i = 0, n = p.length; i < n; i++) { const s = p[i], e = p[(i + 1) % n]; if (s[1] <= y !== e[1] <= y) cut.push(s[0] + (y - s[1]) / (e[1] - s[1]) * (e[0] - s[0])); } cut.sort((q, r) => q - r); for (let k = 0; k + 1 < cut.length; k += 2) for (let i = Math.max(0, Math.ceil(cut[k] - .5)), e = Math.min(w - 1, cut[k + 1] - .5); i <= e; i++) px[(j * w + i) * 4 + 3] |= 1; } }
   }
   // the houses as a map of heights
   houses() {

@@ -120,7 +120,11 @@ outgoingLight=mix(outgoingLight,sk*.8,min(.92,float(GLOSS)*(.14+.7*fr))); outgoi
 }
 #endif
 #ifndef BARE
-if(uHeadI>0.){ vec3 hv=wp-uHeadP; float hd=length(hv); hv/=hd; float cn=smoothstep(.72,.97,dot(hv,uHeadD)); outgoingLight+=diffuseColor.rgb*vec3(1.,.93,.78)*cn*uHeadI*26./(18.+hd*hd*.16)*smoothstep(.2,2.5,hd); }
+if(uHeadI>0.){ vec3 hv=wp-uHeadP; float hd=length(hv); hv/=hd; float cn=smoothstep(.5,1.,dot(hv,uHeadD)); cn*=cn*(1.6-.6*cn);
+#ifdef LEAF
+cn*=.42;
+#endif
+outgoingLight+=diffuseColor.rgb*vec3(1.,.93,.78)*cn*uHeadI*26./(18.+hd*hd*.16)*smoothstep(.2,5.,hd); }
 #endif
 }
 #endif
