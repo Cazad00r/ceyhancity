@@ -45,3 +45,10 @@
 ## Dış veriye yeniden ulaşmak
 - Mapillary: proje sahibinin ücretsiz hesabından alınan anahtar gerekir, `graph.mapillary.com` isteğinde başlık olarak gönderilir. Anahtar depoda yoktur ve yazılmaz; yeni bir ajan gerekirse Patron'dan kendi ortamının gizli ayarına eklemesini ister. Taramanın sonucu `map-meters/objects.json` içinde hazır, günlük iş için anahtar gerekmez.
 - Overture Maps: herkese açık S3 (`overturemaps-us-west-2`), anahtar istemez. Betik `tools/footprints.py`.
+
+## Ses düzeni
+- **Yapay ses yok (Patron, 1 Ocak 2027):** bip, robot ses veya yapay duran hiçbir ses konmaz. Kaydı olmayan ses çalınmaz, yerine bir şey üretilmez. Genel hava Türk ezgileri ve Türkiye sokakları.
+- `js/sound.js`: bütün karıştırıcı oyun yüklenirken hazırlanır (`prepare`), ilk dokunuşta hazır çalar. Kısa sesler bellekte, müzik ve uzun sokak sesleri `muzik/` içinden akar (`js/radio.js` Player), çevrimdışı pakete girmez. Aynı ses en çok iki kez üst üste biner, toplam sınır 10, çıkışta sınırlayıcı var.
+- Radyo: `sound.radio` (`ready`, `on`, `title`, `toggle()`, `next()`, `changed`). `toggle()` dokunuşun içinden çağrılır. Konuşma olunca radyo kısılır, ezanda iyice kısılır.
+- Konuşmalar: metinler ve kurallar `js/talk.js`, kayıtlar `konusma/`, listesi `tools/voices.py` ile çıkar. Oyundan `hear('an', [yolcular])` ile çağrılır. Testi `node tools/talk.mjs`.
+- Kayıtlar `tools/loops.py` ile kesilir, kaynaklar `sound/KAYNAKLAR.md` ve `muzik/KAYNAKLAR.md`. archive.org'da "kamu malı" diye yüklenmiş arabesk ve türkü kayıtlarının çoğu ticari plaktan alınmıştır, yükleyenin yazdığı lisansa güvenilmez.
