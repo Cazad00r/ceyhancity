@@ -49,12 +49,12 @@ void main(){ float s=since(vP);
 
 // One wide picture to the rear; every mirror shows its own part of it, turned the way a mirror does.
 export class Mirror {
-  constructor() { this.rt = null; this.cam = new T.PerspectiveCamera(28, 4, .3, 320); this.mat = new T.MeshBasicMaterial({ fog: false, color: '#dfe6e8' }); this.n = 0; this.on = true; this.cam.layers.enable(3); this.copies = []; }
+  constructor() { this.rt = null; this.cam = new T.PerspectiveCamera(28, 4, .3, 320); this.mat = new T.MeshBasicMaterial({ fog: false, color: '#dfe6e8' }); this.n = 0; this.on = true; this.cam.layers.enable(3); }
   pane(body, w, h, m, u, v) { const g = new T.PlaneGeometry(w, h), a = g.attributes.uv; for (let i = 0; i < 4; i++) a.setXY(i, u[0] + (u[1] - u[0]) * a.getX(i), v[0] + (v[1] - v[0]) * a.getY(i)); const q = new T.Mesh(g, this.mat); q.applyMatrix4(m); q.visible = false; q.userData.mirror = true; body.add(q); return q; }
   render(look, bus, v, cabin, every, rain) {
     const show = cabin && this.on && !!look.rt; for (const p of bus.mirrors) p.visible = show; if (!show) { this.n = 0; return; } if (this.n++ % every) return;
     if (!this.rt) { this.rt = new T.WebGLRenderTarget(640, 160, { type: T.HalfFloatType, samples: 4 }); this.mat.map = this.rt.texture; this.mat.needsUpdate = true; }
-    const c = this.cam, b = v.spec.length / 2; c.position.set(v.x - v.fx * b, v.y + 1.9, v.z - v.fz * b); c.lookAt(c.position.x - v.fx * 10, c.position.y - .5, c.position.z - v.fz * 10); c.updateMatrixWorld(); for (const q of this.copies) q?.mirror(c, 130); bus.g.visible = false; const was = rain.map(r => r.visible); rain.forEach(r => r.visible = false); look.rear(this.rt, c); bus.g.visible = true; rain.forEach((r, i) => r.visible = was[i]);
+    const c = this.cam, b = v.spec.length / 2; c.position.set(v.x - v.fx * b, v.y + 1.9, v.z - v.fz * b); c.lookAt(c.position.x - v.fx * 10, c.position.y - .5, c.position.z - v.fz * 10); c.updateMatrixWorld(); bus.g.visible = false; const was = rain.map(r => r.visible); rain.forEach(r => r.visible = false); look.rear(this.rt, c); bus.g.visible = true; rain.forEach((r, i) => r.visible = was[i]);
   }
 }
 

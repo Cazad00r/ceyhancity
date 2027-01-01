@@ -106,14 +106,14 @@ export function addDetails(city, scene) {
     const y = i * 100, c = { school: '#1d4f91', park: '#2f7a45', mosque: '#1f6f66', office: '#9c2a2a' }[q.k] || '#1d4f91'; g.fillStyle = c; g.fillRect(0, y, 512, 100); g.strokeStyle = '#fff'; g.lineWidth = 4; g.strokeRect(6, y + 6, 500, 88);
     g.fillStyle = '#fff'; g.textAlign = 'center'; let f = 50; do g.font = `700 ${f}px ${FONT}`; while (g.measureText(q.name).width > 470 && (f -= 2) > 20); g.fillText(q.name, 256, y + 50 + f * .36);
   })) });
-  { const m = city.add(shop, 'shop', 40); if (m) m.castShadow = true; city.add(board, 'board', 40); }
-  city.add(grass, 'earth', 11); city.add(line, 'line', 12.5); city.spread(solid.join(kerb), 'plain', 40, true, 520);
+  city.mat.board.defines = { PACKED: '1.' }; city.add(shop, 'shop', 40, undefined, true); city.add(board, 'board', 40);
+  city.add(grass, 'earth', 11); city.add(line, 'line', 12.5); city.add(solid.join(kerb), 'plain', 40, 560, true);
 
   const OFF = ['#3d1412', '#3d3110', '#123a1d'], ON = ['#ff3b2c', '#ffc22e', '#3dff6e']; let last = '';
   return {
     update(t) { const st = W.lights.flatMap(l => l.ins.map(q => lightOf(l, q, t))), k = st.join(''); if (k === last) return; last = k; bulbs.forEach((b, i) => lamp.setColorAt(i, C.set(st[Math.floor(i / 3)] === 2 - b.k ? ON[b.k] : OFF[b.k]))); lamp.instanceColor.needsUpdate = true; },
     // crossing signs; called once the crossings are known
-    zebras() { const b = new Buf(); for (const z of W.zebras) for (const g of [-1, 1]) { const o = z.w / 2 + 1, x = z.x - z.dz * o * g - z.dx * 2.2 * g, y = z.z + z.dx * o * g - z.dz * 2.2 * g, a = Math.atan2(-z.dz, z.dx), r = Math.atan2(-z.dx * g, -z.dz * g); b.geo(new T.CylinderGeometry(.035, .035, 2.5, 6, 1, true), at(x, 1.25, y), steel); b.box(x, 1.85, 2.5, y, .025, .33, a, rgb('#1f62b3'), true); W.post.add(x - 3, y - 3, x + 3, y + 3, [x, y, .1]); signs.push([x - z.dx * .035 * g, 2.175, y - z.dz * .035 * g, r]); } const m = city.add(b, 'plain', 40); if (m) m.castShadow = false; const i = new T.InstancedMesh(new T.PlaneGeometry(.62, .62), new T.MeshLambertMaterial({ map: walker() }), Math.max(1, signs.length)); signs.forEach((p, k) => i.setMatrixAt(k, at(p[0], p[1], p[2], 0, p[3]))); i.count = signs.length; i.computeBoundingSphere(); scene.add(i); },
+    zebras() { const b = new Buf(); for (const z of W.zebras) for (const g of [-1, 1]) { const o = z.w / 2 + 1, x = z.x - z.dz * o * g - z.dx * 2.2 * g, y = z.z + z.dx * o * g - z.dz * 2.2 * g, a = Math.atan2(-z.dz, z.dx), r = Math.atan2(-z.dx * g, -z.dz * g); b.geo(new T.CylinderGeometry(.035, .035, 2.5, 6, 1, true), at(x, 1.25, y), steel); b.box(x, 1.85, 2.5, y, .025, .33, a, rgb('#1f62b3'), true); W.post.add(x - 3, y - 3, x + 3, y + 3, [x, y, .1]); signs.push([x - z.dx * .035 * g, 2.175, y - z.dz * .035 * g, r]); } city.add(b, 'plain', 40, 560); const g = new Buf(), c = rgb('#eceae2'); for (const z of W.zebras) for (let o = -z.w / 2 + .5; o < z.w / 2 - .3; o += 1) { const P = (u, v) => [z.x + z.dx * u - z.dz * v, 0, z.z + z.dz * u + z.dx * v]; g.quad(P(-1.6, o), P(-1.6, o + .5), P(1.6, o + .5), P(1.6, o), c); } city.add(g, 'line', 13); const i = new T.InstancedMesh(new T.PlaneGeometry(.62, .62), new T.MeshLambertMaterial({ map: walker() }), Math.max(1, signs.length)); signs.forEach((p, k) => i.setMatrixAt(k, at(p[0], p[1], p[2], 0, p[3]))); i.count = signs.length; i.computeBoundingSphere(); scene.add(i); },
   };
 }
 const signs = [];

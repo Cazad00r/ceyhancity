@@ -1,8 +1,8 @@
-// Draws cars and walkers. Each part is one instanced mesh, so a full street costs only a few draw calls.
+// Draws cars and walkers. They share the herds (herd.js) of the parked cars, of the dark spots and of the lights, so a full street costs a few draw calls.
 import * as T from '../vendor/three.module.min.js';
 import { Buf, rgb } from './buf.js';
 import { W } from './world.js';
-import { blob, pool, U } from './look.js';
+import { U } from './look.js';
 import { Crowd } from './people.js';
 
 const MAX = 60, tint = new T.Color(), m = new T.Matrix4(), q = new T.Quaternion(), e = new T.Euler(0, 0, 0, 'YXZ'), p = new T.Vector3(), one = new T.Vector3(1, 1, 1), m2 = new T.Matrix4(), m3 = new T.Matrix4();
@@ -28,32 +28,24 @@ export const CAR_FAR = [0, 1, 2].map(k => { let g; return () => { if (!g) { far 
 export const carMat = new T.MeshLambertMaterial({ vertexColors: true }); carMat.defines = { GLOSS: '.34' };
 
 export class TrafficView {
-  constructor(scene) {
-    const inst = (g, n, mat = carMat, color = true) => { const i = new T.InstancedMesh(g, mat, n); i.frustumCulled = false; i.castShadow = true; i.count = 0; if (color) i.setColorAt(0, tint.set(WHITE)); scene.add(i); return i; };
-    this.cars = CAR_GEO.map(g => inst(g(), MAX)); const lamp = new T.PlaneGeometry(1, 1); this.lamp = inst(lamp, MAX * 4, new T.MeshBasicMaterial(), true); this.lamp.castShadow = false;
-    this.crowd = new Crowd(scene, 44); const N = 60;
-    this.blobs = blob(MAX + N); this.blobs.frustumCulled = false; this.blobs.count = 0; this.beams = pool(MAX * 2); this.beams.frustumCulled = false; this.beams.count = 0; scene.add(this.blobs, this.beams); this.zebra(scene);
-  }
-  zebra(scene) {
-    const b = new Buf(), c = rgb('#eceae2'); for (const z of W.zebras) for (let o = -z.w / 2 + .5; o < z.w / 2 - .3; o += 1) { const P = (u, v) => [z.x + z.dx * u - z.dz * v, 0, z.z + z.dz * u + z.dx * v]; b.quad(P(-1.6, o), P(-1.6, o + .5), P(1.6, o + .5), P(1.6, o), c); }
-    const me = new T.Mesh(b.build(), new T.MeshLambertMaterial({ vertexColors: true, depthTest: false, depthWrite: false })); me.renderOrder = -87; me.receiveShadow = true; scene.add(me);
+  constructor(scene, city) {
+    this.city = city; const l = this.lamp = new T.InstancedMesh(new T.PlaneGeometry(1, 1), new T.MeshBasicMaterial(), MAX * 4); l.frustumCulled = false; l.count = 0; l.setColorAt(0, tint.set(WHITE)); scene.add(l); this.crowd = new Crowd(scene, 60);
   }
   set(i, mat, c) { const n = i.count; if (n >= i.instanceMatrix.count) return; i.setMatrixAt(n, mat); if (c) i.setColorAt(n, tint.set(c)); i.count = n + 1; }
   update(tr, blink) {
-    const all = [...this.cars, this.lamp, this.blobs, this.beams], night = U.uNight.value > .3; for (const i of all) i.count = 0;
+    const { cars, spots, pools } = this.city, l = this.lamp, night = U.uNight.value > .3, eye = this.crowd.eye; l.count = 0; cars.begin(); spots.begin(); pools.begin();
     for (const c of tr.cars) {
-      e.set(c.pitch || 0, c.yaw, 0); m.compose(p.set(c.x, c.y + .01, c.z), q.setFromEuler(e), one); this.set(this.cars[c.kind], m, c.color); if (c.kind === 4) continue;
-      if (c.y < 1) this.set(this.blobs, m3.multiplyMatrices(m, m2.makeScale(1.25, 1, c.len * .62).setPosition(0, .03, 0)));
-      const L = c.len / 2, lamp = (x, y, z, w, h, col, front) => { m2.compose(p.set(x, y, z), q.setFromEuler(e.set(0, front ? Math.PI : 0, 0)), new T.Vector3(w, h, 1)); this.set(this.lamp, m3.multiplyMatrices(m, m2), col); }, X = c.kind === 2 ? .7 : .6, Y = c.kind === 2 ? .86 : c.kind === 1 ? .76 : .72;
-      if (night) for (const s of [-1, 1]) { lamp(s * X, Y, -L - .05, .3, .14, HEAD, true); if (!(c.a < -.8 || c.v < .2)) lamp(s * X, Y, L + .05, .26, .12, TAIL); this.set(this.beams, m3.multiplyMatrices(m, m2.makeScale(1.7, 1, 5.5).setPosition(s * .7, .06, -L - 5.5))); }
+      e.set(c.pitch || 0, c.yaw, 0); m.compose(p.set(c.x, c.y + .01, c.z), q.setFromEuler(e), one); const id = cars.put(((c.x - eye.x) ** 2 + (c.z - eye.z) ** 2 < 3600 ? 0 : 5) + c.kind, m.elements); if (id >= 0) { tint.set(c.color); cars.extra(id, 3, tint.r, tint.g, tint.b, 1); } if (c.kind === 4) continue;
+      if (c.y < 1) spots.put(0, m3.multiplyMatrices(m, m2.makeScale(1.25, 1, c.len * .62).setPosition(0, .03, 0)).elements);
+      const L = c.len / 2, lamp = (x, y, z, w, h, col, front) => { m2.compose(p.set(x, y, z), q.setFromEuler(e.set(0, front ? Math.PI : 0, 0)), new T.Vector3(w, h, 1)); this.set(l, m3.multiplyMatrices(m, m2), col); }, X = c.kind === 2 ? .7 : .6, Y = c.kind === 2 ? .86 : c.kind === 1 ? .76 : .72;
+      if (night) for (const s of [-1, 1]) { lamp(s * X, Y, -L - .05, .3, .14, HEAD, true); if (!(c.a < -.8 || c.v < .2)) lamp(s * X, Y, L + .05, .26, .12, TAIL); pools.put(0, m3.multiplyMatrices(m, m2.makeScale(1.7, 1, 5.5).setPosition(s * .7, .06, -L - 5.5)).elements); }
       if (c.a < -.8 || c.v < .2) for (const s of [-1, 1]) lamp(s * X, Y, L + .05, .28, .13, '#ff3422'); if (blink && (c.halt > 0 || c.turn)) for (const s of [-1, 1]) if (c.halt > 0 || c.turn === s) { lamp(s * (X + .2), Y - .1, L + .06, .13, .13, '#ffa51f'); lamp(s * (X + .2), Y - .1, -L - .06, .13, .13, '#ffa51f', true); }
     }
     this.crowd.begin();
     for (const w of tr.walkers) {
       const h = this.crowd.look(w).h, k = w.swing; e.set(0, w.yaw, 0); m.compose(p.set(w.x, .02, w.z), q.setFromEuler(e), new T.Vector3(h, h, h));
-      this.set(this.blobs, m3.multiplyMatrices(m, m2.makeScale(.42, 1, .42))); this.crowd.add(w, m, w.phase, k);
+      spots.put(0, m3.multiplyMatrices(m, m2.makeScale(.42, 1, .42)).elements); this.crowd.add(w, m, w.phase, k);
     }
-    this.crowd.end();
-    for (const i of all) { i.visible = i.count > 0; i.instanceMatrix.needsUpdate = true; if (i.instanceColor) i.instanceColor.needsUpdate = true; }
+    this.crowd.end(); cars.finish(); spots.finish(); pools.finish(); l.visible = l.count > 0; l.instanceMatrix.needsUpdate = l.instanceColor.needsUpdate = true;
   }
 }

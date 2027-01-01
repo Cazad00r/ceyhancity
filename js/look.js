@@ -5,6 +5,7 @@
 // 3. the picture after drawing: depth of field, glow, colour and soft corners.
 // A material opts in with defines: GLASS (map alpha .5 is glass, .8 keeps its own colour on a tinted wall), GLOSS (amount), GROUNDED, WIND (metres), MACRO.
 import * as T from '../vendor/three.module.min.js';
+import { hook } from './pack.js';
 
 const V = (x, y, z) => new T.Vector3(x, y, z), C = h => new T.Color(h);
 export const U = {
@@ -12,7 +13,7 @@ export const U = {
   uNight: { value: 0 }, uCloud: { value: .5 }, uHeadP: { value: V(0, 0, 0) }, uHeadD: { value: V(0, 0, -1) }, uHeadI: { value: 0 }, uBias: { value: 0 }, uRain: { value: 0 }, uWet: { value: 0 }, tNoise: { value: null },
 };
 // every material sees the same values
-T.Material.prototype.onBeforeCompile = function (s) { Object.assign(s.uniforms, U); };
+T.Material.prototype.onBeforeCompile = function (s) { Object.assign(s.uniforms, U, this.own); };
 
 const S = T.ShaderChunk, DECL = `
 uniform float uTime, uNight, uCloud, uHeadI, uBias, uRain, uWet; uniform vec3 uSun, uSunCol, uTop, uMid, uHor, uGlow, uGround, uHeadP, uHeadD; uniform sampler2D tNoise;
@@ -25,14 +26,25 @@ S.normal_fragment_begin = S.normal_fragment_begin.replace('float faceDirection =
 S.begin_vertex += `
 #ifdef WIND
 { float ph=0.; 
-#ifdef USE_INSTANCING
+#if defined(USE_INSTANCING)
 ph=instanceMatrix[3].x*.37+instanceMatrix[3].z*.23;
+#elif defined(HERD)
+ph=herdM[3].x*.37+herdM[3].z*.23;
 #endif
 float w=(.25+smoothstep(.8,6.,transformed.y))*float(WIND)*step(.01,uv.x+uv.y); transformed.x+=(sin(uTime*1.3+ph)*.6+sin(uTime*3.1+ph*2.+position.y*1.7+position.z)*.28)*w; transformed.z+=(cos(uTime*1.1+ph)*.45+sin(uTime*3.7+ph+position.x*1.9)*.25)*w; transformed.y+=sin(uTime*2.7+ph+position.x*2.1+position.z*1.3)*.1*w; }
 #endif`;
 S.fog_pars_fragment = '#ifdef USE_FOG\nuniform vec3 fogColor; varying float vFogDepth; varying vec3 vRay;\n#ifdef FOG_EXP2\nuniform float fogDensity;\n#else\nuniform float fogNear, fogFar;\n#endif\n' + DECL + '\n#endif\nfloat gGlass=0., gOwn=0.;';
+S.map_pars_fragment = `#ifdef USE_MAP
+#ifdef LAYERS
+uniform highp sampler2DArray map; float gMac, gWet; const float LM[7]=float[7](.5,.5,.3,.34,.55,0.,0.), LW[7]=float[7](0.,0.,.6,1.,0.,0.,0.);
+#else
+uniform sampler2D map;
+#endif
+#endif`;
 S.map_fragment = `#ifdef USE_MAP
-#ifdef USE_FOG
+#if defined(LAYERS)
+int la=int(vColor.a*255.+.5); gMac=LM[la]; gWet=LW[la]; vec4 sampledDiffuseColor = texture( map, vec3(vMapUv,float(min(la,5))), uBias ); if(la>5) sampledDiffuseColor=vec4(1.);
+#elif defined(USE_FOG)
 vec4 sampledDiffuseColor = texture2D( map, vMapUv, uBias );
 #else
 vec4 sampledDiffuseColor = texture2D( map, vMapUv );
@@ -45,6 +57,8 @@ diffuseColor *= sampledDiffuseColor;
 #if defined(MACRO) && defined(USE_FOG)
 { vec3 w0=cameraPosition+vRay; float n=texture2D(tNoise,w0.xz*.021).r*.6+texture2D(tNoise,w0.zx*.0047).g*.4; diffuseColor.rgb*=1.+(n-.5)*float(MACRO); }
 #endif`;
+// colours of the packed city are kept as square roots
+S.color_vertex = S.color_vertex.replace('vColor *= color;', 'vColor *= color;\n#ifdef PACKED\nvColor.rgb*=vColor.rgb*float(PACKED);\n#endif');
 // frames, curtains and air conditioners keep their own colour on a painted wall
 S.color_fragment = '#ifdef GLASS\ndiffuseColor.rgb*=mix(vColor.rgb,vec3(1.),gOwn);\n#else\n' + S.color_fragment + '\n#endif';
 S.opaque_fragment = `#ifdef USE_FOG
@@ -60,7 +74,7 @@ outgoingLight+=diffuseColor.rgb*uSunCol*pow(max(dot(rd,uSun),0.),3.)*.35*(1.-uNi
 #endif
 #ifdef WETS
 // a wet road is darker and mirrors the sky, most of all in the puddles and far away
-if(uWet>0.){ float pu=smoothstep(.5,.6,texture2D(tNoise,wp.xz*.043).r*.7+texture2D(tNoise,wp.zx*.21).g*.3), rn=uRain*smoothstep(40.,8.,vFogDepth); vec2 rp=(texture2D(tNoise,wp.xz*.9+uTime*vec2(.31,.17)).gb+texture2D(tNoise,wp.zx*1.3-uTime*vec2(.23,.29)).gb-1.)*rn*.16; vec3 rf=normalize(reflect(rd,normalize(vec3(rp.x,1.,rp.y)))); float fr=pow(1.-clamp(-rd.y,0.,1.),4.), m=uWet*float(WETS)*(.05+.62*fr)*(.38+.62*pu); outgoingLight*=1.-uWet*(.24+.16*pu); outgoingLight=mix(outgoingLight,skyAt(rf),m); }
+if(uWet>0.&&float(WETS)>0.){ float pu=smoothstep(.5,.6,texture2D(tNoise,wp.xz*.043).r*.7+texture2D(tNoise,wp.zx*.21).g*.3), rn=uRain*smoothstep(40.,8.,vFogDepth); vec2 rp=(texture2D(tNoise,wp.xz*.9+uTime*vec2(.31,.17)).gb+texture2D(tNoise,wp.zx*1.3-uTime*vec2(.23,.29)).gb-1.)*rn*.16; vec3 rf=normalize(reflect(rd,normalize(vec3(rp.x,1.,rp.y)))); float fr=pow(1.-clamp(-rd.y,0.,1.),4.), m=uWet*float(WETS)*(.05+.62*fr)*(.38+.62*pu); outgoingLight*=1.-uWet*(.24+.16*pu); outgoingLight=mix(outgoingLight,skyAt(rf),m); }
 #endif
 #if defined(GLASS) || defined(GLOSS)
 { vec3 nw=normalize((vec4(normal,0.)*viewMatrix).xyz); vec3 rf=reflect(rd,nw); float fr=pow(1.-clamp(dot(-rd,nw),0.,1.),4.);
@@ -100,17 +114,18 @@ float fogFactor=smoothstep(fogNear,fogFar,vFogDepth); fogFactor=max(fogFactor,(1
 
 // dark soft patches that multiply what lies under them
 export const SOFT = new T.MeshBasicMaterial({ vertexColors: true, transparent: true, depthWrite: false, fog: false, blending: T.CustomBlending, blendSrc: T.ZeroFactor, blendDst: T.SrcColorFactor, side: T.DoubleSide });
-let disc; export function blob(n) {
+let disc; export function blob() {
   if (!disc) { const p = [0, 0, 0], c = [.42, .42, .42], i = [], N = 18; for (const [r, k] of [[.55, .6], [1, 1]]) for (let j = 0; j < N; j++) { const a = j / N * 6.2832; p.push(Math.cos(a) * r, 0, Math.sin(a) * r); c.push(k, k, k); } for (let j = 0; j < N; j++) { const q = 1 + j, r = 1 + (j + 1) % N; i.push(0, r, q, q, r, q + N, r, r + N, q + N); } disc = new T.BufferGeometry(); disc.setAttribute('position', new T.Float32BufferAttribute(p, 3)); disc.setAttribute('color', new T.Float32BufferAttribute(c, 3)); disc.setIndex(i); disc.computeBoundingSphere(); }
-  const m = new T.InstancedMesh(disc, SOFT, n); m.renderOrder = 2; return m;
+  return disc;
 }
 
 // light of street lamps and cars: round patches on the ground and the bright lamp itself. Only there at night.
 export const POOL = new T.MeshBasicMaterial({ vertexColors: true, transparent: true, depthWrite: false, fog: false, blending: T.AdditiveBlending, side: T.DoubleSide }), BULB = new T.MeshBasicMaterial({ color: '#fff', fog: false });
-let ring; export function pool(n) {
+let ring; export function pool() {
   if (!ring) { const p = [0, 0, 0], c = [1, .72, .38], i = [], N = 20; for (const [r, k] of [[.3, .62], [.6, .24], [1, 0]]) for (let j = 0; j < N; j++) { const a = j / N * 6.2832; p.push(Math.cos(a) * r, 0, Math.sin(a) * r); c.push(k, k * .72, k * .38); } for (let j = 0; j < N; j++) { const q = 1 + j, r = 1 + (j + 1) % N; i.push(0, r, q); for (const o of [0, N]) i.push(q + o, r + o, q + o + N, r + o, r + o + N, q + o + N); } ring = new T.BufferGeometry(); ring.setAttribute('position', new T.Float32BufferAttribute(p, 3)); ring.setAttribute('color', new T.Float32BufferAttribute(c, 3)); ring.setIndex(i); ring.computeBoundingSphere(); }
-  const m = new T.InstancedMesh(ring, POOL, n); m.renderOrder = 3; return m;
+  return ring;
 }
+POOL.twins = []; BULB.twins = [];   // herd.js draws with copies of them
 
 // tiling noise: r soft clouds, g finer detail
 function noise(n = 256) {
@@ -139,7 +154,7 @@ function thin(r) {
 
 export class Look {
   constructor(renderer, scene) {
-    this.r = renderer; this.scene = scene; U.tNoise.value = noise(); this.time = 'gunduz'; this.t = 0; this.cur = null;
+    this.r = renderer; this.scene = scene; hook(renderer); this.sets = scene.userData.sets ||= []; U.tNoise.value = noise(); this.time = 'gunduz'; this.t = 0; this.cur = null;
     this.sun = new T.DirectionalLight('#fff', 3); this.hemi = new T.HemisphereLight('#fff', '#888', 1.5); scene.add(this.sun, this.sun.target, this.hemi);
     // the shadow picture sees layer 1 as well (simple stand-ins that only throw shadows), never the layers of a view
     const sm = renderer.shadowMap, draw = sm.render, only = new T.Camera(); only.layers.enable(1); // Tell the chip what it may forget: the four samples of every pixel once they are mixed, and the unused colours of the shadow
@@ -208,7 +223,7 @@ void main(){ vec3 c=sharp();
     this.args = [a, b, t];
     const n = k => b ? a[k] + (b[k] - a[k]) * t : a[k], c = (k, o) => { o.set(a[k]); if (b && t) o.lerp(new T.Color(b[k]), t); return o; }, D = Math.PI / 180, alt = n('alt') * D, az = n('az') * D;
     U.uSun.value.set(Math.sin(az) * Math.cos(alt), Math.sin(alt), -Math.cos(az) * Math.cos(alt)); c('sun', this.sun.color); this.sun.intensity = n('si'); c('sky', this.hemi.color); c('soil', this.hemi.groundColor); this.hemi.intensity = n('hi');
-    c('sun', U.uSunCol.value); c('top', U.uTop.value); c('mid', U.uMid.value); c('hor', U.uHor.value); c('glow', U.uGlow.value); c('ground', U.uGround.value); U.uNight.value = n('night'); U.uCloud.value = n('cloud'); this.exp = n('exp'); this.night = n('night'); const k = Math.max(0, this.night * 1.4 - .4); POOL.visible = BULB.visible = k > 0; POOL.color.setScalar(.55 * k); BULB.color.setRGB(6 * k, 4.4 * k, 2.4 * k); this.cloudy(U.uRain.value);
+    c('sun', U.uSunCol.value); c('top', U.uTop.value); c('mid', U.uMid.value); c('hor', U.uHor.value); c('glow', U.uGlow.value); c('ground', U.uGround.value); U.uNight.value = n('night'); U.uCloud.value = n('cloud'); this.exp = n('exp'); this.night = n('night'); const k = Math.max(0, this.night * 1.4 - .4); POOL.visible = BULB.visible = k > 0; POOL.color.setScalar(.55 * k); BULB.color.setRGB(6 * k, 4.4 * k, 2.4 * k); for (const m of [POOL, BULB]) for (const t of m.twins) { t.visible = m.visible; t.color.copy(m.color); } this.cloudy(U.uRain.value);
   }
   quality(q) {
     const x = this.r.extensions; this.hdr = x.has('EXT_color_buffer_half_float') || x.has('EXT_color_buffer_float'); this.small ??= thin(this.r); this.dof = q.dof || 0; this.glow = q.light > 0; this.ao = q.light > 1; this.range(q.view); const on = q.shadow > 0, s = this.sun.shadow;
@@ -216,7 +231,7 @@ void main(){ vec3 c=sharp();
   }
   range(view) { this.view = view; const f = this.scene.fog ||= new T.Fog("#fff", 1, 2), k = U.uRain.value; f.near = view * .35 * (1 - .6 * k); f.far = view * 1.02 * (1 - .25 * k); }
   // a second look at the scene for the mirrors
-  rear(rt, cam) { const r = this.r, sh = r.shadowMap.autoUpdate; cam.updateMatrixWorld(); this.dome.position.copy(cam.position); this.dome.scale.setScalar(cam.far / 4200); this.dome.updateMatrixWorld(); this.floor.visible = false; r.shadowMap.autoUpdate = false; r.toneMapping = T.NoToneMapping; r.setRenderTarget(rt); r.render(this.scene, cam); r.shadowMap.autoUpdate = sh; }
+  rear(rt, cam) { const r = this.r, sh = r.shadowMap.autoUpdate; cam.updateMatrixWorld(); this.dome.position.copy(cam.position); this.dome.scale.setScalar(cam.far / 4200); this.dome.updateMatrixWorld(); this.floor.visible = false; r.shadowMap.autoUpdate = false; r.toneMapping = T.NoToneMapping; r.setRenderTarget(rt); for (const s of this.sets) s.pick(cam, cam.far, 0, true); r.render(this.scene, cam); r.shadowMap.autoUpdate = sh; }
   // w, h: pixels of the inner picture; part: how much of the screen's own resolution that is
   size(w, h, part = 1) {
     w = Math.round(w); h = Math.round(h); U.uBias.value = Math.max(-1, Math.log2(part) * .8 - .2); this.pOut.uniforms.uSharp.value = part > .99 ? .09 : .15; if (this.rt && this.w === w && this.h === h) return; this.part = part;
@@ -233,7 +248,7 @@ void main(){ vec3 c=sharp();
   // builds every shader before the first drive, so that none has to be built on the road
   async warm(cam) { const r = this.r; if (!this.rt) return; r.toneMapping = T.NoToneMapping; r.setRenderTarget(this.rt); const p = r.compileAsync(this.scene, cam); r.setRenderTarget(null); await Promise.race([p, new Promise(k => setTimeout(k, 8000))]).catch(() => 0); }
   render(cam, dt, focus) {
-    this.t += dt; U.uTime.value = this.t; if (this.time === 'akan') this.flow(dt); this.dome.position.copy(cam.position); this.dome.scale.setScalar(Math.min(1, cam.far / 4200)); this.dome.updateMatrixWorld(); this.floor.position.x = cam.position.x; this.floor.position.z = cam.position.z; this.floor.visible = !!this.rt && (this.dof > 0 || this.ao); const r = this.r;
+    this.t += dt; U.uTime.value = this.t; if (this.time === 'akan') this.flow(dt); this.dome.position.copy(cam.position); this.dome.scale.setScalar(Math.min(1, cam.far / 4200)); this.dome.updateMatrixWorld(); this.floor.position.x = cam.position.x; this.floor.position.z = cam.position.z; this.floor.visible = !!this.rt && (this.dof > 0 || this.ao); const r = this.r; for (const s of this.sets) { s.pick(cam, this.view * 1.03, 250); if (r.shadowMap.enabled && this.right) s.shadows(this.sun.target.position, 75, this.right, this.up); }
     if (!this.rt) { r.toneMapping = T.ACESFilmicToneMapping; r.toneMappingExposure = this.exp * .82; r.setRenderTarget(null); r.render(this.scene, cam); return; }
     r.toneMapping = T.NoToneMapping; r.setRenderTarget(this.rt); this.inside = true; r.render(this.scene, cam); this.inside = false; const auto = r.autoClear, sh = r.shadowMap.autoUpdate; r.autoClear = false; r.shadowMap.autoUpdate = false;
     const D = this.rt.depthTexture, M = this.rt.texture, { a, b, c, d, e, f } = this, far = this.dof < 1 ? 1.8 : 1; this.uCam.value.set(cam.near, cam.far); if (focus) this.uFocus.value.set(focus[0], focus[1] * far, focus[2] * far, 1);

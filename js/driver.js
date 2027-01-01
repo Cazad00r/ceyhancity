@@ -80,5 +80,7 @@ export class Driver {
       const set = (o, f, t, sc) => { o.position.copy(f); o.scale.set(1, sc, 1); o.quaternion.setFromUnitVectors(UP, d.copy(t).sub(f).normalize()); }; set(a.up, sh, a.el, st); set(a.fore, a.el, wr, st);
     });
   }
+  // the crowd draws body and head, so a picture of the vehicle alone is taken without him
+  show(on) { for (const a of this.arms) a.g.visible = on; }
   free() { give(this.body); give(this.head); this.stick.geometry.dispose(); for (const a of this.arms) a.g.removeFromParent(); }
 }

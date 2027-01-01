@@ -3,12 +3,13 @@
 // costs one draw call per kind. Every vertex knows its body part and which of the four colours of that person it takes.
 import * as T from '../vendor/three.module.min.js';
 import { Buf, rgb } from './buf.js';
-import { U } from './look.js';
+import './look.js';
+import { Herd } from './herd.js';
 
 const S = T.ShaderChunk;
 S.uv_pars_vertex += `
 #ifdef PEOPLE
-attribute vec2 part; attribute vec4 act; attribute vec3 iTop, iLeg, iHair, iSkin; uniform float uTime;
+attribute vec4 part; vec4 act; uniform float uTime;
 void bend(inout vec3 p, inout vec3 n, float y, float z, float a){ float c=cos(a), s=sin(a); vec2 q=p.yz-vec2(y,z); p.yz=vec2(q.x*c-q.y*s+y, q.x*s+q.y*c+z); n.yz=vec2(n.y*c-n.z*s, n.y*s+n.z*c); }
 // the foot on the ground moves back evenly, as fast as the body moves on
 float step2(float a){ return asin(.96*sin(a))*.72; }
@@ -22,12 +23,12 @@ void pose(inout vec3 p, inout vec3 n){ float j=part.x, sit=max(act.z,0.), duck=m
  // leans forward to get through the door
  if(duck>0.&&(j<.5&&p.y>.86||j>4.5)) bend(p,n,.9,0.,-.42*duck*(j<.5?smoothstep(.86,1.05,p.y):1.)); p.y-=.07*duck; }
 #endif`;
+S.uv_vertex += '\n#ifdef PEOPLE\nact=herd(3);\n#endif';
 S.beginnormal_vertex += '\n#ifdef PEOPLE\n{ vec3 pp=position; pose(pp,objectNormal); }\n#endif';
 S.begin_vertex += '\n#ifdef PEOPLE\n{ vec3 pn=vec3(0.,1.,0.); pose(transformed,pn); }\n#endif';
-S.color_vertex += '\n#ifdef PEOPLE\nvColor.rgb*=part.y<.5?vec3(1.):part.y<1.5?iTop:part.y<2.5?iLeg:part.y<3.5?iHair:iSkin;\n#endif';
+S.color_vertex += '\n#ifdef PEOPLE\n{ vec4 a=herd(4), b=herd(5), c=herd(6); vColor.rgb*=part.y<.5?vec3(1.):part.y<1.5?a.rgb:part.y<2.5?vec3(a.a,b.rg):part.y<3.5?vec3(b.ba,c.r):c.gba; }\n#endif';
 
 const mat = new T.MeshLambertMaterial({ vertexColors: true, side: T.DoubleSide }); mat.defines = { PEOPLE: '' };
-const deep = new T.MeshDepthMaterial({ depthPacking: T.RGBADepthPacking, side: T.DoubleSide }); deep.defines = { PEOPLE: '' };
 const M = (x, y, z, rx = 0, ry = 0, rz = 0, sx = 1, sy = sx, sz = sx) => new T.Matrix4().compose(new T.Vector3(x, y, z), new T.Quaternion().setFromEuler(new T.Euler(rx, ry, rz)), new T.Vector3(sx, sy, sz));
 const g1 = k => [k, k, k], BODY = 0, HEAD = 9, FIX = 0, TOP = 1, LEG = 2, HAIR = 3, SKIN = 4;
 // lite: the same person with a third of the triangles, for more than a few metres away
@@ -80,7 +81,7 @@ const MAKE = [
   k => { const f = { shoe: '#26201c' }; legs(k, f); k.trunk(TRUNK.map(([y, r], i) => [y, r + (i > 1 && i < 4 ? .02 : .006)]), TOP); for (const s of [-1, 1]) { k.ball(s * .18, 1.39, 0, .068, BODY, TOP, 1, 1, .9, 1); } k.put(new T.TorusGeometry(.064, .015, 6, 14), M(0, 1.488, -.002, 1.45), BODY, TOP, 1.08); k.ball(0, 1.478, 0, .064, BODY, TOP, .7, 1, .25, 1); k.put(new T.BoxGeometry(.055, .006, .03), M(-.09, 1.3, -.135), BODY, TOP, .75); k.trunk([[.865, .172], [.9, .174]], FIX, '#2e241c'); },
   k => { head(k, { short: 1, moustache: 1 }); },
 ];
-const shape = [], geo = (k, lite) => shape[k * 2 + !!lite] ||= (() => { const q = new Kit(lite); MAKE[k](q); return q.build(); })();
+const geo = (k, lite) => { const q = new Kit(lite); MAKE[k](q); return q.build(); };
 
 // what somebody looks like, from one number between 0 and 1
 const SK = ['#d9a982', '#c9946b', '#e6bd99', '#bd8a63'], TOPS = ['#8c2f38', '#2f5878', '#e9e2d0', '#4f7350', '#39424c', '#c8923c', '#8fa6b5', '#74507f', '#b85c3e', '#3f8d8a'], COAT = ['#5c4a63', '#3f5568', '#7a6650', '#54624f', '#73404a', '#8a8375'], LEGS = ['#2f3742', '#4a6285', '#6b5a48', '#23272d', '#7d8790'], HAIRS = ['#2a1d15', '#4b3221', '#17110e', '#6b4526'], SCARFS = ['#c9566a', '#e9dcc3', '#4b7f95', '#b98bb0', '#d99a4a', '#5f8f6a'], CAPS = ['#5d5a52', '#3c3f45', '#7a6a52'];
@@ -88,28 +89,24 @@ export function look(r) {
   const f = k => (r * (k * 37.13 + 11.7) + k * .31) % 1, p = (l, k) => l[Math.floor(f(k) * l.length)], q = f(1), kind = q < .2 ? 0 : q < .38 ? 1 : q < .52 ? 2 : q < .7 ? 3 : q < .86 ? 4 : 5;
   return { kind, seed: r, skin: p(SK, 2), top: kind === 4 ? p(COAT, 3) : p(TOPS, 3), leg: p(LEGS, 4), hair: kind === 4 ? p(SCARFS, 5) : kind === 2 ? p(CAPS, 5) : p(HAIRS, 5), h: kind === 5 && f(6) < .35 ? .78 : (kind > 2 && kind < 5 ? .92 : .97) + f(6) * .08 };
 }
-const tint = new T.Color(), COL = [['iTop', 'top'], ['iLeg', 'leg'], ['iHair', 'hair'], ['iSkin', 'skin']];
-function crowd(kind, n) {
-  const own = { act: new T.InstancedBufferAttribute(new Float32Array(n * 4), 4) }; for (const [k] of COL) own[k] = new T.InstancedBufferAttribute(new Float32Array(n * 3).fill(1), 3);
-  const [full, lite] = [false, true].map(l => { const s = geo(kind, l), g = new T.BufferGeometry(); for (const k in s.attributes) g.setAttribute(k, s.attributes[k]); for (const k in own) g.setAttribute(k, own[k]); g.setIndex(s.index); g.boundingSphere = new T.Sphere(new T.Vector3(0, .9, 0), 1.1); return g; });
-  const m = new T.InstancedMesh(lite, mat, n); m.near = on => { const g = on ? full : lite; if (m.geometry !== g) m.geometry = g; }; m.castShadow = true; m.customDepthMaterial = deep; m.people = kind; return m;
-}
-function dress(m, i, l) { const a = m.geometry.attributes; for (const [k, c] of COL) { tint.set(l[c]); a[k].setXYZ(i, tint.r, tint.g, tint.b); a[k].needsUpdate = true; } }
+const tint = new T.Color(), colors = l => l.rgb ||= Float32Array.from(['top', 'leg', 'hair', 'skin'].flatMap(k => { tint.set(l[k]); return [tint.r, tint.g, tint.b]; }));
 
-// everybody on the pavements
+// One person as an object of its own, for the stops, the seats and the playgrounds: it has a place among the other objects, but the crowd draws it.
+const figures = new Set();
+class Figure extends T.Object3D {
+  constructor(l, sit) { super(); this.l = l; this.big = !sit; this.sit = sit ? 1 : 0; this.phase = this.swing = 0; this.castShadow = !sit; /* the vehicle around them throws the shadow */ this.scale.setScalar(sit ? 1 : l.h); figures.add(this); }
+  near(on) { this.big = on; }
+  pose(phase, swing, sit) { this.phase = phase; this.swing = swing; this.sit = sit; }
+}
+export const person = (r, sit) => new Figure(look(r), sit), wear = (l, sit) => new Figure(l, sit);
+export function give(m) { m.removeFromParent(); figures.delete(m); }
+
+// everybody, drawn with one order: n walkers and the figures
 export class Crowd {
-  constructor(scene, n) { const row = (n, near) => [0, 1, 2, 3, 4, 5].map(k => { const m = crowd(k, n); m.near(near); m.frustumCulled = false; m.count = 0; scene.add(m); return m; }); this.lite = row(n, false); this.full = row(8, true); this.m = [...this.lite, ...this.full]; this.who = new WeakMap(); this.eye = { x: 0, z: 0 }; }
-  begin() { for (const m of this.m) m.count = 0; }
+  constructor(scene, n) { this.scene = scene; const K = MAKE.map((f, k) => k); this.K = K.length; this.herd = new Herd(scene, { models: [K.map(k => geo(k)), K.map(k => geo(k, true))], mat, cells: 7, size: 1.1, room: n + 120, casts: () => true }); this.who = new WeakMap(); this.eye = { x: 0, z: 0 }; }
+  begin() { this.herd.begin(); }
   look(w) { let l = this.who.get(w); if (!l) this.who.set(w, l = look(w.seed)); return l; }
-  add(w, mat4, phase, swing) { const l = this.look(w), near = (w.x - this.eye.x) ** 2 + (w.z - this.eye.z) ** 2 < 210, big = this.full[l.kind], m = near && big.count < big.instanceMatrix.count ? big : this.lite[l.kind], i = m.count; if (i >= m.instanceMatrix.count) return; m.setMatrixAt(i, mat4); dress(m, i, l); m.geometry.attributes.act.setXYZW(i, phase, swing, 0, l.seed); m.count = i + 1; }
-  end() { for (const m of this.m) { m.visible = m.count > 0; m.instanceMatrix.needsUpdate = true; m.geometry.attributes.act.needsUpdate = true; } }
+  one(l, big, e, cast, phase, swing, sit) { const h = this.herd, id = h.put((big ? 0 : this.K) + l.kind, e, cast); if (id < 0) return; const c = colors(l); h.extra(id, 3, phase, swing, sit, l.seed); for (let k = 0; k < 3; k++) h.extra(id, 4 + k, c[k * 4], c[k * 4 + 1], c[k * 4 + 2], c[k * 4 + 3]); }
+  add(w, mat4, phase, swing) { this.one(this.look(w), (w.x - this.eye.x) ** 2 + (w.z - this.eye.z) ** 2 < 210, mat4.elements, 1, phase, swing, 0); }
+  end() { for (const f of figures) { let q = f, on = true, top; while (q) { on &&= q.visible; top = q; q = q.parent; } if (!on || top !== this.scene) continue; f.updateWorldMatrix(true, false); this.one(f.l, f.big, f.matrixWorld.elements, f.castShadow ? 1 : 0, f.phase, f.swing, f.sit); } this.herd.finish(); }
 }
-// one person as an object of its own, for the stops and the seats; give() puts it back for the next one
-const spare = {}, I = new T.Matrix4();
-export function person(r, sit) {
-  return wear(look(r), sit);
-}
-export function wear(l, sit) {
-  const m = (spare[l.kind] ||= []).pop() || crowd(l.kind, 1); dress(m, 0, l); m.setMatrixAt(0, I); m.scale.setScalar(sit ? 1 : l.h); m.visible = true; m.seed = l.seed; m.sit = sit ? 1 : 0; m.castShadow = !sit; /* the vehicle around them throws the shadow */ m.near(!sit); m.walk = (phase, swing) => { const a = m.geometry.attributes.act; a.setXYZW(0, phase, swing, m.sit, m.seed); a.needsUpdate = true; }; m.pose = (phase, swing, sit) => { m.sit = sit; m.walk(phase, swing); }; m.walk(0, 0); return m;
-}
-export function give(m) { m.removeFromParent(); m.position.set(0, 0, 0); m.rotation.set(0, 0, 0); (spare[m.people] ||= []).push(m); }

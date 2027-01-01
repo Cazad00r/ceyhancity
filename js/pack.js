@@ -1,0 +1,135 @@
+// Everything of the city that never moves, in one set of buffers on the graphics chip. The chip gets one order for each
+// material ("draw these 90 pieces") instead of one for each piece, which is what costs a phone its time.
+// All of it is made of four cornered faces, so the list of corners is always the same (0 1 2, 0 2 3, 4 5 6 …) and is sent only once.
+// A parcel is a square of ground with its pieces. It is copied into the buffers a little every frame when it comes near,
+// and its place is given to another one when it is far behind.
+import * as T from '../vendor/three.module.min.js';
+
+// ---------- many pieces in one order ----------
+let job = null;
+class List {
+  constructor() { this.s = new Int32Array(64); this.c = new Int32Array(64); this.n = 0; }
+  add(first, count) { const n = this.n; if (n === this.s.length) for (const k of ['s', 'c']) { const a = new Int32Array(n * 2); a.set(this[k]); this[k] = a; } this.s[n] = first; this.c[n] = count; this.n = n + 1; }
+}
+// three.js draws the whole set; here the order is replaced by the pieces that are needed (and, for herd.js, how many copies of each)
+export const jobs = m => { const on = () => job = m.userData.list, off = () => job = null; m.onBeforeRender = m.onBeforeShadow = on; m.onAfterRender = m.onAfterShadow = off; m.frustumCulled = false; m.matrixAutoUpdate = false; return m; };
+export function hook(r) {
+  const gl = r.getContext(), one = gl.drawElements.bind(gl), many = r.extensions.get('WEBGL_multi_draw');
+  gl.drawElements = (mode, n, type, at) => {
+    const j = job; if (!j) return one(mode, n, type, at); if (!j.n) return;
+    if (j.i) { if (many) many.multiDrawElementsInstancedWEBGL(mode, j.c, 0, type, j.s, 0, j.i, 0, j.n); else for (let k = 0; k < j.n; k++) gl.drawElementsInstanced(mode, j.c[k], type, j.s[k], j.i[k]); }
+    else if (many) many.multiDrawElementsWEBGL(mode, j.c, 0, type, j.s, 0, j.n); else for (let k = 0; k < j.n; k++) one(mode, j.c[k], type, j.s[k]);
+  };
+}
+
+// ---------- faces ----------
+// Goes through the triangles of a Buf and hands out four corners at a time; two triangles that share an edge become one face.
+export function faces(b, from, to, out) {
+  const I = b.i; for (let t = from; t < to;) {
+    const a = I[t], c1 = I[t + 1], c2 = I[t + 2]; if (t + 3 < to) {
+      const d = I[t + 3], e = I[t + 4], f = I[t + 5]; let q = -1, p0 = a, p1 = c1, p2 = c2;
+      for (let r = 0; r < 3 && q < 0; r++) { if (r === 1) { p0 = c1; p1 = c2; p2 = a; } else if (r === 2) { p0 = c2; p1 = a; p2 = c1; } q = d === p0 && e === p2 ? f : e === p0 && f === p2 ? d : f === p0 && d === p2 ? e : -1; }
+      if (q >= 0) { out(p0, p1, p2, q); t += 6; continue; }
+    }
+    out(a, c1, c2, c2); t += 3;
+  }
+}
+const clamp8 = v => v <= 0 ? 0 : v >= 1 ? 255 : Math.round(Math.sqrt(v) * 255);   // colours are kept as square roots: 8 bits are then as fine in the dark as in the light
+// room for n faces
+export class Faces {
+  constructor(n) { this.n = n; this.p = new Float32Array(n * 12); this.m = new Int8Array(n * 16); this.u = new Float32Array(n * 8); this.c = new Uint8Array(n * 16); }
+  // k: number of the face, v: corner 0..3, j: corner in the Buf, a: what goes into the fourth colour
+  put(k, v, b, j, a, uv) {
+    const o = k * 4 + v, j3 = j * 3, p = o * 3, q = o * 4, u = o * 2; this.p[p] = b.p[j3]; this.p[p + 1] = b.p[j3 + 1]; this.p[p + 2] = b.p[j3 + 2]; this.m[q] = Math.round(b.n[j3] * 127); this.m[q + 1] = Math.round(b.n[j3 + 1] * 127); this.m[q + 2] = Math.round(b.n[j3 + 2] * 127);
+    this.u[u] = b.u[j * 2] * uv; this.u[u + 1] = b.u[j * 2 + 1] * uv; this.c[q] = clamp8(b.c[j3]); this.c[q + 1] = clamp8(b.c[j3 + 1]); this.c[q + 2] = clamp8(b.c[j3 + 2]); this.c[q + 3] = a;
+  }
+  ball(a, n) { const p = this.p; let x0 = 1e9, y0 = 1e9, z0 = 1e9, x1 = -1e9, y1 = -1e9, z1 = -1e9; for (let i = a * 12; i < (a + n) * 12; i += 3) { const x = p[i], y = p[i + 1], z = p[i + 2]; if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; if (z < z0) z0 = z; if (z > z1) z1 = z; } return { x: (x0 + x1) / 2, y: (y0 + y1) / 2, z: (z0 + z1) / 2, r: Math.hypot(x1 - x0, y1 - y0, z1 - z0) / 2 }; }
+}
+
+// free places in a long row: take n in a line (-1: there is no such place), give them back
+export class Holes {
+  constructor() { this.l = []; }
+  take(n) { const H = this.l; for (let i = 0; i < H.length; i++) if (H[i].n >= n) { const a = H[i].a; H[i].a += n; H[i].n -= n; if (!H[i].n) H.splice(i, 1); return a; } return -1; }
+  give(a, n) { const H = this.l; let i = 0; while (i < H.length && H[i].a < a) i++; H.splice(i, 0, { a, n }); for (const j of [i, i - 1]) if (j >= 0 && H[j + 1] && H[j].a + H[j].n === H[j + 1].a) { H[j].n += H[j + 1].n; H.splice(j + 1, 1); } }
+}
+
+const PV = new T.Matrix4(), CELL = 200, BIG = 150, PIECE = 5000;   // PIECE: faces sent to the chip in one frame
+export class Pack {
+  // kinds: name -> { mat, layer (place in the picture stack of the ground), uv, solid: throws shadows and hides things }
+  constructor(scene, kinds) { this.scene = scene; this.def = kinds; this.kinds = new Map(); this.wait = []; this.parcels = []; this.live = []; this.cap = 0; this.holes = new Holes(); this.queue = []; this.geo = null; this.at = null; this.shade = new List(); this.shade2 = new List(); this.deep = new List(); }
+  // static things, given as a Buf. near: metres from where on it is not drawn (1e5: as far as one can see, Infinity: always)
+  add(kind, buf, { order = 0, near = 1e5, cast = false } = {}) { if (!buf.size) return null; const o = { kind, buf, order: this.def[kind].into ? order : 0, near, castShadow: cast }; this.wait.push(o); return o; }
+  kind(name) { let k = this.kinds.get(name); if (!k) { const d = this.def[name], m = jobs(new T.Mesh(this.geo || undefined, d.mat)); m.receiveShadow = d.shadow !== false; m.renderOrder = d.mat.depthTest ? 0 : -100; m.userData.list = new List(); m.userData.kind = name; this.kinds.set(name, k = { name, mesh: m, lists: [], solid: !!d.solid, two: d.mat.side === T.DoubleSide }); this.scene.add(m); } return k; }
+  // the list of one painting order; the ground has no depth, so what lies above is painted later
+  list(name, order) { const k = this.kind(name); let l = k.lists.find(q => q.order === order); if (!l) { l = new List(); l.order = order; l.k = k; k.lists.push(l); k.lists.sort((a, b) => a.order - b.order); } return l; }
+  // cuts what was added into parcels
+  seal() {
+    const cells = new Map(), W = this.wait; this.wait = []; if (!W.length) return;
+    for (const w of W) {
+      const b = w.buf, P = b.p, d = this.def[w.kind], name = d.into || w.kind; let last = null, lk = NaN;
+      faces(b, 0, b.i.length, (a, c, e, f) => {
+        const xa = P[a * 3], xe = P[e * 3], za = P[a * 3 + 2], ze = P[e * 3 + 2], big = Math.abs(xa - xe) > BIG || Math.abs(za - ze) > BIG || Math.abs(P[c * 3] - P[f * 3]) > BIG || Math.abs(P[c * 3 + 2] - P[f * 3 + 2]) > BIG, S = big ? 1600 : CELL, i = Math.floor((xa + xe) / 2 / S), j = Math.floor((za + ze) / 2 / S), id = (i + 500) * 2000 + (j + 500) * 2 + big;
+        if (id !== lk) { lk = id; const key = w.near + ':' + id; let cell = cells.get(key); if (!cell) cells.set(key, cell = { near: w.near, parts: new Map() }); const pk = `${name}|${w.order}|${w.castShadow}`; last = cell.parts.get(pk); if (!last) cell.parts.set(pk, last = { name, order: w.order, cast: w.castShadow, from: [] }); }
+        const g = last.from; let r = g[g.length - 1]; if (!r || r.w !== w) g.push(r = { w, d, q: [] }); r.q.push(a, c, e, f);
+      });
+    }
+    for (const c of cells.values()) { let n = 0; for (const p of c.parts.values()) for (const g of p.from) n += g.q.length / 4; const F = new Faces(n), parts = []; n = 0; for (const p of c.parts.values()) { const a = n; for (const g of p.from) for (let i = 0; i < g.q.length; i += 4, n++) for (let v = 0; v < 4; v++) F.put(n, v, g.w.buf, g.q[i + v], g.d.layer ?? 255, g.d.uv || 1); parts.push(this.part(F, a, n - a, p.name, p.order, c.near, p.cast)); } this.parcels.push(this.parcel(F, parts, c.near)); }
+  }
+  part(F, a, n, name, order, near, cast) { return { ...F.ball(a, n), a, n, near, cast, list: this.list(name, order) }; }
+  parcel(F, parts, near) { const b = F.ball(0, F.n); return { ...b, F, parts, near, on: false, at: -1, keep: true }; }
+  // ---------- room in the buffers ----------
+  room(n) { const a = this.holes.take(n); if (a >= 0) return a; this.grow(Math.max(this.cap + n, Math.ceil(this.cap * 1.35))); return this.holes.take(n); }
+  grow(cap) {
+    const old = this.all, F = new Faces(cap), G = new T.BufferGeometry(), I = new Uint32Array(cap * 6); for (let i = 0, k = 0, v = 0; i < cap; i++, v += 4) { I[k++] = v; I[k++] = v + 1; I[k++] = v + 2; I[k++] = v; I[k++] = v + 2; I[k++] = v + 3; }
+    if (old) for (const k of ['p', 'm', 'u', 'c']) F[k].set(old[k]); this.holes.give(this.cap, cap - this.cap); this.cap = cap; this.all = F;
+    const A = { position: [F.p, 3], normal: [F.m, 4, true], uv: [F.u, 2], color: [F.c, 4, true] }; for (const k in A) { const a = new T.BufferAttribute(...A[k]); a.setUsage(T.DynamicDrawUsage); a.onUploadCallback = () => { this.sent = true; }; G.setAttribute(k, a); } this.sent = false; G.setIndex(new T.BufferAttribute(I, 1)); G.boundingSphere = new T.Sphere(new T.Vector3(), 1e5);
+    this.geo?.dispose(); this.geo = G; for (const k of this.kinds.values()) k.mesh.geometry = G; for (const m of this.extra || []) m.geometry = G; this.queue = []; for (const p of this.live) p.sent = p.F.n;
+  }
+  load(p, all) { const n = p.F.n, a = p.at = this.room(n), F = p.F, B = this.all; B.p.set(F.p, a * 12); B.m.set(F.m, a * 16); B.u.set(F.u, a * 8); B.c.set(F.c, a * 16); p.on = true; p.sent = all ? n : 0; if (!all) this.queue.push(p); this.live.push(p); this.far = null; for (const q of p.parts) q.first = (a + q.a) * 24; if (!p.keep) p.F = { n }; }   // what can be made again does not keep a second copy
+  drop(p) { if (!p.on) return; p.on = false; this.holes.give(p.at, p.F.n); p.at = -1; const i = this.live.indexOf(p); this.live[i] = this.live[this.live.length - 1]; this.live.pop(); const q = this.queue.indexOf(p); if (q >= 0) this.queue.splice(q, 1); }
+  put(p, all) { this.parcels.push(p); this.load(p, all); }
+  remove(p) { this.drop(p); this.parcels.splice(this.parcels.indexOf(p), 1); }
+  // what is near comes in, what is far behind goes out
+  update(x, z, view, all) {
+    this.seal(); const V = view * 1.02, W = this.at ||= { x: 1e9, z: 0, v: 0 }; if (all || Math.hypot(W.x - x, W.z - z) > 8 || W.v !== V) {
+      W.x = x; W.z = z; W.v = V; const come = []; let n = 0; for (const p of this.parcels) { if (!p.keep) continue; const d = Math.hypot(p.x - x, p.z - z) - p.r, lim = p.near === Infinity ? 1e9 : Math.min(V, p.near); if (!p.on && d < lim + 40) { come.push(p); n += p.F.n; p.d = d; } else if (p.on && d > lim + 260) this.drop(p); }
+      if (all) { const need = this.live.reduce((s, p) => s + p.F.n, 0) + n; if (this.cap < need) this.grow(Math.ceil(need * 1.5)); for (const p of come) this.load(p, true); this.come = []; } else this.come = come.sort((a, b) => b.d - a.d);
+      this.live.sort((a, b) => Math.hypot(a.x - x, a.z - z) - a.r - Math.hypot(b.x - x, b.z - z) + b.r);
+    }
+    if (all) { this.whole(); return; } if (!this.queue.length && this.come?.length) { const p = this.come.pop(); if (!p.on) this.load(p); } this.send();
+  }
+  whole() { const A = this.geo.attributes; for (const k in A) { A[k].clearUpdateRanges(); A[k].needsUpdate = true; } this.sent = false; this.queue = []; for (const p of this.live) p.sent = p.F.n; }
+  send() {
+    if (!this.queue.length) return; if (!this.sent) { this.whole(); return; }   // everything is on its way already: a range would cut it short
+    let left = PIECE; const A = this.geo.attributes; while (left > 0 && this.queue.length) { const p = this.queue[0], n = Math.min(left, p.F.n - p.sent), a = p.at + p.sent; for (const [k, w] of [['position', 12], ['normal', 16], ['uv', 8], ['color', 16]]) { A[k].addUpdateRange(a * w, n * w); A[k].needsUpdate = true; } p.sent += n; left -= n; if (p.sent >= p.F.n) this.queue.shift(); }
+  }
+  // ---------- what is in the picture ----------
+  // far: where the haze has swallowed the ground; buildings still stand out as pale shapes for another `more` metres
+  pick(cam, far = Infinity, more = 0, rear = false) {
+    cam.updateMatrixWorld(); PV.multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse); const e = PV.elements, L = this.planes ||= new Float64Array(16), X = cam.position.x, Y = cam.position.y, Z = cam.position.z, D = this.deep; if (!this.geo) return;
+    for (let i = 0; i < 4; i++) { const s = i & 1 ? -1 : 1, r = i >> 1, a = e[3] + s * e[r], b = e[7] + s * e[4 + r], c = e[11] + s * e[8 + r], d = e[15] + s * e[12 + r], l = Math.hypot(a, b, c); L[i * 4] = a / l; L[i * 4 + 1] = b / l; L[i * 4 + 2] = c / l; L[i * 4 + 3] = d / l; }
+    for (const k of this.kinds.values()) for (const l of k.lists) l.n = 0; D.n = 0;
+    for (const p of this.live) {
+      if (p.sent < p.F.n) continue; const d = Math.hypot(p.x - X, p.y - Y, p.z - Z) - p.r; if (d > far + more && p.near < Infinity || d > p.near) continue; let all = true, out = false; for (let i = 0; i < 16; i += 4) { const s = L[i] * p.x + L[i + 1] * p.y + L[i + 2] * p.z + L[i + 3]; if (s < -p.r) { out = true; break; } if (s < p.r) all = false; } if (out) continue;
+      for (const q of p.parts) {
+        if (d + 2 * p.r > far || q.near < 1e5) { const w = Math.hypot(q.x - X, q.y - Y, q.z - Z) - q.r; if (w > q.near || q.near < Infinity && w > (q.list.k.solid ? far + more : far)) continue; } if (!all) { const r = -q.r; if (L[0] * q.x + L[1] * q.y + L[2] * q.z + L[3] < r || L[4] * q.x + L[5] * q.y + L[6] * q.z + L[7] < r || L[8] * q.x + L[9] * q.y + L[10] * q.z + L[11] < r || L[12] * q.x + L[13] * q.y + L[14] * q.z + L[15] < r) continue; }
+        q.list.add(q.first, q.n * 6); if (q.list.k.solid) D.add(q.first, q.n * 6);
+      }
+    }
+    for (const k of this.kinds.values()) { let l = k.lists[0]; if (k.lists.length > 1) { l = k.all ||= new List(); l.n = 0; for (const q of k.lists) for (let i = 0; i < q.n; i++) l.add(q.s[i], q.c[i]); } k.mesh.userData.list = l; k.mesh.visible = l.n > 0; }
+  }
+  // what throws a shadow into the square of the shadow picture: middle t, half side h, its two directions R and P
+  shadows(t, h, R, P) {
+    const A = this.shade, B = this.shade2; A.n = B.n = 0; if (!this.geo) return; const a = t.dot(R), b = t.dot(P), hit = q => Math.abs(q.x * R.x + q.y * R.y + q.z * R.z - a) < h + q.r && Math.abs(q.x * P.x + q.y * P.y + q.z * P.z - b) < h + q.r;
+    for (const p of this.live) { if (p.sent < p.F.n || !hit(p)) continue; for (const q of p.parts) if (q.cast && hit(q)) (q.list.k.two ? B : A).add(q.first, q.n * 6); } for (const m of this.extra || []) if (m.castShadow) m.visible = m.userData.list.n > 0;
+  }
+  // stand-ins without colour: layer 1 throws the shadows, layer 4 is for the picture of distances
+  proxies(mats) { const mk = (list, mat, layer, cast) => { const m = jobs(new T.Mesh(this.geo || undefined, mat)); m.userData.list = list; m.layers.set(layer); m.castShadow = cast; this.scene.add(m); return m; }; this.extra = [mk(this.shade, mats.one, 1, true), mk(this.shade2, mats.two, 1, true)]; if (mats.deep) this.extra.push(mk(this.deep, mats.deep, 4, false)); }
+}
+
+// several pictures in one: every kind of ground takes its own layer. Small ones are repeated, so their corners have to be scaled by the returned factor.
+export function stack(list, size = 512) {
+  const data = new Uint8Array(size * size * 4 * list.length), c = document.createElement('canvas'), uv = []; c.width = c.height = size; const g = c.getContext('2d', { willReadFrequently: true });
+  list.forEach((t, i) => { const q = t.image, n = size / q.width; uv.push(1 / n); for (let x = 0; x < n; x++) for (let y = 0; y < n; y++) g.drawImage(q, x * q.width, y * q.height); const d = g.getImageData(0, 0, size, size).data, o = size * size * 4 * i, w = size * 4; for (let y = 0; y < size; y++) data.set(d.subarray((size - 1 - y) * w, (size - y) * w), o + y * w); t.dispose(); });
+  const t = new T.DataArrayTexture(data, size, size, list.length); t.colorSpace = T.SRGBColorSpace; t.wrapS = t.wrapT = T.RepeatWrapping; t.magFilter = T.LinearFilter; t.minFilter = T.LinearMipmapLinearFilter; t.generateMipmaps = true; t.anisotropy = 8; t.needsUpdate = true; return { map: t, uv };
+}

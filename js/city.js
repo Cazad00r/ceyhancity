@@ -5,9 +5,10 @@ import { W, hillAt, inCity, nearAt, buildingAt, groundAt } from './world.js';
 import { Buf, rgb, shade } from './buf.js';
 import * as X from './textures.js';
 import { CAR_GEO, CAR_FAR, carMat } from './trafficview.js';
-import { Scatter } from './scatter.js';
+import { Herd } from './herd.js';
+import { Pack, Faces, faces, stack } from './pack.js';
 import { addDetails, streetKinds } from './details.js';
-import { SOFT, BULB, pool } from './look.js';
+import { SOFT, BULB, POOL, pool, blob } from './look.js';
 
 const FOOT = new Set(['footway', 'path', 'steps', 'pedestrian']);
 const MARKED = new Set(['motorway', 'trunk', 'primary', 'secondary', 'tertiary']);
@@ -25,20 +26,20 @@ export class City {
   constructor(scene, opt) {
     this.scene = scene; this.opt = opt; this.chunks = new Map(); this.far = [];
     const lam = ({ defines, ...o }) => { const m = new T.MeshLambertMaterial({ vertexColors: true, ...o }); if (defines) m.defines = defines; return m; };
-    const grain = X.grain(), ground = (map, o) => lam({ map, depthTest: false, depthWrite: false, ...o });
-    this.mat = {
-      earth: ground(grain, { defines: { MACRO: .5 } }), field: ground(X.furrow(), { defines: { MACRO: .5 } }), walk: ground(X.paving(), { defines: { MACRO: .3, WETS: '.6' } }), road: ground(X.asphalt(), { defines: { MACRO: .34, WETS: '1.' } }), lawn: ground(X.lawn(), { defines: { MACRO: .55 } }), line: ground(null), rail: ground(X.furrow()),
-      deck: lam({ map: grain, side: T.DoubleSide }), mark: lam({ polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -4 }),
-      house: lam({ map: half(X.house()), defines: { GLASS: '1.', GROUNDED: '', CELL: 'vec2(2.,2.)' } }), flat: lam({ map: half(X.flat()), defines: { GLASS: '1.', GROUNDED: '', CELL: 'vec2(4.,2.)' } }), shop: lam({ map: X.shops(W.shopKinds), defines: { GLASS: '.55', SHOP: '' } }), stone: lam({ map: X.stone(), defines: { GROUNDED: '' } }), metal: lam({ map: X.metal(), defines: { GROUNDED: '' } }), tile: lam({ map: X.tiles() }), plain: lam({}), kerb: lam({ side: T.DoubleSide }),
-      tree: lam({ side: T.DoubleSide, map: X.leaves(), alphaTest: .42, alphaToCoverage: true, defines: { WIND: '.055', LEAF: '' } }), ao: SOFT, wire: new T.LineBasicMaterial({ color: '#3c4145', transparent: true, opacity: .55 }),
+    const GROUND = ['earth', 'field', 'walk', 'road', 'lawn', 'rail'], grain = X.grain(), tiles = stack([grain, X.furrow(), X.paving(), X.asphalt(), X.lawn(), X.furrow()]);
+    // all painted ground is one material: LAYERS picks the picture, how blotchy it is and how much the rain shows
+    const PACKED = '1.'; this.mat = {
+      ground: lam({ map: tiles.map, depthTest: false, depthWrite: false, defines: { PACKED, LAYERS: '', MACRO: 'gMac', WETS: 'gWet' } }),
+      deck: lam({ map: grain, side: T.DoubleSide, defines: { PACKED } }), mark: lam({ polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -4, defines: { PACKED } }),
+      house: lam({ map: half(X.house()), defines: { PACKED, GLASS: '1.', GROUNDED: '', CELL: 'vec2(2.,2.)' } }), flat: lam({ map: half(X.flat()), defines: { PACKED, GLASS: '1.', GROUNDED: '', CELL: 'vec2(4.,2.)' } }), shop: lam({ map: X.shops(W.shopKinds), defines: { PACKED, GLASS: '.55', SHOP: '' } }), stone: lam({ map: X.stone(), defines: { PACKED, GROUNDED: '' } }), metal: lam({ map: X.metal(), defines: { PACKED, GROUNDED: '' } }), tile: lam({ map: X.tiles(), defines: { PACKED } }), plain: lam({ defines: { PACKED } }), kerb: lam({ side: T.DoubleSide, defines: { PACKED } }),
+      tree: lam({ side: T.DoubleSide, map: X.leaves(), alphaTest: .42, alphaToCoverage: true, defines: { WIND: '.055', LEAF: '' } }), ao: SOFT.clone(), wire: new T.LineBasicMaterial({ color: '#3c4145', transparent: true, opacity: .55 }),
     };
+    const m = this.mat, kinds = { ground: { mat: m.ground }, line: { into: 'ground', mat: m.ground, layer: 6 }, ao: { mat: m.ao, shadow: false } }; m.ao.defines = { PACKED }; GROUND.forEach((k, i) => kinds[k] = { into: 'ground', mat: m.ground, layer: i, uv: tiles.uv[i] }); for (const k of ['deck', 'mark', 'house', 'flat', 'shop', 'stone', 'metal', 'tile', 'plain', 'kerb', 'sign', 'board']) kinds[k] = { get mat() { return m[k]; }, solid: k !== 'mark' };
+    this.pack = new Pack(scene, kinds); (scene.userData.sets ||= []).push(this.pack); this.pack.proxies({ one: new T.MeshLambertMaterial(), two: new T.MeshLambertMaterial({ side: T.DoubleSide }) });
     this.ground(); this.roads(); this.hills(); this.lines(); this.kerbs(); this.border(); this.treeKinds(); this.sort(); this.details = addDetails(this, scene);
   }
-  add(buf, mat, order, shadow = true, parent = this.scene) {
-    if (!buf.size) return null;
-    const m = new T.Mesh(buf.build(), this.mat[mat]);
-    m.renderOrder = this.mat[mat].depthTest ? 0 : order - 100; /* the ground goes first, then everything solid */ m.receiveShadow = shadow; m.matrixAutoUpdate = false; parent.add(m); return m;
-  }
+  // hands static triangles to pack.js. order: place in the stack of painted ground
+  add(buf, kind, order, near, cast = false) { return this.pack.add(kind, buf, { order, near, cast }); }
 
   // ---------- flat ground ----------
   ground() {
@@ -53,7 +54,7 @@ export class City {
       const k = rgb(crops[Math.floor(hash(i, j) * crops.length)]), g = 2.5;
       field.quad(P(u0 + g, v0 + 132 - g), P(u0 + 310 - g, v0 + 132 - g), P(u0 + 310 - g, v0 + g), P(u0 + g, v0 + g), k, [0, 0, 0, 40, 18, 40, 18, 0]);
     }
-    this.add(base, 'earth', 0); this.add(field, 'field', 1);
+    this.add(base, 'earth', 0, Infinity); this.add(field, 'field', 1);
     const order = this.opt.order; const by = new Map();
     for (const a of W.areas) { let f = by.get(a.k); if (!f) by.set(a.k, f = new Buf()); this.poly(f, a.rings, 0, rgb(AREA[a.k]), 12); }
     for (const [k, f] of by) this.add(f, k === 'park' || k === 'grass' || k === 'cemetery' || k === 'pitch' ? 'lawn' : k === 'farm' || k === 'orchard' ? 'earth' : k === 'paved' ? 'road' : 'earth', 2 + order.indexOf(k) * .1);
@@ -80,25 +81,20 @@ export class City {
     for (const p of all) buf.v(p.x, y, -p.y, 0, 1, 0, p.x / uv, p.y / uv, c);
     for (const t of T.ShapeUtils.triangulateShape(v[0], v.slice(1))) buf.i.push(k0 + t[0], k0 + t[1], k0 + t[2]);
   }
-  // cuts one big mesh into squares, so that only those near the camera are drawn
-  spread(b, mat, order, cast, near, S = 220) {
-    const cells = new Map(), P = b.p; for (let i = 0; i < b.i.length; i += 3) { const a = b.i[i] * 3, k = Math.floor(P[a] / S) + ',' + Math.floor(P[a + 2] / S); let c = cells.get(k); if (!c) cells.set(k, c = { b: new Buf(), m: new Map(), x: (Math.floor(P[a] / S) + .5) * S, z: (Math.floor(P[a + 2] / S) + .5) * S }); for (let j = 0; j < 3; j++) { const v = b.i[i + j]; let n = c.m.get(v); if (n === undefined) { n = c.b.v(P[v * 3], P[v * 3 + 1], P[v * 3 + 2], b.n[v * 3], b.n[v * 3 + 1], b.n[v * 3 + 2], b.u[v * 2], b.u[v * 2 + 1], [b.c[v * 3], b.c[v * 3 + 1], b.c[v * 3 + 2]]); c.m.set(v, n); } c.b.i.push(n); } }
-    for (const c of cells.values()) { const g = new T.Group(); g.matrixAutoUpdate = false; const m = this.add(c.b, mat, order, true, g); if (m) m.castShadow = cast; this.scene.add(g); this.far.push({ g, x: c.x, z: c.z, r: S * .7, near }); }
-  }
   // rounded street corners and raised kerb stones of the open neighbourhoods
   kerbs() {
     const f = new Buf(); const big = new Set(['primary', 'secondary', 'tertiary', 'primary_link', 'secondary_link', 'trunk']); for (const p of W.fillets) this.poly(f, [p], 0, rgb([...W.seg.at(p[0][0], p[0][1])].some(q => big.has(q.r.c)) ? '#77767a' : '#8a8883'), 9); this.add(f, 'road', 10.5);
-    const S = 300, cells = new Map(), a1 = rgb('#d3cec2'), a2 = rgb('#c2bcb0'), W1 = .24, H = .14;
+    const c = { b: new Buf(), a: new Buf() }, a1 = rgb('#d3cec2'), a2 = rgb('#c2bcb0'), W1 = .24, H = .14;
     for (const q of W.kerbs) {
       const p = q.map(k => [k[0], 0, k[1]]), s = this.sides(p); let run = 0;
       for (let i = 1; i < p.length; i++) {
-        const a = p[i - 1], b = p[i], L = Math.hypot(a[0] - b[0], a[2] - b[2]); if (L < .05) continue; const k = Math.floor(a[0] / S) + ',' + Math.floor(a[2] / S); let c = cells.get(k); if (!c) cells.set(k, c = { b: new Buf(), x: (Math.floor(a[0] / S) + .5) * S, z: (Math.floor(a[2] / S) + .5) * S });
+        const a = p[i - 1], b = p[i], L = Math.hypot(a[0] - b[0], a[2] - b[2]); if (L < .05) continue;
         const at = (n, m, o, y) => [n[0] + m[0] * o, y, n[2] + m[1] * o], A = s[i - 1], B = s[i], col = run++ % 2 ? a1 : a2, lo = shade(col, .62);
         c.b.quad(at(a, A, .03, H), at(a, A, W1, H), at(b, B, W1, H), at(b, B, .03, H), col); c.b.quad(at(a, A, 0, 0), at(a, A, .03, H), at(b, B, .03, H), at(b, B, 0, 0), [lo, col, col, lo]); c.b.quad(at(b, B, W1, 0), at(b, B, W1, H), at(a, A, W1, H), at(a, A, W1, 0), shade(col, .85));
-        const e = [.55, .55, .55], o = [1, 1, 1]; (c.a ||= new Buf()).quad(at(b, B, -.45, .02), at(a, A, -.45, .02), at(a, A, 0, .02), at(b, B, 0, .02), [o, o, e, e]);
+        const e = [.55, .55, .55], o = [1, 1, 1]; c.a.quad(at(b, B, -.45, .02), at(a, A, -.45, .02), at(a, A, 0, .02), at(b, B, 0, .02), [o, o, e, e]);
       }
     }
-    for (const c of cells.values()) { const g = new T.Group(); g.matrixAutoUpdate = false; const e = new T.Group(); e.matrixAutoUpdate = false; this.add(c.b, 'kerb', 32, true, g); this.add(c.a, 'ao', 33, false, e); this.scene.add(g, e); this.far.push({ g, x: c.x, z: c.z, r: S * .7, near: 330 }, { g: e, x: c.x, z: c.z, r: S * .7, near: 60 }); }
+    this.add(c.b, 'kerb', 32, 330); this.add(c.a, 'ao', 33, 110);
   }
   // left and right offset of every point of a line, mitred at corners
   sides(p, o = 0, h = 1) {
@@ -129,8 +125,7 @@ export class City {
 
   // ---------- streets ----------
   roads() {
-    const S = 800, cells = new Map(), deg = new Map();
-    const cell = (x, z) => { const k = Math.floor(x / S) + ',' + Math.floor(z / S); let c = cells.get(k); if (!c) cells.set(k, c = { x: (Math.floor(x / S) + .5) * S, z: (Math.floor(z / S) + .5) * S, rural: new Buf(), walk: new Buf(), kerb: new Buf(), road: new Buf(), line: new Buf(), deck: new Buf(), mark: new Buf() }); return c; };
+    const deg = new Map(), all = { rural: new Buf(), walk: new Buf(), kerb: new Buf(), road: new Buf(), line: new Buf(), deck: new Buf(), mark: new Buf() }, cell = () => all;
     for (const r of W.roads) if (!FOOT.has(r.c) && r.c !== 'service' && r.c !== 'track') r.n.forEach((n, i) => deg.set(n, (deg.get(n) || 0) + (i && i < r.n.length - 1 ? 2 : 1)));
     const asphalt = rgb('#77767a'), old = rgb('#8a8883'), dirt = rgb('#a8926b'), pave = rgb('#c3b8a6'), dust = rgb('#a69a7c'), white = rgb('#eceae2'), earth = rgb('#8f8a5c'), curb = rgb('#dcd7cb'), concrete = rgb('#b5b1a8');
     for (const r of W.roads) {
@@ -181,12 +176,7 @@ export class City {
       }
       if (MARKED.has(r.c) && !(r.n[0] === r.n[r.n.length - 1]) && r.w > 7) this.paint(r, pts, deg, white, cell);
     }
-    for (const c of cells.values()) {
-      const g = new T.Group(); g.matrixAutoUpdate = false;
-      this.add(c.rural, 'earth', 7, true, g); this.add(c.walk, 'walk', 8, true, g); this.add(c.kerb, 'line', 9, true, g); this.add(c.road, 'road', 10, true, g); this.add(c.line, 'line', 12, true, g);
-      const d = this.add(c.deck, 'deck', 30, true, g); if (d) d.castShadow = true; this.add(c.mark, 'mark', 31, true, g);
-      this.scene.add(g); this.far.push({ g, x: c.x, z: c.z, r: S * .75 });
-    }
+    const c = all; this.add(c.rural, 'earth', 7); this.add(c.walk, 'walk', 8); this.add(c.kerb, 'line', 9); this.add(c.road, 'road', 10); this.add(c.line, 'line', 12); this.add(c.deck, 'deck', 30, undefined, true); this.add(c.mark, 'mark', 31);
   }
   paint(r, pts, deg, white, cell) {
     const at = [0]; for (let i = 1; i < pts.length; i++) at.push(at[i - 1] + Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][2] - pts[i - 1][2]));
@@ -214,14 +204,14 @@ export class City {
       }
       for (let i = 0; i < NR; i++) for (let j = 0; j < NA; j++) { const p = k0 + i * NA + j, q = k0 + i * NA + (j + 1) % NA; b.i.push(p, p + NA, q + NA, p, q + NA, q); }
     }
-    this.add(b, 'deck', 28);
+    this.add(b, 'deck', 28, Infinity);
     const w = new Buf(), col = ['#c9c0ae', '#8d9296', '#b8a684', '#5d7a42'].map(rgb), H = [1.7, 1.3, 9, 1.2];
     for (const f of W.walls) for (let i = 1; i < f.p.length; i++) {
       const [ax, az] = f.p[i - 1], [bx, bz] = f.p[i], x = (ax + bx) / 2, z = (az + bz) / 2, y = hillAt(x, z), L = Math.hypot(ax - bx, az - bz) / 2;
       w.box(x, y - (y > 1 ? 7 : 0), y + H[f.k], z, L, f.k === 2 ? 1 : f.k === 3 ? .4 : .1, Math.atan2(az - bz, bx - ax), col[f.k]);
       if (f.k === 2 && L > 4) w.geo(new T.CylinderGeometry(4.5, 5, 24, 10), M(ax, hillAt(ax, az) + 1, az), col[2]);
     }
-    this.spread(w, 'plain', 32, true, 700, 400);
+    this.add(w, 'plain', 32, 840, true);
   }
   lines() {
     const t = new Buf(), c = rgb('#8d9497'), v = [];
@@ -238,7 +228,7 @@ export class City {
       });
     }
     const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(v, 3)); this.scene.add(new T.LineSegments(g, this.mat.wire));
-    for (const [list, geo] of [[big, tower(30, 3.4)], [small, tower(10, .5)]]) { const m = new T.InstancedMesh(geo, this.mat.tree, list.length); list.forEach((p, i) => m.setMatrixAt(i, M(p[0], hillAt(p[0], p[1]), p[1], 1, 1, 1, p[2]))); m.computeBoundingSphere(); this.scene.add(m); }
+    this.towers = new Herd(this.scene, { models: [[tower(30, 3.4), tower(10, .5)]], items: [big, small].flatMap((l, k) => l.map(p => ({ k, x: p[0], z: p[1], m: M(p[0], hillAt(p[0], p[1]), p[1], 1, 1, 1, p[2]) }))), mat: this.mat.kerb, size: 18, mirror: false });
   }
 
   // ---------- site fence around the open neighbourhoods ----------
@@ -255,7 +245,7 @@ export class City {
       const at = (o, y, d) => [g.x - g.dx * d + rx * o, y, g.z - g.dz * d + rz * o]; s.quad(at(-2.3, 2.3, .25), at(2.3, 2.3, .25), at(2.3, 3.5, .25), at(-2.3, 3.5, .25), white); p.quad(at(2.3, 2.3, .2), at(-2.3, 2.3, .2), at(-2.3, 3.5, .2), at(2.3, 3.5, .2), grey);
       for (const o of [-2, 2]) { const q = at(o, 0, .1); p.box(q[0], 0, 3.5, q[2], .06, .06, a, grey); }
     }
-    this.mat.sign = new T.MeshLambertMaterial({ vertexColors: true, map: X.soon() }); this.spread(f, 'metal', 32, false, 700, 400); this.spread(p, 'plain', 32, false, 330, 300); this.add(s, 'sign', 32);
+    this.mat.sign = new T.MeshLambertMaterial({ vertexColors: true, map: X.soon() }); this.mat.sign.defines = { PACKED: '1.' }; this.add(f, 'metal', 32, 840); this.add(p, 'plain', 32, 400); this.add(s, 'sign', 32);
   }
 
   // ---------- trees ----------
@@ -302,7 +292,7 @@ export class City {
     const G = 40, X0 = l.i * G, Z0 = l.j * G, pts = [], c = new T.Color(), inside = (r, x, z) => { let o = false; for (let i = 0, j = r.length - 1; i < r.length; j = i++) { const a = r[i], b = r[j]; if (a[1] > z !== b[1] > z && x < (b[0] - a[0]) * (z - a[1]) / (b[1] - a[1]) + a[0]) o = !o; } return o; };
     const stone = W.blocks.filter(q => q.k === 2).map(q => q.rings[0]).filter(r => r.some(p => Math.abs(p[0] - X0) < 250 && Math.abs(p[1] - Z0) < 250));
     for (const q of l) { const x1 = Math.min(X0 + G, q.b[2]), z1 = Math.min(Z0 + G, q.b[3]), s = q.dense; for (let x = Math.max(X0, Math.ceil(q.b[0] / s) * s); x < x1; x += s) { if (performance.now() > end) { yield; end = performance.now() + 1.2; } for (let z = Math.max(Z0, Math.ceil(q.b[1] / s) * s); z < z1; z += s) { const h = hash(x * 20, z * 20), px = x + (h - .5) * s, pz = z + (hash(z * 20, x * 20) - .5) * s; if (h > .8 || !inside(q.rings[0], px, pz) || q.rings.slice(1).some(r => inside(r, px, pz)) || buildingAt(px, pz) || s !== .75 && (stone.some(r => inside(r, px, pz)) || [[2.1, 0], [-2.1, 0], [0, 2.1], [0, -2.1], [0, 0]].some(o => groundAt(px + o[0], pz + o[1], 1).road))) continue; pts.push([px, pz, h, q.color]); } } }
-    const g = new T.Group(); g.matrixAutoUpdate = false; if (!pts.length) return g; const m = new T.InstancedMesh(this.tuft, this.mat.tree, pts.length); pts.forEach((p, i) => { const s = .55 + p[2] * .55; m.setMatrixAt(i, M(p[0], 0, p[1], s, s * (.7 + p[2] * .5), s, p[2] * 40)); m.setColorAt(i, c.set(p[3]).multiplyScalar(1.02 + p[2] * .5)); }); m.receiveShadow = true; m.computeBoundingSphere(); g.add(m); return g;
+    return pts.map(p => { const s = .55 + p[2] * .55; return { x: p[0], z: p[1], m: M(p[0], 0, p[1], s, s * (.7 + p[2] * .5), s, p[2] * 40), c: c.set(p[3]).multiplyScalar(1.02 + p[2] * .5).clone() }; });
   }
   sort() {
     const S = 400, C = 200; this.S = S; this.C = C; this.cells = new Map(); 
@@ -313,7 +303,8 @@ export class City {
       if (!nearAt(p[0], p[1])) return; const h = hash(p[0] * 10, p[1] * 10), post = k === 5 || k > 10, s = post ? 1 : .8 + h * .45, y = hillAt(p[0], p[1]), turn = p[2] !== undefined && post ? p[2] : k === 5 ? 0 : h * 6.28;
       all.push({ k, x: p[0], z: p[1], m: M(p[0], y, p[1], s, s * (post ? 1 : .9 + h * .2), s, turn), b: !post && y < .1 ? M(p[0], .035, p[1], R[k], 1, R[k]) : null }); if (k === 5 || k === 11) lamps.push([k, p[0], p[1], p[2]]);
     }));
-    this.trees = new Scatter(this.scene, all, [this.kinds, this.low, this.mini], this.mat.tree, { steps: [55, 150], casts: k => k !== 5 && k < 11, size: 6 });
+    this.trees = new Herd(this.scene, { models: [this.kinds, this.low, this.mini], items: all, mat: this.mat.tree, steps: [55, 150], casts: k => k !== 5 && k < 11, size: 6 }); this.dots = all.filter(t => t.b).map(t => ({ k: 0, x: t.x, z: t.z, m: t.b }));
+    this.grass = new Herd(this.scene, { models: [[this.tuft]], mat: this.mat.tree, cells: 4, defines: { HERD_TINT: '' }, size: .6, plants: 16384, cell: 40, mirror: false, receive: true });
     this.lampLight(lamps);
   }
 
@@ -403,56 +394,53 @@ export class City {
 
   // ---------- loading around the camera ----------
   update(x, z, all) {
-    const L = this.at ||= [1e9, 1e9, 0], o = this.opt; if (!all && !this.busy && !this.job && L[2] === o.view && Math.hypot(L[0] - x, L[1] - z) < 4) return; L[0] = x; L[1] = z; L[2] = o.view;
+    const L = this.at ||= [1e9, 1e9, 0], o = this.opt; this.pack.update(x, z, o.view, all); if (!all && !this.busy && !this.job && L[2] === o.view && Math.hypot(L[0] - x, L[1] - z) < 4) return; L[0] = x; L[1] = z; L[2] = o.view;
     const V = o.view; this.busy = false;
     // what is left far behind gives its graphics memory back; three.js loads it again should we return
     for (const c of this.far) { const d = Math.hypot(c.x - x, c.z - z) - Math.min(V, c.near || V) - c.r; c.g.visible = d < 0; if (d < 0) c.used = true; else if (c.used && d > 350) { c.used = false; c.g.traverse(m => m.geometry?.dispose()); } }
     // a block of the city is built over several frames, so that driving never stutters
     const J = this.job; if (J) { if (all) this.job = null; else if (J.i < J.l.length) { J.B = this.block(J.l.slice(J.i, J.i + 30), J.B); J.i += 30; } }
     this.near(this.cells, this.S, x, z, V, 'b', all, (l, key) => {
-      if (!all) { const j = this.job; if (j?.key !== key) { if (!j || j.i >= j.l.length) this.job = { key, l, i: 0 }; return null; } if (j.i < l.length) return null; this.job = null; l = j; }
-      return this.square(l.B || this.block(l), key.split(','));
+      if (all) { const j = this.square(l.B || this.block(l), key.split(',')); let r; do r = j.next(); while (!r.done); this.pack.put(r.value, true); return { parcel: r.value }; }
+      const j = this.job; if (j?.key !== key) { if (!j || j.i >= j.l.length) this.job = { key, l, i: 0 }; return null; } if (j.i < l.length) return null;
+      j.j ||= this.square(j.B, key.split(',')); const end = performance.now() + 1.2; let r; do r = j.j.next(); while (!r.done && performance.now() < end); if (!r.done) return null; this.job = null; this.pack.put(r.value); return { parcel: r.value };
     });
     if (o.grass) this.near(this.gcells, 40, x, z, o.grass, 'g', all, (l, key) => {
-      if (all) { const j = this.grassCell(l); let r; do r = j.next(); while (!r.done); return r.value; }
-      if (this.green?.key !== key) this.green = { key, j: this.grassCell(l) }; const r = this.green.j.next(); if (!r.done) return null; this.green = null; return r.value;
+      const put = list => this.grass.plant(l.i, l.j, list) ? { g: l } : null; if (all) { const j = this.grassCell(l); let r; do r = j.next(); while (!r.done); return put(r.value); }
+      if (this.green?.key !== key) this.green = { key, j: this.grassCell(l) }; const r = this.green.j.next(); if (!r.done) return null; this.green = null; return put(r.value);
     });
+    if (all) this.pack.whole();
   }
-  // turns the collected triangles into objects: walls and roofs of the whole square, and for each of its parts the small things and what throws a shadow
-  square(B, [i, j]) {
-    const g = new T.Group(), S = this.S, subs = B.sub.filter(Boolean); g.matrixAutoUpdate = false; g.fine = [];
-    for (const k of SOLID) {
-      const m = this.add(B[k], k, 40, true, g); if (!m) continue; const G = m.geometry, n = SOLID.indexOf(k);
-      subs.forEach((q, e) => { const a = q.from[n], b = e + 1 < subs.length ? subs[e + 1].from[n] : B[k].size; if (b <= a) return; const h = new T.BufferGeometry(); h.index = G.index; h.attributes = G.attributes; h.setDrawRange(a, b - a);
-        const box = new T.Box3(), v = new T.Vector3(); for (let t = a; t < b; t++) box.expandByPoint(v.fromBufferAttribute(G.attributes.position, G.index.array[t])); h.boundingSphere = box.getBoundingSphere(new T.Sphere()); const s = new T.Mesh(h, this.mat[k]); s.layers.set(1); s.castShadow = true; s.matrixAutoUpdate = false; g.add(s); });
-    }
-    B.sub.forEach((q, e) => { if (!q) return; const f = new T.Group(); f.matrixAutoUpdate = false; f.x = (+i + (e % N + .5) / N) * S; f.z = (+j + (Math.floor(e / N) + .5) / N) * S; const m = this.add(q.fine, 'plain', 40, true, f); if (m) m.castShadow = true; this.add(q.ao, 'ao', 40, false, f); if (f.children.length) { g.add(f); g.fine.push(f); } });
-    return g;
+  // turns the collected triangles into pieces: of every part of the square walls, roofs and, drawn only near the camera, the small things. A yield ends the work of this frame.
+  *square(B, [i, j]) {
+    const S = this.S, subs = B.sub.filter(Boolean), want = [], take = (buf, from, to, kind, near, cast) => { if (to <= from) return; const q = []; faces(buf, from, to, (a, b, c, d) => q.push(a, b, c, d)); want.push({ buf, q, kind, near, cast }); };
+    for (const k of SOLID) { const n = SOLID.indexOf(k); for (let e = 0; e < subs.length; e++) { take(B[k], subs[e].from[n], e + 1 < subs.length ? subs[e + 1].from[n] : B[k].size, k, 1e5, true); yield; } }
+    for (const q of subs) { take(q.fine, 0, q.fine.size, 'plain', 215, true); take(q.ao, 0, q.ao.size, 'ao', 215, false); yield; }
+    let n = 0; for (const w of want) n += w.q.length / 4; const F = new Faces(n), parts = []; n = 0;
+    for (const w of want) { const a = n; for (let t = 0; t < w.q.length; t += 4, n++) { for (let v = 0; v < 4; v++) F.put(n, v, w.buf, w.q[t + v], 255, 1); if (n % 400 === 399) yield; } parts.push(this.pack.part(F, a, n - a, w.kind, 0, w.near, w.cast)); }
+    const p = this.pack.parcel(F, parts, 1e5); p.keep = false; return p;
   }
-  // every frame: picks the trees, posts and parked cars in the picture, and those whose shadow can be seen
-  look(cam, sx, sz, mirror) {
-    const o = this.opt, P = this.seen ||= { p: new T.Vector3(1e9), d: new T.Vector3(), q: new T.Vector3(), R: 0, f: 0, x: 1e9, z: 0 }; cam.updateMatrixWorld(); cam.getWorldDirection(P.q);
-    if (P.p.distanceToSquared(cam.position) > 6 || P.q.dot(P.d) < .9985 || P.R !== o.trees || Math.abs(P.f - cam.fov) > .5 || P.a !== cam.aspect) { P.p.copy(cam.position); P.d.copy(P.q); P.R = o.trees; P.f = cam.fov; P.a = cam.aspect; this.trees.pick(cam, o.trees); this.cars?.pick(cam, o.trees * .7); }
-    if (o.shadow && Math.hypot(P.x - sx, P.z - sz) > 6) { P.x = sx; P.z = sz; this.trees.shadows(sx, sz, 108); this.cars?.shadows(sx, sz, 104); }
-  }
+  // how far everything can be seen with these settings
+  look() { const o = this.opt; this.trees.reach = this.towers.reach = o.trees; this.towers.reach = o.view * 1.25; if (this.cars) this.cars.reach = o.trees * .7; this.spots.reach = 150; this.grass.reach = o.grass * 1.7; this.pools.reach = this.bulbs.reach = 560; }
   // at night every lamp throws a round light on the street
   lampLight(list) {
-    const S = 200, cells = new Map(), ball = new T.SphereGeometry(.16, 8, 6); for (const t of list) { const k = Math.floor(t[1] / S) + ',' + Math.floor(t[2] / S); let c = cells.get(k); if (!c) cells.set(k, c = { a: [], x: (Math.floor(t[1] / S) + .5) * S, z: (Math.floor(t[2] / S) + .5) * S }); const r = t[3] || 0, co = Math.cos(r), s = Math.sin(r); for (const e of [-1, 1]) { const u = t[0] === 5 ? e * 1.2 : 0, v = t[0] === 5 ? 0 : e * 2; c.a.push([t[1] + co * u + s * v, t[0] === 5 ? 7.28 : 8.88, t[2] - s * u + co * v]); } }
-    for (const c of cells.values()) { const g = new T.Group(), a = c.a, p = pool(a.length), b = new T.InstancedMesh(ball, BULB, a.length); g.matrixAutoUpdate = false; a.forEach((q, i) => { const y = hillAt(q[0], q[2]); p.setMatrixAt(i, M(q[0], y + .05, q[2], 9.5, 1, 9.5)); b.setMatrixAt(i, M(q[0], y + q[1], q[2], 1.5, .7, 1.5)); }); p.computeBoundingSphere(); b.computeBoundingSphere(); g.add(p, b); this.scene.add(g); this.far.push({ g, x: c.x, z: c.z, r: S * .7, near: 420 }); }
+    const ball = new T.SphereGeometry(.16, 8, 6), a = [], b = []; for (const t of list) { const r = t[3] || 0, co = Math.cos(r), s = Math.sin(r); for (const e of [-1, 1]) { const u = t[0] === 5 ? e * 1.2 : 0, v = t[0] === 5 ? 0 : e * 2, x = t[1] + co * u + s * v, z = t[2] - s * u + co * v, y = hillAt(x, z); a.push({ k: 0, x, z, m: M(x, y + .05, z, 9.5, 1, 9.5) }); b.push({ k: 0, x, z, m: M(x, y + (t[0] === 5 ? 7.28 : 8.88), z, 1.5, .7, 1.5) }); } }
+    this.pools = new Herd(this.scene, { models: [[pool()]], items: a, mat: POOL, size: 9.5, flat: true, room: 130, order: 3 }); this.bulbs = new Herd(this.scene, { models: [[ball]], items: b, mat: BULB, size: .3 });
   }
+  // room: for the cars that drive, see trafficview.js
   parked(list) {
-    const c = new T.Color(); this.cars = new Scatter(this.scene, list.map(t => ({ k: t.kind, x: t.x, z: t.z, m: M(t.x, .06, t.z, 1, 1, 1, t.yaw), c: c.set(t.color).clone(), b: M(t.x, .035, t.z, 1.25, 1, 2.75, t.yaw) })), [CAR_GEO.slice(0, 3).map(f => f()), CAR_FAR.map(f => f())], carMat, { steps: [60], size: 2.6, color: true, soft: 120 });
+    const c = new T.Color(), full = CAR_GEO.map(f => f()), far = [...CAR_FAR.map(f => f()), full[3], full[4]]; this.cars = new Herd(this.scene, { models: [full, far], items: list.map(t => ({ k: t.kind, x: t.x, z: t.z, m: M(t.x, .06, t.z, 1, 1, 1, t.yaw), c: c.set(t.color).clone() })), mat: carMat, cells: 4, defines: { HERD_TINT: '' }, steps: [60], casts: () => true, size: 2.6, room: 64 });
+    this.spots = new Herd(this.scene, { models: [[blob()]], items: [...this.dots, ...list.map(t => ({ k: 0, x: t.x, z: t.z, m: M(t.x, .035, t.z, 1.25, 1, 2.75, t.yaw) }))], mat: SOFT, size: 2.6, flat: true, room: 200, order: 2 }); this.dots = null;
   }
   near(cells, S, x, z, R, tag, all, make) {
     const n = Math.ceil(R / S), ci = Math.floor(x / S), cj = Math.floor(z / S); let best = null, bd = 1e9;
     for (const [k, c] of this.chunks) if (c.tag === tag) {
-      const d = Math.hypot(c.x - x, c.z - z); c.g.visible = d < R + S * .7; if (c.g.fine && c.g.visible) for (const f of c.g.fine) f.visible = Math.hypot(f.x - x, f.z - z) < 215;
-      if (d > R + S * (tag === 'b' ? 1.3 : 2.5)) { this.scene.remove(c.g); c.g.traverse(m => { if (m.isInstancedMesh) m.dispose(); else if (m.geometry) m.geometry.dispose(); }); this.chunks.delete(k); }
+      const d = Math.hypot(c.x - x, c.z - z); if (d > R + S * (tag === 'b' ? 1.3 : 2.5)) { if (c.parcel) this.pack.remove(c.parcel); else this.grass.clear(c.g.i, c.g.j); this.chunks.delete(k); }
     }
     for (let i = ci - n; i <= ci + n; i++) for (let j = cj - n; j <= cj + n; j++) {
       const key = i + ',' + j, l = cells.get(key); if (!l || this.chunks.has(tag + key)) continue;
       const cx = (i + .5) * S, cz = (j + .5) * S, d = Math.hypot(cx - x, cz - z); if (d > R + S * .7) continue;
-      const go = () => { const g = make(l, key); if (!g) return; this.scene.add(g); this.chunks.set(tag + key, { g, x: cx, z: cz, tag }); };
+      const go = () => { const c = make(l, key); if (!c) return; this.chunks.set(tag + key, { ...c, x: cx, z: cz, tag }); };
       if (all) go(); else if (!this.busy && d < bd) { bd = d; best = go; }
     }
     if (best) { best(); this.busy = true; }      // at most one new square a frame, whatever its kind
