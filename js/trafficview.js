@@ -50,7 +50,7 @@ export class TrafficView {
     }
     this.crowd.begin();
     for (const w of tr.walkers) {
-      const h = this.crowd.look(w).h, k = Math.min(1, w.v); e.set(0, Math.atan2(-w.fx, -w.fz), 0); m.compose(p.set(w.x, .02, w.z), q.setFromEuler(e), new T.Vector3(h, h, h));
+      const h = this.crowd.look(w).h, k = w.swing; e.set(0, w.yaw, 0); m.compose(p.set(w.x, .02, w.z), q.setFromEuler(e), new T.Vector3(h, h, h));
       this.set(this.blobs, m3.multiplyMatrices(m, m2.makeScale(.42, 1, .42))); this.crowd.add(w, m, w.phase, k);
     }
     this.crowd.end();

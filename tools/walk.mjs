@@ -1,0 +1,15 @@
+// Checks the people on the pavements by numbers: nobody inside somebody else, nobody through a shelter, no sudden turns.
+// Run: PORT=8123 node tools/walk.mjs
+import { createRequire } from 'module'; const { chromium } = createRequire(process.env.NODE_MODULES || import.meta.url)('playwright');
+const b = await chromium.launch(), p = await b.newPage(); p.on('pageerror', e => console.log('ERR', e.stack.slice(0, 600))); await p.route('**/blank', r => r.fulfill({ contentType: 'text/html', body: '' })); await p.goto(`http://localhost:${process.env.PORT || 8123}/blank`);
+console.log(await p.evaluate(async () => {
+  const W = await import('/js/world.js'), L = await import('/js/line.js'), F = await import('/js/fleet.js'), T = await import('/js/traffic.js'); await W.load(() => 0); for (const r of W.W.roads) { const k = r.n[r.n.length >> 1]; r.city = W.inCity(W.W.nx[k], W.W.nz[k]); }
+  const lines = L.LINES.map(d => L.buildLine(d, false)).filter(Boolean); T.prepareTraffic(lines.flatMap(l => l.stops)); const spec = F.carOf('dolmus'), out = []; 
+  for (const nr of [0, 1]) for (const si of [0, 2, 3]) {
+    const line = lines[nr], s = line.stops[si], t = new L.Trip(line, () => 0, spec, [[-.66, -.75], [-.22, -.75], [-.66, .05], [-.22, .05], [-.66, .85], [-.22, .85]]), tr = new T.Traffic(() => 0, false); tr.level = 'yogun'; while (t.next < si) t.next++;
+    const v = { spec, x: s.px - s.dx * 60, z: s.pz - s.dz * 60, y: 0, yaw: Math.atan2(-s.dx, -s.dz), fx: s.dx, fz: s.dz, v: 0, kmh: 0, door: 0, acc: 0, lat: 0, kx: 0, kz: 0, kw: 0, knock() { } }; tr.fill(v); tr.flow = t.flow; t.flow.passers = tr.walkers; const bad = { pair: 0, queue: 0, shelter: 0, turn: 0, jump: 0 }; let n = 0, ex = {}, sum = 0, sp = 0; const last = new Map();
+    for (let i = 0; i < 60 * 90; i++) { tr.step(1 / 60, v); t.flow.step(1 / 60, v, t); if (i % 6 || i < 300) { if (i >= 294) for (const w of tr.walkers) last.set(w, [w.x, w.z, w.yaw]); continue; } const A = tr.walkers; n++; sum += A.length;
+      for (const w of A) { sp += w.v; const o = last.get(w); if (o && Math.hypot(w.x - o[0], w.z - o[1]) * 60 > 5) { bad.jump++; ex.jump = [w.x | 0, w.z | 0, w.dodge, Math.hypot(w.x - o[0], w.z - o[1]).toFixed(2)]; } if (o && Math.abs(Math.sin((w.yaw - o[2]) / 2)) * 120 > 5) bad.turn++; for (const q of A) if (q !== w && Math.hypot(q.x - w.x, q.z - w.z) < .36) { bad.pair++; ex.pair = [w.x, w.z, w.v, q.v, w.lat, q.lat, w.onRoad, w.waiting, q.waiting, (w.fx * q.fx + w.fz * q.fz)].map(k => typeof k === 'number' ? +k.toFixed(2) : k); } for (const q of t.flow.people) if (!q.b.bus && Math.hypot(q.b.x - w.x, q.b.z - w.z) < .36) bad.queue++; for (const q of line.stops) { const dx = w.x - q.x, dz = w.z - q.z, al = dx * q.dx + dz * q.dz, r = dx * q.rx + dz * q.rz; if (Math.abs(al) < 1.8 && r > -.3 && r < .95) { bad.shelter++; ex.shelter = [q.name, al.toFixed(1), r.toFixed(2), w.lat.toFixed(2), w.latT.toFixed(2)]; } } } }
+    out.push(`${s.name}: ${(sum / n).toFixed(0)} people, ${(sp / sum).toFixed(2)} m/s, seen in ${n} looks: ${JSON.stringify(bad)} ${JSON.stringify(ex)}`);
+  } return out.join('\n');
+})); await b.close();

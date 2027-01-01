@@ -1,5 +1,6 @@
 // Cars and walkers around the player. Rules only; trafficview.js draws them.
 // Everybody follows a polyline built from the real street network, one street piece at a time.
+import { STEP } from './boarding.js';
 import { W, hillAt, groundAt, collide, push, buildingAt, nearAt, lightAhead, lightOf } from './world.js';
 
 export const LEVELS = { yok: [0, 0], az: [12, 10], normal: [26, 24], yogun: [44, 40] };
@@ -155,7 +156,7 @@ export class Traffic {
 
   // ---------- walkers ----------
   addWalker(n, e) {
-    const w = { side: R() < .5 ? 1 : -1, s: 0, pace: 1.05 + R() * .55, v: 0, phase: R() * 6, seed: R(), onRoad: false, waiting: false, fx: 0, fz: 1, dodge: 0, px: 0, pz: 0, t: 0 }; w.path = new Path(n, e, r => { if (r.one && !r.round) w.side = 1; return w.side * (r.w / 2 + 2); }); this.stroll(w); w.s = R() * Math.min(e.L, 30); this.place(w, 0); if (!buildingAt(w.x, w.z)) this.walkers.push(w);
+    const w = { side: R() < .5 ? 1 : -1, s: 0, pace: 1.05 + R() * .55, v: 0, swing: 0, phase: R() * 6, seed: R(), onRoad: false, waiting: false, fx: 0, fz: 1, dodge: 0, px: 0, pz: 0, t: 0, lane: (R() - .5) * .8, lat: 0, latT: 0, slow: 9 }; w.lat = w.latT = w.lane; w.path = new Path(n, e, r => { if (r.one && !r.round) w.side = 1; return w.side * (r.w / 2 + 2); }); this.stroll(w); w.s = R() * Math.min(e.L, 30); this.place(w, 0); if (!buildingAt(w.x, w.z) && !this.walkers.some(o => Math.hypot(o.x - w.x, o.z - w.z) < 1.2)) this.walkers.push(w);
   }
   stroll(w) {
     const P = w.path; while (!P.end && P.last < w.s + 30) {
@@ -164,8 +165,23 @@ export class Traffic {
     }
   }
   place(w, dt) {
-    w.path.at(w.s, A); const x = A.x, z = A.z; collide(x, z, .32, 0); const ex = push.x - x, ez = push.z - z, k = dt ? Math.min(1, dt * 6) : 1, l = Math.hypot(ex, ez), m = l > 2.4 ? 2.4 / l : 1; w.px += (ex * m - w.px) * k; w.pz += (ez * m - w.pz) * k; w.x = A.x + w.px + (w.dx || 0); w.z = A.z + w.pz + (w.dz || 0); const t = 1 - Math.exp(-dt * 7); w.fx += (A.dx - w.fx) * (dt ? t : 1); w.fz += (A.dz - w.fz) * (dt ? t : 1);
+    const t = 1 - Math.exp(-dt * 4.5); w.path.at(w.s, A); w.fx += (A.dx - w.fx) * (dt ? t : 1); w.fz += (A.dz - w.fz) * (dt ? t : 1); const ox = w.x, oz = w.z, X = A.x - w.fz * w.lat, Z = A.z + w.fx * w.lat; collide(X, Z, .32, 0); const ex = push.x - X, ez = push.z - Z, l = Math.hypot(ex, ez), m = l > 2.4 ? 2.4 / l : 1, ux = ex * m - w.px, uz = ez * m - w.pz, k = dt ? Math.min(1, dt * 6, dt * 2 / (Math.hypot(ux, uz) || 1)) : 1; w.px += ux * k; w.pz += uz * k;
+    w.x = X + w.px + (w.dx || 0); w.z = Z + w.pz + (w.dz || 0); const mx = (w.x - ox) / dt, mz = (w.z - oz) / dt, sp = Math.hypot(mx, mz); if (!dt || w.yaw === undefined) w.yaw = Math.atan2(-w.fx, -w.fz); else if (sp > .25 && sp < 6) { let q = (Math.atan2(-mx, -mz) - w.yaw) % 6.28319; if (q > 3.14159) q -= 6.28319; if (q < -3.14159) q += 6.28319; w.yaw += clamp(q * Math.min(1, dt * 9), -dt * 4.5, dt * 4.5); }
   }
+  // which line on the pavement is free: round other people, the queue and the shelter; slower when there is no room
+  plan(w) {
+    const B = [], far = 5.5, lat = w.lat; w.slow = 9;
+    const see = (o, r, sp) => { const dx = o.x - w.x, dz = o.z - w.z; if (dx * dx + dz * dz > 36) return; const f = dx * w.fx + dz * w.fz, side = -dx * w.fz + dz * w.fx; if (f < -.45 || f > far || Math.abs(side) > 3 || sp > .2 && f > 1.2 && w.pace - sp < .12) return; B.push([lat + side - r, lat + side + r]); if (f > .05 && f < 1.05 && Math.abs(side) < .42) w.slow = Math.min(w.slow, f < .55 ? Math.max(0, sp) * .8 : Math.max(.25, sp)); };
+    for (const o of this.walkers) if (o !== w) see(o, .6, (o.fx * w.fx + o.fz * w.fz) * o.v);
+    const F = this.flow; if (F) {
+      for (const p of F.people) if (!p.b.bus && p.does !== 'gone') see(p.b, .62, 0);
+      for (const s of F.line.stops) { const dx = s.x - w.x, dz = s.z - w.z; if (dx * dx + dz * dz > 90) continue; const f = dx * w.fx + dz * w.fz, al = s.dx * w.fx + s.dz * w.fz; if (Math.abs(al) < .7 || f < -2.4 || f > 8.5) continue; const r = lat - dx * w.fz + dz * w.fx; B.push(al > 0 ? [r - .95, r + 1.42] : [r - 1.42, r + .95]); }
+    }
+    const g = w.waiting ? 0 : 1, free = c => !B.some(b => c > b[0] + .01 && c < b[1] - .01) && Math.abs(c) < 2.1 && (Math.abs(c) < .5 || w.onRoad || !this.road(w.x - w.fz * (c - lat) + w.fx * g, w.z + w.fx * (c - lat) + w.fz * g));
+    let best = null, bs = 1e9; for (const c of [w.lane, ...B.flat()]) { const k = Math.abs(c - w.lane) * .4 + Math.abs(c - lat) + (c < lat ? .02 : 0); if (k < bs && free(c)) { bs = k; best = c; } } w.latT = best ?? lat;
+  }
+  // the end of the pavement: turn round and walk back
+  back(w) { const P = w.path, x = w.x, z = w.z, side = w.side; w.side = -side; const Q = new Path(P.e.to, { to: P.a, r: P.e.r, L: P.e.L }, P.off); Q.at(0, A); if (Math.hypot(A.x - P.p.at(-1).x, A.z - P.p.at(-1).z) > .6) { w.side = side; return false; } w.path = Q; w.s = 0; w.lat *= -1; w.latT *= -1; w.lane *= -1; this.stroll(w); return true; }
   road(x, z) { const g = groundAt(x, z, 0); if (!g.seg || NOCAR.has(g.road.c)) return false; const s = g.seg, ax = W.nx[s.a], az = W.nz[s.a], dx = W.nx[s.b] - ax, dz = W.nz[s.b] - az, t = clamp(((x - ax) * dx + (z - az) * dz) / (dx * dx + dz * dz || 1), 0, 1); return Math.hypot(x - ax - dx * t, z - az - dz * t) < g.road.w / 2; }
   mind(w, v) {
     w.onRoad = this.road(w.x, w.z); w.path.at(w.s + 1.1, C); w.waiting = false;
@@ -181,9 +197,9 @@ export class Traffic {
       const d = Math.hypot(c.x - v.x, c.z - v.z); if (d > this.radius + 50 || (c.path.end && c.path.last - c.s < 8 || c.still > 30 && c.still < 1e9) && d > 60 && this.hidden(v, c.x, c.z, false)) this.cars.splice(i, 1);
     }
     for (let i = this.walkers.length - 1; i >= 0; i--) {
-      const w = this.walkers[i]; if ((this.tick + i) % 8 === 0) { this.stroll(w); this.mind(w, v); w.path.trim(w.s - 3); }
-      const go = w.waiting || w.dodge > 0 && Math.abs(v.v) > .3 ? 0 : w.pace * (w.onRoad ? 1.35 : 1); w.v += (go - w.v) * Math.min(1, dt * 6); w.s += w.v * dt; w.phase += w.v * dt * 4.1; w.dodge = Math.max(0, w.dodge - dt); if (!w.dodge) { w.dx = (w.dx || 0) * (1 - dt * 1.5); w.dz = (w.dz || 0) * (1 - dt * 1.5); } this.place(w, dt); this.dodge(w, v, dt);
-      const d = Math.hypot(w.x - v.x, w.z - v.z); if (d > 165 || w.path.end && w.path.last - w.s < .5) this.walkers.splice(i, 1);
+      const w = this.walkers[i]; if ((this.tick + i) % 8 === 0) { this.stroll(w); this.mind(w, v); w.path.trim(w.s - 3); } if ((this.tick + i) % 4 === 0) this.plan(w);
+      const go = w.waiting || w.dodge > 0 && Math.abs(v.v) > .3 ? 0 : Math.min(w.slow, w.pace * (w.onRoad ? 1.35 : 1)); w.lat += clamp(w.latT - w.lat, -1, 1) * Math.min(1, dt * 2.5) * (.5 + .5 * Math.min(1, w.v)); w.v += (go - w.v) * Math.min(1, dt * 6); w.s += w.v * dt; w.swing += (Math.min(1, w.v * 1.1) - w.swing) * Math.min(1, dt * 9); w.phase += w.v * dt * STEP / Math.max(.3, w.swing); w.dodge = Math.max(0, w.dodge - dt); if (!w.dodge) { w.dx = (w.dx || 0) * (1 - dt * 1.5); w.dz = (w.dz || 0) * (1 - dt * 1.5); } this.place(w, dt); this.dodge(w, v, dt);
+      const d = Math.hypot(w.x - v.x, w.z - v.z); if (d > 165 || w.path.end && w.path.last - w.s < .5 && !this.back(w)) this.walkers.splice(i, 1);
     }
     this.contact(v);
   }

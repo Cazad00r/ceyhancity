@@ -2,13 +2,14 @@
 // Everybody has a body: { bus: true inside (metres of the vehicle) or false outside (metres of the map), x, y, z, yaw, phase, swing, sit }.
 // Nobody walks through the vehicle: the only way in or out is the doorway, one at a time, those who leave first.
 import { buildingAt, groundAt, collide, push } from './world.js';
-const FLOOR = .5, GAP = .56, clamp = (v, a, b) => Math.max(a, Math.min(b, v)), R = Math.random;
+// STEP: how fast the legs swing so that the feet do not slide (see step2 in people.js)
+export const STEP = 3.95; const FLOOR = .5, GAP = .56, clamp = (v, a, b) => Math.max(a, Math.min(b, v)), R = Math.random;
 const turnTo = (a, b, d) => { let q = (b - a) % 6.28319; if (q > 3.14159) q -= 6.28319; if (q < -3.14159) q += 6.28319; return a + clamp(q, -d, d); };
 // height of the feet in the doorway: ground, step, floor
 const climb = x => x > 1.3 ? 0 : x > 1.02 ? .26 * (1.3 - x) / .28 : x > .72 ? .26 + .24 * (1.02 - x) / .3 : FLOOR;
 
 export class Flow {
-  constructor(line, spec, seats) { this.line = line; this.people = []; this.vehicle(spec, seats); for (const s of line.stops) { this.wait(s); } }
+  constructor(line, spec, seats) { this.line = line; this.people = []; this.passers = []; this.vehicle(spec, seats); for (const s of line.stops) { this.wait(s); } }
   vehicle(spec, seats) { this.spec = spec; this.door = (spec.door[0] + spec.door[1]) / 2; this.seats = seats.filter(q => q[1] > -1.2).map(([x, z]) => ({ x, z, p: null })); this.aisle = .22; this.count = 0; }
   // ---------- the stop ----------
   // places to wait, in the order of the queue: loosely behind each other, some on the bench
@@ -67,7 +68,7 @@ export class Flow {
     let go = pace * (b.x > .6 && b.x < 1.4 ? .72 : 1); for (const o of this.people) if (o !== p && o.b.bus && o.does !== 'sits') { const ex = o.b.x - b.x, ez = o.b.z - b.z, e = Math.hypot(ex, ez); if (e < GAP + .12 && ((ex * dx + ez * dz) / (e * d + 1e-6) > .35 || e < (p.does === 'leaves' ? .52 : .42) && o.does === p.does) && this.ahead(o, p)) go = 0; }
     b.v += (go - b.v) * Math.min(1, dt * 9); const k = Math.min(d, b.v * dt); b.x += dx / d * k; b.z += dz / d * k; if (b.v > .15) b.yaw = turnTo(b.yaw, Math.atan2(-dx, -dz), dt * 8); return false;
   }
-  gait(b, dt) { b.phase += b.v * dt * 3.9; b.swing += (Math.min(1, b.v * 1.1) - b.swing) * Math.min(1, dt * 9); }
+  gait(b, dt) { b.swing += (Math.min(1, b.v * 1.1) - b.swing) * Math.min(1, dt * 9); b.phase += b.v * dt * STEP / Math.max(.3, b.swing); }
   rise(p, dt) { const b = p.b, q = p.seat; b.sit = Math.max(0, b.sit - dt * 1.9); const k = b.sit; b.z = q.z - .36 * (1 - k); b.y = FLOOR - .02 * k; b.x = q.x; return k === 0; }
   inside(p, dt, v) {
     const b = p.b; if (p.does === 'sits') { b.v = 0; this.gait(b, dt); return; }
@@ -94,7 +95,7 @@ export class Flow {
     let dx = tx - b.x, dz = tz - b.z; const d = Math.hypot(dx, dz), up = d > .12 || !g.sit; if (up && b.sit > 0) { b.sit = Math.max(0, b.sit - dt * 1.8); b.y = -.06 * b.sit; b.v = 0; this.gait(b, dt); return; }
     const pace = p.does === 'goes' ? 1.25 + (p.look * 3 % 1) * .2 : 1.35 + (p.look * 3 % 1) * .3; let go = d > .1 ? Math.min(pace, d * 2.5 + .15) : 0, px = 0, pz = 0;
     // keep an arm's length from everybody else, and off the vehicle
-    for (const o of this.people) { if (o === p || o.b.bus) continue; const ex = b.x - o.b.x, ez = b.z - o.b.z, e = Math.hypot(ex, ez) || .01; if (e < GAP) { const k = (GAP - e) * 3; px += ex / e * k; pz += ez / e * k; } if (e < .95 && d > .1 && -(ex * dx + ez * dz) / (e * d) > .6) { go *= o.b.v > .3 ? .6 : .35; px += -dz / d * .5; pz += dx / d * .5; } }
+    for (const q of [this.people, this.passers]) for (let o of q) { if (o === p || o.b?.bus) continue; if (!o.b) { if (Math.abs(o.x - b.x) > 1 || Math.abs(o.z - b.z) > 1) continue; o = { b: o }; } const ex = b.x - o.b.x, ez = b.z - o.b.z, e = Math.hypot(ex, ez) || .01; if (e < GAP) { const k = (GAP - e) * 3; px += ex / e * k; pz += ez / e * k; } if (e < .95 && d > .1 && -(ex * dx + ez * dz) / (e * d) > .6) { go *= o.b.v > .3 ? .6 : .35; px += -dz / d * .5; pz += dx / d * .5; } }
     const [lx, lz] = this.in(v, b.x, b.z), half = this.spec.length / 2 + .2; if (Math.abs(lz) < half && Math.abs(lx) < 1.42) { const k = (1.42 - Math.abs(lx)) * 4 * (Math.sign(lx) || 1), c = Math.cos(v.yaw), s = Math.sin(v.yaw); px += c * k; pz -= s * k; }
     // and round the posts of the shelter, trees and lamp posts
     const s = p.stop; if (s && d > .12 && !b.sit && Math.hypot(b.x - s.x, b.z - s.z) < 4) { const ax = b.x - s.x, az = b.z - s.z, al = ax * s.dx + az * s.dz, sd = ax * s.rx + az * s.rz; for (const [q, u] of [[-.32, 1.7], [-.32, -1.7], [.93, 1.7], [.93, -1.7], [-.55, -2.43]]) { const e1 = sd - q, e2 = al - u, e = Math.hypot(e1, e2) || .01; if (e < .36) { const k = (.36 - e) * 6 / e; px += (s.rx * e1 + s.dx * e2) * k; pz += (s.rz * e1 + s.dz * e2) * k; } } }

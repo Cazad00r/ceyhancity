@@ -164,7 +164,7 @@ function step(dt) {
   if (v.hand && inp.gas > .5 && v.gear && !v.warned) { hud.say('El freni çekili'); v.warned = true; } if (!v.hand) v.warned = false;
   if (v.doorOpen && inp.gas > .5 && !v.dw) { hud.say('Önce kapıyı kapat'); v.dw = true; } if (!v.doorOpen) v.dw = false;
   eco.step(dt, v, inp.gas); if (v.limp && !v.lw) hud.say('Yakıt bitti, yavaş gidebilirsin. Menüden garaja gir', 6); v.lw = v.limp;
-  v.step(dt, inp); if (trip) trip.step(dt, v); else if (v.hit) { eco.crash(v.hit); sound.crash(v.hit); v.hit = 0; } traffic.step(dt, v);
+  v.step(dt, inp); if (trip) trip.step(dt, v); else if (v.hit) { eco.crash(v.hit); sound.crash(v.hit); v.hit = 0; } traffic.flow = trip?.flow; if (trip) trip.flow.passers = traffic.walkers; traffic.step(dt, v);
   wetT = v.wet ? wetT + dt : 0; if (wetT > .8) { wetT = 0; rescue(); } if (v.edge && !v.ew) hud.say('Bu bölge geliştiriliyor'); v.ew = v.edge; return inp;
 }
 let jamT = 0, blinkWas = false, inp = { gas: 0, brake: 0 };

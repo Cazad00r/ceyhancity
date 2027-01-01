@@ -10,8 +10,10 @@ S.uv_pars_vertex += `
 #ifdef PEOPLE
 attribute vec2 part; attribute vec4 act; attribute vec3 iTop, iLeg, iHair, iSkin; uniform float uTime;
 void bend(inout vec3 p, inout vec3 n, float y, float z, float a){ float c=cos(a), s=sin(a); vec2 q=p.yz-vec2(y,z); p.yz=vec2(q.x*c-q.y*s+y, q.x*s+q.y*c+z); n.yz=vec2(n.y*c-n.z*s, n.y*s+n.z*c); }
+// the foot on the ground moves back evenly, as fast as the body moves on
+float step2(float a){ return asin(.96*sin(a))*.72; }
 void pose(inout vec3 p, inout vec3 n){ float j=part.x, sit=max(act.z,0.), duck=max(-act.z,0.), w=act.y*(1.-sit), o=mod(j,2.)>.5?0.:3.1416, ph=act.x+o;
- if(j>.5&&j<4.5){ if(j>2.5) bend(p,n,.49,0.,mix(-w*(.12+.95*max(0.,cos(ph))),-1.38,sit)); bend(p,n,.9,0.,mix(sin(ph)*.46*w+.06*w+duck*.7*max(0.,sin(ph)),1.42,sit)); }
+ if(j>.5&&j<4.5){ if(j>2.5) bend(p,n,.49,0.,mix(-w*(.12+.95*max(0.,cos(ph))),-1.38,sit)); bend(p,n,.9,0.,mix(step2(ph)*.46*w+.06*w+duck*.7*max(0.,sin(ph)),1.42,sit)); }
  else if(j>4.5&&j<8.5){ if(j>6.5) bend(p,n,1.13,0.,mix(.16+w*(.35+.25*sin(ph+3.14)),1.05,sit)); bend(p,n,1.4,0.,mix(sin(ph+3.1416)*.46*w+sin(uTime*1.1+act.w*9.)*.03,.42,sit)); }
  else if(j>8.5){ float a=sin(uTime*.37+act.w*40.)*.55*smoothstep(.1,.9,abs(sin(uTime*.19+act.w*17.)))*(1.-w*.8), c=cos(a), s=sin(a); p.xz=vec2(p.x*c+p.z*s,p.z*c-p.x*s); n.xz=vec2(n.x*c+n.z*s,n.z*c-n.x*s); }
  // a long coat opens with the step and lies over the knees of who sits
