@@ -56,7 +56,7 @@ export class Driver {
   move(dt, to) { const p = this.slot, go = (i, v) => { p[i] += clamp(v - p[i], -dt * 13, dt * 13); }; if (Math.abs(p[0] - to[0]) > .02) { if (Math.abs(p[1]) > .02) go(1, 0); else { p[1] = 0; go(0, to[0]); } } else { p[0] = to[0]; go(1, to[1]); } this.place(); return p[0] === to[0] && Math.abs(p[1] - to[1]) < .01; }
   // turn: angle of the wheel, seen from the driver, left is +
   update(dt, turn, gear, cabin, lookAt = 0) {
-    this.head.visible = !cabin; this.body.position.z = this.head.position.z + (cabin ? .03 : -.06); /* out of his own sight */ this.head.rotation.y += (clamp(turn * .16 + lookAt, -.6, .6) - this.head.rotation.y) * Math.min(1, dt * 5);
+    this.head.only = cabin; /* only the mirrors see it */ this.body.position.z = this.head.position.z + (cabin ? .03 : -.06); /* out of his own sight */ this.head.rotation.y += (clamp(turn * .16 + lookAt, -.6, .6) - this.head.rotation.y) * Math.min(1, dt * 5);
     const [lh, rh] = this.arms, to = SLOT[gear] || SLOT[0]; if (this.gear === undefined) { this.slot = [...to]; this.place(); this.gear = gear; } if (gear !== this.gear) { this.gear = gear; this.task = .07; }
     // the right hand: to the knob, move the stick, a moment there, back to the rim
     if (this.task > 0 && lh.t >= 1) this.reach = Math.min(1, this.reach + dt / .27); else if (this.task <= 0 && this.reach > 0) { if (this.reach === 1) rh.grip = rh.base - turn; this.reach = Math.max(0, this.reach - dt / .3); }

@@ -108,5 +108,5 @@ export class Crowd {
   look(w) { let l = this.who.get(w); if (!l) this.who.set(w, l = look(w.seed)); return l; }
   one(l, big, e, cast, phase, swing, sit) { const h = this.herd, id = h.put((big ? 0 : this.K) + l.kind, e, cast); if (id < 0) return; const c = colors(l); h.extra(id, 3, phase, swing, sit, l.seed); for (let k = 0; k < 3; k++) h.extra(id, 4 + k, c[k * 4], c[k * 4 + 1], c[k * 4 + 2], c[k * 4 + 3]); }
   add(w, mat4, phase, swing) { this.one(this.look(w), (w.x - this.eye.x) ** 2 + (w.z - this.eye.z) ** 2 < 210, mat4.elements, 1, phase, swing, 0); }
-  end() { for (const f of figures) { let q = f, on = true, top; while (q) { on &&= q.visible; top = q; q = q.parent; } if (!on || top !== this.scene) continue; f.updateWorldMatrix(true, false); this.one(f.l, f.big, f.matrixWorld.elements, f.castShadow ? 1 : 0, f.phase, f.swing, f.sit); } this.herd.finish(); }
+  end() { for (const f of figures) { let q = f, on = true, top; while (q) { on &&= q.visible; top = q; q = q.parent; } if (!on || top !== this.scene) continue; f.updateWorldMatrix(true, false); this.one(f.l, f.big, f.matrixWorld.elements, f.only ? 2 : f.castShadow ? 1 : 0, f.phase, f.swing, f.sit); } this.herd.finish(); }
 }

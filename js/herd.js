@@ -63,12 +63,12 @@ export class Herd {
   clear(i, j) { const key = (i + 500) * 1000 + j + 500, c = this.cells.get(key); if (!c) return; if (c.n) this.holes.give(c.at, c.n); this.cells.delete(key); if (this.seen) this.seen.p.x = 1e9; }
   // ---------- what moves: begin, put each, finish ----------
   begin() { this.n = 0; }
-  // returns the number of the copy, or -1 when there is no room; group: level * kinds + kind; cast: 1 throws a shadow
+  // returns the number of the copy, or -1 when there is no room; group: level * kinds + kind; cast: 1 throws a shadow, 2 is seen in the mirrors only
   put(group, e, cast = 1) { const id = this.n; if (id >= this.room) return -1; this.n++; this.matrix(id, e); const p = this.place, o = id * 4; p[o] = e[12]; p[o + 1] = e[13]; p[o + 2] = e[14]; p[o + 3] = cast; this.move[id] = group; return id; }
   finish() { const t = this.tex, rows = Math.ceil(this.n * this.K / W); if (!this.n && !this.was) return; this.was = this.n; if (this.sent) { t.clearUpdateRanges(); for (let r = 0; r < rows; r++) t.addUpdateRange(r * W * 4, W * 4); } if (rows) t.needsUpdate = true; this.moved = true; }
   // ---------- which copies ----------
   around(x, z, r, f) { const C = this.C, a = Math.floor((x - r) / C), b = Math.floor((x + r) / C), c = Math.floor((z - r) / C), d = Math.floor((z + r) / C); for (let i = a; i <= b; i++) for (let j = c; j <= d; j++) { const q = this.cells.get((i + 500) * 1000 + j + 500); if (q) f(q); } }
-  movers(r, look, level) { for (let i = 0; i < this.n; i++) { const p = this.place, o = i * 4; if (look) { B.center.set(p[o], p[o + 1] + this.ball, p[o + 2]); B.radius = this.size; if (!F.intersectsSphere(B)) continue; } else if (!p[o + 3]) continue; r.add(level === undefined ? this.move[i] : level * this.kinds + this.move[i] % this.kinds, i); } }
+  movers(r, look, level) { for (let i = 0; i < this.n; i++) { const p = this.place, o = i * 4; const c = p[o + 3]; if (c === 2 && r !== this.back) continue; if (look) { B.center.set(p[o], p[o + 1] + this.ball, p[o + 2]); B.radius = this.size; if (!F.intersectsSphere(B)) continue; } else if (!c) continue; r.add(level === undefined ? this.move[i] : level * this.kinds + this.move[i] % this.kinds, i); } }
   // the driver's view; the ones that stay are picked a little wider than the picture, so that it has to be done again only after a few metres or degrees
   pick(cam, far, more, rear) {
     if (!this.mat.visible) return; cam.updateMatrixWorld(); PV.multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse); F.setFromProjectionMatrix(PV); const { x, y, z } = cam.position, reach = this.reach ?? 1e4;
