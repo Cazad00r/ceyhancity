@@ -1,0 +1,109 @@
+// Lines, stops, passengers and the cash box. Pure rules; people and shelters are drawn by stopview.js.
+import { W, route, groundAt, buildingAt, hoodAt } from './world.js';
+
+const FARE = 25, MAX = 14;
+// Each line is a list of real places; the way between them is found on the real streets.
+export const LINES = [
+  { id: 'otogar', name: 'Otogar – Meydan – Gar', via: [[1470, -800], [0, 18], [-400, 160]], kind: 'dolmus' },
+  { id: 'hastane', name: 'Stadyum – Çarşı – Devlet Hastanesi', via: [[-800, -3180], [-330, -1400], [-270, -790], [0, 18], [1470, 170]], kind: 'dolmus' },
+  { id: 'mangit', name: 'Çarşı – Büyükmangıt köy hattı', via: [[-270, -790], [-1490, -1400], [-4811, -2110]], kind: 'dolmus' },
+  { id: 'okul', name: 'Öğrenci servisi – Altı Ocak Lisesi', via: [[1300, -3000], [900, -2250], [620, -1500], [115, -1900]], kind: 'servis', time: 560 },
+];
+const rnd = (a, b) => a + Math.random() * (b - a);
+
+export function buildLine(def, back) {
+  const via = back ? def.via.slice().reverse() : def.via; let path = [];
+  for (let i = 1; i < via.length; i++) { const r = route(...via[i - 1], ...via[i]); if (!r) return null; path = path.concat(path.length ? r.slice(1) : r); }
+  // drop out-and-back spurs at the waypoints
+  for (let i = 1; i < path.length - 1; i++) if (Math.hypot(path[i - 1][0] - path[i + 1][0], path[i - 1][1] - path[i + 1][1]) < .5) { path.splice(i, 2); i = Math.max(0, i - 2); }
+  const at = [0]; for (let i = 1; i < path.length; i++) at.push(at[i - 1] + Math.hypot(path[i][0] - path[i - 1][0], path[i][1] - path[i - 1][1]));
+  const L = at[at.length - 1], line = { def, back, path, at, length: L, stops: [] };
+  const n = Math.max(2, Math.round(L / (def.kind === 'servis' ? 480 : L > 5000 ? 620 : 430)));
+  const used = new Set();
+  for (let i = 0; i <= n; i++) {
+    const want = 30 + (L - 60) * i / n; let s = null;
+    for (let d = 0; d < 180 && !s; d = d <= 0 ? -d + 12 : -d) { const q = want + d; if (q > 15 && q < L - 10) s = spot(line, q); }
+    if (!s || line.stops.length && s.s - line.stops[line.stops.length - 1].s < 120) continue;
+    s.name = nameFor(s, used); used.add(s.name); s.i = line.stops.length; line.stops.push(s);
+  }
+  return line;
+}
+export function pointAt(line, s) {
+  const { at, path } = line; let lo = 0, hi = at.length - 1;
+  while (hi - lo > 1) { const m = (lo + hi) >> 1; if (at[m] <= s) lo = m; else hi = m; }
+  const a = path[lo], b = path[hi], l = at[hi] - at[lo] || 1, t = Math.max(0, Math.min(1, (s - at[lo]) / l));
+  return { x: a[0] + (b[0] - a[0]) * t, z: a[1] + (b[1] - a[1]) * t, dx: (b[0] - a[0]) / l, dz: (b[1] - a[1]) / l };
+}
+// A stop needs a straight piece of flat road and free pavement on the right-hand side.
+function spot(line, s) {
+  const p = pointAt(line, s), a = pointAt(line, s - 14), b = pointAt(line, s + 14);
+  if (a.dx * b.dx + a.dz * b.dz < .96) return null;
+  const { road, y } = groundAt(p.x, p.z, 1); if (!road || y > .1 || road.w < 5.5) return null; // groundAt reuses one result object
+  const w = road.w / 2, rx = -p.dz, rz = p.dx, o = { x: p.x + rx * (w + 2), z: p.z + rz * (w + 2) };
+  for (const k of [-4, 0, 4]) { const x = o.x + p.dx * k, z = o.z + p.dz * k; if (buildingAt(x, z) || groundAt(x, z, 1).road) return null; }
+  return { s, px: p.x + rx * Math.max(0, w - 1.3), pz: p.z + rz * Math.max(0, w - 1.3), x: o.x, z: o.z, dx: p.dx, dz: p.dz, rx, rz, road: road.name, wait: [] };
+}
+const GOOD = { square: 9, hospital: 8, station: 8, train_station: 8, bus_station: 8, stadium: 7, park: 7, school: 6, place_of_worship: 6, courthouse: 6, community_centre: 7, clinic: 5, pharmacy: 2, social_facility: 5 };
+const short = n => n.replace(/ (İlkokulu|Ortaokulu|Anaokulu|Mesleki ve Teknik Anadolu Lisesi|Anadolu Lisesi)$/, ' Okulu').replace(/^Ceyhan (?=.{9})/, '');
+function nameFor(s, used) {
+  let best = null, bs = 0;
+  for (const p of W.places) { const q = GOOD[p.k]; if (!q) continue; const d = Math.hypot(p.x - s.x, p.z - s.z), v = q - d / 32, n = short(p.name); if (d < 200 && v > bs && !used.has(n) && n.length < 27) { bs = v; best = n; } }
+  if (best) return best;
+  for (const n of [s.road, hoodAt(s.x, s.z) + ' Mah.']) if (n && !used.has(n)) return n;
+  for (let i = 2; ; i++) { const n = `${s.road || hoodAt(s.x, s.z)} ${i}`; if (!used.has(n)) return n; }
+}
+
+// One trip along a line.
+export class Trip {
+  constructor(line, emit) {
+    Object.assign(this, { line, emit, next: 0, aboard: [], cash: 0, carried: 0, missed: 0, comfort: 100, t: 0, clock: 0, at: null, done: false, s: 0, off: 0, near: 1e9 });
+    const last = line.stops.length - 1;
+    for (const s of line.stops) {
+      const n = s.i === last ? 0 : line.def.kind === 'servis' ? 2 : s.i === 0 ? 4 : Math.floor(rnd(0, 4.6));
+      for (let k = 0; k < n; k++) s.wait.push({ id: Math.random(), to: line.def.kind === 'servis' ? last : Math.min(last, s.i + 1 + Math.floor(rnd(1, Math.max(2, last - s.i)))), look: Math.random() });
+    }
+  }
+  get stop() { return this.line.stops[this.next]; }
+  get left() { return this.line.def.time ? this.line.def.time - this.t : null; }
+  step(dt, v) {
+    if (this.done) return;
+    this.t += dt; const s = this.stop, dx = v.x - s.px, dz = v.z - s.pz;
+    this.track(v);
+    const along = dx * s.dx + dz * s.dz, side = Math.abs(dx * s.rx + dz * s.rz); this.near = Math.hypot(dx, dz);
+    const here = Math.abs(along) < 11 && side < 3.6 && Math.abs(this.along(v, s)) > .7;
+    this.at = here ? s : null;
+    // comfort: hard braking, hard turns and crashes
+    const rough = Math.min(5, Math.max(0, Math.abs(v.acc) - 4.4)) + Math.max(0, Math.abs(v.lat) - 3.4); if (this.aboard.length) this.comfort = Math.max(0, this.comfort - rough * dt * 2.2);
+    if (v.hit) { if (this.aboard.length) this.comfort = Math.max(0, this.comfort - v.hit * 2); this.emit('crash', v.hit); v.hit = 0; }
+    if (here && v.door > .95 && v.kmh < 1) {
+      this.served = s; this.clock -= dt;
+      if (this.clock <= 0) {
+        const off = this.aboard.findIndex(p => p.to === s.i);
+        if (off >= 0) { const p = this.aboard.splice(off, 1)[0]; this.carried++; this.clock = .7; this.emit('off', p); }
+        else if (s.wait.length && this.aboard.length < MAX) { const p = s.wait.shift(); this.aboard.push(p); this.clock = .95; if (this.line.def.kind !== 'servis') this.cash += FARE; this.emit('on', p); }
+        else this.ready = true;
+      }
+    } else { this.ready = false; this.clock = .35; }
+    if (this.ready && this.next === this.line.stops.length - 1 && !this.aboard.length) return this.finish();
+    // the stop is behind us: served, or driven past
+    if (!here && (this.served === s && v.door < .05 || this.s > s.s + 45 && this.near > 40)) {
+      if (this.served !== s) { this.missed += s.wait.length; const o = this.aboard.filter(p => p.to === s.i); o.forEach(p => p.to = Math.min(s.i + 1, this.line.stops.length - 1)); this.comfort = Math.max(0, this.comfort - o.length * 4); this.emit('missed', s); }
+      if (this.next < this.line.stops.length - 1) { this.next++; this.emit('next', this.stop); }
+    }
+  }
+  along(v, s) { return v.fx * s.dx + v.fz * s.dz; }
+  // progress along the line: closest point, searched near the last one
+  track(v) {
+    let best = 1e9, bs = this.s;
+    const scan = (a, b, st) => { for (let s = Math.max(0, a); s <= Math.min(this.line.length, b); s += st) { const p = pointAt(this.line, s), d = Math.hypot(p.x - v.x, p.z - v.z); if (d < best) { best = d; bs = s; } } };
+    scan(this.s - 40, this.s + 60, 4); if (best > 45 && Math.random() < .05) scan(0, this.line.length, 15);
+    this.s = bs; this.off = best;
+  }
+  get distance() { return Math.max(0, this.off > 60 ? this.near : Math.abs(this.stop.s - this.s)); }
+  get direction() { return this.near < 25 ? 0 : this.stop.s - this.s; }
+  finish() {
+    this.done = true; const k = this.comfort / 100;
+    if (this.line.def.kind === 'servis') this.cash += Math.round((this.left >= 0 ? 900 : 450) * (this.carried / Math.max(1, this.carried + this.missed)) / 10) * 10;
+    this.bonus = Math.round(this.cash * .25 * k * k / 5) * 5; this.stars = Math.max(1, Math.round(k * 5 - Math.min(2, this.missed * .25))); this.emit('done', this);
+  }
+}

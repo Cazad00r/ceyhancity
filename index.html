@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<title>Ceyhan Dolmuş</title>
+<meta name="claude:search" content="Ceyhan Dolmuş is a 3D minibus driving game on the real street map of Ceyhan, Adana. Drive a dolmuş along a line, stop for passengers, open the door and earn fares. Works on phone with a touch steering wheel, pedals and gear stick, and on computer with the keyboard. Also called a bus simulator or dolmuş oyunu.">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#15283a">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@500;600;700&display=swap">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<canvas id="view"></canvas>
+<div id="hud">
+  <div id="info"><span id="street"></span><span id="cash"></span><span id="comfort"></span></div>
+  <div id="tools"><button data-k="rescue">Yola koy</button><button data-k="map">Harita</button></div>
+  <div id="msg" role="status"></div>
+  <button id="doorBtn" data-k="door" hidden>Kapıyı aç</button>
+  <canvas id="dial"></canvas>
+  <div id="con">
+    <button class="b sig" id="bLeft" data-k="left" aria-label="Sol sinyal (Z)" title="Sol sinyal (Z)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12H5M11 5l-7 7 7 7"/></svg></button>
+    <div class="grid"><button class="b" id="bLight" data-k="lights" aria-label="Farlar (L)" title="Farlar (L)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 5h2a6 7 0 0 1 0 14h-2zM2 7h7M2 12h7M2 17h7"/></svg></button><button class="b" id="bWipe" data-k="wipers" aria-label="Silecek (P)" title="Silecek (P)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 10a14 14 0 0 1 20 0l-4 4a9 9 0 0 0-12 0zM12 19l4-9"/><circle cx="12" cy="20" r="1.5"/></svg></button><button class="b" id="bHaz" data-k="hazard" aria-label="Dörtlüler (X)" title="Dörtlüler (X)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l10 18H2zM12 10l4 7.500H8z"/></svg></button><button class="b" id="bHand" data-k="hand" aria-label="El freni (B)" title="El freni (B)"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="7"/><path d="M10 16V8.500h2.500a2 2 0 0 1 0 4.200H10M3.500 5a11 11 0 0 0 0 14M20.500 5a11 11 0 0 1 0 14"/></svg></button></div>
+    <button id="scr" data-k="map" aria-label="Haritayı aç"><div><span id="navName"></span><span id="navDist"></span></div><canvas id="nav"></canvas><div id="navFoot"></div></button>
+    <div class="grid"><button class="b" id="bDoor" data-k="door" aria-label="Kapı (F)" title="Kapı (F)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3h8v18H3zM13 3h8v18h-8zM5.500 6h3v6h-3zM15.500 6h3v6h-3z"/></svg></button><button class="b" id="bHorn" aria-label="Korna (H)" title="Korna (H)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9v6h4l6 4V5L7 9zM16 9a4 4 0 0 1 0 6M19 6a9 9 0 0 1 0 12"/></svg></button><button class="b" id="bCam" data-k="camera" aria-label="Kamera (C)" title="Kamera (C)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h4l2-3h6l2 3h4v13H3z"/><circle cx="12" cy="13" r="4"/></svg></button><button class="b" id="bMenu" data-k="menu" aria-label="Menü (Esc)" title="Menü (Esc)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button></div>
+    <button class="b sig" id="bRight" data-k="right" aria-label="Sağ sinyal (V)" title="Sağ sinyal (V)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15M13 5l7 7-7 7"/></svg></button>
+  </div>
+  <div id="wheel"><svg viewBox="0 0 200 200" aria-hidden="true"><circle cx="100" cy="100" r="88" fill="none" stroke="#1a1d1f" stroke-width="20"/><circle cx="100" cy="100" r="93" fill="none" stroke="#4a5155" stroke-width="3"/><path d="M14 92h60v24H16zM126 92h60l-2 24h-58zM78 118l-22 62 20 7 20-60zM122 118l22 62-20 7-20-60z" fill="#2a2f32"/><rect x="68" y="78" width="64" height="48" rx="10" fill="#33393d" stroke="#1a1d1f" stroke-width="3"/><path d="M96 4h8v16h-8z" fill="#ffd257"/></svg></div>
+  <div id="brake" class="pedal" role="button" aria-label="Fren"></div>
+  <div id="gas" class="pedal" role="button" aria-label="Gaz"></div>
+  <div id="shifter" role="group" aria-label="Vites kolu"><svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path d="M20 25V75M50 25V75M80 25V75M20 50H80" fill="none" stroke="#1c1f21" stroke-width="10" stroke-linecap="round"/><text x="20" y="13">1</text><text x="50" y="13">3</text><text x="80" y="13">5</text><text x="20" y="95">2</text><text x="50" y="95">4</text><text x="80" y="95">G</text></svg><div id="knob">1</div></div>
+</div>
+
+<section class="sheet" id="menu" hidden><div>
+  <h1>Ceyhan Dolmuş</h1><p id="money"></p>
+  <button class="btn go" id="resume" style="margin-bottom:12px" hidden>Devam et</button>
+  <div class="list" id="lines"></div>
+  <div class="row"><button class="btn" id="freeBtn">Serbest sür</button><button class="btn" id="mapOpen">Haritadan yer seç</button><button class="btn" id="full">Tam ekran</button></div>
+  <div class="set">
+    <label>Vites<select id="sGear"><option value="oto">Otomatik</option><option value="duz">Düz</option></select></label>
+    <label>Görüntü<select id="sQual"><option value="dusuk">Hızlı</option><option value="orta">Orta</option><option value="yuksek">Yüksek</option></select></label>
+    <label>Ses<select id="sSound"><option value="acik">Açık</option><option value="kapali">Kapalı</option></select></label>
+  </div>
+  <p class="small keys">W A S D veya oklar sürer, boşluk sert fren. F kapı, B el freni, E ve Q vites, C kamera, M harita, Z ve V sinyal, H korna, R yola koyar.</p>
+  <p class="small">Prototip 1. Harita verisi <a href="https://www.openstreetmap.org/copyright">© OpenStreetMap katkıda bulunanları</a>. Haritada olmayan evler tahminidir.</p>
+</div></section>
+<section class="sheet" id="result" hidden><div><h2 id="rTitle"></h2><div id="rStars"></div><dl id="rRows"></dl><div class="row"><button class="btn go" id="rBack"></button><button class="btn" id="rMenu">Hat seç</button></div></div></section>
+<section class="sheet" id="map" hidden><canvas></canvas><div id="mapt"><input id="mapq" type="search" placeholder="Sokak, mahalle veya yer ara" autocomplete="off" aria-label="Haritada ara"><div id="mapr"></div></div><button class="btn" id="mapx">Kapat</button><span id="attr">© OpenStreetMap</span><div id="mapb"><div><strong id="mapn"></strong><span id="mapc"></span></div><button class="btn go" id="mapgo" disabled>Buradan sür</button></div></section>
+<div id="load"><h1>Ceyhan Dolmuş</h1><span id="loadText">Harita yükleniyor</span><div><div id="bar"></div></div></div>
+<script type="module" src="js/main.js"></script>
+</body>
+</html>
