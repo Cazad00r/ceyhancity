@@ -48,7 +48,7 @@ let box = [0, 0, 0], asked = false;
 function fit() { const q = values(gfx, pace.level); if (city) Object.assign(city.opt, { view: q.view, trees: q.trees, grass: q.grass, shadow: q.shadow }); if (look.view !== q.view) look.range(q.view); look.ao = q.light > 1; MIRROR.on = !!q.mirror; const p = pixels(gfx, q, pace.scale); look.size(box[0] * p.screen * p.part, box[1] * p.screen * p.part, p.part); }
 function size() {
   const w = $('#view').clientWidth, h = $('#view').clientHeight, q = values(gfx, pace.level), { screen } = pixels(gfx, q, 1); asked = false; if (!w || !h) return;
-  if (box[0] !== w || box[1] !== h || box[2] !== screen) { box = [w, h, screen]; renderer.setPixelRatio(screen); renderer.setSize(w, h, false); cam.aspect = w / h; cam.updateProjectionMatrix(); pace.rest(); hud.refit(); } fit(); still = 12; if (!$('#garage').hidden) parts();
+  if (box[0] !== w || box[1] !== h || box[2] !== screen) { if (ctl && (box[0] > box[1]) !== (w > h)) { ctl.release(); eye = null; } box = [w, h, screen]; renderer.setPixelRatio(screen); renderer.setSize(w, h, false); cam.aspect = w / h; cam.updateProjectionMatrix(); pace.rest(); hud.refit(); } fit(); still = 12; if (!$('#garage').hidden) parts();
 }
 function graphics(fresh) { pace.target = gfx.fps; pace.detail = !gfx.own.view; if (fresh) gfx.bad = pace.bad = -1; gfx.full = gfx.preset === 'ultra' && !(gfx.bad > 0) && gfx.step === 0; { const q = values(gfx); pace.top = pixels(gfx, q, 1).part > .97 ? 1 : 0; } if (fresh) pace.reset(1); const q = values(gfx, pace.level); look.quality(q); size(); }
 for (const e of ['resize', 'orientationchange', 'pageshow']) addEventListener(e, () => { asked = true; setTimeout(() => asked = true, 350); }); new ResizeObserver(() => asked = true).observe($('#view'));   // iOS tells half-turned sizes while the phone rotates, so the canvas itself is measured
@@ -110,7 +110,7 @@ function spot(x, y, z, out) { const c = Math.cos(v.yaw), s = Math.sin(v.yaw); re
 // how much stands between the camera and the vehicle on this side; a house counts most. The narrow view (w) keeps to the lane
 function hidden(id, s, w) { const p = POSE[id]; let n = 0; for (let k = 0; k < .9; k += .2) for (const o of [-1.2, 0, 1.2]) { spot((p[0] * w * (1 - k) + o) * s, 0, p[2] * (1.3 - .3 * w) * (1 - k * .7), PV); if (buildingAt(PV.x, PV.z)) n += 3; if (W.trunk.at(PV.x, PV.z).some(t => Math.hypot(t[0] - PV.x, t[1] - PV.z) < (k < .5 ? 3.4 : 1.7))) n++; } return n; }
 function pose(id) {
-  const [x, y, z, a, b, c, f] = POSE[id], k = id === 'settings' ? 1 : v.spec.length / 6.6, tall = cam.aspect < 1.2; spot(x * side * k * wide, y, z * k * (1.3 - .3 * wide), cam.position); spot(a * side + (id === 'menu' && side < 0 && !tall ? .9 : 0), b + (id === 'menu' && tall ? 1.1 : 0), c, PQ); cam.up.set(0, 1, 0); cam.lookAt(PQ); cam.near = .3; cam.fov = tall ? Math.min(88, 2 * Math.atan(Math.tan(f * Math.PI / 360) * 1.3 / cam.aspect) * 180 / Math.PI) : f; cam.updateProjectionMatrix(); cam.updateMatrixWorld(true);
+  const [x, y, z, a, b, c, f] = POSE[id], k = id === 'settings' ? 1 : v.spec.length / 6.6, tall = cam.aspect < 1.2; spot(x * side * k * wide, y, z * k * (1.3 - .3 * wide), cam.position); spot(a * side + (id === 'menu' && side < 0 && !tall ? .9 : 0), b - (tall && id !== 'settings' ? (id === 'menu' ? .75 : .95) + Math.max(0, Math.min(.9, (cam.aspect - .46) * 8)) : 0), c, PQ); cam.up.set(0, 1, 0); cam.lookAt(PQ); cam.near = .3; cam.fov = tall ? Math.min(88, 2 * Math.atan(Math.tan(f * Math.PI / 360) * 1.3 / cam.aspect) * 180 / Math.PI) : f; cam.updateProjectionMatrix(); cam.updateMatrixWorld(true);
 }
 function play() { sheet(null); if (shown !== title) bus.board(shown = title); sound.start(); last = performance.now(); pace.rest(); }
 function menu() {
@@ -148,17 +148,19 @@ function gear(g) { if (!running) return; if (v.auto) g = g === 'R' ? 'R' : g ===
 const lens = [0, 0, 0];
 const STILL = [3, 130, 620, 1], CHASE = [4.5, 130, 620, 1], CABIN = [.25, 110, 560, 1];   // depth of field: sharp from, blur starts, full blur (metres)
 const HQ = new T.Quaternion(), HE = new T.Euler(0, 0, 0, 'YXZ'); let nightWas = false, eye = null; const tgt = new T.Vector3(), want = new T.Vector3(), aim = new T.Vector3();
+// upright screens: the angle that shows this much to each side (tangent of half the width), within limits
+const tall = (w, a, b) => Math.max(a, Math.min(b, 2 * Math.atan(w / cam.aspect) * 180 / Math.PI));
 function camera(dt) {
   if (!running && stage) { lens[0] = 0; pose(stage); look.follow(v.x, v.y, v.z, 0, 0); const L2 = v.spec.length / 2; U.uHeadP.value.set(v.x + v.fx * L2, v.y + .9, v.z + v.fz * L2); U.uHeadD.value.set(v.fx, -.07, v.fz).normalize(); U.uHeadI.value = stage === 'settings' ? 0 : .6; return; }
   const L = ctl.look; if (mode === 'chase' && L.t > 2.5 && v.kmh > 4) { L.x *= Math.exp(-dt * 2); L.y *= Math.exp(-dt * 2); }
   if (mode === 'cabin') {
-    bus.body.updateWorldMatrix(true, false); cam.position.set(...bus.k.eye).applyMatrix4(bus.body.matrixWorld); L.x = Math.max(-2.6, Math.min(2.6, L.x)); cam.rotation.set(0, 0, 0);
-    cam.quaternion.setFromRotationMatrix(bus.body.matrixWorld).multiply(HQ.setFromEuler(HE.set((cam.aspect > 1 ? -.315 : -.2) - L.y * .8, -L.x - v.steer * .16, 0))); cam.near = .12; cam.fov = cam.aspect > 1 ? 66 : 82;
+    bus.body.updateWorldMatrix(true, false); const up = cam.aspect < 1, e = bus.k.eye; cam.position.set(e[0] + (up ? .06 : 0), e[1] + (up ? .05 : 0), e[2] + (up ? .06 : 0)).applyMatrix4(bus.body.matrixWorld); L.x = Math.max(-2.6, Math.min(2.6, L.x)); cam.rotation.set(0, 0, 0);
+    cam.quaternion.setFromRotationMatrix(bus.body.matrixWorld).multiply(HQ.setFromEuler(HE.set((up ? -.2 : -.315) - L.y * .8, -L.x - v.steer * .16 - (up ? .2 : 0), 0))); cam.near = .12; cam.fov = up ? tall(.56, 88, 102) : 66;   // upright: a wide view from a little further back, so that road, dashboard, hands and the inside mirror fit
   } else {
-    const a = v.yaw - L.x + (v.gear === 'R' ? 0 : 0), h = 4 + L.y * 7 + 0, p = cam.aspect > 1 ? 11.5 : 14; tgt.set(v.x + v.fx * 2.5, v.y + (cam.aspect > 1 ? .7 : 1.2), v.z + v.fz * 2.5); let d = p;
+    const a = v.yaw - L.x + (v.gear === 'R' ? 0 : 0), h = 4 + L.y * 7 + 0, up = cam.aspect < 1, p = up ? 13 : 11.5; tgt.set(v.x + v.fx * 2.5, v.y + (up ? .1 : .7), v.z + v.fz * 2.5); let d = p;
     for (let k = 3.5; k <= p; k += .8) { const b = buildingAt(v.x + Math.sin(a) * k, v.z + Math.cos(a) * k); if (b && b.h + hillAt(b.x, b.z) > v.y + 1.5 + h * k / p) { d = Math.max(4, k - 1.2); break; } }
     want.set(v.x + Math.sin(a) * d, v.y + Math.max(1, h * (d / p) ** .5), v.z + Math.cos(a) * d); want.y = Math.max(want.y, hillAt(want.x, want.z) + 1); if (!eye) { eye = want.clone(); aim.copy(want); } else if (dt > 0) { const k = d < p ? 14 : 7, q = Math.exp(-dt * k), m = (1 - q) / (k * dt); eye.sub(aim).multiplyScalar(q).addScaledVector(aim, m).addScaledVector(want, 1 - m); aim.copy(want); }   // exact for a moving aim, so that uneven frames do not make the vehicle jump in the picture
-    cam.position.copy(eye); cam.lookAt(tgt); cam.near = .6; cam.fov = cam.aspect > 1 ? 56 : 70;
+    cam.position.copy(eye); cam.lookAt(tgt); cam.near = .6; cam.fov = up ? tall(.36, 66, 78) : 56;
   }
   // a blow shakes the picture for a moment
   if (v.shock > .02) { const k = v.shock * v.shock * (mode === 'cabin' ? .05 : .22), t = clock * 61; cam.position.x += Math.sin(t) * k; cam.position.y += Math.sin(t * 1.37 + 2) * k * .8; cam.rotateZ(Math.sin(t * .83 + 1) * k * .12); }
