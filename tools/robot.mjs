@@ -11,7 +11,7 @@ await p.goto(`http://localhost:${process.env.PORT || 8123}/index.html`); await p
 await p.evaluate(() => game.renderer.setAnimationLoop(null));
 console.log(JSON.stringify(await p.evaluate(async ([nr, level, car]) => {
   const L = await import('./js/line.js'), L2 = await import('./js/world.js'), out = [];
-  game.traffic.level = level; game.choose(car || ['dolmus', 'midibus', 'servis', 'midibus'][nr]);
+  game.traffic.level = level; game.choose(car || 'dolmus');
   for (const d of [game.LINES[nr]]) for (const back of [false, true]) {
     if (d.kind === 'servis' && back) continue;
     game.start(d, back); const t = game.trip, v = game.v, c = game.ctl; let sim = 0, hits = 0, scares = 0, missed = [], stuck = 0, free = -1, maxOff = 0; const upd = c.update; let inp = { s: 0, g: 0, b: 0 };

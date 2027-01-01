@@ -1,4 +1,4 @@
-// Pictures while driving, with the touch controls. Server on 8123 first. Car: 0 dolmus, 1 servis, 2 midibus. DPR=3 draws like a phone. Run: OUT=/tmp node tools/shotcar.mjs LIST
+// Pictures while driving, with the touch controls. Server on 8123 first. Car: 0 dolmus (1 servis and 2 midibus are locked, js/fleet.js). DPR=3 draws like a phone. Run: OUT=/tmp node tools/shotcar.mjs LIST
 import { createRequire } from 'module'; const { chromium } = createRequire(process.env.NODE_MODULES || import.meta.url)('playwright');
 const OUT = process.env.OUT || '.';
 // node ph2.mjs '[["name",carIndex,"chase|cabin","gunduz",w,h,driveSeconds,steer,"acik|yagmur",wipers]]'

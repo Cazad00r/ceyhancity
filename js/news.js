@@ -1,6 +1,15 @@
 // What changed in each version, newest first, in the player's words. Shown once after an update and from the menu.
 // Every published version gets an entry here (rule in AGENTS.md).
 export const NEWS = [
+  { name: 'Sürüm 0.20', date: '2 Ocak 2027', items: [
+    'Direksiyon ağırlaştı: her yana 270 derece döner, dururken dirençlidir, yol alınca hafifler, sona yaklaşınca sertleşir, giderken bırakınca toparlanır.',
+    'Bütün kavşaklar yeniden çizildi: yuvarlak köşeler, alçalan kaldırımlar, şerit çizgileri, oklar, yaya geçitleri, ağaçlı göbekler. Kanal köprüsü düzeldi.',
+    'Navigasyon ve şehir haritası yolların gerçek biçimini gösteriyor.',
+    'Radyo geldi: kamera düğmesinin yanında, 10 türkü. Dokun, açılsın. Basılı tut, sonraki parça.',
+    'Menüde Harmandalı çalar. Sokakta karpuzcu, davul zurna ve ezan duyulur. Korna, yağmur, silecek ve para sesleri gerçek kayıt.',
+    'Kapalı mahalleler artık hiç yüklenmiyor, oyun daha çabuk açılıyor ve çok daha az bellek kullanıyor.',
+    'Şimdilik tek araç klasik dolmuş. Diğer ikisi garajda kilitli, para ve geliştirmelerin duruyor.',
+  ] },
   { name: 'Sürüm 0.19', date: '2 Ocak 2027', items: [
     'Dört teker yaylandı: kaldırımı, rögarı, yamayı ve rayı hissediyorsun. Gövde virajda dışa yatıyor, fren yapınca öne eğiliyor, yolcular da sallanıyor.',
     'Yokuşta araç geri kaçmıyor, otomatik vites daha sakin, ıslak yolda tutuş azalıyor, lastik sesi geldi.',

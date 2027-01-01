@@ -71,12 +71,12 @@ Bir iş bu dört maddeden birine hizmet etmiyorsa sıraya girmez.
 | 53 | İ B G yerine küçük otomatik vites kolu görünümünde D N R | Yapıldı (0.18) |
 | 54 | Direksiyon varsayılanı: her yana 180 derece, parmağı birebir izler, ortası yumuşak, hızlanınca teker açısı azalır, giderken çabuk toparlanır | Yapıldı (0.18) |
 | 55 | Güncelleme notları ana menüde kendi düğmesiyle dursun, bütün sürümler adıyla ve notuyla görünsün | Yapıldı (0.19) |
-| 56 | Direksiyon daha gerçekçi: dönüş açısı büyüsün (her yana yaklaşık 270 derece), ağırlığı hissedilsin, sürmesi keyifli olsun | Sıradaki sürüm |
-| 57 | Yollar, kavşaklar ve kaldırımlar düzgün olsun: taşma, anlamsız çizim ve düzensizlik kalmasın (oyunda ve navigasyonda) | Sıradaki sürüm |
-| 58 | Odak Cumhuriyet ve Namık Kemal. Kapalı mahalleler yüklenmesin, hesaba hiç katılmasın; çitin ötesinde en çok ucuz bir ufuk çizimi | Sıradaki sürüm |
-| 59 | Yalnız klasik dolmuş oynanır. Midibüs ve servis garajda kilitli görünür, yüklenmez ve hesaba girmez; dolmuş onlara örnek olacak | Sıradaki sürüm |
-| 60 | Ses: menü müziği, yolcu konuşmaları, efektler. Türkçe, kaliteli, gerçek ses; robot veya yapay duran hiçbir ses olmaz | Altyapı 0.19'da (oyunda gizli), kayıtlar ayrı işte hazırlanıyor |
-| 61 | Açılıp kapanan radyo: düğmesi kamera düğmesinin yanında, kabinde orta panelde küçük radyo | Sürüyor, müzikle aynı sürümde çıkar |
+| 56 | Direksiyon daha gerçekçi: dönüş açısı büyüsün (her yana yaklaşık 270 derece), ağırlığı hissedilsin, sürmesi keyifli olsun | Yapıldı (0.20), Patron deneyecek |
+| 57 | Yollar, kavşaklar ve kaldırımlar düzgün olsun: taşma, anlamsız çizim ve düzensizlik kalmasın (oyunda ve navigasyonda) | Yapıldı (0.20) |
+| 58 | Odak Cumhuriyet ve Namık Kemal. Kapalı mahalleler yüklenmesin, hesaba hiç katılmasın; çitin ötesinde en çok ucuz bir ufuk çizimi | Yapıldı (0.20) |
+| 59 | Yalnız klasik dolmuş oynanır. Midibüs ve servis garajda kilitli görünür, yüklenmez ve hesaba girmez; dolmuş onlara örnek olacak | Yapıldı (0.20) |
+| 60 | Ses: menü müziği, yolcu konuşmaları, efektler. Türkçe, kaliteli, gerçek ses; robot veya yapay duran hiçbir ses olmaz | Müzik, sokak ve araç sesleri yapıldı (0.20), yolcu konuşmaları Patron'un dinlemesini bekliyor |
+| 61 | Açılıp kapanan radyo: düğmesi kamera düğmesinin yanında, kabinde orta panelde küçük radyo | Düğme ve müzik yapıldı (0.20), kabindeki radyo sıradaki sürümde |
 | 62 | Camdaki tespih kalksın, daha güzel bir tespih vites koluna takılı dursun | Sırada |
 | 63 | Türk ezgileri ve motifleri: şehir, binalar, insanlar, sesler, çevre, doğa, müzik | Temel ilke (BELLEK.md) |
 | 64 | "Müsait bir yerde": yolcu bazen durakta bazen durak dışında inmek ister, durak dışında karar oyuncunun | Sırada |
