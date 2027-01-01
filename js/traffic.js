@@ -212,7 +212,8 @@ export class Traffic {
     }
     for (let i = this.walkers.length - 1; i >= 0; i--) {
       const w = this.walkers[i]; if ((this.tick + i) % 8 === 0) { this.stroll(w); this.mind(w, v); w.path.trim(w.s - 3); } if ((this.tick + i) % 4 === 0) this.plan(w);
-      const go = w.waiting || w.dodge > 0 && Math.abs(v.v) > .3 ? 0 : Math.min(w.slow, w.pace * (w.onRoad ? 1.35 : 1)); w.lat += clamp(w.latT - w.lat, -1, 1) * Math.min(1, dt * 2.5) * (.5 + .5 * Math.min(1, w.v)); w.v += (go - w.v) * Math.min(1, dt * 6); w.s += w.v * dt; w.swing += (Math.min(1, w.v * 1.1) - w.swing) * Math.min(1, dt * 9); w.phase += w.v * dt * STEP / Math.max(.3, w.swing); w.dodge = Math.max(0, w.dodge - dt); if (!w.dodge) { w.dx = (w.dx || 0) * (1 - dt * 1.5); w.dz = (w.dz || 0) * (1 - dt * 1.5); } this.place(w, dt); this.dodge(w, v, dt);
+      const halt = w.waiting || w.dodge > 0 && Math.abs(v.v) > .3; w.held = !halt && w.v < .12 && w.slow < .2 ? (w.held || 0) + dt : 0; if (w.held > 1.2) w.squeeze = 2.2; else if (w.squeeze > 0) w.squeeze -= dt;   // two who face each other on a narrow pavement: after a moment they pass shoulder to shoulder
+      const go = halt ? 0 : Math.min(w.squeeze > 0 ? Math.max(.6, w.slow) : w.slow, w.pace * (w.onRoad ? 1.35 : 1)); w.lat += clamp(w.latT - w.lat, -1, 1) * Math.min(1, dt * 2.5) * (.5 + .5 * Math.min(1, w.v)); w.v += (go - w.v) * Math.min(1, dt * 6); w.s += w.v * dt; w.swing += (Math.min(1, w.v * 1.1) - w.swing) * Math.min(1, dt * 9); w.phase += w.v * dt * STEP / Math.max(.3, w.swing); w.dodge = Math.max(0, w.dodge - dt); if (!w.dodge) { w.dx = (w.dx || 0) * (1 - dt * 1.5); w.dz = (w.dz || 0) * (1 - dt * 1.5); } this.place(w, dt); this.dodge(w, v, dt);
       const d = hyp(w.x - v.x, w.z - v.z); if (d > 165 || w.path.end && w.path.last - w.s < .5 && !this.back(w)) this.walkers.splice(i, 1);
     }
     this.contact(v);

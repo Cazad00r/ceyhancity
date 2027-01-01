@@ -18,7 +18,7 @@ export class Lost {
   get thing() { return THINGS[this.save.lost?.k] || null; }
   show() {
     const k = this.thing ? this.save.lost.k : -1; if (k === this.shown) return; this.shown = k; for (const m of [this.mesh, this.sign]) m?.removeFromParent(); this.mesh?.geometry.dispose(); this.mesh = this.sign = null; if (k < 0) return;
-    const b = new Buf(); THINGS[k].make(b); this.mesh = new T.Mesh(b.build(), this.mat); this.sign = new T.Mesh(this.mesh.geometry, this.mat); this.sign.scale.setScalar(3); this.sign.visible = false; this.scene.add(this.sign);
+    const b = new Buf(); THINGS[k].make(b); this.mesh = new T.Mesh(b.build(), this.mat); this.sign = new T.Mesh(this.mesh.geometry, this.mat); this.sign.scale.setScalar(4); this.sign.visible = false; this.scene.add(this.sign);
   }
   // a new trip: the owner joins the queue of one of the stops in the middle
   begin(trip) {

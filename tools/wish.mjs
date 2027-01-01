@@ -21,6 +21,6 @@ await p.evaluate(() => { game.v.doorOpen = true; run(4); }); await shot('iner');
 await p.evaluate(() => { set(300, -1.2); game.v.v = 9; run(1); game.v.v = 0; put(game.trip.wish.now.s, -1.5); run(.5); }); await shot('olmaz'); r = await text(); ok('red sign', r.cls.includes('no'), JSON.stringify(r));
 await p.evaluate(() => { game.v.doorOpen = true; run(8); }); r = await text(); ok('unsafe costs', r.comfort < 98 && r.tips === 0 && r.carried === 1, JSON.stringify(r)); await p.evaluate(() => {}); await shot('tehlike');
 // 3 driven on: gets off at the stop
-await p.evaluate(() => { set(300); game.v.v = 9; run(1); const s = game.trip.wish.now.s; game.v.v = 0; put(s + 72); run(.3); }); r = await text(); ok('driven on', !r.now && r.comfort >= 97.5, JSON.stringify(r)); await shot('gecti');
+await p.evaluate(() => { for (let k = 0; k < 9 && !game.trip.wish.now; k++) { set(300); game.v.v = 9; run(1); } const s = game.trip.wish.now.s; game.v.v = 0; put(s + 72); run(.3); }); r = await text(); ok('driven on', !r.now && r.comfort >= 97.5, JSON.stringify(r)); await shot('gecti');
 // 4 the longest texts
 await p.evaluate(() => { document.querySelector('#msg span').textContent = 'Nine: Evladım, müsait bir yerde iniver beni.'; }); ok('fits', !(await text()).wide); await b.close(); process.exit(bad ? 1 : 0);
