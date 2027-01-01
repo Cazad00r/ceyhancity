@@ -183,6 +183,24 @@ pa = prep(A.buffer(.15)); pm = prep(M.buffer(-.35))
 for s in ("plants", "trees"):
     for k, l in d[s].items():
         keep = [p for p in l if not pa.contains(Point(p[0] / 10, p[1] / 10)) and (s == "trees" or pm.contains(Point(p[0] / 10, p[1] / 10)) or not near.contains(Point(p[0] / 10, p[1] / 10)))]; n[k] = len(l) - len(keep); d[s][k] = keep
+# islands and medians that are still bare: a plane tree with a ring of bushes in the round ones, a row in the long ones
+has = [Point(p[0] / 10, p[1] / 10) for l in d["plants"].values() for p in l]; ht = STRtree(has); put = lambda k, x, y, a=0: d["plants"][k].append([round(x * 10), round(y * 10), round(a * 100) % 628])
+for _, _, s in med:
+    if s.area < 30 or not near.contains(s.centroid): continue
+    c = s.centroid; w = 2 * s.area / s.length
+    if 4 * math.pi * s.area / s.length ** 2 > .7:
+        if any(s.contains(has[i]) for i in ht.query(s)): continue
+        n["planted"] = n.get("planted", 0) + 1
+        r = math.sqrt(s.area / math.pi) * .62; put("plane", c.x, c.y)
+        for k in range(7): put("bush" if k % 2 else "flower", c.x + math.cos(k * .8976) * r, c.y + math.sin(k * .8976) * r, k)
+        continue
+    b = list(s.minimum_rotated_rectangle.exterior.coords); e = max(zip(b, b[1:]), key=lambda q: math.dist(*q)); u = ((e[1][0] - e[0][0]) / math.dist(*e), (e[1][1] - e[0][1]) / math.dist(*e)); L = math.dist(*e); k = 0; t = -L / 2 + 4
+    while t < L / 2 - 3:      # the middle of the strip at every step, also where it bends
+        x, y = c.x + u[0] * t, c.y + u[1] * t; x = s.intersection(LineString([(x - u[1] * 60, y + u[0] * 60), (x + u[1] * 60, y - u[0] * 60)])); t += 9
+        for x in geoms(x):
+            if x.length > 1.4: m = x.interpolate(.5, normalized=True)
+            else: continue
+            if not len(ht.query(m.buffer(10), "intersects")): n["planted"] = n.get("planted", 0) + 1; put(("small", "flower", "bush", "flower")[k % 4], m.x, m.y, k); k += 1
 cut = set(zip(d["noTrees"][::2], d["noTrees"][1::2]))      # the town's own trees
 for k, t in enumerate(load("trees")):
     for i in range(1, len(t), 2):
