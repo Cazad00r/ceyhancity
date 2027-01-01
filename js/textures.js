@@ -101,12 +101,12 @@ const strew = (g, w, h, n, f) => { for (let i = 0; i < n; i++) { const x = R() *
 export const asphalt = () => canvas(512, 512, (g, w, h) => {
   g.fillStyle = '#e9e9ea'; g.fillRect(0, 0, w, h); let k = 0; const keep = [];
   for (let i = 0; i < 26; i++) { const r = 30 + R() * 70, v = R() < .5 ? '0,0,0' : '255,255,255', x = R() * w, y = R() * h; for (const dx of [-w, 0, w]) for (const dy of [-h, 0, h]) { const l = g.createRadialGradient(x + dx, y + dy, 0, x + dx, y + dy, r); l.addColorStop(0, `rgba(${v},.045)`); l.addColorStop(1, `rgba(${v},0)`); g.fillStyle = l; g.fillRect(0, 0, w, h); } }
-  for (let i = 0; i < 15000; i++) { const v = R(); g.fillStyle = v < .5 ? `rgba(30,30,36,${.05 + R() * .15})` : `rgba(255,252,244,${.05 + R() * .2})`; const s = R() < .85 ? 1 : 2; g.fillRect(R() * w, R() * h, s, s); }
+  for (let i = 0; i < 15000; i++) { const v = R(); g.fillStyle = v < .5 ? `rgba(60,60,68,${.03 + R() * .08})` : `rgba(255,252,244,${.04 + R() * .13})`; const s = R() < .8 ? 1 : 2; g.fillRect(R() * w, R() * h, s, s); }
   g.lineCap = 'round'; for (let c = 0; c < 3; c++) { let x = 60 + R() * 390, y = 60 + R() * 390, a = R() * 6.28; g.strokeStyle = 'rgba(25,25,30,.22)'; g.lineWidth = 1.3; g.beginPath(); g.moveTo(x, y); for (let i = 0; i < 16; i++) { a += (R() - .5) * .9; x = Math.max(12, Math.min(500, x + Math.cos(a) * 11)); y = Math.max(12, Math.min(500, y + Math.sin(a) * 11)); g.lineTo(x, y); } g.stroke(); }
 });
 export const lawn = () => canvas(512, 512, (g, w, h) => {
   g.fillStyle = '#d6d8cc'; g.fillRect(0, 0, w, h); strew(g, w, h, 90, (x, y, i) => { g.fillStyle = i % 2 ? 'rgba(40,60,20,.10)' : 'rgba(255,250,190,.13)'; g.beginPath(); g.ellipse(x, y, 30, 22, i, 0, 7); g.fill(); });
-  for (let i = 0; i < 9000; i++) { const x = R() * w, y = R() * h, a = -1.57 + (R() - .5) * 1.5, l = 5 + R() * 8, v = R(); g.strokeStyle = v < .5 ? `rgba(40,62,18,${.12 + R() * .2})` : `rgba(250,255,190,${.1 + R() * .22})`; g.lineWidth = 1 + R(); g.beginPath(); g.moveTo(x, y); g.lineTo(x + Math.cos(a) * l, y + Math.sin(a) * l); g.stroke(); }
+  for (let i = 0; i < 9000; i++) { const x = R() * w, y = R() * h, a = -1.57 + (R() - .5) * 1.5, l = 5 + R() * 8, v = R(); g.strokeStyle = v < .5 ? `rgba(70,96,34,${.06 + R() * .1})` : `rgba(250,255,190,${.08 + R() * .16})`; g.lineWidth = 1.4 + R() * 1.4; g.beginPath(); g.moveTo(x, y); g.lineTo(x + Math.cos(a) * l, y + Math.sin(a) * l); g.stroke(); }
   for (let i = 0; i < 26; i++) { g.fillStyle = ['#fff', '#fff6b8', '#ffe27a'][i % 3]; g.beginPath(); g.arc(R() * w, R() * h, 1.8, 0, 7); g.fill(); }
 });
 export const furrow = () => canvas(64, 64, (g, w, h) => { g.fillStyle = '#f2f2f2'; g.fillRect(0, 0, w, h); for (let x = 0; x < 64; x += 16) { const l = g.createLinearGradient(x, 0, x + 16, 0); l.addColorStop(0, 'rgba(0,0,0,.2)'); l.addColorStop(.5, 'rgba(0,0,0,0)'); l.addColorStop(1, 'rgba(0,0,0,.2)'); g.fillStyle = l; g.fillRect(x, 0, 16, h); } speck(g, w, h, 200, .1); });

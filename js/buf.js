@@ -3,6 +3,7 @@ import * as T from '../vendor/three.module.min.js';
 const cache = new Map(), tmp = new T.Color();
 export function rgb(hex) { let c = cache.get(hex); if (!c) { tmp.set(hex); cache.set(hex, c = [tmp.r, tmp.g, tmp.b]); } return c; }
 export const shade = (c, f) => [c[0] * f, c[1] * f, c[2] * f];
+const cross = (a, b, c) => { const ux = b[0] - a[0], uy = b[1] - a[1], uz = b[2] - a[2], vx = c[0] - a[0], vy = c[1] - a[1], vz = c[2] - a[2]; return [uy * vz - uz * vy, uz * vx - ux * vz, ux * vy - uy * vx]; };
 export class Buf {
   constructor() { this.p = []; this.n = []; this.u = []; this.c = []; this.i = []; }
   join(b) { const n = this.p.length / 3; for (const k of ['p', 'n', 'u', 'c']) for (const v of b[k]) this[k].push(v); for (const i of b.i) this.i.push(i + n); return this; }
@@ -10,9 +11,8 @@ export class Buf {
   v(x, y, z, nx, ny, nz, u, v, c) { this.p.push(x, y, z); this.n.push(nx, ny, nz); this.u.push(u, v); this.c.push(c[0], c[1], c[2]); return this.p.length / 3 - 1; }
   // corners counter-clockwise as seen from the front
   quad(a, b, c, d, col, uv = [0, 0, 1, 0, 1, 1, 0, 1]) {
-    const ux = b[0] - a[0], uy = b[1] - a[1], uz = b[2] - a[2], vx = c[0] - a[0], vy = c[1] - a[1], vz = c[2] - a[2];
-    let nx = uy * vz - uz * vy, ny = uz * vx - ux * vz, nz = ux * vy - uy * vx;
-    const l = Math.hypot(nx, ny, nz) || 1; nx /= l; ny /= l; nz /= l;
+    let n = cross(a, b, c), l = Math.hypot(...n); if (l < 1e-7) { n = cross(a, c, d); l = Math.hypot(...n); if (l < 1e-7) return; }   // no area: a normal of length 0 becomes a black patch on a phone
+    const nx = n[0] / l, ny = n[1] / l, nz = n[2] / l;
     const many = Array.isArray(col[0]), k = [a, b, c, d].map((q, j) => this.v(q[0], q[1], q[2], nx, ny, nz, uv[2 * j], uv[2 * j + 1], many ? col[j] : col));   // one color, or one per corner
     this.i.push(k[0], k[1], k[2], k[0], k[2], k[3]);
   }
