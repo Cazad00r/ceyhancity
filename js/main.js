@@ -20,7 +20,7 @@ import { sign, purse, rows, stars, job, leads } from './panels.js';
 import { CityMap } from './map.js';
 import { Pace } from './pace.js'; import { Tea } from './tea.js'; import { First } from './first.js'; import { Lost } from './lost.js'; import { Photo } from './photo.js';
 import { values, pixels, bind, FRESH } from './settings.js';
-import { Economy, UPGRADES, PRICE } from './economy.js';
+import { Economy, UPGRADES } from './economy.js';
 import { Sound } from './sound.js'; import { MENU } from './radio.js'; import { Talk, CAST, voiceOf } from './talk.js'; import { look as looks } from './people.js';
 import { Traffic, prepareTraffic, LEVELS } from './traffic.js';
 import { TrafficView } from './trafficview.js';
@@ -123,13 +123,13 @@ function event(k, a) {
   else if (k === 'red') { hud.say('Kırmızı ışıkta geçtin!'); trip?.scare(); }
   else if (k === 'missed') hud.say(`${a.name} durağını kaçırdın`);
   else if (k === 'next') { stops.target(a); const q = lost.at === a && lost.thing; hud.say(q ? `Sıradaki durak: ${a.name}. ${q.of} sahibi orada bekliyor` : `Sıradaki durak: ${a.name}`, q ? 5 : undefined); }
-  else if (k === 'done') { a.prize = eco.trip(a); a.left = lost.end(a); store(); stops.target(null); setTimeout(() => trip === a && result(a), 900); }
+  else if (k === 'done') { a.prize = eco.trip(a); a.lost = lost.end(a); store(); stops.target(null); setTimeout(() => trip === a && result(a), 900); }
 }
 const lost = new Lost(scene, save), first = new First(save), photo = new Photo($('#view'), { draw: () => { last = performance.now(); frame(last); }, time: t => look.set(t), back: () => menu(), clear: o => { let n = 0; for (let k = 2; k < 11; k += .7) { const x = v.x + Math.sin(v.yaw + o) * k, z = v.z + Math.cos(v.yaw + o) * k; if (buildingAt(x, z)) n += 3; if (W.trunk.at(x, z).some(t => Math.hypot(t[0] - x, t[1] - z) < 2.2)) n++; } return n; }, dirty: () => { still = Math.max(still, 3); wake(); }, plate: () => [trip ? trip.line.def.name : 'Ceyhan Dolmuş', `${hoodAt(v.x, v.z)}, Ceyhan${trip ? '  ·  Ceyhan Dolmuş' : ''}`] });
 const tea = new Tea($('#tea'), $('#rTea'));
 function result(t) {
   $('#rTitle').replaceChildren(t.line.def.name.split(' – ').join(', '), Object.assign(document.createElement('small'), { textContent: `${Math.floor(t.t / 60)} dk ${Math.floor(t.t % 60)} sn` })); stars(t);
-  rows('#rRows', [['Taşınan yolcu', t.carried], ['Bilet', tl(t.cash)], ...(t.tips ? [['Bahşiş', `${tl(t.tips)}${t.desk.best > 1 ? `, seri ${t.desk.best}` : ''}`]] : []), ...(t.wish.asked ? [['Müsait bir yerde', `${t.wish.kept}/${t.wish.asked}`]] : []), ...(t.left ? [['Koltukta unutulan', t.left.name]] : t.found ? [['Sahibine ulaşan', t.found.name]] : []), ['Kaçan yolcu', t.missed], ['Konfor primi', `${t.bonus} TL`], ['Konfor', `%${Math.round(t.comfort)}`], ...(t.prize ? [['Günün görevi', `${t.prize} TL`]] : []), ['Toplam para', tl(save.total)]]);
+  rows('#rRows', [['Taşınan yolcu', t.carried], ['Bilet', tl(t.cash)], ...(t.tips ? [['Bahşiş', `${tl(t.tips)}${t.desk.best > 1 ? `, seri ${t.desk.best}` : ''}`]] : []), ...(t.wish.asked ? [['Müsait bir yerde', `${t.wish.kept}/${t.wish.asked}`]] : []), ...(t.lost ? [['Koltukta unutulan', t.lost.name]] : t.found ? [['Sahibine ulaşan', t.found.name]] : []), ['Kaçan yolcu', t.missed], ['Konfor primi', `${t.bonus} TL`], ['Konfor', `%${Math.round(t.comfort)}`], ...(t.prize ? [['Günün görevi', `${t.prize} TL`]] : []), ['Toplam para', tl(save.total)]]);
   const back = $('#rBack'), serv = t.line.def.kind === 'servis'; back.textContent = serv ? 'Tekrar sür' : 'Dönüş seferine çık'; back.onclick = () => start(t.line.def, serv ? false : !t.line.back); tea.offer(); sheet('result');
 }
 

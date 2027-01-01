@@ -3,7 +3,7 @@
 // Photos were only looked at (Mapillary, asturksever, CC BY-SA 4.0). No photo is part of the game.
 import * as T from '../vendor/three.module.min.js';
 import { W, lightOf } from './world.js';
-import { Buf, rgb, shade } from './buf.js';
+import { Buf, rgb } from './buf.js';
 import { addSites } from './sites.js';
 import { addLife } from './life.js';
 

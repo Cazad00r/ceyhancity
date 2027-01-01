@@ -1,7 +1,7 @@
 // What makes the two neighbourhoods look lived in: painted end walls, tiles at the mosques, chairs in front of the coffee house, crates of oranges,
 // dust and leaves at the kerb, the lights of the night with their reflection on a wet street, and cats, pigeons and storks.
 import * as T from '../vendor/three.module.min.js';
-import { W, nearAt, asphaltAt, buildingAt, hillAt } from './world.js';
+import { W, nearAt, asphaltAt, buildingAt } from './world.js';
 import { Buf, rgb, shade } from './buf.js';
 import { OWN } from './herd.js';
 import { U } from './look.js';
