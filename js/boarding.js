@@ -68,22 +68,22 @@ export class Flow {
   follow(p, dt, pace) {
     const b = p.b, g = p.way[0]; if (!g) { b.v = 0; return true; } const dx = g[0] - b.x, dz = g[1] - b.z, d = hyp(dx, dz); if (d < .03) { p.way.shift(); return this.follow(p, dt, pace); }
     let go = pace * (b.x > .6 && b.x < 1.4 ? .72 : 1); for (const o of this.people) if (o !== p && o.b.bus && o.does !== 'sits') { const ex = o.b.x - b.x, ez = o.b.z - b.z, e = hyp(ex, ez); if (e < GAP + .12 && ((ex * dx + ez * dz) / (e * d + 1e-6) > .35 || e < (p.does === 'leaves' ? .52 : .42) && o.does === p.does) && this.ahead(o, p)) go = 0; }
-    b.v += (go - b.v) * Math.min(1, dt * 9); const k = Math.min(d, b.v * dt); b.x += dx / d * k; b.z += dz / d * k; if (b.v > .15) b.yaw = turnTo(b.yaw, Math.atan2(-dx, -dz), dt * 8); return false;
+    b.v += (go - b.v) * Math.min(1, dt * 13); const k = Math.min(d, b.v * dt); b.x += dx / d * k; b.z += dz / d * k; if (b.v > .15) b.yaw = turnTo(b.yaw, Math.atan2(-dx, -dz), dt * 8); return false;
   }
   gait(b, dt) { b.swing += (Math.min(1, b.v * 1.1) - b.swing) * Math.min(1, dt * 9); b.phase += b.v * dt * STEP / Math.max(.3, b.swing); }
-  rise(p, dt) { const b = p.b, q = p.seat; b.sit = Math.max(0, b.sit - dt * 1.9); const k = b.sit; b.z = q.z - .36 * (1 - k); b.y = FLOOR - .02 * k; b.x = q.x; return k === 0; }
+  rise(p, dt) { const b = p.b, q = p.seat; b.sit = Math.max(0, b.sit - dt * 2.3); const k = b.sit; b.z = q.z - .36 * (1 - k); b.y = FLOOR - .02 * k; b.x = q.x; return k === 0; }
   inside(p, dt, v) {
     const b = p.b; if (p.does === 'sits') { b.v = 0; this.gait(b, dt); return; }
     if (p.does === 'enters') {
-      if (!p.way.length) { b.v = 0; b.yaw = turnTo(b.yaw, 0, dt * 7); if (Math.abs(Math.sin(b.yaw / 2)) < .12) { b.yaw = 0; b.sit = Math.min(1, b.sit + dt * 1.9); const k = b.sit; b.x = p.seat.x; b.z = p.seat.z - .36 * (1 - k); b.y = FLOOR - .02 * k; if (k === 1) p.does = 'sits'; } this.gait(b, dt); return; }
+      if (!p.way.length) { b.v = 0; b.yaw = turnTo(b.yaw, 0, dt * 7); if (Math.abs(Math.sin(b.yaw / 2)) < .12) { b.yaw = 0; b.sit = Math.min(1, b.sit + dt * 2.3); const k = b.sit; b.x = p.seat.x; b.z = p.seat.z - .36 * (1 - k); b.y = FLOOR - .02 * k; if (k === 1) p.does = 'sits'; } this.gait(b, dt); return; }
       // waits at the door end until the neighbour has made room
-      const q = p.seat, close = Math.abs(q.z - .36 - this.door) < .85 ? 4 : 2; if (p.way.length <= close && this.people.some(n => n.for === p && (!n.up || n.way.length))) b.v = 0; else this.follow(p, dt, 1.15);
+      const q = p.seat, close = Math.abs(q.z - .36 - this.door) < .85 ? 4 : 2; if (p.way.length <= close && this.people.some(n => n.for === p && (!n.up || n.way.length))) b.v = 0; else this.follow(p, dt, 1.35);
     } else if (p.does === 'leaves') {
       if (!p.up) { if (this.people.some(n => n.for === p && n.way?.length > 0)) { b.v = 0; return; } p.up = this.rise(p, dt); return; }
-      if (this.follow(p, dt, 1.2)) { const [x, z] = this.out(v, b.x, b.z); Object.assign(b, { bus: false, x, z, y: 0, yaw: b.yaw + v.yaw, lean: 0 }); p.does = 'goes'; p.clear = this.out(v, 1.95, this.door - 1.3); this.away(p, v); return; }
+      if (this.follow(p, dt, 1.4)) { const [x, z] = this.out(v, b.x, b.z); Object.assign(b, { bus: false, x, z, y: 0, yaw: b.yaw + v.yaw, lean: 0 }); p.does = 'goes'; p.clear = this.out(v, 1.95, this.door - 1.3); this.away(p, v); return; }
     } else if (p.does === 'yields') {
       if (!p.up) { p.up = this.rise(p, dt); return; }
-      if (this.follow(p, dt, 1)) { const o = p.for, row = p.seat.z - .36, past = !o.b.bus || (o.does === 'leaves' ? o.way.length < 4 && (Math.abs(o.b.z - this.door) < Math.abs(row - this.door) - .35 || o.b.x > .7) : o.way.length < 2 && Math.abs(o.b.x - this.aisle) > Math.abs(p.seat.x - this.aisle) + .1 || o.does === 'sits'); if (!past) { b.v = 0; b.yaw = turnTo(b.yaw, Math.atan2(-(p.seat.x - b.x), -(row - b.z)), dt * 4); this.gait(b, dt); return; } p.for = null; p.does = 'enters'; p.way = [[this.aisle, row], [p.seat.x, row]]; }
+      if (this.follow(p, dt, 1.2)) { const o = p.for, row = p.seat.z - .36, past = !o.b.bus || (o.does === 'leaves' ? o.way.length < 4 && (Math.abs(o.b.z - this.door) < Math.abs(row - this.door) - .35 || o.b.x > .7) : o.way.length < 2 && Math.abs(o.b.x - this.aisle) > Math.abs(p.seat.x - this.aisle) + .1 || o.does === 'sits'); if (!past) { b.v = 0; b.yaw = turnTo(b.yaw, Math.atan2(-(p.seat.x - b.x), -(row - b.z)), dt * 4); this.gait(b, dt); return; } p.for = null; p.does = 'enters'; p.way = [[this.aisle, row], [p.seat.x, row]]; }
     }
     b.y = climb(b.x); b.lean = clamp(1 - Math.abs(b.x - .98) / .42, 0, 1); this.gait(b, dt);
   }
