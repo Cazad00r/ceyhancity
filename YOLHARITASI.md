@@ -32,9 +32,9 @@ Bir iş bu dört maddeden birine hizmet etmiyorsa sıraya girmez.
 | 13 | Oyuncu gerçek Ceyhan'da sürüyormuş gibi hissetsin, yabancılık çekmesin, keyif alsın, oyun sorunsuz olsun (misyon) | Kalıcı hedef |
 | 14 | En yüksek öncelik Cumhuriyet ve Namık Kemal: her şey gerçek görüntünün oyuna yansıması gibi olsun, teknikler burada denensin, sonra diğer mahallelere aynısı uygulansın. Merkez şimdilik kapalı kalsın | Sürüyor |
 | 15 | Her aşama, istek ve hedef bu depoda güncel tutulsun, başka yapay zekâ da kolayca devam edebilsin | Kalıcı kural, her aşama anında yazılır |
-| 16 | Grafikler üst seviyeye çıksın, oyunun temasında kalsın: insanlar, ağaçlar, ışık, yol, kaldırım, ambiyans, alan derinliği | Sürüyor (Prototip 6) |
-| 17 | Sürüş fiziği gerçekçi olsun: direksiyon, vites ve kalanı | Sırada (Prototip 6) |
-| 18 | Dolmuş şoförü dışarıdan görünsün, iç kamerada elleri ve kolları direksiyonla birlikte dönsün | Sırada (Prototip 6) |
+| 16 | Grafikler üst seviyeye çıksın, oyunun temasında kalsın: insanlar, ağaçlar, ışık, yol, kaldırım, ambiyans, alan derinliği | Yapıldı (Prototip 6), Patron deneyecek |
+| 17 | Sürüş fiziği gerçekçi olsun: direksiyon, vites ve kalanı | Yapıldı (Prototip 6), Patron deneyecek |
+| 18 | Dolmuş şoförü dışarıdan görünsün, iç kamerada elleri ve kolları direksiyonla birlikte dönsün | Yapıldı (Prototip 6), Patron deneyecek |
 | 19 | Her kalem bitince ayrı ayrı GitHub'a kaydedilsin, agent dosyaları her kalemde güncellensin | Kalıcı kural |
 
 ## Sıradaki aşamalar

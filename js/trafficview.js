@@ -12,7 +12,8 @@ const HEAD = new T.Color(5, 4.6, 3.8), TAIL = new T.Color(1.6, .08, .05), WHITE 
 function frustum(b, y0, y1, w, z0, z1, w2, Z0, Z1, col) {
   const c = rgb(col), L = [[-w, y0, z1], [w, y0, z1], [w, y0, z0], [-w, y0, z0]], U = [[-w2, y1, Z1], [w2, y1, Z1], [w2, y1, Z0], [-w2, y1, Z0]]; for (let i = 0; i < 4; i++) { const j = (i + 1) % 4; b.quad(L[i], L[j], U[j], U[i], c); } b.quad(...U, c);
 }
-const wheels = (b, x, zs, r = .32) => { for (const z of zs) for (const s of [-1, 1]) { b.geo(new T.CylinderGeometry(r, r, .22, 12), at(s * x, r, z, 0, 0, Math.PI / 2), rgb(DARK)); b.geo(new T.CylinderGeometry(r * .58, r * .58, .24, 8), at(s * x, r, z, 0, 0, Math.PI / 2), rgb('#b9bdbf')); } };
+let far = false;   // cars far away have simple wheels
+const wheels = (b, x, zs, r = .32) => { if (far) { for (const z of zs) b.geo(new T.CylinderGeometry(r, r, x * 2 + .22, 7), at(0, r, z, 0, 0, Math.PI / 2), rgb(DARK)); return; } for (const z of zs) for (const s of [-1, 1]) { b.geo(new T.CylinderGeometry(r, r, .22, 12), at(s * x, r, z, 0, 0, Math.PI / 2), rgb(DARK)); b.geo(new T.CylinderGeometry(r * .58, r * .58, .24, 8), at(s * x, r, z, 0, 0, Math.PI / 2), rgb('#b9bdbf')); } };
 const lamps = (b, x, y, z0, z1) => { for (const s of [-1, 1]) { b.geo(new T.BoxGeometry(.34, .13, .05), at(s * x, y, z0), rgb('#f2efe0')); b.geo(new T.BoxGeometry(.3, .15, .05), at(s * x, y + .04, z1), rgb('#8d1a17')); } for (const z of [z0, z1]) b.geo(new T.BoxGeometry(.52, .12, .04), at(0, y - .2, z), rgb('#eeeeea')); };
 function carGeo(k) {
   const b = new Buf();
@@ -23,6 +24,7 @@ function carGeo(k) {
   return b.build();
 }
 export const CAR_GEO = [0, 1, 2, 3, 4].map(k => { let g; return () => g ||= carGeo(k); });
+export const CAR_FAR = [0, 1, 2].map(k => { let g; return () => { if (!g) { far = true; g = carGeo(k); far = false; } return g; }; });
 export const carMat = new T.MeshLambertMaterial({ vertexColors: true }); carMat.defines = { GLOSS: '.34' };
 
 export class TrafficView {

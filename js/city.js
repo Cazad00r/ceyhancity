@@ -4,7 +4,7 @@ import * as T from '../vendor/three.module.min.js';
 import { W, hillAt, inCity, nearAt, buildingAt, groundAt } from './world.js';
 import { Buf, rgb, shade } from './buf.js';
 import * as X from './textures.js';
-import { CAR_GEO, carMat } from './trafficview.js';
+import { CAR_GEO, CAR_FAR, carMat } from './trafficview.js';
 import { addDetails, streetKinds } from './details.js';
 import { SOFT, BULB, blob, pool } from './look.js';
 
@@ -78,9 +78,14 @@ export class City {
     for (const p of all) buf.v(p.x, y, -p.y, 0, 1, 0, p.x / uv, p.y / uv, c);
     for (const t of T.ShapeUtils.triangulateShape(v[0], v.slice(1))) buf.i.push(k0 + t[0], k0 + t[1], k0 + t[2]);
   }
+  // cuts one big mesh into squares, so that only those near the camera are drawn
+  spread(b, mat, order, cast, near, S = 220) {
+    const cells = new Map(), P = b.p; for (let i = 0; i < b.i.length; i += 3) { const a = b.i[i] * 3, k = Math.floor(P[a] / S) + ',' + Math.floor(P[a + 2] / S); let c = cells.get(k); if (!c) cells.set(k, c = { b: new Buf(), m: new Map(), x: (Math.floor(P[a] / S) + .5) * S, z: (Math.floor(P[a + 2] / S) + .5) * S }); for (let j = 0; j < 3; j++) { const v = b.i[i + j]; let n = c.m.get(v); if (n === undefined) { n = c.b.v(P[v * 3], P[v * 3 + 1], P[v * 3 + 2], b.n[v * 3], b.n[v * 3 + 1], b.n[v * 3 + 2], b.u[v * 2], b.u[v * 2 + 1], [b.c[v * 3], b.c[v * 3 + 1], b.c[v * 3 + 2]]); c.m.set(v, n); } c.b.i.push(n); } }
+    for (const c of cells.values()) { const g = new T.Group(); g.matrixAutoUpdate = false; const m = this.add(c.b, mat, order, true, g); if (m) m.castShadow = cast; this.scene.add(g); this.far.push({ g, x: c.x, z: c.z, r: S * .7, near }); }
+  }
   // rounded street corners and raised kerb stones of the open neighbourhoods
   kerbs() {
-    const f = new Buf(); for (const p of W.fillets) this.poly(f, [p], 0, rgb('#807f80'), 9); this.add(f, 'road', 10.5);
+    const f = new Buf(); const big = new Set(['primary', 'secondary', 'tertiary', 'primary_link', 'secondary_link', 'trunk']); for (const p of W.fillets) this.poly(f, [p], 0, rgb([...W.seg.at(p[0][0], p[0][1])].some(q => big.has(q.r.c)) ? '#77767a' : '#8a8883'), 9); this.add(f, 'road', 10.5);
     const S = 300, cells = new Map(), a1 = rgb('#d3cec2'), a2 = rgb('#c2bcb0'), W1 = .24, H = .14;
     for (const q of W.kerbs) {
       const p = q.map(k => [k[0], 0, k[1]]), s = this.sides(p); let run = 0;
@@ -254,16 +259,16 @@ export class City {
   // ---------- trees ----------
   treeKinds() {
     // A crown is a dark core with leaf pictures around it. Their normals point away from the middle, so the crown is lit like a ball.
-    const bark = rgb('#7a6650'), core = new T.IcosahedronGeometry(1, 1), mk = f => { const b = new Buf(); f(b); return b.build(); };
+    const bark = rgb('#7a6650'), core = new T.IcosahedronGeometry(1, 1), rough = new T.IcosahedronGeometry(1, 0), mk = f => { const b = new Buf(); f(b); return b.build(); };
     const pic = k => { const u = (k % 4) / 4, v = k < 4 ? 0 : .5; return [u + .004, v + .008, u + .246, v + .008, u + .246, v + .492, u + .004, v + .492]; };
-    const stem = (b, r, h, lean = 0, c = bark) => { b.geo(new T.CylinderGeometry(r * .62, r, h, 7, 1, true), M(lean * h * .5, h / 2, 0), c); b.geo(new T.ConeGeometry(r * 1.7, .5, 7, 1, true), M(0, .25, 0), shade(c, .8)); };
-    const limb = (b, p, q, r, c = bark) => { const a = new T.Vector3(...p), d = new T.Vector3(...q).sub(a), L = d.length(); b.geo(new T.CylinderGeometry(r * .5, r, L, 5, 1, true), new T.Matrix4().compose(a.addScaledVector(d, .5), new T.Quaternion().setFromUnitVectors(new T.Vector3(0, 1, 0), d.normalize()), new T.Vector3(1, 1, 1)), c); };
+    const stem = (b, r, h, lean = 0, c = bark) => { b.geo(new T.CylinderGeometry(r * .62, r, h, thin < .2 ? 4 : 7, 1, true), M(lean * h * .5, h / 2, 0), c); if (thin > .2) b.geo(new T.ConeGeometry(r * 1.7, .5, 7, 1, true), M(0, .25, 0), shade(c, .8)); };
+    const limb = (b, p, q, r, c = bark) => { if (thin < .2) return; const a = new T.Vector3(...p), d = new T.Vector3(...q).sub(a), L = d.length(); b.geo(new T.CylinderGeometry(r * .5, r, L, 5, 1, true), new T.Matrix4().compose(a.addScaledVector(d, .5), new T.Quaternion().setFromUnitVectors(new T.Vector3(0, 1, 0), d.normalize()), new T.Vector3(1, 1, 1)), c); };
     const crown = (b, list, hex, kind, o = {}) => {
       const own = kind === Lf.flower || kind === Lf.fruit, c = own ? [.8, .8, .8] : rgb(hex), warm = own ? [1, 1, .92] : rgb(o.warm || '#a9bd55'), y0 = Math.min(...list.map(q => q[1] - q[4])), y1 = Math.max(...list.map(q => q[1] + q[4])), mid = list.reduce((a, q) => [a[0] + q[0] / list.length, a[1] + q[1] / list.length, a[2] + q[2] / list.length], [0, 0, 0]), uv = pic(kind); let id = 0;
       for (const [x, y, z, r, h = r] of list) {
-        b.geo(core, M(x, y, z, r * .74, h * .74, r * .74), shade(rgb(hex), .5)); const n = Math.max(6, Math.round((o.n || 30) * thin));
+        b.geo(thin < .2 ? rough : core, M(x, y, z, ...[r, h, r].map(q => q * (thin < .2 ? .92 : .74))), shade(rgb(hex), thin < .2 ? .68 : .5)); const n = Math.max(thin < .2 ? 5 : 6, Math.round((o.n || 30) * thin));
         for (let i = 0; i < n; i++) {
-          const k = id++, v = 1 - 2 * (i + .5) / n, q = Math.sqrt(1 - v * v), a = i * 2.39996 + x * 3, d = [Math.cos(a) * q, v, Math.sin(a) * q], s = r * (o.s || .62) * (.82 + hash(k, 5) * .4) * (thin < 1 ? 1.55 : 1), p = [x + d[0] * r * .86, y + d[1] * h * .86, z + d[2] * r * .86];
+          const k = id++, v = 1 - 2 * (i + .5) / n, q = Math.sqrt(1 - v * v), a = i * 2.39996 + x * 3, d = [Math.cos(a) * q, v, Math.sin(a) * q], s = r * (o.s || .62) * (.82 + hash(k, 5) * .4) * (thin < .2 ? 2.05 : thin < 1 ? 1.55 : 1), p = [x + d[0] * r * .86, y + d[1] * h * .86, z + d[2] * r * .86];
           // a slanted square that looks outwards, turned at random
           const t = hash(k, 6) * 6.283, e = new T.Vector3(d[0] + (hash(k, 7) - .5) * .9, d[1] + (hash(k, 8) - .5) * .9, d[2] + (hash(k, 9) - .5) * .9).normalize(), A = new T.Vector3(-e.z, .001, e.x).normalize(), B = new T.Vector3().crossVectors(e, A), ca = Math.cos(t) * s, sa = Math.sin(t) * s;
           const f = Math.max(0, Math.min(1, (p[1] - y0) / (y1 - y0))), g = (.62 + .5 * f) * (.9 + hash(k, 3) * .2), w = f * f * .42, l = [0, 1, 2].map(m => (c[m] * (1 - w) + warm[m] * w) * g), N = new T.Vector3(p[0] - mid[0], (p[1] - mid[1]) * 1.1 + r * .35, p[2] - mid[2]).normalize(), m0 = b.p.length / 3;
@@ -283,7 +288,7 @@ export class City {
       mk(b => { stem(b, .2, 4); crown(b, [[0, 3.6, 0, 1, 1.5], [.1, 5.8, 0, 1.25, 1.7], [0, 8.2, .1, 1.1, 1.7], [0, 10.4, 0, .75, 1.5]], '#7a9a3e', Lf.broad, { n: 24, s: .72 }); }),
       ...streetKinds(mk, stem, crown, limb, Lf, M),
     ];
-    this.kinds = all(); thin = .36; this.low = all();   // fewer and larger leaves far away
+    this.kinds = all(); thin = .36; this.low = all(); thin = .13; this.mini = all();   // fewer and larger leaves far away
     // grass around the camera on everything green
     this.tuft = mk(b => { const uv = pic(Lf.grass), N = [0, 1, 0]; for (let i = 0; i < 3; i++) { const a = i * 1.047, x = Math.cos(a) * .42, z = Math.sin(a) * .42, k = b.p.length / 3, d = [.62, .62, .62], t = [1.12, 1.12, 1.12]; [[-x, 0, -z, d], [x, 0, z, d], [x, .5, z, t], [-x, .5, -z, t]].forEach((p, m) => b.v(p[0], p[1], p[2], ...N, uv[m * 2], uv[m * 2 + 1], p[3])); b.i.push(k, k + 1, k + 2, k, k + 2, k + 3); } });
     const G = 40; this.gcells = new Map(); const add = (rings, dense, color) => { let x0 = 1e9, z0 = 1e9, x1 = -1e9, z1 = -1e9; for (const p of rings[0]) { x0 = Math.min(x0, p[0]); x1 = Math.max(x1, p[0]); z0 = Math.min(z0, p[1]); z1 = Math.max(z1, p[1]); } for (let i = Math.floor(x0 / G); i <= x1 / G; i++) for (let j = Math.floor(z0 / G); j <= z1 / G; j++) { const k = i + ',' + j; let l = this.gcells.get(k); if (!l) this.gcells.set(k, l = []); l.i = i; l.j = j; l.push({ rings, dense, color, b: [x0, z0, x1, z1] }); } };
@@ -390,7 +395,7 @@ export class City {
     });
     if (this.pcells) this.near(this.pcells, this.C, x, z, this.opt.trees * .7, 'p', all, l => {
       const g = new T.Group(), c = new T.Color(); g.matrixAutoUpdate = false;
-      for (let k = 0; k < 3; k++) { const q = l.filter(t => t.kind === k); if (!q.length) continue; const m = new T.InstancedMesh(CAR_GEO[k](), carMat, q.length); q.forEach((t, i) => { m.setMatrixAt(i, M(t.x, .06, t.z, 1, 1, 1, t.yaw)); m.setColorAt(i, c.set(t.color)); }); m.castShadow = true; m.computeBoundingSphere(); g.add(m); }
+      for (let k = 0; k < 3; k++) { const q = l.filter(t => t.kind === k); if (!q.length) continue; const m = new T.InstancedMesh(CAR_GEO[k](), carMat, q.length); q.forEach((t, i) => { m.setMatrixAt(i, M(t.x, .06, t.z, 1, 1, 1, t.yaw)); m.setColorAt(i, c.set(t.color)); }); m.castShadow = true; m.userData.car = k; m.computeBoundingSphere(); g.add(m); }
       const s = blob(l.length); l.forEach((t, i) => s.setMatrixAt(i, M(t.x, .035, t.z, 1.25, 1, 2.75, t.yaw))); s.computeBoundingSphere(); g.add(s); return g;
     });
     if (this.opt.grass) this.near(this.gcells, 40, x, z, this.opt.grass, 'g', all, l => this.grassCell(l));
@@ -416,7 +421,7 @@ export class City {
   }
   near(cells, S, x, z, R, tag, all, make) {
     const n = Math.ceil(R / S), ci = Math.floor(x / S), cj = Math.floor(z / S); let best = null, bd = 1e9;
-    for (const [k, c] of this.chunks) if (c.tag === tag) { const d = Math.hypot(c.x - x, c.z - z); c.g.visible = d < R + S * .7; if (tag === 't') { const far = Math.max(Math.abs(c.x - x), Math.abs(c.z - z)) - S / 2 > 45; if (c.far !== far) { c.far = far; for (const m of c.g.children) if (m.isInstancedMesh && m.userData.k !== undefined) { m.geometry = (far ? this.low : this.kinds)[m.userData.k]; m.castShadow = !far && m.userData.cast; } } } else if (tag === 'b') { const far = Math.max(Math.abs(c.x - x), Math.abs(c.z - z)) - S / 2 > 110; if (c.far !== far) { c.far = far; for (const m of c.g.children) m.castShadow = !far && m.material !== SOFT; } } if (d > R + S * 3) { this.scene.remove(c.g); c.g.traverse(m => { if (m.isInstancedMesh) m.dispose(); else if (m.geometry) m.geometry.dispose(); }); this.chunks.delete(k); } }
+    for (const [k, c] of this.chunks) if (c.tag === tag) { const d = Math.hypot(c.x - x, c.z - z); c.g.visible = d < R + S * .7; if (tag === 't') { const e = Math.max(Math.abs(c.x - x), Math.abs(c.z - z)) - S / 2, far = e > 125 ? 2 : e > 45 ? 1 : 0; if (c.far !== far) { c.far = far; for (const m of c.g.children) if (m.isInstancedMesh && m.userData.k !== undefined) { m.geometry = [this.kinds, this.low, this.mini][far][m.userData.k]; m.castShadow = !far && m.userData.cast; } } } else if (tag === 'p') { const far = d > 95; if (c.far !== far) { c.far = far; for (const m of c.g.children) if (m.userData.car !== undefined) m.geometry = (far ? CAR_FAR : CAR_GEO)[m.userData.car](); } const on = d < 75 + S * .7; if (c.cast !== on) { c.cast = on; for (const m of c.g.children) m.castShadow = on && m.material !== SOFT; } } else if (tag === 'b') { const far = Math.max(Math.abs(c.x - x), Math.abs(c.z - z)) - S / 2 > 110; if (c.far !== far) { c.far = far; for (const m of c.g.children) m.castShadow = !far && m.material !== SOFT; } } if (d > R + S * 3) { this.scene.remove(c.g); c.g.traverse(m => { if (m.isInstancedMesh) m.dispose(); else if (m.geometry) m.geometry.dispose(); }); this.chunks.delete(k); } }
     for (let i = ci - n; i <= ci + n; i++) for (let j = cj - n; j <= cj + n; j++) {
       const key = i + ',' + j, l = cells.get(key); if (!l || this.chunks.has(tag + key)) continue;
       const cx = (i + .5) * S, cz = (j + .5) * S, d = Math.hypot(cx - x, cz - z); if (d > R + S * .7) continue;

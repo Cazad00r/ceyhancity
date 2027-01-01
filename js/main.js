@@ -156,9 +156,11 @@ export function frame(now) {
 
 // Resolution follows the measured speed: down quickly when frames are late, up slowly when there is room.
 // An iPhone has 3 pixels per point; drawing all of them costs far more than it shows, so the range is 1 to 2.2.
-let sum = 0, count = 0, best = 1 / 60, good = 0;
+let late = 0, sum = 0, count = 0, best = 1 / 60, good = 0;
 function pace(dt) {
   if (dt > .09) return; sum += dt; if (++count < 45) return; const avg = sum / count, top = QUALITY[save.quality]?.dpr || 1.5; sum = count = 0; best = Math.min(best, avg);
+  // still late at the lowest resolution: give up blur and glow, the game itself matters more
+  if (avg > 1 / 38 && dpr <= 1.01 && look.fx && ++late > 3) { look.fx = false; late = 0; size(); return; }
   if (avg > 1 / 50 && dpr > 1) { dpr = Math.max(1, dpr * .87); good = -6; size(); } else if (avg < 1 / 57 && dpr < Math.min(top, devicePixelRatio || 1) && ++good > 5) { dpr = Math.min(top, devicePixelRatio || 1, dpr * 1.1); good = 0; size(); }
 }
 

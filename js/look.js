@@ -169,7 +169,7 @@ void main(){ vec3 c=texture(tMap,uv).rgb; float d=dist(uv), k=coc(d)*uDof; if(k>
     c('sun', U.uSunCol.value); c('top', U.uTop.value); c('mid', U.uMid.value); c('hor', U.uHor.value); c('glow', U.uGlow.value); c('ground', U.uGround.value); U.uNight.value = n('night'); U.uCloud.value = n('cloud'); this.exp = n('exp'); this.night = n('night'); const k = Math.max(0, this.night * 1.4 - .4); POOL.visible = BULB.visible = k > 0; POOL.color.setScalar(.55 * k); BULB.color.setRGB(6 * k, 4.4 * k, 2.4 * k);
   }
   quality(q) {
-    this.fx = !!q.fx; this.view = q.view; this.scene.fog = new T.Fog('#fff', q.view * .35, q.view * 1.02); const on = q.shadow > 0, s = this.sun.shadow;
+    const x = this.r.extensions; this.fx = !!q.fx && (x.has('EXT_color_buffer_half_float') || x.has('EXT_color_buffer_float')); this.view = q.view; this.scene.fog = new T.Fog('#fff', q.view * .35, q.view * 1.02); const on = q.shadow > 0, s = this.sun.shadow;
     if (this.r.shadowMap.enabled !== on) { this.r.shadowMap.enabled = on; this.scene.traverse(o => o.material && (o.material.needsUpdate = true)); } this.sun.castShadow = on; if (on) { s.mapSize.set(q.shadow, q.shadow); s.map?.dispose(); s.map = null; }
   }
   size(w, h) {

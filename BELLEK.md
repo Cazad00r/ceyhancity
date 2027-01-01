@@ -22,3 +22,11 @@
 - **Bina ve işletme kaynağı:** Overture Maps 2026-12-16 sürümü. Binalar Microsoft ML Buildings (ODbL), işletmeler Meta, Foursquare ve diğerleri (CDLA-Permissive 2.0, Apache 2.0, CC0). Kaynak menüde yazar. Depoya telefon, e-posta ve adres konmaz.
 - **Odak:** Cumhuriyet ve Namık Kemal. Teknikler burada olgunlaşır, sonra diğer mahallelere uygulanır. Şehir merkezi proje sahibinin kararıyla şimdilik kapalı.
 - **Ses:** Yalnız ticari kullanıma izin veren kayıtlar (CC0, CC BY). NonCommercial kullanılmaz. Liste `sound/KAYNAKLAR.md`.
+
+## Grafik ve sürüş notları (Prototip 6)
+- Ortak gölgelendirici ekleri `js/look.js` içinde `T.ShaderChunk` üzerinden yapılır; malzeme `defines` ile seçer (GLASS, GLOSS, WIND, LEAF, GROUNDED, PEOPLE). Lambert kurucusu `defines` almaz, sonradan atanır.
+- Duvar resimlerinde alfa anlam taşır: 1 = duvar rengine boyanır, .8 = kendi rengi kalır, .5 = cam.
+- İnsan geometrileri ortaktır ve `give()` ile yeniden kullanılır; `dispose()` edilmez.
+- Uzaklık düzeyleri: ağaç 45 m ve 125 m'de, park etmiş araç 95 m'de basitleşir. Tek parça büyük çizimler `city.spread` ile karelere bölünür. Hedef: en çok 1,3 milyon üçgen, 500 çizim.
+- Kare hızı en düşük çözünürlükte bile 38'in altındaysa oyun bulanıklık ve parlamayı kendisi kapatır (`pace`).
+- Robot testinde çarpma görülebilir (sefer başına 0-2); eski sürümde de 713,-292 köşesinde aynıydı.

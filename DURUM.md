@@ -2,10 +2,11 @@
 
 Yeni bir oturum veya başka bir yapay zekâ [AGENTS.md](AGENTS.md) ile başlar. İstekler ve hedefler [YOLHARITASI.md](YOLHARITASI.md), kalıcı kararlar [BELLEK.md](BELLEK.md) dosyasında. Her adımda hepsi güncellenir ve kaydedilir.
 
-**Son güncelleme:** 1 Ocak 2027. **Sürüm:** Prototip 5 yayında, Prototip 6 yapılıyor. **Şu an yapılan:** Grafik ve sürüş yenilemesi (ışık, ağaç, zemin, insan, şoför, fizik).
+**Son güncelleme:** 1 Ocak 2027. **Sürüm:** Prototip 6 yayında. **Şu an yapılan:** Grafik ve sürüş yenilemesinin 8 kalemi bitti, Patron'un telefonda denemesi bekleniyor.
 
 ### Yapılan işin günlüğü (en yenisi üstte)
 
+- **Prototip 6 yayında (kalem 8, hız):** Uzak ağaç ve araçlar basitleşir, büyük çizimler karelere bölünür; en yoğun görüntü 1,23 milyon üçgen, 498 çizim (Prototip 5: 1,25 milyon). Telefon yetişemezse önce çözünürlük, sonra efektler kendiliğinden düşer. Robot: 4 hat, 7 sefer, normal trafikte hepsi bitti, çarpma sefer başına en çok 2. Gerçek iPhone'da hız henüz ölçülmedi.
 - **Cephe ve boya (kalem 7):** Duvar resimleri iki kat ayrıntılı: beyaz çerçeve, farklı perdeler, yarı kapalı panjur, klima, çanak anten, saksı, denizlik ve yağmur izleri. Çerçeve ve perde artık duvar rengine boyanmaz (resmin alfa değeri .8 = kendi rengi, .5 = cam). Dolmuş ve trafik araçları parlak boyalı, camları göğü yansıtır.
 - **Sürüş fiziği (kalem 6):** Motor torku devre göre değişir, vites geçerken debriyaj açılıp çekiş kesilir, yolcu sayısı aracı ağırlaştırır, yüksek viteste yavaş gidince gövde titrer. Fren basıldıkça sertleşir. Gövde yaylıdır: dönüşte yatar, durunca öne eğilip oturur. Direksiyon dururken ağırdır, hareket edince kendi toplar; ekrandaki ve kabindeki direksiyon aynı açıyla döner (`wheelAngle`). Robot sürüşü: 4 hattın hepsi tamamlandı, konfor eskisinden yüksek.
 - **İnsanlar (kalem 4) ve şoför (kalem 5):** 6 tip insan (ceketli, tişörtlü, kasketli amca, uzun saçlı, başörtülü, sırt çantalı genç) yüzleri, diz ve dirsek hareketleriyle yeniden yapıldı (`js/people.js`). Şoför dışarıdan görünür, sinyal yönüne bakar. Kabinde iki kolu direksiyonu birlikte çevirir, fazla dönünce eli yeniden tutar, vites değişince sağ el kola gider.
