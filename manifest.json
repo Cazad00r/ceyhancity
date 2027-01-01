@@ -1,0 +1,38 @@
+{
+ "id": "./",
+ "name": "Müsait Bir Yerde: Ceyhan Dolmuş Simülatörü",
+ "short_name": "Müsait",
+ "lang": "tr",
+ "start_url": "./",
+ "scope": "./",
+ "description": "Gerçek Ceyhan haritasında dolmuş ve servis sürme oyunu.",
+ "display": "fullscreen",
+ "display_override": [
+  "fullscreen",
+  "standalone"
+ ],
+ "orientation": "landscape",
+ "background_color": "#15283a",
+ "theme_color": "#15283a",
+ "categories": [
+  "games"
+ ],
+ "icons": [
+  {
+   "src": "icons/icon-192.png",
+   "sizes": "192x192",
+   "type": "image/png"
+  },
+  {
+   "src": "icons/icon-512.png",
+   "sizes": "512x512",
+   "type": "image/png"
+  },
+  {
+   "src": "icons/mask-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "maskable"
+  }
+ ]
+}

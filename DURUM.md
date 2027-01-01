@@ -6,6 +6,7 @@ Yeni bir oturum veya başka bir yapay zekâ [AGENTS.md](AGENTS.md) ile başlar. 
 
 ### Yapılan işin günlüğü (en yenisi üstte)
 
+- Prototip 7: oyunun adı Müsait Bir Yerde oldu, ana ekrana eklenen uygulama dosyaları eklendi (simge, tam ekran, internetsiz çalışma). GitHub Pages açılması bekleniyor.
 - 75. Yıl Cumhuriyet Anaokulu ve Kadir Sevil Aydar Anaokulu, 8 okul ve 5 park bina, bahçe, çit, kapı, oyun alanı ve saha ile yapıldı (js/sites.js). 3 hat robotla bitti, en çok 1,29 M üçgen / 500 çizim.
 - **Prototip 6 yayında (kalem 8, hız):** Uzak ağaç ve araçlar basitleşir, büyük çizimler karelere bölünür; en yoğun görüntü 1,23 milyon üçgen, 498 çizim (Prototip 5: 1,25 milyon). Telefon yetişemezse önce çözünürlük, sonra efektler kendiliğinden düşer. Robot: 4 hat, 7 sefer, normal trafikte hepsi bitti, çarpma sefer başına en çok 2. Gerçek iPhone'da hız henüz ölçülmedi.
 - **Cephe ve boya (kalem 7):** Duvar resimleri iki kat ayrıntılı: beyaz çerçeve, farklı perdeler, yarı kapalı panjur, klima, çanak anten, saksı, denizlik ve yağmur izleri. Çerçeve ve perde artık duvar rengine boyanmaz (resmin alfa değeri .8 = kendi rengi, .5 = cam). Dolmuş ve trafik araçları parlak boyalı, camları göğü yansıtır.
@@ -68,6 +69,7 @@ Derleme adımı yok. `index.html` bir web sunucusundan açılır: `npx http-serv
 | `js/look.js` | Işık ve ambiyans: ortak gölgelendirici ekleri (pus, bulut gölgesi, cam yansıması, rüzgâr, gece pencereleri, far), gökyüzü, günün saatleri (`TIMES`), alan derinliği, parlama, renk ayarı |
 | `js/people.js` | İnsanlar: 6 tip yaya/yolcu, renkleri ve yürüyüşü gölgelendiricide; şoför (`Driver`): direksiyona ve vites koluna uzanan kollar |
 | `js/sites.js` | Okul, anaokulu ve parklar: cephe, giriş, çit, kapı, oyun alanı, basket sahası, bayrak, çocuklar |
+| `js/app.js`, `sw.js`, `manifest.json`, `icons/` | Ana ekran uygulaması: ekleme düğmesi, tam ekran, internetsiz çalışma. `tools/app.py` üretir |
 | `js/economy.js` | Yakıt, tamir, geliştirme, günün görevi kuralları, çizim içermez |
 | `js/vehicle.js` | Araç fiziği, çizim içermez. Ayar değerleri dosyanın başında |
 | `js/line.js` | Hatlar, duraklar, yolcu ve ücret kuralları, çizim içermez |

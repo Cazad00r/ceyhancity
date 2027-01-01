@@ -35,3 +35,9 @@
 - `tools/details.json` → `boards[].site`: `in` binanın içindeki nokta, `k` tür (kinder, school, park), `r` bahçe payı, `fl` kat, `c` duvar/şerit rengi. Bahçe, kapı, giriş, oyun alanı, saha `tools/details.py` içinde kendiliğinden yerleşir.
 - 75. Yıl Cumhuriyet Anaokulu: harita noktasının yanındaki 22 x 20 m bina izi (fills 13342). Cephesinin fotoğrafı yok, görünüş tahmindir.
 - Yalnız tabelası olanlar (binası kesin değil): Cengiz Topel İlkokulu, Sosyal Bilimler Lisesi, Yarsuvat Anadolu Lisesi, Ceyhan MYO, müftülük, muhtarlık, öğretmenevi, sağlık ocağı, spor salonu, Azerbaycan Parkı.
+
+## Ad ve telefon uygulaması
+- Oyunun adı "Müsait Bir Yerde", alt başlık "Ceyhan Dolmuş Simülatörü", simge altında "Müsait" (Patron, 1 Ocak 2027). Ad yalnız `tools/app.py` içinde değişir.
+- Her kayıttan önce `python3 tools/app.py` çalıştır: `sw.js` içindeki sürümü yeniler. Çalıştırılmazsa telefonlar eski sürümde kalır. Simge: `tools/icon.svg` + `node tools/icon.mjs`.
+- Uygulama yalnız kendi adresinde çalışır (GitHub Pages: https://cazad00r.github.io/ceyhancity/, Patron açacak). claude.ai sayfası çerçeve içinde olduğu için `js/app.js` orada bir şey yapmaz.
+- iPhone: web uygulaması saat ve pili gizleyemez, dik tutuşta görünür. Yatay tutuşta iOS'un gizlemesi bekleniyor, gerçek telefonda denenmedi. Android: manifest `fullscreen` ile gizlenir, yatay açılır.

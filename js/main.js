@@ -36,7 +36,7 @@ sound.on = save.sound; let gearWas = 0, spWas = 0; sound.id = carOf(save.car).id
 function quality(k) {
   const q = QUALITY[k] || QUALITY.orta; save.quality = k; city && Object.assign(city.opt, q); dpr = Math.min(devicePixelRatio || 1, q.dpr, touch ? 1.8 : 9); look.quality(q); size();
 }
-function size() { const w = innerWidth, h = innerHeight; renderer.setPixelRatio(dpr); renderer.setSize(w, h, false); look.size(Math.floor(w * dpr), Math.floor(h * dpr)); cam.aspect = w / h; cam.updateProjectionMatrix(); }
+function size() { const w = innerWidth, h = Math.max(innerHeight, $('#view').clientHeight); renderer.setPixelRatio(dpr); renderer.setSize(w, h, false); look.size(Math.floor(w * dpr), Math.floor(h * dpr)); cam.aspect = w / h; cam.updateProjectionMatrix(); }
 addEventListener('resize', size);
 
 // ---------- placing the bus ----------

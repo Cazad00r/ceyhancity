@@ -1,4 +1,4 @@
-# Ceyhan Dolmuş
+# Müsait Bir Yerde: Ceyhan Dolmuş Simülatörü
 
 Gerçek Ceyhan haritasında dolmuş ve servis sürme oyunu. Telefonda ve bilgisayarda tarayıcıdan oynanır.
 

@@ -37,6 +37,7 @@ Bir iş bu dört maddeden birine hizmet etmiyorsa sıraya girmez.
 | 18 | Dolmuş şoförü dışarıdan görünsün, iç kamerada elleri ve kolları direksiyonla birlikte dönsün | Yapıldı (Prototip 6), Patron deneyecek |
 | 19 | Her kalem bitince ayrı ayrı GitHub'a kaydedilsin, agent dosyaları her kalemde güncellensin | Kalıcı kural |
 | 20 | 75. Yıl Cumhuriyet Anaokulu yazan yere gerçek bir anaokulu yapılsın; her yer olması gerektiği gibi olsun | Anaokulları, 8 okul ve 5 park yapıldı; fotoğrafı olmayan binaların görünüşü tahmin. Yeri belirsiz okul ve daireler bekliyor |
+| 21 | Oyuna isim bulunsun; telefonda ana ekrana uygulama olarak eklensin, tam ekran açılsın, saat ve pil görünmesin | Ad "Müsait Bir Yerde" (Patron seçti). Uygulama dosyaları hazır; GitHub Pages açılınca telefonda denenecek |
 
 ## Sıradaki aşamalar
 
