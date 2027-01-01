@@ -3,7 +3,8 @@
 // says for every face whether it is paint, glass or open. No maker's badges are used.
 import * as T from '../vendor/three.module.min.js';
 import { Buf, rgb, shade } from './buf.js';
-import { person, textTexture } from './busmodel.js';
+import { textTexture } from './busmodel.js';
+import { person, give, Driver } from './people.js';
 import { blob } from './look.js';
 
 const M = (x, y, z, rx = 0, ry = 0, rz = 0) => new T.Matrix4().compose(new T.Vector3(x, y, z), new T.Quaternion().setFromEuler(new T.Euler(rx, ry, rz)), new T.Vector3(1, 1, 1));
@@ -109,7 +110,7 @@ const MODELS = {
       for (const s of [-1, 1]) { tube(b, [s * .88, 1.42, -2.58], [s * .85, 1.78, -2.4], .016, '#222527'); block(b, s > 0 ? .93 : -.97, s > 0 ? .97 : -.93, .75, 1.2, -1.9, -1.3, '#4d5154'); }
       mirror(b, .02, 2.0, -2.26); for (let k = 0; k < 15; k++) b.geo(new T.ConeGeometry(.018, .06, 5), M(-.8 + k * .114, 2.15, -2.3, Math.PI), rgb('#a8242a')); for (let k = 0; k < 16; k++) { const a = k / 16 * 6.28; b.geo(new T.SphereGeometry(.011, 5, 4), M(.02 + Math.sin(a) * .035, 1.83 + Math.cos(a) * .1, -2.25), rgb('#7a3b1e')); }
       bus.cluster({ w: .5, h: .16, m: M(-.5, 1.235, -2.2, -.12), style: 'classic' });
-      return { at: [-.5, 1.18, -2.02], tilt: -.72, make(s) { ring(s, .225, .018, '#4b4f52'); spoke(s, 0, .03, .22, .05, '#54585b'); for (const a of [2.2, -2.2]) spoke(s, a, .03, .22, .042, '#54585b'); s.geo(new T.BoxGeometry(.13, .1, .03), M(0, 0, .01), rgb('#5b5f62')); } };
+      return { at: [-.5, 1.18, -2.02], tilt: -.72, r: .225, lever: [0, 1.09, -1.72], make(s) { ring(s, .225, .018, '#4b4f52'); spoke(s, 0, .03, .22, .05, '#54585b'); for (const a of [2.2, -2.2]) spoke(s, a, .03, .22, .042, '#54585b'); s.geo(new T.BoxGeometry(.13, .1, .03), M(0, 0, .01), rgb('#5b5f62')); } };
     },
   },
 
@@ -150,7 +151,8 @@ const MODELS = {
       for (const s of [-1, 1]) { tube(b, [s * .93, 1.55, -2.5], [s * .9, 1.95, -2.32], .02, '#b9c0c4'); } block(b, -1.0, -.95, .7, 1.3, -1.95, -1.42, '#232629'); mirror(b, .1, 2.05, -2.3);
       for (const [x, z] of [[.4, -1.3], [.4, .12], [-.02, 1.4]]) tube(b, [x, .5, z], [x, 2.5, z], .02, '#f0c31f'); for (const x of [-.02, .4]) tube(b, [x, 2.3, -1.1], [x, 2.3, 2.5], .018, '#f0c31f'); tube(b, [.4, 1.2, -1.3], [.95, 1.2, -1.34], .018, '#f0c31f'); tube(b, [.4, 1.2, .12], [.95, 1.2, .14], .018, '#f0c31f');
       bus.cluster({ w: .42, h: .18, m: M(-.48, 1.385, -2.165, -.3), style: 'digital' });
-      return { at: [-.48, 1.2, -1.98], tilt: -.6, make(s) { ring(s, .215, .021, '#1d2022'); ring(s, .2, .012, '#2b2f32'); s.geo(new T.BoxGeometry(.15, .11, .035), M(0, .005, .01), rgb('#26292c')); for (const x of [-1, 1]) { s.geo(new T.BoxGeometry(.12, .03, .02), M(x * .13, .02, .004), rgb('#aeb5b9')); s.geo(new T.BoxGeometry(.03, .16, .02), M(x * .045, -.12, .004, 0, 0, x * -.16), rgb('#aeb5b9')); } s.geo(new T.BoxGeometry(.07, .03, .02), M(0, -.19, .004), rgb('#aeb5b9')); s.geo(new T.BoxGeometry(.05, .035, .01), M(0, .012, .03), rgb('#8f979b')); s.geo(new T.BoxGeometry(.02, .046, .046), M(0, .215, 0), rgb('#2f86d6')); } };
+      tube(b, [-.18, 1.02, -1.68], [-.18, 1.11, -1.7], .012, '#15171a'); b.geo(new T.SphereGeometry(.03, 10, 8), M(-.18, 1.125, -1.7), rgb('#101214'));
+      return { at: [-.48, 1.2, -1.98], tilt: -.6, r: .215, lever: [-.18, 1.125, -1.7], make(s) { ring(s, .215, .021, '#1d2022'); ring(s, .2, .012, '#2b2f32'); s.geo(new T.BoxGeometry(.15, .11, .035), M(0, .005, .01), rgb('#26292c')); for (const x of [-1, 1]) { s.geo(new T.BoxGeometry(.12, .03, .02), M(x * .13, .02, .004), rgb('#aeb5b9')); s.geo(new T.BoxGeometry(.03, .16, .02), M(x * .045, -.12, .004, 0, 0, x * -.16), rgb('#aeb5b9')); } s.geo(new T.BoxGeometry(.07, .03, .02), M(0, -.19, .004), rgb('#aeb5b9')); s.geo(new T.BoxGeometry(.05, .035, .01), M(0, .012, .03), rgb('#8f979b')); s.geo(new T.BoxGeometry(.02, .046, .046), M(0, .215, 0), rgb('#2f86d6')); } };
     },
   },
 
@@ -193,7 +195,7 @@ const MODELS = {
       for (const s of [-1, 1]) { block(b, s > 0 ? .93 : -.97, s > 0 ? .97 : -.93, .6, 1.25, -1.8, -1.1, '#33373a'); block(b, s > 0 ? .9 : -.94, s > 0 ? .94 : -.9, .95, 1.0, -1.6, -1.25, '#1f2225'); tube(b, [s * .91, 1.08, -1.66], [s * .91, 1.12, -1.55], .012, c); }
       prism(b, [[-1.66, 2.2], [-1.6, 2.08], [-1.5, 2.1], [-1.45, 2.32]], -.14, .18, '#2c2f32'); mirror(b, .02, 1.97, -1.64); block(b, .0, .09, 1.27, 1.32, -2.02, -1.98, '#8f979b');
       bus.cluster({ w: .44, h: .15, m: M(-.48, 1.265, -1.935, -.18), style: 'twin' }); bus.screen({ w: .33, h: .15, m: M(.14, 1.2, -1.9, -.22), style: 'wide' });
-      return { at: [-.48, 1.16, -1.74], tilt: -.55, make(s) { ring(s, .205, .021, '#1b1e20'); s.geo(new T.CylinderGeometry(.075, .08, .035, 20), M(0, 0, .012, Math.PI / 2), rgb('#1f2224')); s.geo(new T.TorusGeometry(.036, .005, 6, 22), M(0, 0, .034), rgb('#dfe4e6')); s.geo(new T.CylinderGeometry(.012, .012, .01, 10), M(0, 0, .034, Math.PI / 2), rgb('#dfe4e6')); for (const x of [-1, 1]) { s.geo(new T.BoxGeometry(.125, .045, .02), M(x * .128, .012, .004, 0, 0, x * .1), rgb('#202326')); s.geo(new T.BoxGeometry(.12, .009, .022), M(x * .128, -.016, .008, 0, 0, x * .1), rgb('#c9ced1')); } s.geo(new T.BoxGeometry(.05, .12, .02), M(0, -.135, .004), rgb('#b4bbbf')); s.geo(new T.BoxGeometry(.012, .1, .024), M(0, -.135, .006), rgb('#2b2f32')); } };
+      return { at: [-.48, 1.16, -1.74], tilt: -.55, r: .205, lever: [0, 1.02, -1.76], make(s) { ring(s, .205, .021, '#1b1e20'); s.geo(new T.CylinderGeometry(.075, .08, .035, 20), M(0, 0, .012, Math.PI / 2), rgb('#1f2224')); s.geo(new T.TorusGeometry(.036, .005, 6, 22), M(0, 0, .034), rgb('#dfe4e6')); s.geo(new T.CylinderGeometry(.012, .012, .01, 10), M(0, 0, .034, Math.PI / 2), rgb('#dfe4e6')); for (const x of [-1, 1]) { s.geo(new T.BoxGeometry(.125, .045, .02), M(x * .128, .012, .004, 0, 0, x * .1), rgb('#202326')); s.geo(new T.BoxGeometry(.12, .009, .022), M(x * .128, -.016, .008, 0, 0, x * .1), rgb('#c9ced1')); } s.geo(new T.BoxGeometry(.05, .12, .02), M(0, -.135, .004), rgb('#b4bbbf')); s.geo(new T.BoxGeometry(.012, .1, .024), M(0, -.135, .006), rgb('#2b2f32')); } };
     },
   },
 };
@@ -249,7 +251,7 @@ export class Bus {
     const ty = new Buf(); ty.geo(new T.CylinderGeometry(r, r, .22, 22), M(0, 0, 0, 0, 0, Math.PI / 2), rgb('#1a1b1c')); if (k.white) ty.geo(new T.CylinderGeometry(r * .78, r * .78, .226, 22), M(0, 0, 0, 0, 0, Math.PI / 2), rgb('#f1efe8')); ty.geo(new T.CylinderGeometry(r * .66, r * .66, .232, 18), M(0, 0, 0, 0, 0, Math.PI / 2), rgb(k.hub)); ty.geo(new T.CylinderGeometry(r * .5, r * .5, .236, 18), M(0, 0, 0, 0, 0, Math.PI / 2), shade(rgb(k.hub), .55));
     for (let a = 0; a < 6; a++) ty.geo(new T.BoxGeometry(.24, r * .6, r * .15), M(0, Math.cos(a * 1.0472) * r * .32, Math.sin(a * 1.0472) * r * .32, a * 1.0472), rgb(k.hub)); ty.geo(new T.CylinderGeometry(r * .17, r * .17, .25, 12), M(0, 0, 0, 0, 0, Math.PI / 2), rgb(k.white ? '#b2352c' : '#8d9497'));
     const geo = ty.build(); this.wheels = [[-1, zf], [1, zf], [-1, zr], [1, zr]].map(([s, z]) => { const h = new T.Group(), w = new T.Mesh(geo, lam); w.castShadow = true; h.position.set(s * (W(.5) - .1), r, z); h.add(w); h.w = w; h.rotation.order = 'YXZ'; g.add(h); return h; });
-    this.riders = k.seats.map(([x, z], n) => { const m = person((n * .377 + .13) % 1, true); m.position.set(x, .48, z); m.visible = false; body.add(m); return m; });
+    this.riders = k.seats.map(([x, z], n) => { const m = person((n * .377 + .13) % 1, true); m.position.set(x, .48, z); m.visible = false; body.add(m); return m; }); this.driver = new Driver(body, k.eye, col, col.lever);
     this.board('SERBEST');
   }
   sign({ w, h, m, bg, ink, clear, up = 0 }) { const H = 64, tex = textTexture(Math.round(H * w / h), H, () => { }), q = new T.Mesh(new T.PlaneGeometry(w, h), clear ? new T.MeshLambertMaterial({ map: tex, transparent: true, alphaTest: .3 }) : new T.MeshBasicMaterial({ map: tex })); q.applyMatrix4(m); this.body.add(q); this.signs.push({ tex, bg, ink, clear }); }
@@ -257,13 +259,13 @@ export class Bus {
   screen({ w, h, m, style }) { quadTex(SCREEN[style](), w, h, m, this.body); }
   board(s) { for (const q of this.signs) { const c = q.tex.image, g = c.getContext('2d'); if (q.clear) g.clearRect(0, 0, c.width, c.height); else { g.fillStyle = q.bg; g.fillRect(0, 0, c.width, c.height); } g.fillStyle = q.ink; g.font = `700 46px ${FONT}`; g.textAlign = 'center'; g.fillText(q.clear ? `CEYHAN-${s}` : s, c.width / 2, 48, c.width - 14); q.tex.needsUpdate = true; } }
   dash(v) { const gear = v.gear === 'R' ? 'G' : String(v.gear || 'B'), k = [Math.round(v.kmh), Math.round(v.rpm * 24), gear].join(); if (k === this.dk) return; this.dk = k; const c = this.ctex.image; CLUSTER[this.cstyle](c.getContext('2d'), c.width, c.height, v, gear); this.ctex.needsUpdate = true; }
-  update(v, blink, riders, braking, cabin) {
+  update(v, blink, riders, braking, cabin, dt = .016) {
     this.g.position.set(v.x, v.y, v.z); this.g.rotation.set(v.pitch, v.yaw, 0, 'YXZ'); this.body.rotation.set(v.dive, 0, v.sway); this.body.position.y = -v.bump * .06;
     const d = v.door; for (const l of this.leaves) if (l.h) l.p.rotation.y = -l.h * d * 1.45; else l.p.position.set(l.px + .07 * Math.min(1, d * 4), 0, l.hz + d * (this.car.door[1] - this.car.door[0] - .04));
-    this.wheel.rotation.z = -v.steer * 4.2; this.wheels.forEach((w, i) => { w.rotation.y = i < 2 ? -v.steer * .5 : 0; w.w.rotation.x = -v.spin; });
+    this.wheel.rotation.z = -v.steer * 4.2; this.driver.update(dt, -v.steer * 4.2, v.gear, cabin, v.signal * -.3); this.wheels.forEach((w, i) => { w.rotation.y = i < 2 ? -v.steer * .5 : 0; w.w.rotation.x = -v.spin; });
     if (v.lights) this.head.material.color.setRGB(4, 3.8, 3.1); else this.head.material.color.set('#dfe6e6'); this.tail.material.color.set(braking ? '#ff3020' : v.lights ? '#c3241c' : '#8a1a16');
     this.left.material.color.set(blink && (v.hazard || v.signal < 0) ? '#ffa51f' : '#a8641c'); this.right.material.color.set(blink && (v.hazard || v.signal > 0) ? '#ffa51f' : '#a8641c');
     this.riders.forEach((r, i) => r.visible = i < riders); if (cabin && (this.t = (this.t + 1) % 5) === 0) this.dash(v);
   }
-  dispose() { this.g.removeFromParent(); const keep = new Set([lam, two, ...Object.values(GLASS)]); this.g.traverse(m => { m.geometry?.dispose(); if (m.material && !keep.has(m.material) && m.material.map) { m.material.map.dispose(); m.material.dispose(); } }); }
+  dispose() { this.riders.forEach(give); this.driver.free(); this.g.removeFromParent(); const keep = new Set([lam, two, ...Object.values(GLASS)]); this.g.traverse(m => { m.geometry?.dispose(); if (m.material && !keep.has(m.material) && m.material.map) { m.material.map.dispose(); m.material.dispose(); } }); }
 }

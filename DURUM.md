@@ -6,6 +6,7 @@ Yeni bir oturum veya başka bir yapay zekâ [AGENTS.md](AGENTS.md) ile başlar. 
 
 ### Yapılan işin günlüğü (en yenisi üstte)
 
+- **İnsanlar (kalem 4) ve şoför (kalem 5):** 6 tip insan (ceketli, tişörtlü, kasketli amca, uzun saçlı, başörtülü, sırt çantalı genç) yüzleri, diz ve dirsek hareketleriyle yeniden yapıldı (`js/people.js`). Şoför dışarıdan görünür, sinyal yönüne bakar. Kabinde iki kolu direksiyonu birlikte çevirir, fazla dönünce eli yeniden tutar, vites değişince sağ el kola gider.
 - **Yol ve kaldırım (kalem 3):** İki mahallede yol kenarlarına gerçek yükseklikte bordür taşı kondu ve sokak köşeleri yuvarlatıldı (`tools/details.py` kerbs/fillets, `js/city.js` kerbs). Asfalt, kilit taşı ve çim dokuları yeniden çizildi (`js/textures.js` asphalt, paving, lawn).
 - **Ağaç ve bitkiler (kalem 2):** 12 ağaç türü yapraklı kartlarla yeniden yapıldı (çınar, portakal, zakkum, palmiye, servi, çam, kavak), küre gibi ışık alır ve rüzgârda sallanır. Uzakta aynı ağacın az yapraklı hâli çizilir. Refüj, bahçe ve parklarda kameranın çevresinde çimen öbekleri var (`js/city.js` treeKinds, grassCell).
 - **Işık ve ambiyans (Prototip 6, kalem 1):** `js/look.js` eklendi. Güneş rengi ve sis güneşe göre değişir, bulutların gölgesi sokakta gezer, camlar göğü yansıtır, duvar dipleri ve araç altları koyulaşır. Alan derinliği, parlama ve renk ayarı son geçişte yapılır ("Hızlı" görüntüde kapalı). Menüde Saat: gündüz, akşamüstü, gece, akan zaman. Gece pencereler, dükkânlar, sokak lambaları ve farlar yanar.
@@ -61,6 +62,7 @@ Derleme adımı yok. `index.html` bir web sunucusundan açılır: `npx http-serv
 | `tools/zones.json`, `tools/zones.py` | Hangi mahalle açık: `data/zones.json` dosyasını üretir |
 | `js/traffic.js`, `js/trafficview.js` | Araç ve yaya kuralları, çizimleri |
 | `js/look.js` | Işık ve ambiyans: ortak gölgelendirici ekleri (pus, bulut gölgesi, cam yansıması, rüzgâr, gece pencereleri, far), gökyüzü, günün saatleri (`TIMES`), alan derinliği, parlama, renk ayarı |
+| `js/people.js` | İnsanlar: 6 tip yaya/yolcu, renkleri ve yürüyüşü gölgelendiricide; şoför (`Driver`): direksiyona ve vites koluna uzanan kollar |
 | `js/economy.js` | Yakıt, tamir, geliştirme, günün görevi kuralları, çizim içermez |
 | `js/vehicle.js` | Araç fiziği, çizim içermez. Ayar değerleri dosyanın başında |
 | `js/line.js` | Hatlar, duraklar, yolcu ve ücret kuralları, çizim içermez |
