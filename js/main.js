@@ -61,6 +61,7 @@ function event(k, a) {
   else if (k === 'crash') { eco.crash(a); sound.crash(a); hud.say('Dikkat, çarptın!'); }
   else if (k === 'honk') sound.honk(a);
   else if (k === 'scare') { hud.say('Yayaya dikkat!'); trip?.scare(); }
+  else if (k === 'red') { hud.say('Kırmızı ışıkta geçtin!'); trip?.scare(); }
   else if (k === 'missed') hud.say(`${a.name} durağını kaçırdın`);
   else if (k === 'next') { stops.target(a); hud.say(`Sıradaki durak: ${a.name}`); }
   else if (k === 'done') { a.prize = eco.trip(a); store(); stops.target(null); setTimeout(() => result(a), 900); }
@@ -130,7 +131,7 @@ export function frame(now) {
   const dt = Math.min(.1, (now - last) / 1000 || 0); last = now; clock += dt;
   if (running) { const n = Math.max(1, Math.ceil(dt * 60 - .1)); if (dt > .0005) for (let i = 0; i < n; i++) inp = step(dt / n); }
   const blink = clock % .8 < .4, sig = v.signal || v.hazard; if (running && sig && blink !== blinkWas) sound.tick(blink); blinkWas = blink;
-  bus.update(v, blink, trip ? trip.aboard.length : 0, inp.brake > .05); stops.update(dt); cars.update(traffic, blink); camera(dt); city.update(cam.position.x, cam.position.z); sound.engine(v.rpm, running ? inp.gas : 0, v.horn, running);
+  bus.update(v, blink, trip ? trip.aboard.length : 0, inp.brake > .05); stops.update(dt); cars.update(traffic, blink); city.details.update(traffic.clock); camera(dt); city.update(cam.position.x, cam.position.z); sound.engine(v.rpm, running ? inp.gas : 0, v.horn, running);
   if (running) hud.update(dt, v, trip, blink, `Toplam ${save.total} TL`, `Yakıt %${Math.ceil(save.fuel / eco.tank * 100)}${save.health < 40 ? `, araç %${Math.ceil(save.health)}` : ''}`); if (running) { const low = save.fuel < eco.tank * .15 || save.health < 30; if (low !== frame.low) $('#fuel').classList.toggle('low', frame.low = low); } renderer.render(scene, cam);
   if (running) pace(dt);
 }
@@ -146,7 +147,7 @@ function pace(dt) {
 async function boot() {
   const bar = $('#bar'); await document.fonts?.load?.('700 20px "Barlow Semi Condensed"').catch(() => 0); await load(p => bar.style.width = p * 80 + '%'); $('#loadText').textContent = 'Ceyhan kuruluyor'; await new Promise(r => setTimeout(r, 30));
   const s = sky(); scene.background = s; city = new City(scene, { ...QUALITY[save.quality] || QUALITY.orta, order: W.meta.areas }); bar.style.width = '92%'; await new Promise(r => setTimeout(r, 10));
-  prepareTraffic(LINES.flatMap(d => [getLine(d), getLine(d, true)]).flatMap(l => l ? l.stops : [])); city.parked(W.parked); traffic = new Traffic(event, touch); traffic.level = save.traffic in LEVELS ? save.traffic : 'normal'; cars = new TrafficView(scene); bus = new Bus(); scene.add(bus.g); stops = new StopView(scene); map = new CityMap($('#map'), { go: p => { bus.used = true; free(p.x, p.z); } });
+  prepareTraffic(LINES.flatMap(d => [getLine(d), getLine(d, true)]).flatMap(l => l ? l.stops : [])); city.parked(W.parked); city.details.zebras(); traffic = new Traffic(event, touch); traffic.level = save.traffic in LEVELS ? save.traffic : 'normal'; cars = new TrafficView(scene); bus = new Bus(); scene.add(bus.g); stops = new StopView(scene); map = new CityMap($('#map'), { go: p => { bus.used = true; free(p.x, p.z); } });
   ctl = new Controls({ press, gear, horn: on => v.horn = on && running, touch: () => sound.start() }); quality(save.quality); putOnRoad(190, 240);
   for (const b of document.querySelectorAll('[data-k]')) b.onclick = () => { press(b.dataset.k); b.blur(); };
   const h = $('#bHorn'); h.onpointerdown = e => { h.setPointerCapture(e.pointerId); sound.start(); v.horn = running; h.classList.add('on'); }; h.onpointerup = h.onpointercancel = () => { v.horn = false; h.classList.remove('on'); };

@@ -23,7 +23,7 @@ export function person(r, sit) {
 
 export class Bus {
   constructor() {
-    const g = this.g = new T.Group(), body = this.body = new T.Group(); g.add(body);
+    const g = this.g = new T.Group(); g.userData.bus = true; const body = this.body = new T.Group(); g.add(body);
     const C = '#efe7d0', B = '#2b72b0', D = '#565c61', K = '#26292c', b = new Buf(), X = 1.08, t = .05;
     // shell: skirt, blue band, belt, window posts, roof
     const wall = (x, z0, z1) => { const s = Math.sign(x), o = [x - (s > 0 ? t : 0), x + (s > 0 ? 0 : t)]; block(b, ...o, .42, .72, z0, z1, D); block(b, ...o, .72, 1.02, z0, z1, B); block(b, ...o, 1.02, 1.32, z0, z1, C); block(b, ...o, 2.3, 2.5, z0, z1, C); };

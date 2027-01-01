@@ -28,16 +28,17 @@ export const flat = () => canvas(256, 128, (g, w, h) => {
   g.fillStyle = '#c9c4ba'; g.fillRect(24, 24, 70, 7);
   g.fillStyle = '#e8e8e6'; g.fillRect(106, 78, 30, 20); g.fillStyle = '#8f9596'; g.beginPath(); g.arc(118, 88, 7, 0, 7); g.fill();
 });
-// ground floors: one tile = 18 m with four generic shops, no real brand names
-export const shops = () => canvas(1024, 192, (g, w, h) => {
+// ground floors: one tile = 36 m with eight generic shops, no real brand names
+export const shops = () => canvas(2048, 192, (g, w, h) => {
   plaster(g, w, h);
-  [['#a8362c', 'FIRIN'], ['#245f86', 'MARKET'], ['#2f7350', 'MANAV'], ['#b97c1c', 'KEBAP']].forEach(([c, s], i) => {
+  [['#a8362c', 'FIRIN', 1], ['#245f86', 'ECZANE', 0], ['#2f7350', 'MARKET', 1], ['#b97c1c', 'KEBAP', 1], ['#7b3f78', 'KUAFÖR', 0], ['#2b2f35', 'MOBİLYA', 0], ['#c2571d', 'KAFE', 1], ['#1f8a86', 'EMLAK', 0]].forEach(([c, s, awn], i) => {
     const x = i * 256 + 10, W = 236;
     g.fillStyle = '#4a4a48'; g.fillRect(x, 54, W, 138); g.fillStyle = '#33424a'; g.fillRect(x + 8, 62, W - 16, 120);
     g.fillStyle = 'rgba(255,226,170,.3)'; g.fillRect(x + 8, 62, W - 16, 46);
-    for (let k = 0; k < 14; k++) { g.fillStyle = ['#b9604a', '#c49a4c', '#6f8f5a', '#cfc6b4', '#4f6d86'][k % 5]; g.fillRect(x + 14 + (k % 7) * 22, 120 + (k > 6 ? 26 : 0), 16, 18); }
+    for (let k = 0; k < 14; k++) { g.fillStyle = ['#b9604a', '#c49a4c', '#6f8f5a', '#cfc6b4', '#4f6d86'][(k + i) % 5]; g.fillRect(x + 14 + (k % 7) * 22, 120 + (k > 6 ? 26 : 0), 16, 18); }
     g.fillStyle = '#d8d6d0'; g.fillRect(x + W - 62, 62, 4, 122); g.fillRect(x + W - 12, 62, 4, 122);
     g.fillStyle = c; g.fillRect(x - 4, 14, W + 8, 42);
+    if (awn) { for (let k = 0; k < 15; k++) { g.fillStyle = k % 2 ? '#f6f2e8' : c; g.beginPath(); g.moveTo(x + k * W / 15, 56); g.lineTo(x + (k + 1) * W / 15, 56); g.lineTo(x + (k + 1) * W / 15, 80); g.arc(x + (k + .5) * W / 15, 80, W / 30, 0, Math.PI); g.fill(); } }
     g.fillStyle = '#fff'; g.font = '700 30px "Barlow Semi Condensed",Arial,sans-serif'; g.textAlign = 'center'; g.fillText(s, x + W / 2, 46);
   });
 });

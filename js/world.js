@@ -1,7 +1,10 @@
 // Map data in game coordinates: 1 unit = 1 meter, x = east, z = SOUTH (so north is -z), y = up.
 // The origin is the roundabout where Orhan Ekinci and İnönü Bulvarı meet.
-const FILES = ['meta', 'nodes', 'roads', 'areas', 'buildings', 'fills', 'streams', 'rails', 'walls', 'wires', 'places', 'hoods', 'trees', 'zones'];
-const APPROX = 1.95e6; // total bytes, only for the progress bar
+const FILES = ['meta', 'nodes', 'roads', 'areas', 'buildings', 'fills', 'streams', 'rails', 'walls', 'wires', 'places', 'hoods', 'trees', 'zones', 'details'];
+const APPROX = 1.97e6; // total bytes, only for the progress bar
+
+// planting of the medians -> tree kind in city.js
+const PLANTS = [['plane', 7], ['small', 8], ['flower', 9], ['bush', 10], ['lamp', 11], ['arrow', 12]];
 
 export const W = {};
 
@@ -50,7 +53,8 @@ function prepare(raw) {
   W.hills = meta.hills.map(h => ({ x: h[0] / 10, z: -h[1] / 10, h: h[2] / 10, r: h[3] / 10 }));
 
   W.areas = raw.areas.map(q => ({ k: meta.areas[q[0]], rings: q.slice(1).map(ring) }));
-  W.roads = raw.roads.map(r => ({ c: meta.classes[r[0]], w: r[1] / 10, name: r[2] < 0 ? '' : meta.names[r[2]], one: !!(r[3] & 1), bridge: !!(r[3] & 2), round: !!(r[3] & 4), n: r[4] }));
+  const dt = raw.details[0];                              // what was seen in street photos, see tools/details.py
+  W.roads = raw.roads.map((r, i) => ({ c: meta.classes[r[0]], w: (dt.widths[i] || r[1]) / 10, name: r[2] < 0 ? '' : meta.names[r[2]], one: !!(r[3] & 1), bridge: !!(r[3] & 2), round: !!(r[3] & 4), n: r[4] }));
   W.streams = raw.streams.map(s => ({ w: s[0] / 10, p: ring(s[1]) }));
   W.rails = raw.rails.map(s => ({ building: s[0] === 1, p: ring(s[1]) }));
   W.walls = raw.walls.map(s => ({ k: s[0], p: ring(s[1]) }));
@@ -59,13 +63,21 @@ function prepare(raw) {
   W.places.unshift({ name: 'Orhan Ekinci Bulvarı Meydanı', k: 'square', x: 0, z: 0 });
   W.hoods = raw.hoods.map(p => ({ name: p[0], x: p[1] / 10, z: -p[2] / 10 }));
   W.trees = raw.trees.map(t => { const o = []; for (let i = 1; i < t.length; i += 2) o.push([t[i] / 10, -t[i + 1] / 10]); return o; });
+  for (let i = dt.noTrees.length - 2; i >= 0; i -= 2) W.trees[dt.noTrees[i]].splice(dt.noTrees[i + 1], 1);
+  PLANTS.forEach(([k, kind]) => { const l = W.trees[kind] ||= []; for (const p of dt.plants[k]) l.push([p[0] / 10, -p[1] / 10, p[2] / 100]); });
+  W.medians = dt.medians.map(m => ({ red: m[0] === 1, p: ring(m.slice(1)) }));
+  W.lights = dt.lights.map(l => ({ x: l[0] / 10, z: -l[1] / 10, r: l[2] / 10, ins: l[4].map(q => { const a = q[4] / 1000, dx = Math.cos(a), dz = -Math.sin(a); return { x: q[0] / 10, z: -q[1] / 10, px: q[2] / 10, pz: -q[3] / 10, dx, dz, w: q[5] / 10, g: Math.abs(Math.cos(a - l[3] / 1000)) > .7 ? 0 : 1 }; }) }));
+  W.things = dt.things.map(t => ({ k: t[0], x: t[1] / 10, z: -t[2] / 10, a: t[3] / 1000, w: t[4] / 10, d: t[5] / 10 }));
 
   W.buildings = raw.buildings.map(q => ({ k: meta.kinds[q[0]], h: q[1] / 10, name: q[2] < 0 ? '' : meta.names[q[2]], p: ring(q[3]) }));
-  for (const f of raw.fills) {
+  const gone = new Set(dt.gone), colors = dt.colors.map(c => c.split('/'));
+  raw.fills.forEach((f, i) => {
+    if (gone.has(i)) return; const k = dt.look[i], n = k ? k[0] : f[5];
     const x = f[0] / 10, z = -f[1] / 10, w = f[2] / 20, dd = f[3] / 20, ang = f[4] / 1000, co = Math.cos(ang), s = Math.sin(ang);
     const pt = (u, v) => [x + co * u - s * v, z - (s * u + co * v)], shed = f[6] === 2;
-    W.buildings.push({ k: shed ? 'shed' : 'fill', h: shed ? 6.5 : f[5] * 3.1 + (f[6] ? .7 : .4), fl: f[5], shop: f[6] === 1, p: [pt(-w, -dd), pt(w, -dd), pt(w, dd), pt(-w, dd)], rect: { x, z, w, d: dd, a: ang } });
-  }
+    W.buildings.push({ k: shed ? 'shed' : 'fill', h: shed ? 6.5 : n * 3.1 + (f[6] ? .7 : .4), fl: n, look: k && colors[k[1]], shop: f[6] === 1, p: [pt(-w, -dd), pt(w, -dd), pt(w, dd), pt(-w, dd)], rect: { x, z, w, d: dd, a: ang } });
+  });
+  for (const t of W.things) if (t.w) { const co = Math.cos(t.a), s = Math.sin(t.a), pt = (u, v) => [t.x + co * u - s * v, t.z - (s * u + co * v)], dep = t.k === 'depot'; W.buildings.push({ k: dep ? 'shed' : 'fill', h: dep ? 5.5 : 4, fl: 1, look: dep ? ['#e3a6a2'] : ['#35a9a4'], shop: !dep, p: [pt(-t.w, -t.d), pt(t.w, -t.d), pt(t.w, t.d), pt(-t.w, t.d)], rect: { x: t.x, z: t.z, w: t.w, d: t.d, a: t.a } }); }
 
   // solid things for collisions
   W.solid = new Grid(25); W.fence = new Grid(25); W.trunk = new Grid(25); W.post = new Grid(25);   // post: parked cars, filled by traffic.js
@@ -77,6 +89,9 @@ function prepare(raw) {
     const [ax, az] = w.p[i - 1], [bx, bz] = w.p[i];
     W.fence.add(Math.min(ax, bx) - 3, Math.min(az, bz) - 3, Math.max(ax, bx) + 3, Math.max(az, bz) + 3, [ax, az, bx, bz]);
   }
+  const post = (x, z, r) => W.post.add(x - 3, z - 3, x + 3, z + 3, [x, z, r]);
+  for (const t of W.things) { if (t.w) continue; const co = Math.cos(t.a), s = -Math.sin(t.a), row = t.k === 'ceyhan' ? [-4, -2, 0, 2, 4] : t.k === 'cafe' ? [-6, -2, 2, 6] : [0]; for (const u of row) post(t.x + co * u, t.z + s * u, t.k === 'cabin' ? 1.3 : t.k === 'cafe' ? 1.5 : t.k === 'ceyhan' ? .8 : .3); }
+  for (const l of W.lights) for (const q of l.ins) post(q.px, q.pz, .15);
   for (const t of W.trees) for (const p of t) W.trunk.add(p[0] - 2, p[1] - 2, p[0] + 2, p[1] + 2, p);
 
   // Neighbourhoods are opened one by one (tools/zones.json). A site fence stands around the open part.
@@ -183,6 +198,14 @@ export function collide(x, z, rad, lift) {
   }
   const q = Math.hypot(push.nx, push.nz); if (q > 1e-6) { push.nx /= q; push.nz /= q; }
   return any;
+}
+// Traffic lights: both directions of one street share a phase. 0 red, 1 yellow, 2 green
+const CYCLE = [14, 3, 2, 12, 3, 2], ALONG = [2, 1, 0, 0, 0, 0], ACROSS = [0, 0, 0, 2, 1, 0];
+export function lightOf(l, q, t) { let s = (t + l.x) % 36; if (s < 0) s += 36; let i = 0; while (s >= CYCLE[i]) s -= CYCLE[i++]; return (q.g ? ACROSS : ALONG)[i]; }
+// the light ahead of something at (x, z) that looks along (fx, fz): { l, q, d } with d = meters to the line
+export function lightAhead(x, z, fx, fz, reach) {
+  for (const l of W.lights) { if (Math.hypot(l.x - x, l.z - z) > reach + l.r) continue; for (const q of l.ins) { if (q.dx * fx + q.dz * fz < .72) continue; const ex = q.x - x, ez = q.z - z, d = ex * q.dx + ez * q.dz; if (d > -1 && d < reach && Math.abs(-ex * q.dz + ez * q.dx) < q.w / 2 + 1) return { l, q, d }; } }
+  return null;
 }
 export function buildingAt(x, z) { for (const b of W.solid.at(x, z)) if (inRing(b.p, x, z)) return b; return null; }
 

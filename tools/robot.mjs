@@ -10,7 +10,7 @@ const p = await b.newPage({ viewport: { width: 320, height: 180 } }); p.on('page
 await p.goto('http://localhost:8123/index.html'); await p.waitForFunction(() => window.game, null, { timeout: 60000 });
 await p.evaluate(() => game.renderer.setAnimationLoop(null));
 console.log(JSON.stringify(await p.evaluate(async ([nr, level]) => {
-  const L = await import('./js/line.js'), out = [];
+  const L = await import('./js/line.js'), L2 = await import('./js/world.js'), out = [];
   game.traffic.level = level;
   for (const d of [game.LINES[nr]]) for (const back of [false, true]) {
     if (d.kind === 'servis' && back) continue;
@@ -24,6 +24,7 @@ console.log(JSON.stringify(await p.evaluate(async ([nr, level]) => {
       let want = bend > .5 ? 3.6 : bend > .1 ? 6 : 12; const serve = t.served !== s || v.doorOpen; if (serve) want = Math.min(want, Math.sqrt(Math.max(0, (dist - .5) * 2 * 1.8)));
       // keep away from whatever is in front
       for (const o of [...game.traffic.cars, ...game.traffic.walkers.filter(w => w.onRoad)]) { const ox = o.x - v.x, oz = o.z - v.z, fw = ox * v.fx + oz * v.fz, sd = -ox * v.fz + oz * v.fx, side = sd - Math.sin(a) * fw * .6; if (stuck > 9 && (fw < 1 || Math.abs(sd) > 2.15)) continue; /* after a long wait, creep past what is not really in the way */ if (fw > 2 && fw < 32 && Math.abs(side) < (o.len ? 2.1 : 1.9)) { const al = o.len ? Math.max(0, o.fx * v.fx + o.fz * v.fz) * o.v : 0; want = Math.min(want, al + Math.sqrt(Math.max(0, 2 * 1.9 * (fw - (o.len ? 7.2 : 6.2))))); } }
+      const li = L2.lightAhead(v.x, v.z, v.fx, v.fz, 40); if (li && li.d > 2.6 && L2.lightOf(li.l, li.q, game.traffic.clock) < 2) { want = Math.min(want, Math.sqrt(Math.max(0, 2 * 1.9 * (li.d - 5)))); if (v.v < .3) stuck = 0; }
       if (t.at && v.v < .5 && serve && dist < 4) { want = 0; if (!v.doorOpen && t.served !== s) v.doorOpen = true; if (v.doorOpen && t.ready) v.doorOpen = false; }
       inp.s = Math.max(-1, Math.min(1, a * 2.2)); inp.g = v.v < want - .3 ? .8 : v.v < want ? .3 : 0; inp.b = v.v > want + .5 || want < .2 ? .45 : 0;
       game.step(1 / 60); sim += 1 / 60; if (t.off > maxOff) maxOff = t.off; stuck = v.v < .2 && stuck < 200 && !v.doorOpen ? stuck + 1 / 60 : 0; if (stuck > 25) { out.push(['STUCK', [...game.traffic.cars, ...game.traffic.walkers.filter(w => w.onRoad)].map(o => [((o.x - v.x) * v.fx + (o.z - v.z) * v.fz), (-(o.x - v.x) * v.fz + (o.z - v.z) * v.fx), o]).filter(q => q[0] > -6 && q[0] < 16 && Math.abs(q[1]) < 6).map(([f, r, o]) => `${o.len ? 'car' : 'ped'} f${f.toFixed(1)} r${r.toFixed(1)} v${o.v.toFixed(1)} al${(o.fx * v.fx + o.fz * v.fz).toFixed(1)} still${o.still?.toFixed(0)} halt${o.halt} y${o.yield} jt${o.jt?.toFixed(0)} end${o.path.end} wait${o.waiting} lat${o.lat?.toFixed(1)} sp${!!o.passing}`).join(' / '), d.id, back, Math.round(v.x), Math.round(v.z), s.name, dist.toFixed(1), v.gear, t.at ? 1 : 0]); break; }
