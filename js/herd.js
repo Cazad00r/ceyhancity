@@ -16,7 +16,7 @@ S.uv_vertex = `#ifdef HERD
 herdAt=int(roll(int(roll(int(grp)))+gl_InstanceID))*HERD; herdM=transpose(mat4(herd(0),herd(1),herd(2),vec4(0.,0.,0.,1.)));
 #endif
 ` + S.uv_vertex;
-S.color_vertex += '\n#ifdef HERD_TINT\nvColor.rgb*=herd(3).rgb;\n#endif';
+S.color_vertex += '\n#ifdef HERD_TINT\nvColor.rgb*=mix(vec3(1.),herd(3).rgb,vColor.a); vColor.a=1.;\n#endif';
 S.morphnormal_vertex += '\n#ifdef HERD\n{ mat3 im=mat3(herdM); objectNormal/=vec3(dot(im[0],im[0]),dot(im[1],im[1]),dot(im[2],im[2])); objectNormal=im*objectNormal; }\n#endif';
 S.morphtarget_vertex += '\n#ifdef HERD\ntransformed=(herdM*vec4(transformed,1.)).xyz;\n#endif';
 
@@ -31,11 +31,13 @@ class Roll {
   }
 }
 
+// a colour with 10 added keeps its own shade: it does not take the colour of the single copy (lamps, glass and tyres of a red car)
+export const OWN = 10;
 const byte = v => v <= 0 ? 0 : v >= 2 ? 255 : Math.round(Math.sqrt(v / 2) * 255);
 // one set of buffers for all models
 function join(models) {
   let n = 0, t = 0; for (const g of models) { n += g.attributes.position.count; t += g.index.count; } const P = new Float32Array(n * 3), N = new Int8Array(n * 4), V = new Float32Array(n * 2), K = new Uint8Array(n * 4), G = new Float32Array(n), Q = new Uint8Array(n * 4), I = new (n > 65000 ? Uint32Array : Uint16Array)(t), first = [], count = []; n = t = 0;
-  models.forEach((m, k) => { const { position: p, normal: q, uv, color: c, part } = m.attributes, i = m.index.array, b = I.BYTES_PER_ELEMENT; P.set(p.array, n * 3); for (let v = 0; v < p.count; v++) { const o = (n + v) * 4; G[n + v] = k; for (let j = 0; j < 3; j++) { N[o + j] = Math.round((q ? q.array[v * 3 + j] : j === 1) * 127); K[o + j] = byte(c ? c.array[v * 3 + j] : 1); } K[o + 3] = 255; if (uv) { V[(n + v) * 2] = uv.array[v * 2]; V[(n + v) * 2 + 1] = uv.array[v * 2 + 1]; } if (part) { Q[o] = part.array[v * 2]; Q[o + 1] = part.array[v * 2 + 1]; } } first.push(t * b); count.push(i.length); for (let j = 0; j < i.length; j++) I[t + j] = i[j] + n; n += p.count; t += i.length; });
+  models.forEach((m, k) => { const { position: p, normal: q, uv, color: c, part } = m.attributes, i = m.index.array, b = I.BYTES_PER_ELEMENT; P.set(p.array, n * 3); for (let v = 0; v < p.count; v++) { const o = (n + v) * 4; G[n + v] = k; const own = !!c && c.array[v * 3] >= OWN; for (let j = 0; j < 3; j++) { N[o + j] = Math.round((q ? q.array[v * 3 + j] : j === 1) * 127); K[o + j] = byte(c ? c.array[v * 3 + j] - (own ? OWN : 0) : 1); } K[o + 3] = own ? 0 : 255; if (uv) { V[(n + v) * 2] = uv.array[v * 2]; V[(n + v) * 2 + 1] = uv.array[v * 2 + 1]; } if (part) { Q[o] = part.array[v * 2]; Q[o + 1] = part.array[v * 2 + 1]; } } first.push(t * b); count.push(i.length); for (let j = 0; j < i.length; j++) I[t + j] = i[j] + n; n += p.count; t += i.length; });
   const g = new T.BufferGeometry(), set = (k, ...a) => g.setAttribute(k, new T.BufferAttribute(...a)); set('position', P, 3); set('normal', N, 4, true); set('color', K, 4, true); set('grp', G, 1); if (models.some(m => m.attributes.uv)) set('uv', V, 2); if (models.some(m => m.attributes.part)) set('part', Q, 4); g.setIndex(new T.BufferAttribute(I, 1)); g.boundingSphere = new T.Sphere(new T.Vector3(), 1e5); return { g, first, count };
 }
 

@@ -133,7 +133,7 @@ export class City {
 
   // ---------- streets ----------
   roads() {
-    const deg = new Map(), all = { rural: new Buf(), walk: new Buf(), kerb: new Buf(), road: new Buf(), line: new Buf(), deck: new Buf(), mark: new Buf() }, cell = () => all;
+    const deg = new Map(), all = { rural: new Buf(), walk: new Buf(), kerb: new Buf(), side: new Buf(), road: new Buf(), line: new Buf(), deck: new Buf(), mark: new Buf() }, cell = () => all;
     for (const r of W.roads) if (!FOOT.has(r.c) && r.c !== 'service' && r.c !== 'track') r.n.forEach((n, i) => deg.set(n, (deg.get(n) || 0) + (i && i < r.n.length - 1 ? 2 : 1)));
     const asphalt = rgb('#77767a'), old = rgb('#8a8883'), dirt = rgb('#a8926b'), pave = rgb('#c3b8a6'), dust = rgb('#a69a7c'), white = rgb('#eceae2'), earth = rgb('#8f8a5c'), curb = rgb('#dcd7cb'), concrete = rgb('#b5b1a8');
     for (const r of W.roads) {
@@ -155,7 +155,7 @@ export class City {
         if (r.city && r.w > 4.5 && !nearAt(pts[pts.length >> 1][0], pts[pts.length >> 1][2])) this.ribbon(null, pts, h + .22, curb, 2, false, 0, pick('kerb'));
         for (const p of [pts[0], pts[pts.length - 1]]) if (p[1] < .06) this.disc(cell(p[0], p[2])[r.city ? 'walk' : 'rural'], p[0], 0, p[2], h + side, r.city ? pave : dust, r.city ? 2.4 : 12);
       }
-      const layer = foot ? 'walk' : 'road', uv = foot ? 2.4 : 9;
+      const layer = foot ? 'walk' : c === asphalt ? 'road' : 'side', uv = foot ? 2.4 : 9;
       this.ribbon(null, pts, h, c, uv, false, 0, pick(layer));
       for (const p of [pts[0], pts[pts.length - 1]]) if (p[1] < .06) this.disc(cell(p[0], p[2])[layer], p[0], 0, p[2], h, c, uv);
       // raised parts: ramps with earth banks, bridges with a slab, railings and piers
@@ -184,7 +184,7 @@ export class City {
       }
       if (MARKED.has(r.c) && !(r.n[0] === r.n[r.n.length - 1]) && r.w > 7) this.paint(r, pts, deg, white, cell);
     }
-    const c = all; this.add(c.rural, 'earth', 7); this.add(c.walk, 'walk', 8); this.add(c.kerb, 'line', 9); this.add(c.road, 'road', 10); this.add(c.line, 'line', 12); this.add(c.deck, 'deck', 30, undefined, true); this.add(c.mark, 'mark', 31);
+    const c = all; this.add(c.rural, 'earth', 7); this.add(c.walk, 'walk', 8); this.add(c.kerb, 'line', 9); this.add(c.side, 'road', 9.9); this.add(c.road, 'road', 10); this.add(c.line, 'line', 12); this.add(c.deck, 'deck', 30, undefined, true); this.add(c.mark, 'mark', 31);
   }
   paint(r, pts, deg, white, cell) {
     const at = [0]; for (let i = 1; i < pts.length; i++) at.push(at[i - 1] + Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][2] - pts[i - 1][2]));
@@ -298,8 +298,8 @@ export class City {
   *grassCell(l) {
     let end = performance.now() + 1.2;
     const G = 40, X0 = l.i * G, Z0 = l.j * G, pts = [], c = new T.Color(), inside = (r, x, z) => { let o = false; for (let i = 0, j = r.length - 1; i < r.length; j = i++) { const a = r[i], b = r[j]; if (a[1] > z !== b[1] > z && x < (b[0] - a[0]) * (z - a[1]) / (b[1] - a[1]) + a[0]) o = !o; } return o; };
-    const stone = W.blocks.filter(q => q.k === 2).map(q => q.rings[0]).filter(r => r.some(p => Math.abs(p[0] - X0) < 250 && Math.abs(p[1] - Z0) < 250));
-    for (const q of l) { const x1 = Math.min(X0 + G, q.b[2]), z1 = Math.min(Z0 + G, q.b[3]), s = q.dense; for (let x = Math.max(X0, Math.ceil(q.b[0] / s) * s); x < x1; x += s) { if (performance.now() > end) { yield; end = performance.now() + 1.2; } for (let z = Math.max(Z0, Math.ceil(q.b[1] / s) * s); z < z1; z += s) { const h = hash(x * 20, z * 20), px = x + (h - .5) * s, pz = z + (hash(z * 20, x * 20) - .5) * s; if (h > .8 || !inside(q.rings[0], px, pz) || q.rings.slice(1).some(r => inside(r, px, pz)) || buildingAt(px, pz) || s !== .75 && (stone.some(r => inside(r, px, pz)) || [[2.1, 0], [-2.1, 0], [0, 2.1], [0, -2.1], [0, 0]].some(o => groundAt(px + o[0], pz + o[1], 1).road))) continue; pts.push([px, pz, h, q.color]); } } }
+    const stone = W.blocks.filter(q => q.k === 2).map(q => q.rings[0]).filter(r => { let x0 = 1e9, z0 = 1e9, x1 = -1e9, z1 = -1e9; for (const p of r) { x0 = Math.min(x0, p[0]); x1 = Math.max(x1, p[0]); z0 = Math.min(z0, p[1]); z1 = Math.max(z1, p[1]); } return x1 > X0 - 1 && x0 < X0 + G + 1 && z1 > Z0 - 1 && z0 < Z0 + G + 1; }), paved = (x, z) => stone.some(r => inside(r, x, z) || inside(r, x + .8, z) || inside(r, x - .8, z) || inside(r, x, z + .8) || inside(r, x, z - .8));   // the paving is painted a little over the lawn, see ground()
+    for (const q of l) { const x1 = Math.min(X0 + G, q.b[2]), z1 = Math.min(Z0 + G, q.b[3]), s = q.dense; for (let x = Math.max(X0, Math.ceil(q.b[0] / s) * s); x < x1; x += s) { if (performance.now() > end) { yield; end = performance.now() + 1.2; } for (let z = Math.max(Z0, Math.ceil(q.b[1] / s) * s); z < z1; z += s) { const h = hash(x * 20, z * 20), px = x + (h - .5) * s, pz = z + (hash(z * 20, x * 20) - .5) * s; if (h > .8 || !inside(q.rings[0], px, pz) || q.rings.slice(1).some(r => inside(r, px, pz)) || buildingAt(px, pz) || s !== .75 && (paved(px, pz) || [[2.1, 0], [-2.1, 0], [0, 2.1], [0, -2.1], [0, 0]].some(o => groundAt(px + o[0], pz + o[1], 1).road))) continue; pts.push([px, pz, h, q.color]); } } }
     return pts.map(p => { const s = .55 + p[2] * .55; return { x: p[0], z: p[1], m: M(p[0], 0, p[1], s, s * (.7 + p[2] * .5), s, p[2] * 40), c: c.set(p[3]).multiplyScalar(1.02 + p[2] * .5).clone() }; });
   }
   sort() {
@@ -342,12 +342,13 @@ export class City {
       if (b.k === 'roof') { P.box(b.x, 4.6, 5.2, b.z, 1, 1, ang, W2); this.poly(P, [b.p], 5.2, W2, 4); this.poly(P, [b.p.slice().reverse()], 5.2, W2, 4); this.wall(P, b, 4.6, 5.2, 9, rgb('#b5433a'), 1); P.box(b.x, 0, 4.6, b.z, .25, .25, ang, W2); continue; }
       if (b.k === 'shed' || b.k === 'industrial') {
         const k = b.look ? c : rgb(['#d9dcdb', '#b9c7cf', '#d8cdb8', '#c6cfc4'][Math.floor(r * 4)]); this.wall(B.metal, b, y, top, 4, k, 1);
-        if (b.rect) this.gable(B.metal, b.rect, top, 2.2, shade(k, .85)); else roof(rgb('#a7aaa8')); continue;
+        if (b.rect) this.gable(B.metal, b.rect, top, 2.2, shade(k, .85)); else roof(rgb('#a7aaa8')); this.hall(P, F, b, y, top, k); continue;
       }
       if (b.k === 'greenhouse') { this.wall(P, b, y, top, 4, rgb('#dfe9e6'), 1); roof(rgb('#e9f1ee')); continue; }
       if (b.k === 'mosque') { this.mosque(B, b, y); continue; }
       const fl = Math.max(1, b.fl || Math.round((b.h - .5) / 3.1)), big = fl > 2;
       this.wall(big ? B.flat : B.house, b, y, top, big ? 6.6 : 3.3, !b.site && (b.k === 'school' || b.k === 'hospital') ? rgb(r < .5 ? '#f0dcb0' : '#f4f1ea') : c, fl);
+      if (!b.site && b.k !== 'station') this.entrance(P, F, b, y, fl, bal, c);
       if (b.rect && fl < 3 && r2 < .42 && !b.look) { this.hip(B.tile, P, b.rect, top); continue; }
       roof(r2 > .8 ? rgb('#a9776a') : roofC);
       if (fl > 2 && b.k !== 'school' && b.k !== 'hospital' && b.k !== 'station') this.balconies(P, F, b, y, fl, bal, c);
@@ -362,6 +363,53 @@ export class City {
       } else if (r2 > .5 && b.k !== 'station') this.solar(P, F, cx, cz, top);
     }
     return B;
+  }
+  // the walls of a house with their outward side, the one towards the nearest street first; walls that stand against a neighbour are left out
+  fronts(b) {
+    let s = 0; const n = b.p.length, out = []; b.p.forEach((a, i) => { const q = b.p[(i + 1) % n]; s += a[0] * q[1] - q[0] * a[1]; }); const g = s < 0 ? 1 : -1;
+    b.p.forEach((p, i) => {
+      const q = b.p[(i + 1) % n], L = Math.hypot(q[0] - p[0], q[1] - p[1]); if (L < 2.4) return; const ux = (q[0] - p[0]) / L, uz = (q[1] - p[1]) / L, nx = -uz * g, nz = ux * g, x = (p[0] + q[0]) / 2 + nx * 3, z = (p[1] + q[1]) / 2 + nz * 3; let d = 60;
+      for (const e of W.seg.at(x, z)) { const ax = W.nx[e.a], az = W.nz[e.a], dx = W.nx[e.b] - ax, dz = W.nz[e.b] - az, t = Math.max(0, Math.min(1, ((x - ax) * dx + (z - az) * dz) / (dx * dx + dz * dz || 1))), ex = ax + dx * t - x, ez = az + dz * t - z; d = Math.min(d, Math.hypot(ex, ez) + (ex * nx + ez * nz < 0 ? 25 : 0)); }
+      out.push({ i, p, L, ux, uz, nx, nz, d, a: Math.atan2(-uz * g, ux * g), g });
+    });
+    return out.sort((m, n) => m.d - n.d);
+  }
+  // free: nothing built in front of this place on the wall, and no shop there
+  free(e, s, w) {
+    const x = e.p[0] + e.ux * s, z = e.p[1] + e.uz * s; if (buildingAt(x + e.nx * 1.3, z + e.nz * 1.3)) return false;
+    this.shopAt ||= W.shops.reduce((m, q) => { const k = Math.floor((q.a[0] + q.b[0]) / 80) + ',' + Math.floor((q.a[1] + q.b[1]) / 80); (m.get(k) || m.set(k, []).get(k)).push(q); return m; }, new Map());
+    for (let i = -1; i < 2; i++) for (let j = -1; j < 2; j++) for (const q of this.shopAt.get((Math.floor(x / 40) + i) + ',' + (Math.floor(z / 40) + j)) || []) { const dx = q.b[0] - q.a[0], dz = q.b[1] - q.a[1], l = Math.hypot(dx, dz), t = ((x - q.a[0]) * dx + (z - q.a[1]) * dz) / l; if (t > -w && t < l + w && Math.abs((x - q.a[0]) * dz - (z - q.a[1]) * dx) / l < .8) return false; }
+    return true;
+  }
+  // a flat picture on a wall: from s - w to s + w along it, o in front of it
+  plate(buf, e, s, w, y0, y1, o, col) { const P = (u, y) => [e.p[0] + e.ux * u + e.nx * o, y, e.p[1] + e.uz * u + e.nz * o], a = s - w * e.g, c = s + w * e.g; buf.quad(P(a, y0), P(c, y0), P(c, y1), P(a, y1), col); }
+  // stone foot of the house, the street door with its canopy and, in a block of flats, the staircase above it
+  entrance(P, F, b, y, fl, bal, c) {
+    const E = this.fronts(b), big = fl > 2, h = hash(b.id, 21), foot = shade(rgb(['#9d9488', '#8c8a86', '#a58f7a', '#77736e'][Math.floor(h * 4)]), .95);
+    for (const e of E) this.plate(F, e, e.L / 2, e.L / 2 + .05, y, y + .62, .05, foot);
+    const tw = big ? 6.6 : 3.3, N = b.p.length, far = b.rect ? [0, 2] : b.p.map((p, i) => [Math.hypot(b.p[(i + 1) % N][0] - p[0], b.p[(i + 1) % N][1] - p[1]), i]).sort((m, n) => n[0] - m[0]).slice(0, 2).map(q => q[1]);
+    for (const e of E) {
+      const n = Math.max(1, Math.round(e.L / tw)), t = e.L / n, w = big ? .95 : .74, from = n > 2 && hash(b.id, 9) >= .5 ? 1 : 0, trays = big && far.includes(e.i) && e.L >= 7 && b.k !== 'school' && b.k !== 'hospital'; let at = null;
+      for (let k = 0; k < n && !at; k++) { const i = (k + Math.floor(h * n)) % n, s = (i + (big ? .722 : .5)) * t, open = !trays || i < from || (n > 3 && (i - from) % 2 === 1); if ((open || e === E[E.length - 1] || n < 3) && s > w + .1 && s < e.L - w - .1 && this.free(e, s, w)) at = { s, open }; }
+      if (!at) continue;
+      const { s, open } = at, H = big ? 2.62 : 2.4, trim = big ? shade(bal, .94) : rgb(['#efeae0', '#d8cdbb', '#b9ae9e'][Math.floor(h * 3)]), leaf = rgb(['#3b2f28', '#2f3b42', '#5a3d2b', '#40463f', '#6b4a33', '#39414a'][Math.floor(hash(b.id, 22) * 6)]), glass = rgb('#9fb6bd'), X = (u, o) => [e.p[0] + e.ux * u + e.nx * o, e.p[1] + e.uz * u + e.nz * o], m = X(s, .05), k = X(s, .5), f = X(s, .3);
+      F.box(m[0], y, y + H, m[1], w, .07, e.a, trim); this.plate(F, e, s, w - .16, y + .1, y + H - .2, .15, leaf);
+      if (big) { for (const u of [-1, 1]) this.plate(F, e, s + u * (w - .16) * .5, (w - .16) * .36, y + .75, y + H - .36, .18, glass); } else this.plate(F, e, s, .2, y + 1.35, y + 1.95, .18, glass);
+      F.box(f[0], y, y + .1, f[1], w + .1, .32, e.a, rgb('#b9b2a6')); F.box(k[0], y + H, y + H + .14, k[1], w + .15, .5, e.a, big ? shade(bal, .8) : trim, true);
+      if (big && open) { const top = y + fl * 3.1 + .35; this.plate(P, e, s, .92, y + H + .1, top, .06, bal.map((v, i) => v * .75 + c[i] * .25)); for (let j = 1; j < fl; j++) this.plate(F, e, s, .46, y + j * 3.1 + .35, y + j * 3.1 + 2.15, .1, glass); }
+      return;
+    }
+  }
+  // a workshop or store: concrete foot, a row of windows under the roof, a rolling gate to the street
+  hall(P, F, b, y, top, c) {
+    const E = this.fronts(b), dark = rgb('#52626b'), gate = rgb(['#5b7486', '#7c5a48', '#6f7d6a', '#8a8f92'][Math.floor(hash(b.id, 5) * 4)]); let done = false;
+    for (const e of E) {
+      this.plate(F, e, e.L / 2, e.L / 2 + .06, y, y + .9, .06, rgb('#a9a59c')); for (const s of [.12, e.L - .12]) this.plate(F, e, s, .14, y, top, .08, shade(c, .72));
+      const n = Math.floor(e.L / 4.5); for (let k = 0; k < n; k++) this.plate(F, e, (k + .5) * e.L / n, 1.35, top - 1.5, top - .55, .07, dark);
+      if (done || e.L < 5.5) continue; const w = Math.min(2.1, e.L * .3), H = Math.min(4, top - y - 1.7), s = e.L * .5; if (!this.free(e, s, w)) continue; done = true;
+      this.plate(F, e, s, w + .2, y, y + H + .2, .1, rgb('#e7e4dc')); for (let k = 0; k < 6; k++) this.plate(F, e, s, w, y + .05 + k * (H - .05) / 6, y + (k + 1) * (H - .05) / 6, .13, shade(gate, k % 2 ? 1 : .88));
+      if (e.L > 9) { const d = s + w + 1.3; this.plate(F, e, d, .5, y, y + 2.1, .1, shade(gate, .7)); }
+    }
   }
   // stacks of balconies on the two long walls
   balconies(P, F, b, y, fl, bal, c) {

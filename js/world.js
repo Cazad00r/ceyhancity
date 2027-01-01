@@ -29,6 +29,7 @@ export async function load(onProgress) {
 }
 
 const ring = a => { const o = []; for (let i = 0; i < a.length; i += 2) o.push([a[i] / 10, -a[i + 1] / 10]); return o; };
+const thin = r => { let A = 0, L = 0; r.forEach((p, i) => { const q = r[(i + 1) % r.length]; A += p[0] * q[1] - q[0] * p[1]; L += Math.hypot(p[0] - q[0], p[1] - q[1]); }); return Math.abs(A) / L; };   // about the width of a long shape
 const EMPTY = [];
 
 // cell -> list of things near it
@@ -68,7 +69,7 @@ function prepare(raw) {
   for (let i = dt.noTrees.length - 2; i >= 0; i -= 2) W.trees[dt.noTrees[i]].splice(dt.noTrees[i + 1], 1);
   PLANTS.forEach(([k, kind]) => { const l = W.trees[kind] ||= []; for (const p of dt.plants[k]) l.push([p[0] / 10, -p[1] / 10, p[2] / 100]); });
   for (const [k, kind] of [['plane', 7], ['small', 8], ['flower', 9], ['cypress', 4], ['orange', 2], ['broad', 0]]) for (const p of dt.trees[k]) (W.trees[kind] ||= []).push([p[0] / 10, -p[1] / 10, p[2] / 100]);
-  W.blocks = dt.ground.map(q => ({ k: q[0], rings: q.slice(1).map(ring) }));
+  W.blocks = dt.ground.map(q => ({ k: q[0], rings: q.slice(1).map(ring) })); for (const q of W.blocks) if (q.k !== 2 && thin(q.rings[0]) < 1.5) q.k = 2;   // a strip too narrow for a garden is paved
   W.kerbs = dt.kerbs.map(ring); W.fillets = dt.fillets.map(ring);
   W.medians = dt.medians.map(m => ({ red: m[0] === 1, p: ring(m.slice(1)) }));
   W.lights = dt.lights.map(l => ({ x: l[0] / 10, z: -l[1] / 10, r: l[2] / 10, ins: l[4].map(q => { const a = q[4] / 1000, dx = Math.cos(a), dz = -Math.sin(a); return { x: q[0] / 10, z: -q[1] / 10, px: q[2] / 10, pz: -q[3] / 10, dx, dz, w: q[5] / 10, g: Math.abs(Math.cos(a - l[3] / 1000)) > .7 ? 0 : 1 }; }) }));
@@ -96,7 +97,7 @@ function prepare(raw) {
   // solid things for collisions
   W.solid = new Grid(25); W.fence = new Grid(25); W.trunk = new Grid(25); W.post = new Grid(25);   // post: parked cars, filled by traffic.js
   W.buildings.forEach((q, id) => {
-    const o = box([q.p]); q.x = (o.x0 + o.x1) / 2; q.z = (o.z0 + o.z1) / 2; q.id = id;
+    const o = box([q.p]); q.x = (o.x0 + o.x1) / 2; q.z = (o.z0 + o.z1) / 2; q.id = id; if (!q.site) q.h += id % 7 * .025;      // houses that share a wall never have roofs at exactly the same height
     if (q.k !== 'roof') W.solid.add(o.x0 - 3, o.z0 - 3, o.x1 + 3, o.z1 + 3, q);
   });
   for (const s of W.sites) if (s.k !== 'park') s.p.forEach((a, i) => { const b = s.p[(i + 1) % s.p.length]; W.fence.add(Math.min(a[0], b[0]) - 3, Math.min(a[1], b[1]) - 3, Math.max(a[0], b[0]) + 3, Math.max(a[1], b[1]) + 3, [a[0], a[1], b[0], b[1]]); });
