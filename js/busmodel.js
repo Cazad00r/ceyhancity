@@ -23,7 +23,7 @@ export class StopView {
     for (const s of line.stops) {
       const m = M(s.x, 0, s.z, 0, Math.atan2(-s.dx, -s.dz)); // local -z along the street, +x away from it
       const b = new Buf(), N = '#2f3e56'; for (const z of [-1.7, 1.7]) { block(b, .9, .97, 0, 2.4, z - .035, z + .035, N); block(b, -.35, -.28, 0, 2.4, z - .035, z + .035, N); }
-      block(b, -.55, 1.05, 2.4, 2.5, -1.9, 1.9, N); block(b, .45, .85, .44, .5, -1.4, 1.4, '#8a6a48'); for (const z of [-1.1, 1.1]) block(b, .6, .7, 0, .44, z - .04, z + .04, N); block(b, .92, .95, .25, 2.1, -1.65, 1.65, '#a9bcc4'); block(b, -.58, -.53, 0, 2.9, 2.4, 2.46, N); all.join(b.turn(m));
+      block(b, -.55, 1.05, 2.4, 2.5, -1.9, 1.9, N); block(b, .45, .85, .44, .5, -1.4, 1.4, '#8a6a48'); for (const z of [-1.1, 1.1]) block(b, .6, .7, 0, .44, z - .04, z + .04, N); block(b, .92, .95, .25, 2.1, -1.65, 1.65, '#a9bcc4'); block(b, -.58, -.53, 0, 2.49, 2.4, 2.46, N); all.join(b.turn(m));
       sheet.put(signs, long, m.clone().multiply(M(-.57, 2.52, 0, 0, -Math.PI / 2)), picture(720, 72, (c, w, q) => { c.fillStyle = '#22406e'; c.fillRect(0, 0, w, q); c.fillStyle = '#fff'; c.font = '600 48px "Barlow Semi Condensed",Arial'; c.textAlign = 'center'; c.fillText(s.name, w / 2, 53, w - 30); }), true); sheet.put(signs, square, m.clone().multiply(M(-.55, 2.75, 2.43)), D, true);
     }
     this.names = new T.Mesh(signs.build(), new T.MeshBasicMaterial({ map: sheet.tex })); this.names.frustumCulled = false; this.scene.add(this.names); this.pack.seal(); this.pack.add('plain', all, { near: 420, cast: true }); this.parcels = this.pack.seal();

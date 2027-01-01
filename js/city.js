@@ -13,7 +13,7 @@ import { Sheet } from './rig.js';
 
 const FOOT = new Set(['footway', 'path', 'steps', 'pedestrian']);
 const MARKED = new Set(['motorway', 'trunk', 'primary', 'secondary', 'tertiary']);
-const AREA = { city: '#b9ad97', farm: '#a9a35c', orchard: '#8a9455', scrub: '#94935f', forest: '#6f8050', industry: '#a9a59b', quarry: '#c2b28f', yard: '#bdb3a0', grass: '#7f9a52', park: '#759549', cemetery: '#8a9a66', paved: '#8b8a87', pitch: '#4f8a46', water: '#5f8f93', pool: '#58b4cf' };
+const AREA = { city: '#b9ad97', farm: '#a9a35c', orchard: '#8a9455', scrub: '#94935f', forest: '#6f8050', industry: '#a9a59b', quarry: '#c2b28f', yard: '#bdb3a0', grass: '#7f9558', park: '#748f50', cemetery: '#8a9a66', paved: '#8b8a87', pitch: '#4f8a46', water: '#5f8f93', pool: '#58b4cf' };
 const TINT = ['#f0e3c8', '#f5f0e6', '#eed9a8', '#e6c3a6', '#dcdcd6', '#cfd9dc', '#e9cfc0', '#d9d2b4', '#f2e9d2', '#c9b79b'];
 // wall and balcony colours of apartment buildings, as seen on the boulevards
 const PAIR = ['#efe4c8/#c98a72', '#f0ece2/#b5543f', '#8f9183/#d08a6c', '#e9a98c/#b5332f', '#f0df9c/#e08a5a', '#ddd3bd/#a9805f', '#f1ede4/#5f86a3', '#e3b9a4/#f4eee2', '#d9dccf/#7f9a7a', '#f3e6cf/#d9a441', '#e7e3da/#8a5a4a', '#d9c3a5/#f2ead9'].map(q => q.split('/'));
@@ -27,7 +27,7 @@ export class City {
   constructor(scene, opt) {
     this.scene = scene; this.opt = opt; this.chunks = new Map(); this.far = [];
     const lam = ({ defines, ...o }) => { const m = new T.MeshLambertMaterial({ vertexColors: true, ...o }); if (defines) m.defines = defines; return m; };
-    const GROUND = ['earth', 'field', 'walk', 'road', 'lawn', 'rail'], grain = X.grain(), tiles = stack([grain, X.furrow(), X.paving(), X.asphalt(), X.lawn(), X.furrow()]);
+    const GROUND = ['earth', 'field', 'walk', 'road', 'lawn', 'rail', 'line', 'cover'], grain = X.grain(), tiles = stack([X.soil(), X.furrow(), X.paving(), X.asphalt(), X.lawn(), X.furrow(), X.paint(), X.covers()]);
     // all painted ground is one material: LAYERS picks the picture, how blotchy it is and how much the rain shows
     const PACKED = '1.'; this.mat = {
       ground: lam({ map: tiles.map, depthTest: false, depthWrite: false, defines: { PACKED, LAYERS: '', MACRO: 'gMac', WETS: 'gWet' } }),
@@ -35,7 +35,7 @@ export class City {
       house: lam({ map: half(X.house()), defines: { PACKED, GLASS: '1.', GROUNDED: '', CELL: 'vec2(2.,2.)' } }), flat: lam({ map: half(X.flat()), defines: { PACKED, GLASS: '1.', GROUNDED: '', CELL: 'vec2(4.,2.)' } }), shop: lam({ map: X.shops(W.shopKinds), defines: { PACKED, GLASS: '.55', SHOP: '' } }), stone: lam({ map: X.stone(), defines: { PACKED, GROUNDED: '' } }), metal: lam({ map: X.metal(), defines: { PACKED, GROUNDED: '' } }), tile: lam({ map: X.tiles(), defines: { PACKED } }), plain: lam({ defines: { PACKED } }), kerb: lam({ side: T.DoubleSide, defines: { PACKED } }),
       tree: lam({ side: T.DoubleSide, map: X.leaves(), alphaTest: .42, alphaToCoverage: true, defines: { WIND: '.055', LEAF: '' } }), ao: SOFT.clone(), poster: lam({ alphaTest: .5, defines: { PACKED } }), wire: new T.LineBasicMaterial({ color: '#3c4145', transparent: true, opacity: .55 }),
     };
-    const m = this.mat, kinds = { ground: { mat: m.ground }, line: { into: 'ground', mat: m.ground, layer: 6 }, ao: { mat: m.ao, shadow: false } }; m.ao.defines = { PACKED }; GROUND.forEach((k, i) => kinds[k] = { into: 'ground', mat: m.ground, layer: i, uv: tiles.uv[i] }); for (const k of ['deck', 'mark', 'house', 'flat', 'shop', 'stone', 'metal', 'tile', 'plain', 'kerb', 'sign', 'board', 'poster']) kinds[k] = { get mat() { return m[k]; }, solid: k !== 'mark' };
+    const m = this.mat, kinds = { ground: { mat: m.ground }, ao: { mat: m.ao, shadow: false } }; m.ao.defines = { PACKED }; GROUND.forEach((k, i) => kinds[k] = { into: 'ground', mat: m.ground, layer: i, uv: tiles.uv[i] * (k === 'walk' ? .5 : 1) }); for (const k of ['deck', 'mark', 'house', 'flat', 'shop', 'stone', 'metal', 'tile', 'plain', 'kerb', 'sign', 'board', 'poster']) kinds[k] = { get mat() { return m[k]; }, solid: k !== 'mark' };
     this.pack = new Pack(scene, kinds); (scene.userData.sets ||= []).push(this.pack); this.pack.proxies({ one: new T.MeshLambertMaterial(), two: new T.MeshLambertMaterial({ side: T.DoubleSide }), deep: scene.userData.solid });
     this.ground(); this.roads(); this.hills(); this.lines(); this.kerbs(); this.border(); this.treeKinds(); this.sort(); this.details = addDetails(this, scene);
   }
@@ -66,7 +66,7 @@ export class City {
     for (const a of W.areas) { let f = by.get(a.k); if (!f) by.set(a.k, f = new Buf()); this.poly(f, a.rings, 0, rgb(AREA[a.k]), 12); }
     for (const [k, f] of by) this.add(f, k === 'park' || k === 'grass' || k === 'cemetery' || k === 'pitch' ? 'lawn' : k === 'farm' || k === 'orchard' ? 'earth' : k === 'paved' ? 'road' : 'earth', 2 + order.indexOf(k) * .1);
     // open blocks: gardens, dry lots, paving around the buildings
-    const lb = new Buf(), gb = new Buf(), pb = new Buf(), G = ['#8fa65e', '#98ab66', '#879f58', '#a0a865'], D = ['#b5a873', '#aba269', '#bcae80'];
+    const lb = new Buf(), gb = new Buf(), pb = new Buf(), G = ['#8a9c63', '#95a46c', '#7f955a', '#a2a56b'], D = ['#b3a47a', '#a99d70', '#bbab84'];
     W.blocks.forEach((q, i) => { const h = hash(i, 7); if (q.k === 2) this.poly(pb, q.rings, 0, rgb(['#bdb6a8', '#b3ada1', '#c4baa6'][Math.floor(h * 3)]), 3.2, .8); else this.poly(q.k ? gb : lb, q.rings, 0, rgb(q.k ? D[Math.floor(h * 3)] : G[Math.floor(h * 4)]), q.k ? 9 : 5, .5); });
     this.add(gb, 'earth', 6.3); this.add(lb, 'lawn', 6.3); this.add(pb, 'walk', 6.5);
     const s = new Buf(); for (const r of W.streams) this.ribbon(s, r.p.map(p => [p[0], 0, p[1]]), r.w / 2 + 1.2, rgb('#9a9478'), 12);
@@ -91,7 +91,7 @@ export class City {
   }
   // rounded street corners and raised kerb stones of the open neighbourhoods
   kerbs() {
-    const f = new Buf(); const big = new Set(['primary', 'secondary', 'tertiary', 'primary_link', 'secondary_link', 'trunk']); for (const p of W.fillets) this.poly(f, [p], 0, rgb([...W.seg.at(p[0][0], p[0][1])].some(q => big.has(q.r.c)) ? '#77767a' : '#8a8883'), 9); this.add(f, 'road', 10.5);
+    const f = new Buf(); const big = new Set(['primary', 'secondary', 'tertiary', 'primary_link', 'secondary_link', 'trunk']); for (const p of W.fillets) this.poly(f, [p], 0, rgb([...W.seg.at(p[0][0], p[0][1])].some(q => big.has(q.r.c)) ? '#737274' : '#807d79'), 9); this.add(f, 'road', 10.5);
     const c = { b: new Buf(), a: new Buf() }, a1 = rgb('#d3cec2'), a2 = rgb('#c2bcb0'), W1 = .24, H = .14;
     for (const q of W.kerbs) {
       const p = q.map(k => [k[0], 0, k[1]]), s = this.sides(p); let run = 0;
@@ -133,9 +133,9 @@ export class City {
 
   // ---------- streets ----------
   roads() {
-    const deg = new Map(), all = { rural: new Buf(), walk: new Buf(), kerb: new Buf(), side: new Buf(), road: new Buf(), line: new Buf(), deck: new Buf(), mark: new Buf() }, cell = () => all;
+    const deg = new Map(), all = { rural: new Buf(), walk: new Buf(), kerb: new Buf(), side: new Buf(), road: new Buf(), line: new Buf(), deck: new Buf(), mark: new Buf(), cover: new Buf(), edge: new Buf() }, cell = () => all;
     for (const r of W.roads) if (!FOOT.has(r.c) && r.c !== 'service' && r.c !== 'track') r.n.forEach((n, i) => deg.set(n, (deg.get(n) || 0) + (i && i < r.n.length - 1 ? 2 : 1)));
-    const asphalt = rgb('#77767a'), old = rgb('#8a8883'), dirt = rgb('#a8926b'), pave = rgb('#c3b8a6'), dust = rgb('#a69a7c'), white = rgb('#eceae2'), earth = rgb('#8f8a5c'), curb = rgb('#dcd7cb'), concrete = rgb('#b5b1a8');
+    const asphalt = rgb('#737274'), old = rgb('#807d79'), dirt = rgb('#a8926b'), pave = rgb('#c3b8a6'), dust = rgb('#a69a7c'), white = rgb('#eceae2'), earth = rgb('#8f8a5c'), curb = rgb('#dcd7cb'), edge = rgb('#a8a296'), concrete = rgb('#b5b1a8');
     for (const r of W.roads) {
       const foot = FOOT.has(r.c), pts = [];
       r.n.forEach((n, i) => {                        // cut long pieces that climb a hill
@@ -183,21 +183,41 @@ export class City {
         }
       }
       if (MARKED.has(r.c) && !(r.n[0] === r.n[r.n.length - 1]) && r.w > 7) this.paint(r, pts, deg, white, cell);
+      if (!foot && r.city && c !== dirt && r.w > 4 && nearAt(pts[pts.length >> 1][0], pts[pts.length >> 1][2])) { this.mend(r, pts, deg, c, all.cover); for (const g of [-1, 1]) this.ribbon(null, pts, .06, edge, 2, false, g * (h + side + .05), pick('edge')); }
     }
-    const c = all; this.add(c.rural, 'earth', 7); this.add(c.walk, 'walk', 8); this.add(c.kerb, 'line', 9); this.add(c.side, 'road', 9.9); this.add(c.road, 'road', 10); this.add(c.line, 'line', 12); this.add(c.deck, 'deck', 30, undefined, true); this.add(c.mark, 'mark', 31);
+    const c = all; this.add(c.rural, 'earth', 7); this.add(c.edge, 'line', 7.9); this.add(c.walk, 'walk', 8); this.add(c.cover, 'cover', 10.7); this.add(c.kerb, 'line', 9); this.add(c.side, 'road', 9.9); this.add(c.road, 'road', 10); this.add(c.line, 'line', 12); this.add(c.deck, 'deck', 30, undefined, true); this.add(c.mark, 'mark', 31);
   }
-  paint(r, pts, deg, white, cell) {
+  // where a street runs: its length, the crossings on it, and the point at a distance with the direction across
+  trace(pts, deg) {
     const at = [0]; for (let i = 1; i < pts.length; i++) at.push(at[i - 1] + Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][2] - pts[i - 1][2]));
     const L = at[at.length - 1], J = []; pts.forEach((p, i) => { if (p[3] >= 0 && (deg.get(p[3]) || 0) > 2) J.push(at[i]); });
     let k = 1;
     const P = s => { while (k > 1 && at[k - 1] > s) k--; while (k < at.length - 1 && at[k] < s) k++; const a = pts[k - 1], b = pts[k], t = (s - at[k - 1]) / (at[k] - at[k - 1] || 1), l = at[k] - at[k - 1] || 1; return [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t, -(b[2] - a[2]) / l, (b[0] - a[0]) / l]; };
+    return { L, J, P };
+  }
+  paint(r, pts, deg, white, cell) {
+    const { L, J, P } = this.trace(pts, deg);
     const bar = (s0, s1, o, h) => {
       if (s1 > L || J.some(j => s0 < j + 9 && s1 > j - 9)) return;
       const a = P(s0), b = P(s1), up = Math.max(a[1], b[1]) > .06, q = (p, d) => [p[0] + p[3] * d, p[1] + (up ? .02 : 0), p[2] + p[4] * d];
-      cell(a[0], a[2])[up ? 'mark' : 'line'].quad(q(a, o - h), q(a, o + h), q(b, o + h), q(b, o - h), white);
+      cell(a[0], a[2])[up ? 'mark' : 'line'].quad(q(a, o - h), q(a, o + h), q(b, o + h), q(b, o - h), white, up ? undefined : [0, s0 / 2, h, s0 / 2, h, s1 / 2, 0, s1 / 2]);
     };
     for (let s = 2; s < L; s += 8) bar(s, s + 3, 0, .08);
     if (r.c !== 'tertiary') for (let s = 0; s < L; s += 8) for (const o of [-1, 1]) bar(s, Math.min(L, s + 8), o * (r.w / 2 - .4), .07);
+  }
+
+  // lids, gratings and patches of the streets one can drive on
+  mend(r, pts, deg, c, buf) {
+    const { L, J, P } = this.trace(pts, deg), w = r.w / 2, e = .006, free = (s, d) => s > d && s < L - d && !J.some(j => Math.abs(s - j) < 7 + d);
+    const put = ([i, j], s, o, len, wide, turn = false) => { const a = P(s - len / 2), b = P(s + len / 2); if (a[1] > .05 || b[1] > .05) return; const q = (p, d) => [p[0] + p[3] * d, 0, p[2] + p[4] * d], u0 = i / 2 + e, u1 = i / 2 + .5 - e, v0 = j / 2 + e, v1 = j / 2 + .5 - e; buf.quad(q(a, o - wide / 2), q(a, o + wide / 2), q(b, o + wide / 2), q(b, o - wide / 2), c, turn ? [u0, v0, u0, v1, u1, v1, u1, v0] : [u0, v0, u1, v0, u1, v1, u0, v1]); };
+    for (let s = 6, i = 0; s < L - 2; i++) {
+      const a = hash(r.n[0] + 11, i), b = hash(r.n[0] + 29, i), d = hash(r.n[0] + 53, i), g = b < .5 ? -1 : 1;
+      if (a < .30) { if (free(s, .6)) put(X.COVER.lid, s, (b - .5) * w * .9, 1.15, 1.15); }
+      else if (a < .44) { if (free(s, .4)) put(X.COVER.grate, s, g * (w - .34), .62, .44, true); }
+      else if (a < .60) { const len = 1.4 + d * 3; if (free(s, len / 2)) put(d < .5 ? X.COVER.patch : X.COVER.old, s, (b - .5) * (w - 1), len, 1 + b * 1.1); }
+      else if (a < .68 && w < 6) { if (free(s, .5)) put(X.COVER.patch, s, 0, .55 + d * .3, r.w - .5); }
+      s += 7 + d * 15;
+    }
   }
 
   // ---------- hills, walls, power lines ----------
