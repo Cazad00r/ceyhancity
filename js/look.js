@@ -3,7 +3,7 @@
 //    glass reflections, darker corners near the ground, wind in the leaves, lit windows and headlights at night),
 // 2. the sky dome and the times of day,
 // 3. the picture after drawing: depth of field, glow, colour and soft corners.
-// A material opts in with defines: GLASS (map alpha below 1 is glass), GLOSS (amount), GROUNDED, WIND (metres), MACRO.
+// A material opts in with defines: GLASS (map alpha .5 is glass, .8 keeps its own colour on a tinted wall), GLOSS (amount), GROUNDED, WIND (metres), MACRO.
 import * as T from '../vendor/three.module.min.js';
 
 const V = (x, y, z) => new T.Vector3(x, y, z), C = h => new T.Color(h);
@@ -29,17 +29,19 @@ ph=instanceMatrix[3].x*.37+instanceMatrix[3].z*.23;
 #endif
 float w=(.25+smoothstep(.8,6.,transformed.y))*float(WIND)*step(.01,uv.x+uv.y); transformed.x+=(sin(uTime*1.3+ph)*.6+sin(uTime*3.1+ph*2.+position.y*1.7+position.z)*.28)*w; transformed.z+=(cos(uTime*1.1+ph)*.45+sin(uTime*3.7+ph+position.x*1.9)*.25)*w; transformed.y+=sin(uTime*2.7+ph+position.x*2.1+position.z*1.3)*.1*w; }
 #endif`;
-S.fog_pars_fragment = '#ifdef USE_FOG\nuniform vec3 fogColor; varying float vFogDepth; varying vec3 vRay;\n#ifdef FOG_EXP2\nuniform float fogDensity;\n#else\nuniform float fogNear, fogFar;\n#endif\n' + DECL + '\n#endif\nfloat gGlass=0.;';
+S.fog_pars_fragment = '#ifdef USE_FOG\nuniform vec3 fogColor; varying float vFogDepth; varying vec3 vRay;\n#ifdef FOG_EXP2\nuniform float fogDensity;\n#else\nuniform float fogNear, fogFar;\n#endif\n' + DECL + '\n#endif\nfloat gGlass=0., gOwn=0.;';
 S.map_fragment = `#ifdef USE_MAP
 vec4 sampledDiffuseColor = texture2D( map, vMapUv );
 #ifdef GLASS
-gGlass = clamp((1.-sampledDiffuseColor.a)*2.,0.,1.); sampledDiffuseColor.a = 1.;
+gGlass = 1.-smoothstep(.52,.72,sampledDiffuseColor.a); gOwn = 1.-smoothstep(.82,.94,sampledDiffuseColor.a); sampledDiffuseColor.a = 1.;
 #endif
 diffuseColor *= sampledDiffuseColor;
 #endif
 #if defined(MACRO) && defined(USE_FOG)
 { vec3 w0=cameraPosition+vRay; float n=texture2D(tNoise,w0.xz*.021).r*.6+texture2D(tNoise,w0.zx*.0047).g*.4; diffuseColor.rgb*=1.+(n-.5)*float(MACRO); }
 #endif`;
+// frames, curtains and air conditioners keep their own colour on a painted wall
+S.color_fragment = '#ifdef GLASS\ndiffuseColor.rgb*=mix(vColor.rgb,vec3(1.),gOwn);\n#else\n' + S.color_fragment + '\n#endif';
 S.opaque_fragment = `#ifdef USE_FOG
 { vec3 wp=cameraPosition+vRay, rd=normalize(vRay);
 #ifdef GROUNDED
@@ -55,7 +57,11 @@ outgoingLight+=diffuseColor.rgb*uSunCol*pow(max(dot(rd,uSun),0.),3.)*.35*(1.-uNi
 { vec3 nw=normalize((vec4(normal,0.)*viewMatrix).xyz); vec3 rf=reflect(rd,nw); float fr=pow(1.-clamp(dot(-rd,nw),0.,1.),4.);
 vec3 sk=mix(uGround*(1.-uNight*.9),skyAt(normalize(rf+vec3(0.,.04,0.))),smoothstep(-.12,.1,rf.y)); float sp=pow(max(dot(rf,uSun),0.),180.)*(1.-uNight);
 #ifdef GLASS
-vec2 cell=floor(vMapUv*vec2(2.,1.)); float hs=fract(sin(dot(cell,vec2(12.98,78.23))+dot(floor((diffuse+vColor.rgb)*24.+.37),vec3(.917,.473,.631)))*43758.5);
+
+#ifndef CELL
+#define CELL vec2(2.,1.)
+#endif
+vec2 cell=floor(vMapUv*CELL); float hs=fract(sin(dot(cell,vec2(12.98,78.23))+dot(floor((diffuse+vColor.rgb)*24.+.37),vec3(.917,.473,.631)))*43758.5);
 float pn=texture2D(tNoise,rf.xz*.35+cell*.37).g; outgoingLight=mix(outgoingLight,sk*(.72+.5*pn),gGlass*float(GLASS)*(.34+.5*fr)); outgoingLight+=uGlow*sp*gGlass*float(GLASS)*1.5;
 #ifdef SHOP
 outgoingLight+=diffuseColor.rgb*vec3(1.,.84,.6)*gGlass*uNight*1.15;
@@ -63,7 +69,7 @@ outgoingLight+=diffuseColor.rgb*vec3(1.,.84,.6)*gGlass*uNight*1.15;
 float on=step(.56,hs)*gGlass*uNight; outgoingLight=mix(outgoingLight,mix(vec3(1.,.6,.24),vec3(1.,.82,.55),fract(hs*7.))*(.4+.7*fract(hs*13.)),on*.9);
 #endif
 #else
-outgoingLight=mix(outgoingLight,sk,float(GLOSS)*(.16+.84*fr)); outgoingLight+=uGlow*sp*float(GLOSS)*2.;
+outgoingLight=mix(outgoingLight,sk*.8,float(GLOSS)*(.14+.7*fr)); outgoingLight+=uGlow*sp*float(GLOSS)*2.;
 #endif
 }
 #endif

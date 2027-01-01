@@ -23,7 +23,7 @@ function carGeo(k) {
   return b.build();
 }
 export const CAR_GEO = [0, 1, 2, 3, 4].map(k => { let g; return () => g ||= carGeo(k); });
-export const carMat = new T.MeshLambertMaterial({ vertexColors: true });
+export const carMat = new T.MeshLambertMaterial({ vertexColors: true }); carMat.defines = { GLOSS: '.34' };
 
 export class TrafficView {
   constructor(scene) {

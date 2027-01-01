@@ -17,6 +17,8 @@ const PAIR = ['#efe4c8/#c98a72', '#f0ece2/#b5543f', '#8f9183/#d08a6c', '#e9a98c/
 const hash = (a, b = 0) => { let h = Math.imul(a | 0, 374761393) + Math.imul(b | 0, 668265263); h = Math.imul(h ^ (h >>> 13), 1274126177); return ((h ^ (h >>> 16)) >>> 0) / 4294967296; };
 const M = (x, y, z, sx = 1, sy = sx, sz = sx, ry = 0) => new T.Matrix4().compose(new T.Vector3(x, y, z), new T.Quaternion().setFromAxisAngle(new T.Vector3(0, 1, 0), ry), new T.Vector3(sx, sy, sz));
 
+// a picture that holds 2 x 2 tiles
+const half = t => { t.repeat.set(.5, .5); return t; };
 export class City {
   constructor(scene, opt) {
     this.scene = scene; this.opt = opt; this.chunks = new Map(); this.far = [];
@@ -25,7 +27,7 @@ export class City {
     this.mat = {
       earth: ground(grain, { defines: { MACRO: .5 } }), field: ground(X.furrow(), { defines: { MACRO: .5 } }), walk: ground(X.paving(), { defines: { MACRO: .3 } }), road: ground(X.asphalt(), { defines: { MACRO: .34 } }), lawn: ground(X.lawn(), { defines: { MACRO: .55 } }), line: ground(null), rail: ground(X.furrow()),
       deck: lam({ map: grain, side: T.DoubleSide }), mark: lam({ polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -4 }),
-      house: lam({ map: X.house(), defines: { GLASS: '1.', GROUNDED: '' } }), flat: lam({ map: X.flat(), defines: { GLASS: '1.', GROUNDED: '' } }), shop: lam({ map: X.shops(W.shopKinds), defines: { GLASS: '.55', SHOP: '' } }), stone: lam({ map: X.stone(), defines: { GROUNDED: '' } }), metal: lam({ map: X.metal(), defines: { GROUNDED: '' } }), tile: lam({ map: X.tiles() }), plain: lam({}), kerb: lam({ side: T.DoubleSide }),
+      house: lam({ map: half(X.house()), defines: { GLASS: '1.', GROUNDED: '', CELL: 'vec2(2.,2.)' } }), flat: lam({ map: half(X.flat()), defines: { GLASS: '1.', GROUNDED: '', CELL: 'vec2(4.,2.)' } }), shop: lam({ map: X.shops(W.shopKinds), defines: { GLASS: '.55', SHOP: '' } }), stone: lam({ map: X.stone(), defines: { GROUNDED: '' } }), metal: lam({ map: X.metal(), defines: { GROUNDED: '' } }), tile: lam({ map: X.tiles() }), plain: lam({}), kerb: lam({ side: T.DoubleSide }),
       tree: lam({ side: T.DoubleSide, map: X.leaves(), alphaTest: .42, alphaToCoverage: true, defines: { WIND: '.055', LEAF: '' } }), ao: SOFT, wire: new T.LineBasicMaterial({ color: '#3c4145', transparent: true, opacity: .55 }),
     };
     this.ground(); this.roads(); this.hills(); this.lines(); this.kerbs(); this.border(); this.treeKinds(); this.sort(); this.details = addDetails(this, scene);

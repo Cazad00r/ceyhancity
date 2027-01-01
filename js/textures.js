@@ -11,25 +11,32 @@ function canvas(w, h, draw, repeat = true) {
 const speck = (g, w, h, n, a) => { for (let i = 0; i < n; i++) { g.fillStyle = `rgba(${R() < .5 ? '0,0,0' : '255,255,255'},${R() * a})`; const s = 1 + R() * 3; g.fillRect(R() * w, R() * h, s, s); } };
 // glass is stored in the alpha of a picture: half see-through means it mirrors the sky (see GLASS in look.js)
 const glassy = (g, x, y, w, h) => { g.save(); g.globalCompositeOperation = 'destination-out'; g.fillStyle = 'rgba(0,0,0,.5)'; g.fillRect(x, y, w, h); g.restore(); };
+const own = (g, x, y, w, h) => { g.save(); g.globalCompositeOperation = 'destination-out'; g.fillStyle = 'rgba(0,0,0,.2)'; g.fillRect(x, y, w, h); g.restore(); };
 const plaster = (g, w, h) => { g.fillStyle = '#f4f2ee'; g.fillRect(0, 0, w, h); speck(g, w, h, 500, .05); };
-function pane(g, x, y, w, h, frame = '#e9e6df') {
-  g.fillStyle = 'rgba(60,50,40,.28)'; g.fillRect(x - 3, y - 2, w + 8, h + 7);
-  g.fillStyle = frame; g.fillRect(x - 3, y - 3, w + 6, h + 6);
-  const l = g.createLinearGradient(0, y, 0, y + h); l.addColorStop(0, '#5d7482'); l.addColorStop(.5, '#34444f'); l.addColorStop(1, '#2a353d');
-  g.fillStyle = l; g.fillRect(x, y, w, h);
-  g.fillStyle = 'rgba(235,230,215,.5)'; g.fillRect(x, y, w * .3, h);
-  g.fillStyle = frame; g.fillRect(x + w / 2 - 1.5, y, 3, h);
-  g.fillStyle = '#d3cdc2'; g.fillRect(x - 6, y + h + 3, w + 12, 4); g.fillStyle = 'rgba(40,30,20,.25)'; g.fillRect(x - 6, y + h + 7, w + 12, 3);
-  glassy(g, x + w * .3, y, w * .2 - 2, h); glassy(g, x + w / 2 + 2, y, w / 2 - 2, h);
+// one window: white frame set back in the wall, curtains that differ from flat to flat, a sill
+function pane(g, x, y, w, h, n = 0, frame = '#f3f1ec') {
+  g.fillStyle = 'rgba(70,58,46,.20)'; g.fillRect(x - 6, y - 7, w + 12, h + 12); g.fillStyle = 'rgba(40,32,26,.42)'; g.fillRect(x - 4, y - 5, w + 8, 5); g.fillStyle = frame; g.fillRect(x - 3.5, y - 3.5, w + 7, h + 7);
+  const l = g.createLinearGradient(0, y, 0, y + h); l.addColorStop(0, '#647f8e'); l.addColorStop(.5, '#384a56'); l.addColorStop(1, '#2a363e'); g.fillStyle = l; g.fillRect(x, y, w, h); g.fillStyle = 'rgba(0,0,0,.28)'; g.fillRect(x, y, w, 3);
+  const c = ['#efe9dc', '#e8d7b8', '#dfe5e8', '#d9b9a8', '#c9d3b8'][n % 5], k = n % 4; if (k === 3) { for (let q = 0; q < h * .55; q += 4) { g.fillStyle = q % 8 ? '#dcd8ce' : '#c8c3b7'; g.fillRect(x, y + q, w, 4); } }
+  else for (const d of k === 0 ? [0, 1] : k === 1 ? [0] : [0, 1]) { const q = w * (k === 2 ? .34 : .2), X = d ? x + w - q : x; g.fillStyle = c; g.globalAlpha = .88; g.fillRect(X, y, q, h); g.globalAlpha = .16; g.fillStyle = '#5a4634'; for (let u = 2; u < q; u += 4.5) g.fillRect(X + u, y, 1.6, h); g.globalAlpha = 1; }
+  g.fillStyle = frame; g.fillRect(x + w / 2 - 2, y, 4, h); g.fillRect(x, y + h * .3 - 1, w / 2, 2); g.fillStyle = 'rgba(40,40,40,.3)'; g.fillRect(x + w / 2 + 2, y, 1, h); g.fillStyle = '#9aa0a2'; g.fillRect(x + w / 2 - .7, y + h * .55, 1.5, 6);
+  g.fillStyle = '#e4dfd4'; g.fillRect(x - 8, y + h + 3.5, w + 16, 4.5); g.fillStyle = '#fbf9f4'; g.fillRect(x - 8, y + h + 3.5, w + 16, 1.2); g.fillStyle = 'rgba(40,30,20,.28)'; g.fillRect(x - 6, y + h + 8, w + 13, 3); g.fillStyle = 'rgba(90,70,50,.06)'; g.fillRect(x - 5, y + h + 11, 5, 14); g.fillRect(x + w, y + h + 11, 4, 11);
+  own(g, x - 3.5, y - 3.5, w + 7, h + 7); own(g, x - 8, y + h + 3.5, w + 16, 4.5);
+  const e = k === 3 ? h * .56 : 0, a = k === 2 ? .35 : .21; glassy(g, x + w * a, y + e, w * (.5 - a) - 2, h - e); glassy(g, x + w / 2 + 3, y + e, k === 3 || k === 1 ? w / 2 - 3 : w * (.5 - a) - 3, h - e);
+  if (n % 5 === 2) for (let q = 0; q < 3; q++) { const X = x + w * (.2 + q * .28); g.fillStyle = '#b5653c'; g.fillRect(X - 4, y + h - 2, 9, 6); g.fillStyle = '#4f8a3c'; g.beginPath(); g.arc(X, y + h - 5, 5.5, 0, 7); g.fill(); g.fillStyle = ['#e0483e', '#f0a5bd', '#f3d04a'][q]; for (const d of [-3, 1, 4]) { g.beginPath(); g.arc(X + d, y + h - 7 + (d & 1) * 2, 1.8, 0, 7); g.fill(); } }
 }
-// one tile = one window axis (3.3 m) by one floor (3.1 m)
-export const house = () => canvas(128, 128, (g, w, h) => { plaster(g, w, h); pane(g, 38, 34, 52, 54); });
-// one tile = 6.6 m: two windows and an air conditioner
-export const flat = () => canvas(256, 128, (g, w, h) => {
-  plaster(g, w, h); g.fillStyle = 'rgba(120,110,100,.25)'; g.fillRect(0, 122, w, 4);
-  pane(g, 26, 30, 66, 58); pane(g, 160, 30, 50, 58);
-  g.fillStyle = '#c9c4ba'; g.fillRect(24, 24, 70, 7);
-  g.fillStyle = '#e8e8e6'; g.fillRect(106, 78, 30, 20); g.fillStyle = '#8f9596'; g.beginPath(); g.arc(118, 88, 7, 0, 7); g.fill();
+// plaster with trowel marks, rain streaks and a slab line at every floor; drawn twice as large as its units
+const wallPaper = (w, h, f) => canvas(w * 4, h * 4, g => {
+  g.scale(2, 2); g.fillStyle = '#f4f2ee'; g.fillRect(0, 0, w * 2, h * 2); speck(g, w * 2, h * 2, 1500, .035); for (let i = 0; i < 40; i++) { const x = R() * w * 2, y = R() * h * 2, l = 10 + R() * 34; g.fillStyle = `rgba(${R() < .6 ? '110,95,78' : '255,255,255'},${.02 + R() * .035})`; g.fillRect(x, y, 2 + R() * 7, l); }
+  for (const v of [0, 1]) { g.fillStyle = 'rgba(105,92,78,.20)'; g.fillRect(0, v * h + h - 6, w * 2, 2); g.fillStyle = 'rgba(255,255,255,.35)'; g.fillRect(0, v * h + h - 7.2, w * 2, 1.2); for (const u of [0, 1]) { g.save(); g.translate(u * w, v * h); f(g, u + v * 2); g.restore(); } }
+});
+const split = (g, x, y) => { g.fillStyle = 'rgba(40,30,20,.22)'; g.fillRect(x + 2, y + 3, 32, 21); g.fillStyle = '#f1f1ee'; g.fillRect(x, y, 31, 20); g.fillStyle = '#c9cccb'; g.fillRect(x, y + 17, 31, 3); g.fillStyle = '#6f7677'; g.beginPath(); g.arc(x + 12, y + 9, 7.4, 0, 7); g.fill(); g.strokeStyle = '#d5d8d7'; g.lineWidth = 1; for (const r of [2.5, 5]) { g.beginPath(); g.arc(x + 12, y + 9, r, 0, 7); g.stroke(); } g.fillStyle = '#b9bdbc'; for (let k = 0; k < 4; k++) g.fillRect(x + 22, y + 3 + k * 3.4, 7, 1.3); own(g, x, y, 31, 20); g.fillStyle = '#8d9192'; g.fillRect(x + 4, y + 20, 2, 4); g.fillRect(x + 25, y + 20, 2, 4); g.strokeStyle = '#dcdad4'; g.lineWidth = 2; g.beginPath(); g.moveTo(x + 30, y + 4); g.lineTo(x + 37, y + 4); g.lineTo(x + 37, y - 22); g.stroke(); };
+// one window axis (3.3 m) by one floor (3.1 m); the picture holds 2 x 2 of them, all different
+export const house = () => wallPaper(128, 128, (g, n) => { pane(g, 38, 34, 52, 54, [0, 6, 2, 5][n]); if (n === 1) split(g, 98, 66); });
+// 6.6 m: two windows and mostly an air conditioner; 2 x 2 of them as well
+export const flat = () => wallPaper(256, 128, (g, n) => {
+  pane(g, 26, 30, 66, 58, [4, 2, 9, 6][n]); pane(g, 160, 30, 50, 58, [1, 7, 0, 3][n]); if (n !== 2) split(g, 106, 74); else { g.strokeStyle = '#a9adac'; g.lineWidth = 2; g.beginPath(); g.moveTo(126, 92); g.lineTo(126, 78); g.stroke(); g.fillStyle = '#dfe1df'; g.beginPath(); g.ellipse(124, 72, 9, 11, .3, 0, 7); g.fill(); g.strokeStyle = '#8d9192'; g.lineWidth = 1; g.beginPath(); g.moveTo(124, 72); g.lineTo(114, 68); g.stroke(); }
+  g.fillStyle = 'rgba(120,108,94,.32)'; g.fillRect(228, 0, 3.5, 128);
 });
 // shop fronts: 8 x 4 pictures, one for every kind of shop in tools/details.json (shopKinds). No real brand names.
 // kind: [sign colour, letters, awning, what stands behind the glass]
