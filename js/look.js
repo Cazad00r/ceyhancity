@@ -201,6 +201,7 @@ void main(){ vec3 d=normalize(vD); vec3 c=skyAt(d); float s=dot(d,uSun);
     this.uCam = { value: new T.Vector2() }; this.uFocus = { value: new T.Vector4(3, 120, 520, 1) };
     this.pDown = pass(FOCUS + 'uniform sampler2D tMap; uniform vec2 uPx; void main(){ vec4 s=vec4(0.); for(int i=0;i<4;i++){ vec2 p=uv+(vec2(i&1,i>>1)-.5)*2.*uPx; vec3 c=clamp(texture(tMap,p).rgb,0.,12.); float w=.02+coc(texture(tAo,p).g); s+=vec4(c*w,w); } o=s*.25; }', { tMap: t(), tAo: t(), uPx: px(), uFocus: this.uFocus });
     this.pBlur = pass('uniform sampler2D tMap; uniform vec2 uPx; void main(){ vec4 s=texture(tMap,uv)*.2042; s+=(texture(tMap,uv+uPx*1.407)+texture(tMap,uv-uPx*1.407))*.304; s+=(texture(tMap,uv+uPx*3.294)+texture(tMap,uv-uPx*3.294))*.0939; o=s; }', { tMap: t(), uPx: px() });
+    this.pSoft = pass('uniform sampler2D tMap; uniform vec2 uPx; void main(){ vec4 s=texture(tMap,uv)*.25; for(int i=0;i<4;i++){ vec2 d=(vec2(i&1,i>>1)-.5)*2.; s+=texture(tMap,uv+d*uPx)*.0625+texture(tMap,uv+(i<2?vec2(d.x,0.):vec2(0.,d.x))*uPx)*.125; } o=s; }', { tMap: t(), uPx: px() });   // far things out of focus: one pass, nine looks
     this.pBright = pass('uniform sampler2D tMap; uniform vec2 uPx; uniform float uCut; void main(){ vec3 s=vec3(0.); for(int i=0;i<4;i++){ vec4 c=texture(tMap,uv+(vec2(i&1,i>>1)-.5)*2.*uPx); vec3 k=c.rgb/max(c.a,1e-3); float l=max(k.r,max(k.g,k.b)); s+=k*smoothstep(uCut,uCut*2.2,l); } o=vec4(min(s*.25,vec3(6.)),1.); }', { tMap: t(), uPx: px(), uCut: { value: 1.05 } });
     // (the turn of the looks repeats every 3 x 3 pixels, which the 3 x 3 blur after it removes completely)
     // darker where surfaces meet: how much of the half sphere above a point is covered by something near
@@ -272,7 +273,7 @@ void main(){ vec3 c=sharp();
     if (this.ao) { const t = Math.tan(cam.fov * Math.PI / 360); this.run(this.pAo, e, { tDepth: D, uPx: [1 / this.far.width, 1 / this.far.height], uTan: [t * cam.aspect, t] }); this.run(this.pAoBlur, f, { tMap: e.texture, uPx: [1 / e.width, 1 / e.height] }); } else if (this.dof) this.run(this.pFar, f, { tDepth: D });
     if (this.dof || this.glow) this.run(this.pDown, a, { tMap: M, tAo: f.texture, uPx: [1 / this.w, 1 / this.h] });
     if (this.glow) { this.run(this.pBright, c, { tMap: a.texture, uPx: [.5 / a.width, .5 / a.height], uCut: this.night > .5 ? .8 : 1.5 }); for (const k of [1, 2.4]) { this.run(this.pBlur, d, { tMap: c.texture, uPx: [k / c.width, 0] }); this.run(this.pBlur, c, { tMap: d.texture, uPx: [0, k / c.height] }); } }
-    if (this.dof) { this.run(this.pBlur, b, { tMap: a.texture, uPx: [1 / a.width, 0] }); this.run(this.pBlur, a, { tMap: b.texture, uPx: [0, 1 / a.height] }); }
-    this.run(this.pOut, null, { tMap: M, tBlur: a.texture, tGlow: c.texture, tAo: f.texture, uSize: [this.w, this.h], uExp: this.exp, uBloom: this.glow ? .4 + this.night * .6 : 0, uDof: this.dof, uAo: this.ao ? .9 : 0 }); r.autoClear = auto; r.shadowMap.autoUpdate = sh;
+    if (this.dof) this.run(this.pSoft, b, { tMap: a.texture, uPx: [2 / a.width, 2 / a.height] });
+    this.run(this.pOut, null, { tMap: M, tBlur: b.texture, tGlow: c.texture, tAo: f.texture, uSize: [this.w, this.h], uExp: this.exp, uBloom: this.glow ? .4 + this.night * .6 : 0, uDof: this.dof, uAo: this.ao ? .9 : 0 }); r.autoClear = auto; r.shadowMap.autoUpdate = sh;
   }
 }
