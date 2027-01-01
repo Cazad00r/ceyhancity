@@ -37,11 +37,12 @@
   <div class="row"><button class="btn" id="freeBtn">Serbest sür</button><button class="btn" id="mapOpen">Haritadan yer seç</button><button class="btn" id="full">Tam ekran</button></div>
   <div class="set">
     <label>Vites<select id="sGear"><option value="oto">Otomatik</option><option value="duz">Düz</option></select></label>
+    <label>Trafik<select id="sTraf"><option value="yok">Yok</option><option value="az">Az</option><option value="normal">Normal</option><option value="yogun">Yoğun</option></select></label>
     <label>Görüntü<select id="sQual"><option value="dusuk">Hızlı</option><option value="orta">Orta</option><option value="yuksek">Yüksek</option></select></label>
     <label>Ses<select id="sSound"><option value="acik">Açık</option><option value="kapali">Kapalı</option></select></label>
   </div>
   <p class="small keys">W A S D veya oklar sürer, boşluk sert fren. F kapı, B el freni, E ve Q vites, C kamera, M harita, Z ve V sinyal, H korna, R yola koyar.</p>
-  <p class="small">Prototip 1. Harita verisi <a href="https://www.openstreetmap.org/copyright">© OpenStreetMap katkıda bulunanları</a>. Haritada olmayan evler tahminidir.</p>
+  <p class="small">Prototip 2. Harita verisi <a href="https://www.openstreetmap.org/copyright">© OpenStreetMap katkıda bulunanları</a>. Haritada olmayan evler tahminidir.</p>
 </div></section>
 <section class="sheet" id="result" hidden><div><h2 id="rTitle"></h2><div id="rStars"></div><dl id="rRows"></dl><div class="row"><button class="btn go" id="rBack"></button><button class="btn" id="rMenu">Hat seç</button></div></div></section>
 <section class="sheet" id="map" hidden><canvas></canvas><div id="mapt"><input id="mapq" type="search" placeholder="Sokak, mahalle veya yer ara" autocomplete="off" aria-label="Haritada ara"><div id="mapr"></div></div><button class="btn" id="mapx">Kapat</button><span id="attr">© OpenStreetMap</span><div id="mapb"><div><strong id="mapn"></strong><span id="mapc"></span></div><button class="btn go" id="mapgo" disabled>Buradan sür</button></div></section>

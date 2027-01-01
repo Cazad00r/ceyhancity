@@ -1,4 +1,5 @@
-// Starts everything and runs the loop. Physics is fixed at 60 steps a second; drawing follows the screen.
+// Starts everything and runs the loop. Physics runs once per drawn frame, or more often when a frame is long,
+// so that motion is equally smooth on 60 Hz and 120 Hz screens. No step is longer than 1/60 s.
 import * as T from '../vendor/three.module.min.js';
 import { load, W, nearestNode, hillAt, buildingAt, groundAt } from './world.js';
 import { City } from './city.js';
@@ -10,13 +11,15 @@ import { Controls } from './controls.js';
 import { Hud, km } from './hud.js';
 import { CityMap } from './map.js';
 import { Sound } from './sound.js';
+import { Traffic, prepareTraffic, LEVELS } from './traffic.js';
+import { TrafficView } from './trafficview.js';
 
 const $ = s => document.querySelector(s), touch = matchMedia('(pointer:coarse)').matches;
-const KEY = 'ceyhan-dolmus', save = { total: 0, trips: 0, auto: true, sound: true, quality: touch ? 'orta' : 'yuksek' };
+const KEY = 'ceyhan-dolmus', save = { total: 0, trips: 0, auto: true, sound: true, traffic: 'normal', quality: touch ? 'orta' : 'yuksek' };
 try { Object.assign(save, JSON.parse(localStorage.getItem(KEY) || '{}')); } catch { /* private mode */ }
 const store = () => { try { localStorage.setItem(KEY, JSON.stringify(save)); } catch { /* private mode */ } };
 document.body.classList.toggle('touch', touch);
-const QUALITY = { dusuk: { view: 480, trees: 200, dpr: 1, shadow: 0 }, orta: { view: 800, trees: 340, dpr: 1.5, shadow: 1024 }, yuksek: { view: 1400, trees: 650, dpr: 2, shadow: 2048 } };
+const QUALITY = { dusuk: { view: 480, trees: 200, dpr: 1, shadow: 0 }, orta: { view: 800, trees: 340, dpr: touch ? 2.2 : 1.5, shadow: 1024 }, yuksek: { view: 1400, trees: 650, dpr: 2, shadow: 2048 } };
 
 const renderer = new T.WebGLRenderer({ canvas: $('#view'), antialias: true, powerPreference: 'high-performance' });
 renderer.shadowMap.type = T.PCFShadowMap;
@@ -24,11 +27,11 @@ const scene = new T.Scene(), cam = new T.PerspectiveCamera(60, 1, .12, 6000);
 const sun = new T.DirectionalLight('#fff0d2', 2.9), SUN = new T.Vector3(-.55, .8, .5).normalize(); scene.add(sun, sun.target, new T.HemisphereLight('#dcebf5', '#a89a78', 1.75));
 sun.shadow.camera.near = 10; sun.shadow.camera.far = 420; for (const [k, v] of [['left', -75], ['right', 75], ['top', 75], ['bottom', -75]]) sun.shadow.camera[k] = v; sun.shadow.bias = -.0006; sun.shadow.normalBias = .12;
 
-const v = new Vehicle(), hud = new Hud(), sound = new Sound(); let city, bus, stops, map, ctl, trip = null, lines = {}, mode = 'chase', running = false, acc = 0, last = 0, clock = 0, wetT = 0, revArm = true, dpr = 1, slow = 0;
+const v = new Vehicle(), hud = new Hud(), sound = new Sound(); let city, traffic, cars, bus, stops, map, ctl, trip = null, lines = {}, mode = 'chase', running = false, last = 0, clock = 0, wetT = 0, revArm = true, dpr = 1;
 sound.on = save.sound; v.auto = save.auto;
 
 function quality(k) {
-  const q = QUALITY[k] || QUALITY.orta; save.quality = k; city && Object.assign(city.opt, q); dpr = Math.min(devicePixelRatio || 1, q.dpr); scene.fog = new T.Fog(HORIZON, q.view * .35, q.view * 1.02);
+  const q = QUALITY[k] || QUALITY.orta; save.quality = k; city && Object.assign(city.opt, q); dpr = Math.min(devicePixelRatio || 1, q.dpr, touch ? 1.8 : 9); scene.fog = new T.Fog(HORIZON, q.view * .35, q.view * 1.02);
   const on = q.shadow > 0; if (renderer.shadowMap.enabled !== on) { renderer.shadowMap.enabled = on; scene.traverse(o => o.material && (o.material.needsUpdate = true)); } sun.castShadow = on; if (on) { sun.shadow.mapSize.set(q.shadow, q.shadow); sun.shadow.map?.dispose(); sun.shadow.map = null; } size();
 }
 function size() { const w = innerWidth, h = innerHeight; renderer.setPixelRatio(dpr); renderer.setSize(w, h, false); cam.aspect = w / h; cam.updateProjectionMatrix(); }
@@ -39,7 +42,7 @@ function putOnRoad(x, z) {
   const n = nearestNode(x, z, true), e = W.adj.get(n)[0], x0 = W.nx[n], z0 = W.nz[n], dx = (W.nx[e.to] - x0) / e.L, dz = (W.nz[e.to] - z0) / e.L, o = e.r.one ? 0 : Math.max(0, e.r.w / 2 - 1.6);
   v.reset(x0 + dx * Math.min(4, e.L / 2) - dz * o, z0 + dz * Math.min(4, e.L / 2) + dx * o, Math.atan2(-dx, -dz)); snap();
 }
-function snap() { city.update(v.x, v.z, true); eye = null; }
+function snap() { city.update(v.x, v.z, true); traffic.fill(v); eye = null; }
 function rescue() { if (trip) { const p = pointAt(trip.line, trip.s), g = groundAt(p.x, p.z, 1), o = g.road && !g.road.one ? Math.max(0, g.road.w / 2 - 1.6) : 0; v.reset(p.x - p.dz * o, p.z + p.dx * o, Math.atan2(-p.dx, -p.dz)); snap(); } else putOnRoad(v.x, v.z); hud.say('Araç yola geri kondu'); }
 
 // ---------- trips ----------
@@ -54,6 +57,8 @@ function event(k, a) {
   if (k === 'on') { stops.board(a, trip.at, v); if (trip.line.def.kind !== 'servis') sound.cash(); }
   else if (k === 'off') stops.alight(a, v);
   else if (k === 'crash') { sound.crash(a); hud.say('Dikkat, çarptın!'); }
+  else if (k === 'honk') sound.honk(a);
+  else if (k === 'scare') { hud.say('Yayaya dikkat!'); trip?.scare(); }
   else if (k === 'missed') hud.say(`${a.name} durağını kaçırdın`);
   else if (k === 'next') { stops.target(a); hud.say(`Sıradaki durak: ${a.name}`); }
   else if (k === 'done') { save.total += a.cash + a.bonus; save.trips++; store(); stops.target(null); setTimeout(() => result(a), 900); }
@@ -66,7 +71,7 @@ function result(t) {
 
 // ---------- screens ----------
 function sheet(id) { for (const s of document.querySelectorAll('.sheet')) s.hidden = s.id !== id; running = !id; document.body.classList.toggle('playing', running); if (!running) v.horn = false; }
-function play() { sheet(null); sound.start(); last = performance.now(); acc = 0; }
+function play() { sheet(null); sound.start(); last = performance.now(); }
 function menu() {
   $('#resume').hidden = !bus.used; $('#money').textContent = `Toplam para ${save.total} TL, ${save.trips} sefer`;
   $('#lines').replaceChildren(...LINES.map(d => { const l = getLine(d), b = document.createElement('button'), n = document.createElement('strong'), s = document.createElement('span'); n.textContent = d.name; s.textContent = l ? `${km(l.length)}, ${l.stops.length} durak${d.time ? `, ${Math.round(d.time / 60)} dk süre` : ''}` : 'yol bulunamadı'; b.append(n, s); b.disabled = !l; b.onclick = () => { bus.used = true; start(d); }; return b; }));
@@ -106,31 +111,39 @@ function step(dt) {
   const o = v.signal, was = v.turned || 0; v.turned = Math.abs(v.steer) > .25 ? Math.sign(v.steer) : v.turned || 0; if (o && v.turned === o && Math.abs(v.steer) < .06) { v.signal = 0; v.turned = 0; } else if (!o) v.turned = 0;
   if (v.hand && inp.gas > .5 && v.gear && !v.warned) { hud.say('El freni çekili'); v.warned = true; } if (!v.hand) v.warned = false;
   if (v.doorOpen && inp.gas > .5 && !v.dw) { hud.say('Önce kapıyı kapat'); v.dw = true; } if (!v.doorOpen) v.dw = false;
-  v.step(dt, inp); if (trip) trip.step(dt, v); else if (v.hit) { sound.crash(v.hit); v.hit = 0; }
+  v.step(dt, inp); if (trip) trip.step(dt, v); else if (v.hit) { sound.crash(v.hit); v.hit = 0; } traffic.step(dt, v);
   wetT = v.wet ? wetT + dt : 0; if (wetT > .8) { wetT = 0; rescue(); } if (v.edge && !v.ew) hud.say('Haritanın sınırı'); v.ew = v.edge; return inp;
 }
 let blinkWas = false, inp = { gas: 0, brake: 0 };
 export function frame(now) {
   const dt = Math.min(.1, (now - last) / 1000 || 0); last = now; clock += dt;
-  if (running) { acc += dt; while (acc >= 1 / 60) { inp = step(1 / 60); acc -= 1 / 60; } }
+  if (running) { const n = Math.max(1, Math.ceil(dt * 60 - .1)); if (dt > .0005) for (let i = 0; i < n; i++) inp = step(dt / n); }
   const blink = clock % .8 < .4, sig = v.signal || v.hazard; if (running && sig && blink !== blinkWas) sound.tick(blink); blinkWas = blink;
-  bus.update(v, blink, trip ? trip.aboard.length : 0, inp.brake > .05); stops.update(dt); camera(dt); city.update(cam.position.x, cam.position.z); sound.engine(v.rpm, running ? inp.gas : 0, v.horn, running);
+  bus.update(v, blink, trip ? trip.aboard.length : 0, inp.brake > .05); stops.update(dt); cars.update(traffic, blink); camera(dt); city.update(cam.position.x, cam.position.z); sound.engine(v.rpm, running ? inp.gas : 0, v.horn, running);
   if (running) hud.update(dt, v, trip, blink, `Toplam ${save.total} TL`); renderer.render(scene, cam);
-  if (running && dt > .034) slow++; else slow = Math.max(0, slow - .5); if (slow > 90 && dpr > .8) { dpr = Math.max(.8, dpr * .82); slow = 0; size(); }
+  if (running) pace(dt);
+}
+
+// Resolution follows the measured speed: down quickly when frames are late, up slowly when there is room.
+// An iPhone has 3 pixels per point; drawing all of them costs far more than it shows, so the range is 1 to 2.2.
+let sum = 0, count = 0, best = 1 / 60, good = 0;
+function pace(dt) {
+  if (dt > .09) return; sum += dt; if (++count < 45) return; const avg = sum / count, top = QUALITY[save.quality]?.dpr || 1.5; sum = count = 0; best = Math.min(best, avg);
+  if (avg > 1 / 50 && dpr > 1) { dpr = Math.max(1, dpr * .87); good = -6; size(); } else if (avg < 1 / 57 && dpr < Math.min(top, devicePixelRatio || 1) && ++good > 5) { dpr = Math.min(top, devicePixelRatio || 1, dpr * 1.1); good = 0; size(); }
 }
 
 async function boot() {
   const bar = $('#bar'); await document.fonts?.load?.('700 20px "Barlow Semi Condensed"').catch(() => 0); await load(p => bar.style.width = p * 80 + '%'); $('#loadText').textContent = 'Ceyhan kuruluyor'; await new Promise(r => setTimeout(r, 30));
   const s = sky(); scene.background = s; city = new City(scene, { ...QUALITY[save.quality] || QUALITY.orta, order: W.meta.areas }); bar.style.width = '92%'; await new Promise(r => setTimeout(r, 10));
-  bus = new Bus(); scene.add(bus.g); stops = new StopView(scene); map = new CityMap($('#map'), { go: p => { bus.used = true; free(p.x, p.z); } });
+  prepareTraffic(LINES.flatMap(d => [getLine(d), getLine(d, true)]).flatMap(l => l ? l.stops : [])); city.parked(W.parked); traffic = new Traffic(event, touch); traffic.level = save.traffic in LEVELS ? save.traffic : 'normal'; cars = new TrafficView(scene); bus = new Bus(); scene.add(bus.g); stops = new StopView(scene); map = new CityMap($('#map'), { go: p => { bus.used = true; free(p.x, p.z); } });
   ctl = new Controls({ press, gear, horn: on => v.horn = on && running, touch: () => sound.start() }); quality(save.quality); putOnRoad(-12, 60);
   for (const b of document.querySelectorAll('[data-k]')) b.onclick = () => { press(b.dataset.k); b.blur(); };
   const h = $('#bHorn'); h.onpointerdown = e => { h.setPointerCapture(e.pointerId); sound.start(); v.horn = running; h.classList.add('on'); }; h.onpointerup = h.onpointercancel = () => { v.horn = false; h.classList.remove('on'); };
   $('#resume').onclick = play; $('#freeBtn').onclick = () => { bus.used = true; free(); }; $('#rMenu').onclick = menu; $('#mapx').onclick = () => bus.used ? play() : menu(); $('#mapOpen').onclick = () => { sheet('map'); map.open(v, null); };
-  const A = $('#sGear'), Q = $('#sQual'), S = $('#sSound'); A.value = save.auto ? 'oto' : 'duz'; Q.value = save.quality; S.value = save.sound ? 'acik' : 'kapali';
+  const A = $('#sGear'), Q = $('#sQual'), S = $('#sSound'); A.value = save.auto ? 'oto' : 'duz'; Q.value = save.quality; S.value = save.sound ? 'acik' : 'kapali'; const F = $('#sTraf'); F.value = traffic.level; F.onchange = () => { save.traffic = traffic.level = F.value; traffic.fill(v); store(); };
   A.onchange = () => { v.auto = save.auto = A.value === 'oto'; store(); }; Q.onchange = () => { quality(Q.value); store(); }; S.onchange = () => { save.sound = S.value === 'acik'; sound.mute(save.sound); store(); };
   const fs = $('#full'); if (!document.fullscreenEnabled) fs.hidden = true; fs.onclick = () => (document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen()).catch(() => { fs.hidden = true; });
   document.addEventListener('visibilitychange', () => { if (document.hidden && running) menu(); });
-  $('#load').remove(); menu(); window.game = { v, W, scene, renderer, cam, city, ctl, start, free, LINES, getLine, get trip() { return trip; }, set mode(m) { if (m !== mode) press('camera'); }, step, frame }; renderer.setAnimationLoop(frame);
+  $('#load').remove(); menu(); window.game = { v, traffic, W, scene, renderer, cam, city, ctl, start, free, LINES, getLine, get trip() { return trip; }, set mode(m) { if (m !== mode) press('camera'); }, step, frame }; renderer.setAnimationLoop(frame);
 }
 boot().catch(e => { console.error(e); const t = $('#loadText'); if (t) t.textContent = 'Harita yüklenemedi. Sayfayı yenileyip tekrar dene.'; });

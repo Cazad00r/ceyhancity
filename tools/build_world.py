@@ -147,7 +147,7 @@ for l in lines:
     if ow == "-1": ids = ids[::-1]; one = True
     w = WIDTH[hw]
     if hw in ("trunk", "primary", "secondary") and not one: w += 1.5
-    roads.append([CLS[hw], dm(w), nm(t.get("name")), (1 if one else 0) | (2 if t.get("bridge") else 0), [nid(i) for i in ids]])
+    roads.append([CLS[hw], dm(w), nm(t.get("name")), (1 if one else 0) | (2 if t.get("bridge") else 0) | (4 if t.get("junction") == "roundabout" else 0), [nid(i) for i in ids]])
 
 # ---------- areas ----------
 def area_kind(t):

@@ -4,6 +4,7 @@ import * as T from '../vendor/three.module.min.js';
 import { W, hillAt, inCity } from './world.js';
 import { Buf, rgb, shade } from './buf.js';
 import * as X from './textures.js';
+import { CAR_GEO, carMat } from './trafficview.js';
 
 const FOOT = new Set(['footway', 'path', 'steps', 'pedestrian']);
 const MARKED = new Set(['motorway', 'trunk', 'primary', 'secondary', 'tertiary']);
@@ -239,8 +240,8 @@ export class City {
       buf.quad([p[0], y0, p[1]], [q[0], y0, q[1]], [q[0], y1, q[1]], [p[0], y1, p[1]], c, [u[0], 0, u[1], 0, u[1], rows, u[0], rows]);
     }
   }
-  block(list) {
-    const B = { house: new Buf(), flat: new Buf(), shop: new Buf(), stone: new Buf(), metal: new Buf(), tile: new Buf(), plain: new Buf() }, P = B.plain, roofC = rgb('#b9b4aa'), W2 = rgb('#f3f1ec');
+  block(list, into) {
+    const B = into || { house: new Buf(), flat: new Buf(), shop: new Buf(), stone: new Buf(), metal: new Buf(), tile: new Buf(), plain: new Buf() }, P = B.plain, roofC = rgb('#b9b4aa'), W2 = rgb('#f3f1ec');
     for (const b of list) {
       const r = hash(b.id, 1), r2 = hash(b.id, 2), c = rgb(TINT[Math.floor(r * TINT.length)]), y = hillAt(b.x, b.z), top = y + b.h;
       const roof = (k = roofC) => this.poly(P, [b.p], top, k, 4);
@@ -298,9 +299,17 @@ export class City {
   update(x, z, all) {
     const V = this.opt.view;
     for (const c of this.far) c.g.visible = Math.hypot(c.x - x, c.z - z) < V + c.r;
-    this.near(this.cells, this.S, x, z, V, 'b', all, l => {
-      const g = new T.Group(); g.matrixAutoUpdate = false; const B = this.block(l);
+    // a block of the city is built over several frames, so that driving never stutters
+    const J = this.job; if (J) { if (all) this.job = null; else if (J.i < J.l.length) { J.B = this.block(J.l.slice(J.i, J.i + 45), J.B); J.i += 45; } }
+    this.near(this.cells, this.S, x, z, V, 'b', all, (l, key) => {
+      if (!all) { const j = this.job; if (j?.key !== key) { if (!j || j.i >= j.l.length) this.job = { key, l, i: 0 }; return null; } if (j.i < l.length) return null; this.job = null; l = j; }
+      const g = new T.Group(); g.matrixAutoUpdate = false; const B = l.B || this.block(l);
       for (const k in B) { const m = this.add(B[k], k, 40, true, g); if (m) m.castShadow = true; } return g;
+    });
+    if (this.pcells) this.near(this.pcells, this.C, x, z, this.opt.trees * .7, 'p', all, l => {
+      const g = new T.Group(), c = new T.Color(); g.matrixAutoUpdate = false;
+      for (let k = 0; k < 3; k++) { const q = l.filter(t => t.kind === k); if (!q.length) continue; const m = new T.InstancedMesh(CAR_GEO[k](), carMat, q.length); q.forEach((t, i) => { m.setMatrixAt(i, M(t.x, .06, t.z, 1, 1, 1, t.yaw)); m.setColorAt(i, c.set(t.color)); }); m.castShadow = true; m.computeBoundingSphere(); g.add(m); }
+      return g;
     });
     this.near(this.tcells, this.C, x, z, this.opt.trees, 't', all, l => {
       const g = new T.Group(); g.matrixAutoUpdate = false;
@@ -313,13 +322,16 @@ export class City {
       return g;
     });
   }
+  parked(list) {
+    this.pcells = new Map(); for (const c of list) { const k = Math.floor(c.x / this.C) + ',' + Math.floor(c.z / this.C); let l = this.pcells.get(k); if (!l) this.pcells.set(k, l = []); l.push(c); }
+  }
   near(cells, S, x, z, R, tag, all, make) {
     const n = Math.ceil(R / S), ci = Math.floor(x / S), cj = Math.floor(z / S); let best = null, bd = 1e9;
     for (const [k, c] of this.chunks) if (c.tag === tag) { const d = Math.hypot(c.x - x, c.z - z); c.g.visible = d < R + S * .7; if (d > R + S * 3) { this.scene.remove(c.g); c.g.traverse(m => { if (m.isInstancedMesh) m.dispose(); else if (m.geometry) m.geometry.dispose(); }); this.chunks.delete(k); } }
     for (let i = ci - n; i <= ci + n; i++) for (let j = cj - n; j <= cj + n; j++) {
       const key = i + ',' + j, l = cells.get(key); if (!l || this.chunks.has(tag + key)) continue;
       const cx = (i + .5) * S, cz = (j + .5) * S, d = Math.hypot(cx - x, cz - z); if (d > R + S * .7) continue;
-      const go = () => { const g = make(l); this.scene.add(g); this.chunks.set(tag + key, { g, x: cx, z: cz, tag }); };
+      const go = () => { const g = make(l, key); if (!g) return; this.scene.add(g); this.chunks.set(tag + key, { g, x: cx, z: cz, tag }); };
       if (all) go(); else if (d < bd) { bd = d; best = go; }
     }
     if (best) best();

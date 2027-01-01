@@ -91,6 +91,7 @@ export class Trip {
       if (this.next < this.line.stops.length - 1) { this.next++; this.emit('next', this.stop); }
     }
   }
+  scare() { if (this.aboard.length) this.comfort = Math.max(0, this.comfort - 4); }
   along(v, s) { return v.fx * s.dx + v.fz * s.dz; }
   // progress along the line: closest point, searched near the last one
   track(v) {

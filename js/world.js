@@ -50,7 +50,7 @@ function prepare(raw) {
   W.hills = meta.hills.map(h => ({ x: h[0] / 10, z: -h[1] / 10, h: h[2] / 10, r: h[3] / 10 }));
 
   W.areas = raw.areas.map(q => ({ k: meta.areas[q[0]], rings: q.slice(1).map(ring) }));
-  W.roads = raw.roads.map(r => ({ c: meta.classes[r[0]], w: r[1] / 10, name: r[2] < 0 ? '' : meta.names[r[2]], one: !!(r[3] & 1), bridge: !!(r[3] & 2), n: r[4] }));
+  W.roads = raw.roads.map(r => ({ c: meta.classes[r[0]], w: r[1] / 10, name: r[2] < 0 ? '' : meta.names[r[2]], one: !!(r[3] & 1), bridge: !!(r[3] & 2), round: !!(r[3] & 4), n: r[4] }));
   W.streams = raw.streams.map(s => ({ w: s[0] / 10, p: ring(s[1]) }));
   W.rails = raw.rails.map(s => ({ building: s[0] === 1, p: ring(s[1]) }));
   W.walls = raw.walls.map(s => ({ k: s[0], p: ring(s[1]) }));
@@ -68,7 +68,7 @@ function prepare(raw) {
   }
 
   // solid things for collisions
-  W.solid = new Grid(25); W.fence = new Grid(25); W.trunk = new Grid(25);
+  W.solid = new Grid(25); W.fence = new Grid(25); W.trunk = new Grid(25); W.post = new Grid(25);   // post: parked cars, filled by traffic.js
   W.buildings.forEach((q, id) => {
     const o = box([q.p]); q.x = (o.x0 + o.x1) / 2; q.z = (o.z0 + o.z1) / 2; q.id = id;
     if (q.k !== 'roof') W.solid.add(o.x0 - 3, o.z0 - 3, o.x1 + 3, o.z1 + 3, q);
@@ -167,6 +167,10 @@ export function collide(x, z, rad, lift) {
   }
   for (const p of W.trunk.at(x, z)) {
     const ex = push.x - p[0], ez = push.z - p[1], l = Math.hypot(ex, ez), r = rad + .18;
+    if (l < r && l > 1e-4) { shove(ex / l, ez / l, r - l); any = true; }
+  }
+  for (const p of W.post.at(x, z)) {
+    const ex = push.x - p[0], ez = push.z - p[1], l = Math.hypot(ex, ez), r = rad + p[2];
     if (l < r && l > 1e-4) { shove(ex / l, ez / l, r - l); any = true; }
   }
   const q = Math.hypot(push.nx, push.nz); if (q > 1e-6) { push.nx /= q; push.nz /= q; }
