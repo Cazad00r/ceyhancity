@@ -121,6 +121,7 @@ function event(k, a) {
   else if (k === 'honk') sound.honk(a);
   else if (k === 'scare') { hud.say('Yayaya dikkat!'); trip?.scare(); }
   else if (k === 'red') { hud.say('Kırmızı ışıkta geçtin!'); trip?.scare(); }
+  else if (k === 'silk') { if (a && a % 3 === 0) { const t = Math.min(30, 5 + a / 3 * 5); trip.tips += t; sound.money('right'); hud.say(`Yağ gibi durdun, üst üste ${a}. Yolcular memnun, +${t} TL`, 4, 'good'); } else if (a) hud.say(a > 1 ? `Yağ gibi durdun, üst üste ${a}` : 'Yağ gibi durdun', 2.2, 'good'); }
   else if (k === 'missed') hud.say(`${a.name} durağını kaçırdın`);
   else if (k === 'next') { stops.target(a); const q = lost.at === a && lost.thing; hud.say(q ? `Sıradaki durak: ${a.name}. ${q.of} sahibi orada bekliyor` : `Sıradaki durak: ${a.name}`, q ? 5 : undefined); }
   else if (k === 'done') { a.prize = eco.trip(a); a.lost = lost.end(a); store(); stops.target(null); setTimeout(() => trip === a && result(a), 900); }
@@ -129,7 +130,7 @@ const lost = new Lost(scene, save), first = new First(save), photo = new Photo($
 const tea = new Tea($('#tea'), $('#rTea'));
 function result(t) {
   $('#rTitle').replaceChildren(t.line.def.name.split(' – ').join(', '), Object.assign(document.createElement('small'), { textContent: `${Math.floor(t.t / 60)} dk ${Math.floor(t.t % 60)} sn` })); stars(t);
-  rows('#rRows', [['Taşınan yolcu', t.carried], ['Bilet', tl(t.cash)], ...(t.tips ? [['Bahşiş', `${tl(t.tips)}${t.desk.best > 1 ? `, seri ${t.desk.best}` : ''}`]] : []), ...(t.wish.asked ? [['Müsait bir yerde', `${t.wish.kept}/${t.wish.asked}`]] : []), ...(t.lost ? [['Koltukta unutulan', t.lost.name]] : t.found ? [['Sahibine ulaşan', t.found.name]] : []), ['Kaçan yolcu', t.missed], ['Konfor primi', `${t.bonus} TL`], ['Konfor', `%${Math.round(t.comfort)}`], ...(t.prize ? [['Günün görevi', `${t.prize} TL`]] : []), ['Toplam para', tl(save.total)]]);
+  rows('#rRows', [['Taşınan yolcu', t.carried], ['Bilet', tl(t.cash)], ...(t.tips ? [['Bahşiş', `${tl(t.tips)}${t.desk.best > 1 ? `, seri ${t.desk.best}` : ''}`]] : []), ...(t.wish.asked ? [['Müsait bir yerde', `${t.wish.kept}/${t.wish.asked}`]] : []), ...(t.lost ? [['Koltukta unutulan', t.lost.name]] : t.found ? [['Sahibine ulaşan', t.found.name]] : []), ...(t.silkBest ? [['Yağ gibi duruş', `seri ${t.silkBest}`]] : []), ['Kaçan yolcu', t.missed], ['Konfor primi', `${t.bonus} TL`], ['Konfor', `%${Math.round(t.comfort)}`], ...(t.prize ? [['Günün görevi', `${t.prize} TL`]] : []), ['Toplam para', tl(save.total)]]);
   const back = $('#rBack'), serv = t.line.def.kind === 'servis'; back.textContent = serv ? 'Tekrar sür' : 'Dönüş seferine çık'; back.onclick = () => start(t.line.def, serv ? false : !t.line.back); tea.offer(); sheet('result');
 }
 

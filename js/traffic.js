@@ -78,6 +78,7 @@ const A = {}, B = {}, C = {};
 // where the bus will be in a moment: cars wait for the room it needs in a corner
 const SOON = { x: 0, z: 0, fx: 0, fz: 1 }, SPAN = [-2.2, 1, 3];
 
+const COME = Array.from({ length: 9 }, () => ({ x: 0, z: 0 }));   // the way of the bus over the next three seconds
 const NEAR = [], BUS = [-2.5, 0, 2.5], MAN = [0];   // what may be in the way of the car that is thinking, and where along its length it is tested
 export class Traffic {
   constructor(emit, touch) { this.emit = emit; this.cars = []; this.walkers = []; this.level = 'normal'; this.radius = touch ? 270 : 400; this.scale = touch ? .75 : 1; this.tick = 0; this.wait = 0; this.clock = 0; }
@@ -145,6 +146,12 @@ export class Traffic {
       const vx = jx - v.x, vz = jz - v.z, vd = hyp(vx, vz), wide = vd < 17 && v.v > .5 && (Math.abs(v.turn) > .1 || v.signal) && v.fx * c.fx + v.fz * c.fz < .75 && (vx * v.fx + vz * v.fz > -3) && c.jt < 10;   // the bus turns here
       if (wide || clash(v) || this.cars.some(o => o !== c && hyp(o.x - jx, o.z - jz) < 60 && clash(o))) { const stop = J.s - c.s - half - Math.max(wide ? 7.5 : 5, W.crossW.get(J.node) || 0, vd < 45 ? Math.min(8, 4.6 / Math.sqrt(Math.max(.1, 1 - (v.fx * c.fx + v.fz * c.fz) ** 2))) : 0); if (stop > -3) { c.yield = true; goal = Math.min(goal, Math.sqrt(2 * 2.2 * Math.max(0, stop))); } }
     } else c.jt = 0;
+    // The bus comes the other way and my way leads across its own (a turn to the left, two streets that meet at a sharp angle): it goes first, as long as I can still stop before its lane
+    if (v.v > 2 && c.jt < 9 && Math.abs(v.y - c.y) < 3 && v.fx * c.fx + v.fz * c.fz < -.5 && P.p.some(q => q.node >= 0 && q.s > c.s - 6 && q.s < c.s + 28)) {
+      const f = (c.x - v.x) * v.fx + (c.z - v.z) * v.fz, R2 = (1.3 + c.wide) ** 2; if (f > 3 && f < 50) cut: for (let d = half * .6; d < reach; d += 1.6) {
+        P.at(c.s + d, C); const x = C.x - C.dz * c.lat, z = C.z + C.dx * c.lat, T = d / Math.max(2.5, c.v); for (let i = 1; i < COME.length; i++) { const a = COME[i - 1], b = COME[i], ex = b.x - a.x, ez = b.z - a.z, k = clamp(((x - a.x) * ex + (z - a.z) * ez) / (ex * ex + ez * ez || 1), 0, 1), gx = x - a.x - ex * k, gz = z - a.z - ez * k; if (gx * gx + gz * gz > R2 || T + 1.6 < (i - 1 + k) * .4) continue; const stop = d - half - 1; if (stop > -1 || c.v < 4) { c.yield = true; c.jt = c.v < 1 ? c.jt + dt : c.jt; goal = Math.min(goal, Math.sqrt(2 * 2.6 * Math.max(0, stop))); } break cut; }
+      }
+    }
     // traffic lights: stop at the line, and do not lose patience in the queue
     const T = lightAhead(c.x, c.z, c.fx, c.fz, 55), lit = T ? lightOf(T.l, T.q, this.clock) : 2; c.lit = !!T;
     if (T && T.d > half - 1 && (lit === 0 || lit === 1 && T.d - half > c.v * c.v / 6)) { goal = Math.min(goal, Math.sqrt(2 * 2.2 * Math.max(0, T.d - half - 1.4))); c.still = 0; }
@@ -204,7 +211,7 @@ export class Traffic {
 
   // ---------- one physics step ----------
   step(dt, v) {
-    { const t = .9, y = v.yaw + v.turn * t * .6, d = v.v * t; SOON.fx = -Math.sin(v.yaw + v.turn * t); SOON.fz = -Math.cos(v.yaw + v.turn * t); SOON.x = v.x - Math.sin(y) * d; SOON.z = v.z - Math.cos(y) * d; SPAN[2] = 3 + Math.min(4, Math.max(0, v.v) * .7); }
+    { const t = .9, y = v.yaw + v.turn * t * .6, d = v.v * t; SOON.fx = -Math.sin(v.yaw + v.turn * t); SOON.fz = -Math.cos(v.yaw + v.turn * t); SOON.x = v.x - Math.sin(y) * d; SOON.z = v.z - Math.cos(y) * d; SPAN[2] = 3 + Math.min(4, Math.max(0, v.v) * .7); let a = v.yaw, x = v.x + v.fx * 2.6, z = v.z + v.fz * 2.6; for (const q of COME) { q.x = x; q.z = z; x -= Math.sin(a) * v.v * .4; z -= Math.cos(a) * v.v * .4; a += v.turn * .32; } }
     this.tick++; this.clock += dt; this.signal(v); if ((this.wait -= dt) <= 0) { this.wait = .12; this.populate(v, false); }
     for (let i = this.cars.length - 1; i >= 0; i--) {
       const c = this.cars[i]; if ((this.tick + i) % 4 === 0) { this.grow(c); this.think(c, v, dt * 4); c.path.trim(c.s - 12); }
@@ -222,10 +229,10 @@ export class Traffic {
   }
   // the bus drove over the line at red
   signal(v) { const q = lightAhead(v.x + v.fx * 3.2, v.z + v.fz * 3.2, v.fx, v.fz, 9), was = this.line; if (was && v.v > 1 && !was.done) { const d = (was.q.x - v.x - v.fx * 3.2) * was.q.dx + (was.q.z - v.z - v.fz * 3.2) * was.q.dz; if (d < 0) { was.done = true; if (lightOf(was.l, was.q, this.clock) === 0) this.emit('red'); } } if (q && q.d > .3) this.line = q; else if (!q) this.line = null; }
-  // people always jump clear of the bus
+  // people always jump clear of the bus; who only stands at the kerb takes a step back and is not frightened
   dodge(w, v, dt) {
     if (v.y > 2) return; const rx = w.x - v.x, rz = w.z - v.z, f = rx * v.fx + rz * v.fz, r = -rx * v.fz + rz * v.fx, sp = Math.abs(v.v), ahead = sp > 1 ? sp * .55 : .2; if (f * Math.sign(v.v || 1) > 3.6 + ahead || f * Math.sign(v.v || 1) < -3.7 || Math.abs(r) > 1.75) return;
-    const s = Math.sign(r) || 1, m = Math.min(1.8 - Math.abs(r), dt * (3.5 + sp * .5)); w.dx = (w.dx || 0) - v.fz * s * m; w.dz = (w.dz || 0) + v.fx * s * m; if (sp > 2.2 && !w.dodge) this.emit('scare', w); w.dodge = 1.1;
+    const s = Math.sign(r) || 1, m = Math.min(1.8 - Math.abs(r), dt * (3.5 + sp * .5)); w.dx = (w.dx || 0) - v.fz * s * m; w.dz = (w.dz || 0) + v.fx * s * m; if (sp > 2.2 && !w.dodge && (w.onRoad || Math.abs(r) < 1.25)) this.emit('scare', w); w.dodge = 1.1;
   }
   contact(v) {
     for (const c of this.cars) {
