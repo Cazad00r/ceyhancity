@@ -1,6 +1,7 @@
 // Every vehicle has its own recorded sounds (sound/, sources in sound/KAYNAKLAR.md). Until they are loaded, or if they cannot be,
 // simple synthesised ones play. Nothing sounds before the first tap, as browsers require.
 // engine loops: [firing frequency in Hz, length of the loop in seconds]; four-stroke, four cylinders: Hz = rpm / 30
+import { Radio, Menu, MENU } from './radio.js';
 const ENGINE = {"dolmus": [[22.0, 2.9091], [46, 2.0], [61, 1.9672]], "midibus": [[29.0, 2.8966], [48, 2.0], [88, 2.0]], "servis": [[25.8, 2.3301], [50, 0.72], [80, 0.95]]};
 const TOP = { dolmus: 92, midibus: 108, servis: 112 };      // firing frequency at the red line
 const SHOTS = ['open', 'close', 'start', 'gear', 'hand', 'brake', 'tick', 'tock', 'horn'], NONE = { servis: ['start'] };
@@ -8,23 +9,38 @@ const LEVEL = { dolmus: { eng: 1, open: .95, close: .8, start: .5, gear: .4, han
 // A value glides to where it should be. Every such order stays in the phone's list for a while, so nothing is said twice.
 const aim = (p, v, t, k) => { if (p.to !== undefined && Math.abs(v - p.to) <= Math.abs(v) * .004) return; p.to = v; p.setTargetAtTime(v, t, k); };
 export class Sound {
-  constructor() { this.on = true; this.sets = {}; this.id = 'dolmus'; }
-  start() {
-    this.rest(false); if (this.c) { if (this.c.state !== 'running') this.c.resume?.()?.catch(() => 0); return; }
+  constructor() { this.on = true; this.sets = {}; this.id = 'dolmus'; this.radio = new Radio(); this.music = this.voices = true; this.said = new Map(); }
+  // in a menu only its music is heard (and the vehicle is silent), on the road everything else
+  start(inMenu = false) {
+    this.rest(inMenu); if (this.c) { if (this.c.state !== 'running') this.c.resume?.()?.catch(() => 0); return; }
     try {
       const c = this.c = new (window.AudioContext || window.webkitAudioContext)(), g = (v, to) => { const n = c.createGain(); n.gain.value = v; n.connect(to); return n; };
-      this.out = g(this.on ? .5 : 0, c.destination); const lp = c.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 420; this.lp = lp; this.eg = g(.0, this.out); lp.connect(this.eg);
+      this.all = g(this.on ? 1 : 0, c.destination); this.out = g(inMenu ? 0 : .5, this.all); this.duck = g(1, this.all); this.say_ = g(.9, this.all); const box = this.box = c.createBiquadFilter(); box.type = 'lowpass'; box.frequency.value = 9000; box.connect(this.say_); this.radio.wire(c, this.duck); if (MENU) this.song = new Menu(c, this.all); const lp = c.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 420; this.lp = lp; this.eg = g(.0, this.out); lp.connect(this.eg);
       this.osc = [1, .5, 2.01].map((k, i) => { const o = c.createOscillator(); o.type = i === 1 ? 'square' : 'sawtooth'; o.connect(g([.5, .35, .12][i], lp)); o.start(); o.k = k; return o; });
       this.hg = g(0, this.out); for (const f of [392, 494]) { const o = c.createOscillator(); o.type = 'square'; o.frequency.value = f; o.connect(this.hg); o.start(); }
       const nb = c.createBuffer(1, c.sampleRate, c.sampleRate), d = nb.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; this.noise = nb;
       const rf = c.createBiquadFilter(), road = c.createBufferSource(); rf.type = 'lowpass'; rf.frequency.value = 300; road.buffer = nb; road.loop = true; this.rf = rf; this.rg = g(0, this.out); road.connect(rf); rf.connect(this.rg); road.start();   // tyres and wind
       const wf = this.wf = c.createBiquadFilter(), wh = c.createBiquadFilter(), ws = c.createBufferSource(); wf.type = 'lowpass'; wf.frequency.value = 5200; wh.type = 'highpass'; wh.frequency.value = 500; ws.buffer = nb; ws.loop = true; ws.playbackRate.value = .83; this.wg = g(0, this.out); ws.connect(wh).connect(wf).connect(this.wg); ws.start();   // rain
-      this.load(this.id);
+      this.load(this.id); this.rest(inMenu);
     } catch { this.c = null; }
   }
-  // behind a menu and in a hidden page nothing is heard, so the phone need not mix it either
-  rest(on, now) { clearTimeout(this.nap); if (on) this.nap = setTimeout(() => this.c?.suspend?.()?.catch(() => 0), now ? 0 : 1200); }
-  mute(on) { this.on = on; if (this.c) this.out.gain.value = on ? .5 : 0; }
+  // behind a menu only its music plays; without it, and in a hidden page, the phone need not mix anything
+  rest(on, now) {
+    clearTimeout(this.nap); this.resting = on; const c = this.c; if (!c) return; const tune = on && !now && this.music && this.on && !!this.song;
+    this.out.gain.setTargetAtTime(on ? 0 : .5, c.currentTime, .12); this.song?.set(tune); this.radio.hold(on); if (on) this.hush(); if (tune && c.state !== 'running') c.resume?.()?.catch(() => 0);
+    if (on && !tune) this.nap = setTimeout(() => c.suspend?.()?.catch(() => 0), now ? 0 : 1200);
+  }
+  mute(on) { this.on = on; if (this.c) { this.all.gain.value = on ? 1 : 0; if (this.resting) this.rest(true); } }
+  tunes(on) { this.music = on; if (this.resting) this.rest(true); }
+  inside(cabin) { this.radio.inside(cabin); if (this.box && this.cab !== cabin) { this.cab = cabin; aim(this.box.frequency, cabin ? 9000 : 2600, this.c.currentTime, .1); aim(this.say_.gain, cabin ? .9 : .6, this.c.currentTime, .1); } }
+  // one recorded line of somebody in the vehicle; tells through done(seconds) how long it is, 0 if it cannot be heard. The radio steps back meanwhile
+  async say(file, done) {
+    if (!this.c || !this.on || !this.voices) return done(0); let b = this.said.get(file); const c = this.c, mine = this.turn = {};
+    if (!b) try { const r = await fetch(new URL(`../konusma/${file}.mp3`, import.meta.url)); if (!r.ok) throw r.status; const d = await r.arrayBuffer(); b = await new Promise((ok, no) => c.decodeAudioData(d, ok, no)); this.said.set(file, b); if (this.said.size > 14) this.said.delete(this.said.keys().next().value); } catch { return done(0); }
+    if (this.turn !== mine || this.resting) return done(0); this.talk?.stop(); const s = this.talk = c.createBufferSource(), t = c.currentTime; s.buffer = b; s.connect(this.box); s.start(t); done(b.duration);
+    const d = this.duck.gain; d.cancelScheduledValues(t); d.setTargetAtTime(.35, t, .08); d.setTargetAtTime(1, t + b.duration + .3, .35);
+  }
+  hush() { this.turn = null; try { this.talk?.stop(); } catch { /* not started */ } this.talk = null; }
   vehicle(id) { if (!ENGINE[id] || id === this.id && this.set) return; this.id = id; if (this.c) this.load(id); }
   async load(id) {
     const c = this.c; this.stop(); let s = this.sets[id];

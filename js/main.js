@@ -21,12 +21,12 @@ import { CityMap } from './map.js';
 import { Pace } from './pace.js';
 import { values, pixels, bind, FRESH } from './settings.js';
 import { Economy, UPGRADES, PRICE } from './economy.js';
-import { Sound } from './sound.js';
+import { Sound } from './sound.js'; import { MENU } from './radio.js'; import { Talk, CAST } from './talk.js'; import { look as looks } from './people.js';
 import { Traffic, prepareTraffic, LEVELS } from './traffic.js';
 import { TrafficView } from './trafficview.js';
 
 const $ = s => document.querySelector(s), touch = matchMedia('(pointer:coarse)').matches;
-const KEY = 'ceyhan-dolmus', save = { total: 0, trips: 0, auto: true, sound: true, car: 'dolmus', traffic: 'normal', time: 'gunduz', sky: 'degisken', change: 'ben' };
+const KEY = 'ceyhan-dolmus', save = { total: 0, trips: 0, auto: true, sound: true, car: 'dolmus', traffic: 'normal', time: 'gunduz', sky: 'degisken', change: 'ben', music: true, voices: true };
 try { Object.assign(save, JSON.parse(localStorage.getItem(KEY) || '{}')); } catch { /* private mode */ }
 save.gfx = { ...FRESH(), ...save.gfx }; if (save.gfx.of !== NEWS[0].name) Object.assign(save.gfx, { of: NEWS[0].name, bad: -1, step: 1 });   // a new version may be lighter: what the phone could not hold is tried again
  delete save.quality; const gfx = save.gfx, known = save.trips > 0 || save.total > 0 || 'seen' in save || !!save.fuel;
@@ -42,7 +42,7 @@ const scene = new T.Scene(), cam = new T.PerspectiveCamera(60, 1, .12, 6000); ca
 const look = new Look(renderer, scene), weather = new Weather(scene, look);
 
 const v = new Vehicle(), hud = new Hud(), sound = new Sound(); let city, traffic, cars, bus, stops, map, ctl, trip = null, lines = {}, mode = 'chase', running = false, last = 0, clock = 0, wetT = 0, revArm = true;
-sound.on = save.sound; let gearWas = 0, spWas = 0; sound.id = carOf(save.car).id; v.auto = save.auto; v.spec = carOf(save.car); save.car = v.spec.id;
+sound.on = save.sound; sound.music = save.music; sound.voices = save.voices; const talk = new Talk(); let gearWas = 0, spWas = 0; sound.id = carOf(save.car).id; v.auto = save.auto; v.spec = carOf(save.car); save.car = v.spec.id;
 
 // The canvas always has the full resolution of the screen and is only touched when the window changes, because resizing it
 // empties it. How much is really drawn (pace.js) changes behind it, so the player never sees a black frame.
@@ -84,9 +84,22 @@ function start(def, back = false) {
 }
 function free(x = 190, z = 240) { trip = till.desk = null; stops.show(null); bus.board(title = 'SERBEST'); putOnRoad(x, z); play(); }
 // the cash desk: runs beside everything else. Driving off settles what is still open; upright it lies over the pedals, so closing the door puts it away
-const till = new Till({ sound: k => sound.money(k), paid: o => { trip.tips += o.tip / 100; if (o.kind === 'much') trip.cash -= o.by / 100; if (o.kind === 'short' || o.kind === 'late') trip.comfort = Math.max(0, trip.comfort - (o.kind === 'late' ? 2 : 1)); } });
+const till = new Till({ sound: k => sound.money(k), paid: o => { hear(o.kind === 'right' && o.tip >= 500 ? 'tip' : o.kind === 'much' ? '' : o.kind); trip.tips += o.tip / 100; if (o.kind === 'much') trip.cash -= o.by / 100; if (o.kind === 'short' || o.kind === 'late') trip.comfort = Math.max(0, trip.comfort - (o.kind === 'late' ? 2 : 1)); } });
 function desk(dt) { const d = trip.desk; if (d.now && v.kmh > 5) { const n = d.settle(); if (n) hud.say(n > 1 ? `${n} ödemenin üstünü yolda verdin` : 'Para üstünü yolda verdin'); } till.step(dt); }
+// what the people say (talk.js): who is there, what is going on, and the line that is due
+const kindOf = p => p.kind ??= looks(p.look).kind, farEnd = /hastane/i;
+function hear(on, who = trip?.aboard) { if (on && who?.length && running && save.voices && talk.any) talk.hear(on, who.map(kindOf), { hospital: !!trip && farEnd.test(title.toLocaleLowerCase('tr')), night: U.uNight.value > .5, rain: weather.rain > .2, radio: sound.radio.on }); }
+let stood = 0;
+function chatter(dt) {
+  if (!talk.any) return; if (trip && !trip.done && trip.aboard.length) {
+    const s = trip.stop, n = trip.aboard.filter(p => p.to === s.i); if (n.length && trip.asked !== s.i && trip.distance < 170 && trip.distance > 45 && v.kmh > 12) { trip.asked = s.i; hear('ask', n); }
+    if (Math.abs(v.acc) > 5.2 || Math.abs(v.lat) > 4.4) hear('rough'); stood = trip.ready && v.doorOpen ? stood + dt : 0; if (stood > 14) { stood = 0; hear('dawdle'); }
+    if (weather.rain > .5) hear('rain'); if (v.kmh > 15 && trip.distance > 220 && trip.aboard.length > 1) hear('chat');
+  }
+  const l = talk.step(dt); if (l) sound.say(l.file, s => { talk.talking(s); if (s) hud.say(`${CAST[l.who].name}: ${l.text}`, s + .8, 'info'); });
+}
 function event(k, a) {
+  if (k === 'on') hear(a.pupil && Math.random() < .5 ? 'pupil' : Math.random() < .3 ? 'pay' : 'on', [a]); else if (k === 'off') hear('off', [a]); else if (k === 'crash' || k === 'missed') hear(k);
   if (k === 'on') { if (trip.line.def.kind !== 'servis' && !(save.change === 'ben' && trip.desk.add(a.pupil))) sound.cash(); }
   else if (k === 'crash') { eco.crash(a); sound.crash(a); navigator.vibrate?.(Math.min(90, 20 + a * 10)); hud.say('Dikkat, çarptın!'); }
   else if (k === 'honk') sound.honk(a);
@@ -108,7 +121,7 @@ function result(t) {
 const POSE = { menu: [3.2, .75, -7.5, -.2, 1.75, 0, 46], garage: [5.6, 1.5, -6.6, .3, .95, -.3, 42], result: [5.5, 1.4, 5.5, -1, 1.5, -.5, 48], settings: [-1.2, 3.5, 11, -6.4, .8, -4, 52] }, PV = new T.Vector3(), PQ = new T.Vector3();
 let stage = null, side = 1, wide = 1, signs = [], turn = 0;
 function sheet(id) {
-  for (const s of document.querySelectorAll('.sheet')) s.hidden = s.id !== id; running = !id; document.body.classList.toggle('playing', running); if (!running) { v.horn = false; ctl?.release(); sound.rest(true); }
+  for (const s of document.querySelectorAll('.sheet')) s.hidden = s.id !== id; running = !id; document.body.classList.toggle('playing', running); if (!running) { v.horn = false; ctl?.release(); talk.hush(); sound.rest(true); }
   const was = stage; stage = running ? null : id in POSE ? id : id === 'speed' ? 'settings' : 'menu'; still = 24; if (stage && stage !== was) { let best = 1e9; for (const [q, w] of stage === 'settings' ? [[1, 1], [-1, 1]] : [[1, 1], [-1, 1], [1, .45], [-1, .45]]) { const n = hidden(stage, q, w); if (n < best) { best = n; side = q; wide = w; } } } $('#garage').classList.toggle('flip', side < 0);
   const light = running || stage === 'settings' ? save.time : 'aksam'; if (look.time !== light) look.set(light); wake();
 }
@@ -184,7 +197,7 @@ function camera(dt) {
 // ---------- rain ----------
 let told = false;
 function rainy(dt) {
-  weather.update(dt, v, cam, bus, running); v.slick = weather.wet; if (bus.screenRain.update(dt, v.wipers, Math.max(weather.rain, weather.wet * .6), mode === 'cabin') && running) sound.wipe(); sound.rain(running ? weather.rain : 0, mode === 'cabin');
+  weather.update(dt, v, cam, bus, running); v.slick = weather.wet; if (bus.screenRain.update(dt, v.wipers, Math.max(weather.rain, weather.wet * .6), mode === 'cabin') && running) sound.wipe(); sound.rain(running ? weather.rain : 0, mode === 'cabin'); sound.inside(mode === 'cabin');
   if (weather.rain > .2 && !told && running) { told = true; if (!v.wipers) hud.say('Yağmur başladı. Silecekleri aç, yol kaygan', 5); } else if (weather.rain < .02) told = false;
 }
 
@@ -212,7 +225,7 @@ export function frame(now) {
   if (running) { if (v.gear !== gearWas) sound.gear(); const sp = Math.abs(v.v); if (sp < 2.2 && spWas >= 2.2 && inp.brake > .25) sound.brake(Math.min(1, .4 + inp.brake * .6)); spWas = sp; } gearWas = v.gear;
   if (running) { hud.update(dt, v, trip, blink, save, eco.tank); till.draw(dt, !!trip && !trip.done && v.kmh < 5, !!trip?.at && v.doorOpen && !trip.ready); hud.screen(bus, mode === 'cabin', dt, v); } MIRROR.render(look, bus, inside, pace.level > 1 ? 5 : pace.level ? 4 : 2, weather.list, cam); look.render(cam, dt, inside ? CABIN : running ? CHASE : STILL);
   if (running) { const jam = inp.gas > .4 && v.kmh < 1 && v.gear && !v.hand && !v.doorOpen && !v.limp; jamT = jam ? jamT + dt : v.off ? Math.min(4, jamT + dt * .6) : Math.max(0, jamT - dt * 2); const r = $('#rescueBtn'), show = jamT > 2.5; if (r.hidden === show) r.hidden = !show; }
-  if (running) pace.tick(real); if (gfx.show) count(real);
+  if (running) { chatter(dt); pace.tick(real); } if (gfx.show) count(real);
 }
 
 // Called on every refresh of the screen. Behind a menu the picture stands still and costs nothing; the map covers everything.
@@ -234,7 +247,7 @@ async function boot() {
   addEventListener('keydown', e => { if (!$('#menu').hidden && /^Arrow(Left|Right)$/.test(e.code)) turnSign(e.code === 'ArrowLeft' ? -1 : 1); });
   $('#freeBtn').onclick = () => { bus.used = true; free(); }; $('#rMenu').onclick = menu; $('#garOpen').onclick = () => { $('#gNote').textContent = ''; garage(); }; $('#gBack').onclick = menu; $('#mapx').onclick = () => bus.used ? play() : menu(); $('#mapOpen').onclick = () => { sheet('map'); map.open(v, null); };
   const A = $('#sGear'), S = $('#sSound'); A.value = save.auto ? 'oto' : 'duz'; S.value = save.sound ? 'acik' : 'kapali'; const C = $('#sCash'); C.value = save.change; C.onchange = () => { save.change = C.value; if (trip) trip.desk.settle(); store(); }; const F = $('#sTraf'); F.value = traffic.level; F.onchange = () => { save.traffic = traffic.level = F.value; traffic.fill(v); store(); };
-  const gate = () => document.body.classList.toggle('auto', v.auto); gate(); A.onchange = () => { v.auto = save.auto = A.value === 'oto'; gate(); store(); }; S.onchange = () => { save.sound = S.value === 'acik'; sound.mute(save.sound); store(); };
+  const gate = () => document.body.classList.toggle('auto', v.auto); gate(); A.onchange = () => { v.auto = save.auto = A.value === 'oto'; gate(); store(); }; S.onchange = () => { save.sound = S.value === 'acik'; sound.mute(save.sound); store(); }; for (const [id, k, f] of [['#sMusic', 'music', on => sound.tunes(on)], ['#sTalk', 'voices', on => { sound.voices = on; if (!on) { talk.hush(); sound.hush(); } }]]) { const q = $(id); q.value = save[k] ? 'acik' : 'kapali'; q.onchange = () => { save[k] = q.value === 'acik'; f(save[k]); store(); }; } $('#sMusic').parentNode.hidden = !MENU; $('#sTalk').parentNode.hidden = !talk.any; addEventListener('click', () => { if (!running && !sound.c) sound.start(true); }); /* a browser lets music start only after a tap */
   const H = $('#sTime'); H.value = save.time; look.set(save.time); H.onchange = () => { save.time = H.value; look.set(H.value); store(); };
   const Y = $('#sSky'); Y.value = save.sky; weather.set(save.sky, true); Y.onchange = () => { save.sky = Y.value; weather.set(Y.value, true); store(); };
   driveSettings(save, store); bind(gfx, { change: () => { pace.bad = gfx.bad = -1; graphics(true); gfx.step = 1; store(); }, back: () => menu() }); $('#setOpen').onclick = () => sheet('settings'); const speed = bindSpeed({ look, cam, city, scene, renderer, sheet, menu, focus: CHASE, version: NEWS[0].name, rung: () => pace.rung, stop: () => renderer.setAnimationLoop(null), go: () => { last = performance.now(); renderer.setAnimationLoop(tick); }, logic: () => { const r = look.render; look.render = () => 0; running = true; const t = trip; frame(last + 16.7); running = false; look.render = r; },
