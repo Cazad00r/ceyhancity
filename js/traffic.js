@@ -1,7 +1,7 @@
 // Cars and walkers around the player. Rules only; trafficview.js draws them.
 // Everybody follows a polyline built from the real street network, one street piece at a time.
 import { STEP } from './boarding.js';
-import { W, hillAt, groundAt, collide, push, buildingAt, nearAt, lightAhead, lightOf, hyp } from './world.js';
+import { W, hillAt, groundAt, collide, push, buildingAt, nearAt, inRing, lightAhead, lightOf, hyp } from './world.js';
 
 export const LEVELS = { yok: [0, 0], az: [12, 10], normal: [26, 24], yogun: [44, 40] };
 const SPEED = { motorway: 27, motorway_link: 14, trunk: 20, trunk_link: 12, primary: 14, primary_link: 10, secondary: 13, secondary_link: 9, tertiary: 11.5, residential: 8, living_street: 6.5, unclassified: 11 };
@@ -44,6 +44,7 @@ export function prepareTraffic(stops) {
       const h = hash(a * 31 + k, b * 7 + g); if (h > .24) continue; const dx = dx0 / L * g, dz = dz0 / L * g, o = r.w / 2 + 1.08, x = W.nx[a] + dx0 * s / L - dz * o, z = W.nz[a] + dz0 * s / L + dx * o;
       if (nearJ(x, z) || stops.some(q => hyp(q.px - x, q.pz - z) < 17) || W.zebras.some(q => hyp(q.x - x, q.z - z) < 11)) continue;
       if ([-1.5, 0, 1.5].some(u => collide(x + dx * u, z + dz * u, .95, 0) || groundAt(x - dz * .95 + dx * u, z + dx * .95 + dz * u, 0).road)) continue;
+      if (W.medians.some(m => Math.abs(m.p[0][0] - x) < 300 && inRing(m.p, x, z))) continue;
       const kind = h < .02 ? 2 : h < .12 ? 0 : 1; W.parked.push({ x, z, yaw: Math.atan2(-dx, -dz), kind, color: PAINT[Math.floor(hash(a + k, g * 77 + b) * PAINT.length)] });
       for (const u of [-1.15, 1.15]) W.post.add(x + dx * u - 3, z + dz * u - 3, x + dx * u + 3, z + dz * u + 3, [x + dx * u, z + dz * u, .86]);
     }
