@@ -5,7 +5,7 @@
 <title>Müsait Bir Yerde</title>
 <meta name="claude:search" content="Müsait Bir Yerde is a 3D minibus driving game on the real street map of Ceyhan, Adana. Drive a dolmuş along a line, stop for passengers, open the door and earn fares. Works on phone with a touch steering wheel, pedals and gear stick, and on computer with the keyboard. Also called a bus simulator or dolmuş oyunu.">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#15283a">
+<meta name="theme-color" content="#0b0a0c">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -14,101 +14,81 @@
 <link rel="icon" href="icons/icon-192.png">
 <link rel="apple-touch-icon" href="icons/icon-180.png">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@500;600;700&display=swap">
+<link rel="preload" href="css/saira-600.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="css/doto.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
 <canvas id="view"></canvas>
 <div id="fps" hidden></div><div id="lost" role="status" hidden>Görüntü yenileniyor</div>
 <div id="hud">
-  <button id="scr" data-k="map" aria-label="Haritayı aç (M)">
-    <span id="navTop"><svg id="navIcon" viewBox="0 0 24 24" aria-hidden="true"><path/></svg><span id="navTo"><b id="navDist"></b><span id="navName"></span></span></span>
-    <span id="navMap"><canvas id="nav"></canvas><span id="street"></span><span id="navLeft"></span></span>
-    <span id="navFoot"><i id="navNo"></i><span id="navStop"></span><b id="navStopDist"></b></span>
-  </button>
-  <div id="info">
-    <span id="kmh"></span>
-    <span id="cash"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.500"/><path d="M10 7.500v9M8 12.500l6-3M8 15l6-3M10 16.500c3.500 0 5-2 5-4.500"/></svg><b></b></span>
-    <span id="time"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13" r="8"/><path d="M12 8.500V13l3 2M9.500 2.500h5"/></svg><b></b></span>
-    <span id="riders"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.300"/><path d="M2.800 20c0-4 2.700-6.200 6.200-6.200s6.200 2.200 6.200 6.200M16 5.200a3.300 3.300 0 0 1 0 5.800M17.500 14.200c2.400.7 3.800 2.700 3.800 5.800"/></svg><b></b></span>
-    <span id="comfort"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.500"/><path d="M8.300 14c1.800 2.700 5.600 2.700 7.400 0M9 9.300v.4M15 9.300v.4"/></svg><b></b></span>
-    <span id="fuel"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 20V5.500A1.500 1.500 0 0 1 6.500 4h6A1.500 1.500 0 0 1 14 5.500V20M3.500 20h12M7.500 7.500h4v3.500h-4zM14 12h1.800a1.400 1.400 0 0 1 1.400 1.400v2.800a1.400 1.400 0 0 0 2.800 0V9.200L17 6.300"/></svg><b></b></span>
-  </div>
+  <button id="scr" data-k="map" aria-label="Haritayı aç (M)"><canvas id="nav"></canvas><span id="navName"></span><span id="navLeft"></span></button>
+  <div id="board" class="led"><svg id="navIcon" viewBox="0 0 24 24" aria-hidden="true"><path/></svg><b id="navDist"></b><span id="navStop"></span><b id="navStopDist"></b></div>
+  <div id="lamps"><span id="stopLamp" hidden>Duracak</span><span id="time" hidden><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13" r="8"/><path d="M12 8.500V13l3 2M9.500 2.500h5"/></svg><b></b></span><span id="hint" hidden></span><button id="rescueBtn" data-k="rescue" hidden><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.500-5.800M4 4v4.500h4.500"/></svg>Yola koy</button></div>
   <div id="msg" role="status"><div><svg viewBox="0 0 24 24" aria-hidden="true"><path/></svg><span></span></div></div>
-  <div id="tools"><button class="b" id="bCam" data-k="camera" aria-label="Kamera (C)" title="Kamera (C)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h4l2-3h6l2 3h4v13H3z"/><circle cx="12" cy="13" r="4"/></svg></button><button class="b" id="bMenu" data-k="menu" aria-label="Menü (Esc)" title="Menü (Esc)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button></div>
-  <canvas id="dial"></canvas>
-  <div id="auto" role="group" aria-label="Otomatik vites"><button data-g="1" aria-label="İleri">İ</button><button data-g="0" aria-label="Boş">B</button><button data-g="R" aria-label="Geri">G</button></div>
-  <div id="acts"><span id="hint" hidden></span><button id="rescueBtn" data-k="rescue" hidden><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.500-5.800M4 4v4.500h4.500"/></svg>Yola koy</button><button id="doorBtn" data-k="door" hidden><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3.500h14V21H5zM12 3.500V21M8.500 7v5M15.500 7v5"/></svg><span>Kapıyı aç</span></button></div>
-  <div id="con"><button class="b sig" id="bLeft" data-k="left" aria-label="Sol sinyal (Z)" title="Sol sinyal (Z)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12H5M11 5l-7 7 7 7"/></svg></button><button class="b" id="bLight" data-k="lights" aria-label="Farlar (L)" title="Farlar (L)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 5h2a6 7 0 0 1 0 14h-2zM2 7h7M2 12h7M2 17h7"/></svg></button><button class="b" id="bWipe" data-k="wipers" aria-label="Silecek (P)" title="Silecek (P)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 10a14 14 0 0 1 20 0l-4 4a9 9 0 0 0-12 0zM12 19l4-9"/><circle cx="12" cy="20" r="1.5"/></svg></button><button class="b" id="bHaz" data-k="hazard" aria-label="Dörtlüler (X)" title="Dörtlüler (X)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l10 18H2zM12 10l4 7.500H8z"/></svg></button><button class="b" id="bHand" data-k="hand" aria-label="El freni (B)" title="El freni (B)"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="7"/><path d="M10 16V8.500h2.500a2 2 0 0 1 0 4.200H10M3.500 5a11 11 0 0 0 0 14M20.500 5a11 11 0 0 1 0 14"/></svg></button><button class="b" id="bDoor" data-k="door" aria-label="Kapı (F)" title="Kapı (F)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3h8v18H3zM13 3h8v18h-8zM5.500 6h3v6h-3zM15.500 6h3v6h-3z"/></svg></button><button class="b" id="bHorn" aria-label="Korna (H)" title="Korna (H)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9v6h4l6 4V5L7 9zM16 9a4 4 0 0 1 0 6M19 6a9 9 0 0 1 0 12"/></svg></button><button class="b sig" id="bRight" data-k="right" aria-label="Sağ sinyal (V)" title="Sağ sinyal (V)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15M13 5l7 7-7 7"/></svg></button></div>
-  <div id="wheel"><svg viewBox="0 0 200 200" aria-hidden="true"><circle cx="100" cy="100" r="88" fill="none" stroke="#1a1d1f" stroke-width="20"/><circle cx="100" cy="100" r="93" fill="none" stroke="#4a5155" stroke-width="3"/><path d="M14 92h60v24H16zM126 92h60l-2 24h-58zM78 118l-22 62 20 7 20-60zM122 118l22 62-20 7-20-60z" fill="#2a2f32"/><rect x="68" y="78" width="64" height="48" rx="10" fill="#33393d" stroke="#1a1d1f" stroke-width="3"/><path d="M96 4h8v16h-8z" fill="#ffd257"/></svg></div>
-  <div id="brake" class="pedal" role="button" aria-label="Fren"></div>
-  <div id="gas" class="pedal" role="button" aria-label="Gaz"></div>
-  <div id="shifter" role="group" aria-label="Vites kolu"><svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path d="M20 25V75M50 25V75M80 25V75M20 50H80" fill="none" stroke="#1c1f21" stroke-width="10" stroke-linecap="round"/><text x="20" y="13">1</text><text x="50" y="13">3</text><text x="80" y="13">5</text><text x="20" y="95">2</text><text x="50" y="95">4</text><text x="80" y="95">G</text></svg><div id="knob">1</div></div>
+  <div id="tools"><button class="b" id="bCam" data-k="camera" aria-label="Kamera (C)" title="Kamera (C)"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h4l2-3h6l2 3h4v13H3z"/><circle cx="12" cy="13" r="4"/></svg></button><button class="b" id="bMenu" data-k="menu" aria-label="Menü (Esc)" title="Menü (Esc)"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button></div>
+  <div id="info"><span id="cash"><b></b></span><span id="riders"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.3"/><path d="M2.800 20c0-4 2.700-6.200 6.200-6.200s6.200 2.200 6.200 6.200M16 5.200a3.300 3.300 0 0 1 0 5.800M17.500 14.200c2.400.7 3.800 2.700 3.800 5.800"/></svg><b></b></span><span id="comfort"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M8.300 14c1.800 2.700 5.600 2.700 7.400 0M9 9.300v.4M15 9.300v.4"/></svg><b></b></span><span id="fuel"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 20V5.500A1.500 1.500 0 0 1 6.500 4h6A1.500 1.500 0 0 1 14 5.500V20M3.500 20h12M7.500 7.500h4v3.500h-4zM14 12h1.800a1.400 1.400 0 0 1 1.400 1.400v2.800a1.400 1.400 0 0 0 2.800 0V9.200L17 6.300"/></svg><b></b><i></i></span></div>
+  <div id="conL" class="con"><button class="b sig" id="bLeft" data-k="left" aria-label="Sol sinyal (Z)" title="Sol sinyal (Z)"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12H5M11 5l-7 7 7 7"/></svg></button><button class="b sig" id="bRight" data-k="right" aria-label="Sağ sinyal (V)" title="Sağ sinyal (V)"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15M13 5l7 7-7 7"/></svg></button><button class="b" id="bLight" data-k="lights" aria-label="Farlar (L)" title="Farlar (L)"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M13 5h2a6 7 0 0 1 0 14h-2zM2 7h7M2 12h7M2 17h7"/></svg></button><button class="b" id="bWipe" data-k="wipers" aria-label="Silecek (P)" title="Silecek (P)"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 10a14 14 0 0 1 20 0l-4 4a9 9 0 0 0-12 0zM12 19l4-9"/><circle cx="12" cy="20" r="1.5"/></svg></button></div>
+  <div id="conR" class="con"><button class="b" id="bHaz" data-k="hazard" aria-label="Dörtlüler (X)" title="Dörtlüler (X)"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l10 18H2zM12 10l4 7.5H8z"/></svg></button><button class="b" id="bHand" data-k="hand" aria-label="El freni (B)" title="El freni (B)"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="7"/><path d="M10 16V8.500h2.500a2 2 0 0 1 0 4.200H10M3.500 5a11 11 0 0 0 0 14M20.500 5a11 11 0 0 1 0 14"/></svg></button><button class="b" id="bHorn" aria-label="Korna (H)" title="Korna (H)"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9v6h4l6 4V5L7 9zM16 9a4 4 0 0 1 0 6M19 6a9 9 0 0 1 0 12"/></svg></button></div>
+  <div id="mid"><div id="kmh"><b>0</b><small>km/sa</small><i id="rpm"></i></div><div id="auto" role="group" aria-label="Otomatik vites"><button data-g="1" aria-label="İleri">İ</button><button data-g="0" aria-label="Boş">B</button><button data-g="R" aria-label="Geri">G</button></div><div id="shifter" role="group" aria-label="Vites kolu"><svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path d="M20 25V75M50 25V75M80 25V75M20 50H80" fill="none" stroke="#1c1f21" stroke-width="10" stroke-linecap="round"/><text x="20" y="13">1</text><text x="50" y="13">3</text><text x="80" y="13">5</text><text x="20" y="95">2</text><text x="50" y="95">4</text><text x="80" y="95">G</text></svg><div id="knob">1</div></div><button class="b" id="bDoor" data-k="door" aria-label="Kapı (F)" title="Kapı (F)"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3h8v18H3zM13 3h8v18h-8zM5.500 6h3v6h-3zM15.500 6h3v6h-3z"/></svg><span>Kapı</span></button></div>
+  <div id="wheel"><svg viewBox="0 0 200 200" aria-hidden="true"><circle cx="100" cy="100" r="88" fill="rgba(10,12,18,.28)" stroke="rgba(0,0,0,.45)" stroke-width="16"/><circle cx="100" cy="100" r="88" fill="none" stroke="#fff6e6" stroke-width="3" opacity=".9"/><path d="M13 88a88 88 0 0 0 10 55M187 88a88 88 0 0 1-10 55" fill="none" stroke="#fff6e6" stroke-width="13" stroke-linecap="round"/><path d="M100 7v15" stroke="#ff3b2c" stroke-width="8"/><path d="M62 100h76M100 100v36" stroke="#fff6e6" stroke-width="3" opacity=".7"/><circle cx="100" cy="100" r="15" fill="rgba(10,12,18,.5)" stroke="#fff6e6" stroke-width="3"/></svg><svg id="ark" viewBox="0 0 200 84" aria-hidden="true"><path d="M22 62a92 92 0 0 1 156 0" stroke="rgba(0,0,0,.5)" stroke-width="9"/><path d="M22 62a92 92 0 0 1 156 0" stroke-width="3" stroke-dasharray="2 9"/><path d="M20 47l1 16 16-3M180 47l-1 16-16-3" stroke-width="3.500"/><g><circle cx="100" cy="21" r="18" fill="rgba(255,246,230,.3)" stroke-width="3"/></g></svg></div>
+  <div id="brake" class="pedal" role="button" aria-label="Fren">Fren</div>
+  <div id="gas" class="pedal" role="button" aria-label="Gaz">Gaz</div>
 </div>
 
-<section class="sheet" id="menu" hidden><div>
-  <div>
-    <h1 class="name">Müsait Bir Yerde<small>Ceyhan Dolmuş Simülatörü</small></h1>
-    <div id="purse"><div><span>Toplam para</span><b id="money"></b></div><div><span>Tamamlanan sefer</span><b id="trips"></b></div></div>
-    <div id="task"><b><span id="taskText"></span><em id="taskGoal"></em></b><i></i></div>
-    <p id="turn" hidden>Tam ekran için telefonu yan çevir.</p>
-    <button class="btn go" id="resume" hidden>Devam et</button>
-    <button class="btn" id="install" hidden>Uygulama olarak ekle</button>
-    <div class="row"><button class="btn go" id="update" hidden>Yeni sürüm hazır, yenile</button><button class="btn" id="freeBtn">Serbest sür</button><button class="btn" id="mapOpen">Haritadan yer seç</button><button class="btn" id="garOpen">Garaj</button><button class="btn" id="setOpen">Ayarlar</button><button class="btn" id="newsOpen">Neler yeni?</button><button class="btn" id="rescueMenu">Aracı yola koy</button><button class="btn" id="full">Tam ekran</button></div>
-  </div>
-  <div><h2 class="sub">Hat seç</h2><div class="list" id="lines"></div></div>
-  <div class="foot">
+<section class="sheet" id="menu" hidden>
+  <h1 class="name">Müsait Bir Yerde</h1>
+  <nav id="acts"><button id="resume"><svg viewBox="0 0 52 52" aria-hidden="true"><circle cx="26" cy="26" r="24" fill="#17171b" stroke="#6d6d76" stroke-width="2.500"/><circle cx="26" cy="26" r="17" fill="#2c2c33" stroke="#0c0c0f" stroke-width="2"/><path d="M26 4.500v5M41.500 10.500l-3.400 3.600M47 26h-5" stroke="#fff6e6" stroke-width="2.500" stroke-linecap="round"/><g transform="rotate(45 26 26)"><rect x="22.500" y="13" width="7" height="26" rx="3.500" fill="#ffb648"/><path d="M26 17v6" stroke="#7a4700" stroke-width="2" stroke-linecap="round"/></g></svg><span>Kontağı çevir<small id="resumeText"></small></span></button><button id="freeBtn">Serbest sür</button><button id="garOpen">Garaj</button><button id="mapOpen">Haritadan yer seç</button><button id="setOpen">Ayarlar</button><button id="moreOpen">Diğer</button></nav>
+  <div id="purse"><b id="money"></b><span id="trips"></span><div id="task"><span id="taskText"></span> <em id="taskGoal"></em><i></i></div><button class="btn go" id="update" hidden>Yeni sürüm hazır, yenile</button><p id="turn" hidden>Tam ekran için telefonu yan çevir.</p></div>
+  <div id="sign"><div><span id="signInfo"></span><span id="signNo"></span></div><button id="signPrev" aria-label="Önceki hat"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><button id="signGo" class="led"><span id="signTo"></span><small id="signBy"></small></button><button id="signNext" aria-label="Sonraki hat"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button></div>
+</section>
+<section class="sheet page" id="more" hidden><header><button class="b" id="moreBack" aria-label="Menüye dön"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><h2 class="led">Diğer</h2></header><div>
+  <div class="list"><button id="newsOpen">Neler yeni?</button><button id="install" hidden>Uygulama olarak ekle</button><button id="full">Tam ekran</button><button id="rescueMenu">Aracı yola koy</button></div>
   <p class="small keys">W A S D veya oklar sürer, boşluk sert fren. F kapı, B el freni, E ve Q vites, C kamera, M harita, Z ve V sinyal, H korna, R yola koyar.</p>
-  <p class="small"><span id="ver"></span>. Harita verisi <a href="https://www.openstreetmap.org/copyright">© OpenStreetMap katkıda bulunanları</a>. Binalar Microsoft ML Buildings (ODbL), işletmeler <a href="https://overturemaps.org">Overture Maps</a>: Meta, Foursquare ve diğerleri. Kat sayıları tahminidir. Sokak ayrıntıları <a href="https://www.mapillary.com/app/user/asturksever">asturksever</a> kullanıcısının Mapillary fotoğraflarına (2019, CC BY-SA 4.0) bakılarak çizildi. Dolmuş motoru: <a href="https://freesound.org/s/505519/">Aldergrove_Studios</a> (CC BY 4.0), diğer sesler CC0.</p></div>
+  <p class="small"><span id="ver"></span>. Harita verisi <a href="https://www.openstreetmap.org/copyright">© OpenStreetMap katkıda bulunanları</a>. Binalar Microsoft ML Buildings (ODbL), işletmeler <a href="https://overturemaps.org">Overture Maps</a>: Meta, Foursquare ve diğerleri. Kat sayıları tahminidir. Sokak ayrıntıları <a href="https://www.mapillary.com/app/user/asturksever">asturksever</a> kullanıcısının Mapillary fotoğraflarına (2019, CC BY-SA 4.0) bakılarak çizildi. Dolmuş motoru: <a href="https://freesound.org/s/505519/">Aldergrove_Studios</a> (CC BY 4.0), diğer sesler CC0.</p>
 </div></section>
-<section class="sheet" id="settings" hidden><div>
-  <h1>Ayarlar</h1>
-  <h2>Görüntü ve akıcılık</h2>
-  <div class="set">
-    <label>Kalite<select id="gPreset"><option value="oto">Otomatik (önerilen)</option><option value="dusuk">Düşük</option><option value="orta">Orta</option><option value="yuksek">Yüksek</option><option value="ultra">En yüksek</option></select></label>
-    <label>Akıcılık<select id="gFps"><option value="30">30 kare, pil tasarrufu</option><option value="60">60 kare (önerilen)</option><option value="120">120 kare, ekran destekliyorsa</option></select></label>
-    <label>Netlik<select id="gRes"><option value="oto">Otomatik (önerilen)</option><option value="60">Hızlı, %60</option><option value="80">Dengeli, %80</option><option value="100">Tam, %100</option></select></label>
+<section class="sheet page" id="settings" hidden><header><button class="b" id="setBack" aria-label="Menüye dön"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><h1 class="led">Ayarlar</h1></header>
+  <nav id="tabs"><button data-t="0" aria-pressed="true">Görüntü</button><button data-t="1" aria-pressed="false">Sürüş</button><button data-t="2" aria-pressed="false">Oyun</button></nav>
+  <div class="sets"><div class="set">
+    <label>Kalite<select id="gPreset"><option value="oto">Otomatik</option><option value="dusuk">Düşük</option><option value="orta">Orta</option><option value="yuksek">Yüksek</option><option value="ultra">En yüksek</option></select></label>
+    <label>Akıcılık<select id="gFps"><option value="30">30 kare</option><option value="60">60 kare</option><option value="120">120 kare</option></select></label>
+    <label>Netlik<select id="gRes"><option value="oto">Otomatik</option><option value="60">%60</option><option value="80">%80</option><option value="100">%100</option></select></label>
     <label>Gölgeler<select id="gShadow"><option value="0">Kapalı</option><option value="1024">Yumuşak</option><option value="2048">Keskin</option></select></label>
     <label>Görüş uzaklığı<select id="gView"><option value="480">Yakın</option><option value="800">Orta</option><option value="1000">Uzak</option><option value="1400">Çok uzak</option></select></label>
     <label>Alan derinliği<select id="gDof"><option value="0">Kapalı</option><option value="0.5">Hafif</option><option value="1">Belirgin</option></select></label>
-    <label>Işık efektleri<select id="gLight"><option value="0">Sade</option><option value="1">Parlama</option><option value="2">Parlama ve gölge</option></select></label>
-    <label>Aynalar<select id="gMirror"><option value="0">Sade</option><option value="1">Canlı görüntü</option></select></label>
+    <label>Işık efektleri<select id="gLight"><option value="0">Sade</option><option value="1">Parlama</option><option value="2">En zengin</option></select></label>
+    <label>Aynalar<select id="gMirror"><option value="0">Sade</option><option value="1">Canlı</option></select></label>
     <label class="tick"><input type="checkbox" id="gShow">Kare sayısını göster</label>
-  </div>
-  <p class="small">Otomatik kalitede oyun takılırsa netlik ve uzak ayrıntılar kendiliğinden azalır, rahatlayınca geri gelir.</p>
-  <p class="small" id="gOwn" hidden>Hazır kalite üzerinde kendi değişikliklerin var.</p>
-  <div class="row"><button class="btn" id="speedOpen">Hız testi</button></div>
-  <h2>Sürüş ve dokunma</h2>
-  <div class="set">
-    <label>Direksiyon<select id="dWay"><option value="teker">Çevirerek</option><option value="kaydir">Sağa sola kaydırarak</option></select></label>
-    <label>Dönüş açısı<select id="dLock"><option value="100">Az, 100°</option><option value="150">Orta, 150° (önerilen)</option><option value="210">Çok, 210°</option><option value="450">Gerçek araç, 450°</option></select></label>
+    <p class="small">Otomatik kalitede oyun takılırsa netlik ve uzak ayrıntılar kendiliğinden azalır, rahatlayınca geri gelir.</p><p class="small" id="gOwn" hidden>Hazır kalite üzerinde kendi değişikliklerin var.</p>
+  </div><div class="set" hidden>
+    <label>Direksiyon<select id="dWay"><option value="teker">Çevirerek</option><option value="kaydir">Kaydırarak</option></select></label>
+    <label>Dönüş açısı<select id="dLock"><option value="100">Az, 100°</option><option value="150">Orta, 150°</option><option value="210">Çok, 210°</option><option value="450">Gerçek, 450°</option></select></label>
     <label>Hassasiyet<select id="dSens"><option value="0.75">Düşük</option><option value="1">Normal</option><option value="1.35">Yüksek</option></select></label>
-    <label>Pedallar<select id="dPedal"><option value="kademeli">Kademeli, yukarısı daha sert</option><option value="tam">Dokununca tam basar</option></select></label>
+    <label>Pedallar<select id="dPedal"><option value="kademeli">Kademeli</option><option value="tam">Hep tam gaz</option></select></label>
     <label>Kamera dokunuşu<select id="dCam"><option value="0.6">Yavaş</option><option value="1">Normal</option><option value="1.6">Hızlı</option></select></label>
-  </div>
-  <h2>Oyun</h2>
-  <div class="set">
+    <p class="small">Kabindeyken direksiyonu sola sağa kaydırarak çevirirsin.</p>
+  </div><div class="set" hidden>
     <label>Vites<select id="sGear"><option value="oto">Otomatik</option><option value="duz">Düz</option></select></label>
     <label>Trafik<select id="sTraf"><option value="yok">Yok</option><option value="az">Az</option><option value="normal">Normal</option><option value="yogun">Yoğun</option></select></label>
     <label>Saat<select id="sTime"><option value="gunduz">Gündüz</option><option value="aksam">Akşamüstü</option><option value="gece">Gece</option><option value="akan">Akan zaman</option></select></label>
     <label>Hava<select id="sSky"><option value="degisken">Değişken</option><option value="acik">Açık</option><option value="yagmur">Yağmurlu</option></select></label>
     <label>Ses<select id="sSound"><option value="acik">Açık</option><option value="kapali">Kapalı</option></select></label>
-  </div>
-  <div class="row"><button class="btn go" id="setBack">Menüye dön</button><button class="btn" id="gReset">Görüntüyü varsayılana al</button></div>
+  </div></div>
+  <footer><button class="btn" id="speedOpen">Hız testi</button><button class="btn" id="gReset">Görüntüyü sıfırla</button></footer>
+</section>
+<section class="sheet page" id="speed" hidden><header><button class="b" id="spBack" aria-label="Menüye dön"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><h2 class="led">Hız testi</h2></header><div>
+  <p class="small" id="spNote">Telefonunda her parçanın kaç milisaniye sürdüğü ölçülüyor, yaklaşık 10 saniye.</p><dl id="spList"></dl><div class="row"><button class="btn" id="spCopy">Kopyala</button><button class="btn" id="spGo">Yeniden ölç</button></div>
 </div></section>
-<section class="sheet" id="speed" hidden><div>
-  <h2>Hız testi</h2><p class="small" id="spNote">Telefonunda her parçanın kaç milisaniye sürdüğü ölçülüyor, yaklaşık 10 saniye.</p><dl id="spList"></dl><div class="row"><button class="btn go" id="spBack">Menüye dön</button><button class="btn" id="spCopy">Kopyala</button><button class="btn" id="spGo">Yeniden ölç</button></div>
-</div></section>
-<section class="sheet" id="garage" hidden><div>
-  <h1>Garaj</h1><p id="gMoney"></p><div id="gCars"></div><p id="gNote" role="status"></p><div class="list" id="gList"></div><div class="row"><button class="btn go" id="gBack">Menüye dön</button></div>
-</div></section>
-<section class="sheet" id="result" hidden><div><div id="rTop"><div><h2 id="rTitle"></h2><div id="rStars"></div></div><div id="rSum"><b></b><span>bu seferin kazancı</span></div></div><dl id="rRows"></dl><div class="row"><button class="btn go" id="rBack"></button><button class="btn" id="rMenu">Hat seç</button></div></div></section>
+<section class="sheet" id="garage" hidden><header><button class="b" id="gBack" aria-label="Menüye dön"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><h1 class="led">Garaj</h1></header><p id="gMoney"></p><svg id="leads" aria-hidden="true"></svg><div id="gList"></div>
+  <div id="gCars"><button id="carPrev" aria-label="Önceki araç"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><div><b id="carName"></b><small id="carText"></small></div><button id="carNext" aria-label="Sonraki araç"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button></div><p id="gNote" role="status"></p>
+</section>
+<section class="sheet" id="result" hidden><h2 class="led">Sefer tamam</h2><div id="rTitle"></div><div id="rSum"><div id="rStars"></div><span>Bu seferin kazancı</span><b></b></div><dl id="rRows"></dl><footer><button class="btn" id="rMenu">Hat seç</button><button class="btn go" id="rBack"></button></footer></section>
 <section class="sheet" id="map" hidden><canvas></canvas><div id="mapt"><input id="mapq" type="search" placeholder="Sokak, mahalle veya yer ara" autocomplete="off" aria-label="Haritada ara"><div id="mapr"></div></div><div id="mapl" hidden></div><button class="btn" id="mapx">Kapat</button><span id="attr">© OpenStreetMap</span><div id="mapb"><div><strong id="mapn"></strong><span id="mapc"></span></div><button class="btn go" id="mapgo" disabled>Buradan sür</button></div></section>
-<section class="sheet" id="news" hidden><div><h2>Neler yeni?</h2><div id="newsList"></div><button class="btn go" id="newsClose">Tamam</button></div></section>
-<section class="sheet" id="howto" hidden><div>
-  <h2>Ana ekrana ekle</h2>
+<section class="sheet page" id="news" hidden><header><button class="b" id="newsClose" aria-label="Kapat"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><h2 class="led">Neler yeni?</h2></header><div id="newsList"></div></section>
+<section class="sheet page" id="howto" hidden><header><button class="b" id="howClose" aria-label="Kapat"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><h2 class="led">Ana ekrana ekle</h2></header><div>
+  
   <ol id="howApple"><li>Safari'de alttaki veya üstteki <b>Paylaş</b> düğmesine dokun. Görmüyorsan önce <b>üç nokta</b> düğmesine dokun.</li><li><b>Ana Ekrana Ekle</b> seçeneğine, sonra <b>Ekle</b> düğmesine dokun.</li><li>Oyunu ana ekrandaki simgesinden aç ve telefonu yan çevir.</li></ol>
   <ol id="howOther"><li>Tarayıcının menüsünü aç.</li><li><b>Ana ekrana ekle</b> veya <b>Uygulamayı yükle</b> seçeneğine dokun.</li><li>Oyunu ana ekrandaki simgesinden aç.</li></ol>
-  <button class="btn go" id="howClose">Tamam</button>
 </div></section>
 <div id="load"><h1 class="name">Müsait Bir Yerde<small>Ceyhan Dolmuş Simülatörü</small></h1><span id="loadText">Harita yükleniyor</span><div><div id="bar"></div></div></div>
 <script type="module" src="js/app.js"></script>

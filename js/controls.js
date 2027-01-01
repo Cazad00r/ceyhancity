@@ -31,10 +31,10 @@ export class Controls {
     w.addEventListener('pointerdown', e => { if (id !== null) return; id = e.pointerId; w.setPointerCapture(id); box = w.getBoundingClientRect(); x = e.clientX; y = e.clientY; this.grab = true; this.on.touch(); e.preventDefault(); });
     w.addEventListener('pointermove', e => {
       if (e.pointerId !== id) return; const R = box.width / 2, dx = e.clientX - x, dy = e.clientY - y, cx = x - box.left - R, cy = y - box.top - R; x = e.clientX; y = e.clientY;
-      if (DRIVE.way === 'kaydir') this.turn = clamp(this.turn + dx * DRIVE.sens / (R * 1.5), -1, 1);
+      if (DRIVE.way === 'kaydir' || document.body.classList.contains('cabin')) this.turn = clamp(this.turn + dx * DRIVE.sens / (R * 1.5), -1, 1);
       else { const r = Math.max(R * .62, Math.hypot(cx, cy)); this.turn = clamp(this.turn + (cx * dy - cy * dx) / (r * r) * DRIVE.sens / full(), -1, 1); }
     });
-    const up = e => { if (e.pointerId === id) { id = null; this.grab = false; } }; for (const t of ['pointerup', 'pointercancel', 'lostpointercapture']) w.addEventListener(t, up); this.wel = w.firstElementChild;
+    const up = e => { if (e.pointerId === id) { id = null; this.grab = false; } }; for (const t of ['pointerup', 'pointercancel', 'lostpointercapture']) w.addEventListener(t, up); this.wel = w.firstElementChild; this.ark = w.querySelector('#ark g');
   }
   // pressing nearer the top of a pedal presses it harder; the finger may slide from one pedal to the other
   pedals() {
@@ -67,7 +67,7 @@ export class Controls {
     this.kg = go(this.kg || 0, up ? 1 : 0, up ? 2.2 : 6); this.kb = go(this.kb || 0, dn ? 1 : 0, dn ? 1 : 7); if (dn) this.kb = Math.max(this.kb, .35);
     for (const k of ['gas', 'brake']) this.soft[k] = go(this.soft[k], this.ped[k], this.ped[k] > this.soft[k] ? 7 : 12);   // a foot, not a switch
     this.gas = Math.max(this.soft.gas, this.kg); this.brake = Math.max(this.soft.brake, this.kb); if (this.down('Space')) this.brake = 1;
-    this.look.t += dt; this.wel.style.transform = `rotate(${(this.turn * full()).toFixed(3)}rad)`;
+    this.look.t += dt; this.wel.style.transform = `rotate(${(this.turn * full()).toFixed(3)}rad)`; this.ark.style.transform = `rotate(${(this.turn * 54).toFixed(1)}deg)`;
     const k = this.gas.toFixed(2) + this.brake.toFixed(2); if (k !== this.pk) { this.pk = k; $('#gas').style.setProperty('--p2', this.gas.toFixed(2)); $('#brake').style.setProperty('--p2', this.brake.toFixed(2)); }
     if (!this.held) this.place(...SLOT[v.gear]);
   }
