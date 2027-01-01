@@ -38,14 +38,14 @@ float w=(.25+smoothstep(.8,6.,transformed.y))*float(WIND)*step(.01,uv.x+uv.y); t
 S.fog_pars_fragment = '#ifdef USE_FOG\nuniform vec3 fogColor; varying float vFogDepth; varying vec3 vRay;\n#ifdef FOG_EXP2\nuniform float fogDensity;\n#else\nuniform float fogNear, fogFar;\n#endif\n' + DECL + '\n#endif\nfloat gGlass=0., gOwn=0.;';
 S.map_pars_fragment = `#ifdef USE_MAP
 #ifdef LAYERS
-uniform highp sampler2DArray map; float gMac, gWet; const float LM[8]=float[8](.62,.5,.3,.34,.72,0.,0.,.34), LW[8]=float[8](0.,0.,.6,1.,0.,0.,0.,1.);
+uniform highp sampler2DArray map; float gMac, gWet; const float LM[9]=float[9](.62,.5,.3,.34,.72,0.,0.,.34,.4), LW[9]=float[9](0.,0.,.6,1.,0.,0.,0.,1.,2.);
 #else
 uniform sampler2D map;
 #endif
 #endif`;
 S.map_fragment = `#ifdef USE_MAP
 #if defined(LAYERS)
-int la=int(vColor.a*255.+.5); gMac=LM[la]; gWet=LW[la]; vec4 sampledDiffuseColor = texture( map, vec3(vMapUv,float(la)), uBias );
+int la=int(vColor.a*255.+.5); gMac=LM[la]; gWet=LW[la]; vec4 sampledDiffuseColor = texture( map, vec3(vMapUv,float(la)), uBias ); if(la==8) sampledDiffuseColor=vec4(1.);
 #elif defined(USE_FOG)
 vec4 sampledDiffuseColor = texture2D( map, vMapUv, uBias );
 #else
@@ -78,7 +78,8 @@ outgoingLight+=diffuseColor.rgb*(uSunCol*pow(max(dot(rd,uSun),0.),3.)*.35*(1.-uN
 #endif
 #ifdef WETS
 // a wet road is darker and mirrors the sky, most of all in the puddles and far away
-if(uWet>0.&&float(WETS)>0.){ float pu=smoothstep(.5,.6,texture2D(tNoise,wp.xz*.043).r*.7+texture2D(tNoise,wp.zx*.21).g*.3), rn=uRain*smoothstep(40.,8.,vFogDepth); vec2 rp=(texture2D(tNoise,wp.xz*.9+uTime*vec2(.31,.17)).gb+texture2D(tNoise,wp.zx*1.3-uTime*vec2(.23,.29)).gb-1.)*rn*.16; vec3 rf=normalize(reflect(rd,normalize(vec3(rp.x,1.,rp.y)))); float fr=pow(1.-clamp(-rd.y,0.,1.),4.), m=uWet*float(WETS)*(.05+.62*fr)*(.38+.62*pu); outgoingLight*=1.-uWet*(.24+.16*pu); outgoingLight=mix(outgoingLight,skyAt(rf),m); }
+if(float(WETS)>1.5){ vec2 q=wp.xz+uTime*vec2(.25,.1), wv=texture2D(tNoise,q*.11).gb+texture2D(tNoise,q.yx*.37-uTime*.03).gb-1.; vec3 nn=normalize(vec3(wv.x*.16,1.,wv.y*.16)), rf=reflect(rd,nn); rf.y=abs(rf.y); float fr=.06+.94*pow(1.-clamp(dot(-rd,nn),0.,1.),3.); outgoingLight=mix(outgoingLight,skyAt(rf)*vec3(.72,.86,.8),fr*.8); outgoingLight+=uSunCol*pow(max(dot(rf,uSun),0.),220.)*(1.-uNight)*2.; }   // water of streams and canals
+else if(uWet>0.&&float(WETS)>0.){ float pu=smoothstep(.5,.6,texture2D(tNoise,wp.xz*.043).r*.7+texture2D(tNoise,wp.zx*.21).g*.3), rn=uRain*smoothstep(40.,8.,vFogDepth); vec2 rp=(texture2D(tNoise,wp.xz*.9+uTime*vec2(.31,.17)).gb+texture2D(tNoise,wp.zx*1.3-uTime*vec2(.23,.29)).gb-1.)*rn*.16; vec3 rf=normalize(reflect(rd,normalize(vec3(rp.x,1.,rp.y)))); float fr=pow(1.-clamp(-rd.y,0.,1.),4.), m=uWet*float(WETS)*(.1+.74*fr)*(.3+.7*pu); outgoingLight*=1.-uWet*(.24+.16*pu); outgoingLight=mix(outgoingLight,skyAt(rf),m); }
 #endif
 #if defined(GLASS) || defined(GLOSS)
 { vec3 nw=normalize((vec4(normal,0.)*viewMatrix).xyz); vec3 rf=reflect(rd,nw); float fr=pow(1.-clamp(dot(-rd,nw),0.,1.),4.);
@@ -117,7 +118,7 @@ S.fog_fragment = `#ifdef USE_FOG
 #ifdef FOG_EXP2
 float fogFactor=1.-exp(-fogDensity*fogDensity*vFogDepth*vFogDepth);
 #else
-float fogFactor=smoothstep(fogNear,fogFar,vFogDepth); fogFactor=max(fogFactor,(1.-exp(-vFogDepth*.00075))*.75);
+float fogFactor=smoothstep(fogNear,fogFar,vFogDepth); fogFactor=max(fogFactor,(1.-exp(-vFogDepth*.0005))*.72);
 #endif
 { vec3 d=normalize(vRay); vec3 fc=mix(uHor,uMid,.12); vec2 s=six(max(dot(d,uSun),0.)); fc+=uGlow*(s.x*.16+s.y*.2)*(1.-uNight); gl_FragColor.rgb=mix(gl_FragColor.rgb,fc,fogFactor)*grain(); }
 #endif`;
@@ -147,8 +148,8 @@ function noise(n = 256) {
 
 // sun height and direction (compass), then colours; the night is moonlight
 const TIMES = {
-  gunduz: { alt: 50, az: 228, sun: '#fff0d6', si: 3.5, sky: '#bcd9f2', soil: '#b9a27c', hi: 1.75, top: '#2c7cc6', mid: '#7ebbe6', hor: '#d3e6ee', glow: '#fff0c8', ground: '#9a917c', night: 0, cloud: .55, exp: 1.42 },
-  aksam: { alt: 13, az: 262, sun: '#ffae62', si: 3.7, sky: '#c6bfc8', soil: '#cfa27a', hi: 1.6, top: '#4a6fae', mid: '#d6a892', hor: '#ffcb92', glow: '#ffb45e', ground: '#8f7a63', night: 0, cloud: .45, exp: 1.4 },
+  gunduz: { alt: 44, az: 236, sun: '#ffe9c4', si: 4.1, sky: '#9cc8f4', soil: '#b79c72', hi: 1.62, top: '#1668bd', mid: '#62aee6', hor: '#d9ebf2', glow: '#fff0c8', ground: '#9a917c', night: 0, cloud: .6, exp: 1.36 },
+  aksam: { alt: 12, az: 262, sun: '#ff9f52', si: 4.1, sky: '#bdbccb', soil: '#cb9c70', hi: 1.55, top: '#3d5fa8', mid: '#d99a8e', hor: '#ffc083', glow: '#ffac58', ground: '#8f7a63', night: 0, cloud: .45, exp: 1.38 },
   gece: { alt: 42, az: 150, sun: '#8fb0ff', si: .6, sky: '#6677a4', soil: '#4c4a50', hi: 1.05, top: '#060d22', mid: '#111f40', hor: '#2c3a5c', glow: '#9fb4e8', ground: '#20242e', night: 1, cloud: .2, exp: 1.7 },
 };
 
@@ -200,7 +201,7 @@ void main(){ vec3 d=normalize(vD); vec3 c=skyAt(d); float s=dot(d,uSun);
  // the Taurus mountains stand in the north
  float az=atan(d.x,-d.z), e=clamp((1.75-abs(az+.1))*1.3,0.,1.); float r1=e*(.045+.016*sin(az*9.+1.)+.011*sin(az*23.)+.006*sin(az*57.)), r2=e*(.026+.012*sin(az*13.+4.)+.008*sin(az*31.+2.)); vec3 m=mix(uHor,uMid*.82,.55); c=mix(c,mix(uHor,m,.55),smoothstep(r1+.0016,r1-.0016,d.y)*step(0.,d.y)*.9); c=mix(c,mix(uHor,m*.93,.75),smoothstep(r2+.0016,r2-.0016,d.y)*step(0.,d.y)*.9);
  // two layers of round summer clouds, lit from the sun's side
- if(d.y>.015){ vec2 p=d.xz/(d.y+.3)*1.25; vec2 w=uTime*vec2(.0016,.0007); vec2 l=normalize(uSun.xz+1e-4)*.035; vec2 q0=p*.12+w, q1=q0+l*.5; float a1=texture2D(tNoise,q0).r*.5+texture2D(tNoise,q0*2.3+.31).r*.3, a=a1+texture2D(tNoise,q0*5.1).r*.13+texture2D(tNoise,q0*9.).g*.07, b=texture2D(tNoise,q1).r*.5+texture2D(tNoise,q1*2.3+.31).r*.3, ab=(a1-b)*1.15; float k=smoothstep(.5-uRain*.3,.575-uRain*.16,a)*smoothstep(.02,.12,d.y); float li=clamp(ab*7.+.62,0.,1.); vec3 lit=mix(mix(uSunCol,vec3(1.),.6)*1.08+uGlow*pow(max(s,0.),5.)*.5,vec3(.045,.06,.11),uNight), sh=mix(mix(uMid,uHor,.55)*.9,vec3(.02,.03,.06),uNight); lit=mix(lit,mix(uMid,uHor,.7),uRain*.85*(1.-uNight)); sh=mix(sh,uMid*.82,uRain*(1.-uNight)); c=mix(c,mix(sh,lit,li),k*.93);
+ if(d.y>.015){ vec2 p=d.xz/(d.y+.3)*1.25; vec2 w=uTime*vec2(.0016,.0007); vec2 l=normalize(uSun.xz+1e-4)*.035; vec2 q0=p*.12+w, q1=q0+l*.5; float a1=texture2D(tNoise,q0).r*.5+texture2D(tNoise,q0*2.3+.31).r*.3, a=a1+texture2D(tNoise,q0*5.1).r*.13+texture2D(tNoise,q0*9.).g*.07, b=texture2D(tNoise,q1).r*.5+texture2D(tNoise,q1*2.3+.31).r*.3, ab=(a1-b)*1.15; float k=smoothstep(.475-uRain*.28,.56-uRain*.15,a)*smoothstep(.02,.12,d.y); float li=clamp(ab*7.+.62,0.,1.); vec3 lit=mix(mix(uSunCol,vec3(1.),.6)*1.08+uGlow*pow(max(s,0.),5.)*.5,vec3(.045,.06,.11),uNight), sh=mix(mix(uMid,uHor,.55)*.9,vec3(.02,.03,.06),uNight); lit=mix(lit,mix(uMid,uHor,.7),uRain*.85*(1.-uNight)); sh=mix(sh,uMid*.82,uRain*(1.-uNight)); c=mix(c,mix(sh,lit,li),k*.93);
   vec2 q2=p*vec2(.03,.055)+w*.5+.4; float h=smoothstep(.52,.78,texture2D(tNoise,q2).r*.6+texture2D(tNoise,q2*2.3+.31).r*.4); c=mix(c,mix(uHor,lit,.5),h*.3*smoothstep(.05,.3,d.y)); }
  gl_FragColor=vec4(c*grain(),1.);
  #include <tonemapping_fragment>
@@ -253,7 +254,7 @@ void main(){ vec3 c=sharp();
     this.args = [a, b, t];
     const n = k => b ? a[k] + (b[k] - a[k]) * t : a[k], c = (k, o) => { o.set(a[k]); if (b && t) o.lerp(new T.Color(b[k]), t); return o; }, D = Math.PI / 180, alt = n('alt') * D, az = n('az') * D;
     U.uSun.value.set(Math.sin(az) * Math.cos(alt), Math.sin(alt), -Math.cos(az) * Math.cos(alt)); c('sun', this.sun.color); this.sun.intensity = n('si'); c('sky', this.hemi.color); c('soil', this.hemi.groundColor); this.hemi.intensity = n('hi');
-    c('sun', U.uSunCol.value); c('top', U.uTop.value); c('mid', U.uMid.value); c('hor', U.uHor.value); c('glow', U.uGlow.value); c('ground', U.uGround.value); U.uNight.value = n('night'); U.uCloud.value = n('cloud'); this.exp = n('exp'); this.night = n('night'); const k = Math.max(0, this.night * 1.4 - .4); POOL.visible = BULB.visible = k > 0; POOL.color.setScalar(7 * k); BULB.color.setRGB(6 * k, 4.4 * k, 2.4 * k); for (const m of [POOL, BULB]) for (const t of m.twins) { t.visible = m.visible; t.color.copy(m.color); } this.cloudy(U.uRain.value);
+    c('sun', U.uSunCol.value); c('top', U.uTop.value); c('mid', U.uMid.value); c('hor', U.uHor.value); c('glow', U.uGlow.value); c('ground', U.uGround.value); U.uNight.value = n('night'); U.uCloud.value = n('cloud'); this.exp = n('exp'); this.night = n('night'); const k = Math.max(0, this.night * 1.4 - .4); POOL.visible = BULB.visible = k > 0; POOL.color.setScalar(5 * k); BULB.color.setRGB(6 * k, 4.4 * k, 2.4 * k); for (const m of [POOL, BULB]) for (const t of m.twins) { t.visible = m.visible; t.color.copy(m.color); } this.cloudy(U.uRain.value);
   }
   quality(q) {
     const x = this.r.extensions; this.hdr = x.has('EXT_color_buffer_half_float') || x.has('EXT_color_buffer_float'); this.small ??= thin(this.r); this.dof = q.dof || 0; this.glow = q.light > 0; this.ao = q.light > 1; if (this.view !== q.view) this.range(q.view); const on = q.shadow > 0, s = this.sun.shadow;

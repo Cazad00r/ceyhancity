@@ -160,7 +160,7 @@ function setView(i) {
   if (swap) { eye = null; document.body.classList.toggle('cabin', cabin); hud.refit(); }
 }
 const lens = [0, 0, 0];
-const STILL = [3, 130, 620, 1], CHASE = [4.5, 130, 620, 1], CABIN = [.25, 110, 560, 1];   // depth of field: sharp from, blur starts, full blur (metres)
+const STILL = [.3, 150, 680, 1], CHASE = [.3, 150, 680, 1], CABIN = [.25, 110, 560, 1];   // depth of field: sharp from, blur starts, full blur (metres)
 const HQ = new T.Quaternion(), HE = new T.Euler(0, 0, 0, 'YXZ'); let nightWas = false, eye = null; const tgt = new T.Vector3(), want = new T.Vector3(), aim = new T.Vector3();
 // upright screens: the angle that shows this much to each side (tangent of half the width), within limits
 const tall = (w, a, b) => Math.max(a, Math.min(b, 2 * Math.atan(w / cam.aspect) * 180 / Math.PI));
