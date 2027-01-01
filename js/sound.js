@@ -61,5 +61,7 @@ export class Sound {
   tone(f, len, vol) { if (!this.c) return; const c = this.c, o = c.createOscillator(), g = c.createGain(), t = c.currentTime; o.frequency.value = f; g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(.001, t + len); o.connect(g).connect(this.out); o.start(t); o.stop(t + len); }
   honk(d) { if (!this.c) return; const v = .09 / (1 + d / 18); for (const f of [420, 530]) { this.tone(f, .35, v); } }
   door(open) { this.play(open ? 'open' : 'close') || this.burst(.55, 2600, .25); } tick(a) { this.play(a ? 'tick' : 'tock') || this.tone(a ? 1250 : 950, .03, .12); } gear() { this.play('gear') || this.burst(.07, 700, .3); } hand() { this.play('hand') || this.burst(.07, 700, .3); } brake(k) { this.play('brake', k); }
+  // the cash desk: coin, note, right, wrong
+  money(k) { if (k === 'coin') { this.tone(2100 + Math.random() * 300, .09, .09); setTimeout(() => this.tone(3150, .06, .05), 14); } else if (k === 'note') this.burst(.07, 2600, .16); else if (k === 'right') { this.tone(880, .1, .1); setTimeout(() => this.tone(1318, .18, .1), 90); } else { this.tone(190, .18, .16); setTimeout(() => this.tone(150, .22, .14), 100); } }
   cash() { this.tone(1320, .12, .12); setTimeout(() => this.tone(1760, .2, .1), 70); } crash(p) { this.burst(.4, 300, Math.min(1, .3 + p * .08)); }
 }

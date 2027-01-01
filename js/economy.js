@@ -39,5 +39,5 @@ export class Economy {
   upgradeCost(u) { return u.cost[this.s.up[u.id]] ?? null; }
   upgrade(u) { const c = this.upgradeCost(u); if (c === null || c > this.s.total) return false; this.s.total -= c; this.s.up[u.id]++; return true; }
   // called once at the end of a trip; returns the prize of the day if it was just won
-  trip(t) { const s = this.s; s.total += t.cash + t.bonus; s.trips++; const k = this.today(); if (k.paid) return 0; s.task.done = Math.min(k.goal, s.task.done + k.add(t)); if (s.task.done < k.goal) return 0; s.task.paid = true; s.total += k.prize; return k.prize; }
+  trip(t) { const s = this.s; s.total += t.cash + t.bonus + (t.tips || 0); s.trips++; const k = this.today(); if (k.paid) return 0; s.task.done = Math.min(k.goal, s.task.done + k.add(t)); if (s.task.done < k.goal) return 0; s.task.paid = true; s.total += k.prize; return k.prize; }
 }

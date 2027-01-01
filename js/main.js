@@ -14,6 +14,8 @@ import { NEWS, news } from './news.js';
 import { LINES, buildLine, Trip, pointAt } from './line.js';
 import { Controls, driveSettings } from './controls.js';
 import { Hud } from './hud.js';
+import { Desk } from './change.js';
+import { Till } from './till.js';
 import { sign, purse, rows, stars, job, leads } from './panels.js';
 import { CityMap } from './map.js';
 import { Pace } from './pace.js';
@@ -24,7 +26,7 @@ import { Traffic, prepareTraffic, LEVELS } from './traffic.js';
 import { TrafficView } from './trafficview.js';
 
 const $ = s => document.querySelector(s), touch = matchMedia('(pointer:coarse)').matches;
-const KEY = 'ceyhan-dolmus', save = { total: 0, trips: 0, auto: true, sound: true, car: 'dolmus', traffic: 'normal', time: 'gunduz', sky: 'degisken' };
+const KEY = 'ceyhan-dolmus', save = { total: 0, trips: 0, auto: true, sound: true, car: 'dolmus', traffic: 'normal', time: 'gunduz', sky: 'degisken', change: 'ben' };
 try { Object.assign(save, JSON.parse(localStorage.getItem(KEY) || '{}')); } catch { /* private mode */ }
 save.gfx = { ...FRESH(), ...save.gfx }; if (save.gfx.of !== NEWS[0].name) Object.assign(save.gfx, { of: NEWS[0].name, bad: -1, step: 1 });   // a new version may be lighter: what the phone could not hold is tried again
  delete save.quality; const gfx = save.gfx, known = save.trips > 0 || save.total > 0 || 'seen' in save || !!save.fuel;
@@ -78,11 +80,14 @@ function getLine(def, back) { const k = def.id + (back ? 'b' : ''); return lines
 function start(def, back = false) {
   delete lines[def.id + (back ? 'b' : '')]; const line = getLine(def, back); if (!line) return hud.say('Bu hat geliştiriliyor');
   const s = line.stops[0], p = pointAt(line, Math.max(1, s.s - 24)), o = Math.max(0, (groundAt(p.x, p.z, 1).road?.w || 5) / 2 - 1.5); v.reset(p.x - p.dz * o, p.z + p.dx * o, Math.atan2(-p.dx, -p.dz));
-  trip = new Trip(line, event, v.spec, bus.k.seats); trip.soft = eco.softness; trip.s = Math.max(0, s.s - 24); stops.show(line); stops.target(s); bus.board(title = def.name.split(' – ').at(back ? 0 : -1).toLocaleUpperCase('tr')); snap(); play(); hud.say(`${s.name} durağına yanaş, dur ve kapıyı aç`, 6);
+  trip = new Trip(line, event, v.spec, bus.k.seats); trip.desk = till.desk = new Desk(); trip.soft = eco.softness; trip.s = Math.max(0, s.s - 24); stops.show(line); stops.target(s); bus.board(title = def.name.split(' – ').at(back ? 0 : -1).toLocaleUpperCase('tr')); snap(); play(); hud.say(`${s.name} durağına yanaş, dur ve kapıyı aç`, 6);
 }
-function free(x = 190, z = 240) { trip = null; stops.show(null); bus.board(title = 'SERBEST'); putOnRoad(x, z); play(); }
+function free(x = 190, z = 240) { trip = till.desk = null; stops.show(null); bus.board(title = 'SERBEST'); putOnRoad(x, z); play(); }
+// the cash desk: runs beside everything else. Driving off settles what is still open; upright it lies over the pedals, so closing the door puts it away
+const till = new Till({ sound: k => sound.money(k), paid: o => { trip.tips += o.tip / 100; if (o.kind === 'much') trip.cash -= o.by / 100; if (o.kind === 'short' || o.kind === 'late') trip.comfort = Math.max(0, trip.comfort - (o.kind === 'late' ? 2 : 1)); } });
+function desk(dt) { const d = trip.desk; if (d.now && v.kmh > 5) { const n = d.settle(); if (n) hud.say(n > 1 ? `${n} ödemenin üstünü yolda verdin` : 'Para üstünü yolda verdin'); } till.step(dt); }
 function event(k, a) {
-  if (k === 'on') { if (trip.line.def.kind !== 'servis') sound.cash(); }
+  if (k === 'on') { if (trip.line.def.kind !== 'servis' && !(save.change === 'ben' && trip.desk.add(a.pupil))) sound.cash(); }
   else if (k === 'crash') { eco.crash(a); sound.crash(a); navigator.vibrate?.(Math.min(90, 20 + a * 10)); hud.say('Dikkat, çarptın!'); }
   else if (k === 'honk') sound.honk(a);
   else if (k === 'scare') { hud.say('Yayaya dikkat!'); trip?.scare(); }
@@ -93,7 +98,7 @@ function event(k, a) {
 }
 function result(t) {
   $('#rTitle').replaceChildren(t.line.def.name.split(' – ').join(', '), Object.assign(document.createElement('small'), { textContent: `${Math.floor(t.t / 60)} dk ${Math.floor(t.t % 60)} sn` })); stars(t);
-  rows('#rRows', [['Taşınan yolcu', t.carried], ['Bilet', `${t.cash} TL`], ['Kaçan yolcu', t.missed], ['Konfor primi', `${t.bonus} TL`], ['Konfor', `%${Math.round(t.comfort)}`], ...(t.prize ? [['Günün görevi', `${t.prize} TL`]] : []), ['Toplam para', tl(save.total)]]);
+  rows('#rRows', [['Taşınan yolcu', t.carried], ['Bilet', tl(t.cash)], ...(t.tips ? [['Bahşiş', `${tl(t.tips)}${t.desk.best > 1 ? `, seri ${t.desk.best}` : ''}`]] : []), ['Kaçan yolcu', t.missed], ['Konfor primi', `${t.bonus} TL`], ['Konfor', `%${Math.round(t.comfort)}`], ...(t.prize ? [['Günün görevi', `${t.prize} TL`]] : []), ['Toplam para', tl(save.total)]]);
   const back = $('#rBack'), serv = t.line.def.kind === 'servis'; back.textContent = serv ? 'Tekrar sür' : 'Dönüş seferine çık'; back.onclick = () => start(t.line.def, serv ? false : !t.line.back); sheet('result');
 }
 
@@ -138,7 +143,7 @@ function garage() {
 function change(d) { const i = FLEET.indexOf(v.spec); $('#gNote').textContent = choose(FLEET[(i + d + FLEET.length) % FLEET.length].id) ? '' : 'Araçta yolcu var. Önce seferi bitir.'; garage(); }
 const press = k => {
   if (k === 'menu') return running ? menu() : bus.used && play(); if (k === 'map') return running ? (sheet('map'), map.open(v, trip)) : !$('#map').hidden && play(); if (!running) return;
-  if (k === 'door') { if (!v.doorOpen && v.kmh > 4) return hud.say('Kapı hareket halindeyken açılmaz'); if (v.doorOpen && trip?.flow.doorway) return hud.say('Kapıda yolcu var, biraz bekle'); v.doorOpen = !v.doorOpen; sound.door(v.doorOpen); }
+  if (k === 'door') { if (!v.doorOpen && v.kmh > 4) return hud.say('Kapı hareket halindeyken açılmaz'); if (v.doorOpen && trip?.flow.doorway) return hud.say('Kapıda yolcu var, biraz bekle'); v.doorOpen = !v.doorOpen; sound.door(v.doorOpen); if (!v.doorOpen && innerHeight > innerWidth) till.away = true; }
   else if (k === 'hand') { v.hand = !v.hand; sound.hand(); } else if (k === 'lights') v.lights = !v.lights; else if (k === 'wipers') v.wipers = !v.wipers; else if (k === 'hazard') v.hazard = !v.hazard;
   else if (k === 'left') v.signal = v.signal < 0 ? 0 : -1; else if (k === 'right') v.signal = v.signal > 0 ? 0 : 1; else if (k === 'camera') { mode = mode === 'chase' ? 'cabin' : 'chase'; ctl.look.x = ctl.look.y = 0; eye = null; document.body.classList.toggle('cabin', mode === 'cabin'); hud.refit(); } else if (k === 'rescue') rescue(); else if (k === 'up') shift(1); else if (k === 'down') shift(-1);
 };
@@ -186,7 +191,7 @@ function step(dt) {
   if (v.hand && inp.gas > .5 && v.gear && !v.warned) { hud.say('El freni çekili'); v.warned = true; } if (!v.hand) v.warned = false;
   if (v.doorOpen && inp.gas > .5 && !v.dw) { hud.say('Önce kapıyı kapat'); v.dw = true; } if (!v.doorOpen) v.dw = false;
   eco.step(dt, v, inp.gas); if (v.limp && !v.lw) hud.say('Yakıt bitti, yavaş gidebilirsin. Menüden garaja gir', 6); v.lw = v.limp;
-  v.step(dt, inp); if (trip) trip.step(dt, v); else if (v.hit) { eco.crash(v.hit); sound.crash(v.hit); v.hit = 0; } traffic.flow = trip?.flow; if (trip) trip.flow.passers = traffic.walkers; traffic.step(dt, v);
+  v.step(dt, inp); if (trip) { trip.step(dt, v); desk(dt); } else if (v.hit) { eco.crash(v.hit); sound.crash(v.hit); v.hit = 0; } traffic.flow = trip?.flow; if (trip) trip.flow.passers = traffic.walkers; traffic.step(dt, v);
   wetT = v.wet ? wetT + dt : 0; if (wetT > .8) { wetT = 0; rescue(); } if (v.edge && !v.ew) hud.say('Bu bölge geliştiriliyor'); v.ew = v.edge; return inp;
 }
 let jamT = 0, blinkWas = false, inp = { gas: 0, brake: 0 };
@@ -197,7 +202,7 @@ export function frame(now) {
   const blink = clock % .8 < .4, sig = v.signal || v.hazard; if (running && sig && blink !== blinkWas) sound.tick(blink); blinkWas = blink;
   v.load = trip ? trip.aboard.length : 0; const inside = running && mode === 'cabin', lit = v.lights; if (!running && stage && stage !== 'settings') v.lights = true; bus.update(v, blink, inp.brake > .05, inside, dt); v.lights = lit; stops.update(trip, bus, v, cam.position, inside); cars.crowd.eye = cam.position; cars.update(traffic, blink); city.details.update(traffic.clock); camera(dt); rainy(dt); city.update(cam.position.x, cam.position.z); city.look(); sound.engine(v.rpm, running ? inp.gas : 0, v.horn, running, v.v);
   if (running) { if (v.gear !== gearWas) sound.gear(); const sp = Math.abs(v.v); if (sp < 2.2 && spWas >= 2.2 && inp.brake > .25) sound.brake(Math.min(1, .4 + inp.brake * .6)); spWas = sp; } gearWas = v.gear;
-  if (running) { hud.update(dt, v, trip, blink, save, eco.tank); hud.screen(bus, mode === 'cabin', dt, v); } MIRROR.render(look, bus, inside, pace.level ? 4 : 2, weather.list, cam); look.render(cam, dt, inside ? CABIN : running ? CHASE : STILL);
+  if (running) { hud.update(dt, v, trip, blink, save, eco.tank); till.draw(dt, !!trip && !trip.done && v.kmh < 5, !!trip?.at && v.doorOpen && !trip.ready); hud.screen(bus, mode === 'cabin', dt, v); } MIRROR.render(look, bus, inside, pace.level ? 4 : 2, weather.list, cam); look.render(cam, dt, inside ? CABIN : running ? CHASE : STILL);
   if (running) { const jam = inp.gas > .4 && v.kmh < 1 && v.gear && !v.hand && !v.doorOpen && !v.limp; jamT = jam ? jamT + dt : v.off ? Math.min(4, jamT + dt * .6) : Math.max(0, jamT - dt * 2); const r = $('#rescueBtn'), show = jamT > 2.5; if (r.hidden === show) r.hidden = !show; }
   if (running) pace.tick(real); if (gfx.show) count(real);
 }
@@ -220,7 +225,7 @@ async function boot() {
   $('#resume').onclick = $('#signGo').onclick = ignite; $('#signPrev').onclick = () => turnSign(-1); $('#signNext').onclick = () => turnSign(1); $('#carPrev').onclick = () => change(-1); $('#carNext').onclick = () => change(1); $('#moreOpen').onclick = () => { $('#rescueMenu').hidden = !bus.used; sheet('more'); }; $('#moreBack').onclick = menu; $('#settings').addEventListener('change', () => { still = 30; const t = save.time; if (look.time !== t) look.set(t); });
   addEventListener('keydown', e => { if (!$('#menu').hidden && /^Arrow(Left|Right)$/.test(e.code)) turnSign(e.code === 'ArrowLeft' ? -1 : 1); });
   $('#freeBtn').onclick = () => { bus.used = true; free(); }; $('#rMenu').onclick = menu; $('#garOpen').onclick = () => { $('#gNote').textContent = ''; garage(); }; $('#gBack').onclick = menu; $('#mapx').onclick = () => bus.used ? play() : menu(); $('#mapOpen').onclick = () => { sheet('map'); map.open(v, null); };
-  const A = $('#sGear'), S = $('#sSound'); A.value = save.auto ? 'oto' : 'duz'; S.value = save.sound ? 'acik' : 'kapali'; const F = $('#sTraf'); F.value = traffic.level; F.onchange = () => { save.traffic = traffic.level = F.value; traffic.fill(v); store(); };
+  const A = $('#sGear'), S = $('#sSound'); A.value = save.auto ? 'oto' : 'duz'; S.value = save.sound ? 'acik' : 'kapali'; const C = $('#sCash'); C.value = save.change; C.onchange = () => { save.change = C.value; if (trip) trip.desk.settle(); store(); }; const F = $('#sTraf'); F.value = traffic.level; F.onchange = () => { save.traffic = traffic.level = F.value; traffic.fill(v); store(); };
   const gate = () => document.body.classList.toggle('auto', v.auto); gate(); A.onchange = () => { v.auto = save.auto = A.value === 'oto'; gate(); store(); }; S.onchange = () => { save.sound = S.value === 'acik'; sound.mute(save.sound); store(); };
   const H = $('#sTime'); H.value = save.time; look.set(save.time); H.onchange = () => { save.time = H.value; look.set(H.value); store(); };
   const Y = $('#sSky'); Y.value = save.sky; weather.set(save.sky, true); Y.onchange = () => { save.sky = Y.value; weather.set(Y.value, true); store(); };
@@ -228,6 +233,6 @@ async function boot() {
     live: sec => new Promise(done => { const gaps = []; let t0 = 0, was = 0; running = true; last = performance.now(); renderer.setAnimationLoop(now => { if (!pace.due(now, gfx.fps)) return; frame(now); if (!t0) t0 = now; else if (now - t0 > 300) { if (was) gaps.push(now - was); was = now; } if (now - t0 > 300 + sec * 1000) { running = false; renderer.setAnimationLoop(null); done(gaps); } }); }) });
   const fs = $('#full'); if (!document.fullscreenEnabled) fs.hidden = true; fs.onclick = () => (document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen()).catch(() => { fs.hidden = true; });
   document.addEventListener('visibilitychange', () => { if (document.hidden) { if (running) menu(); sound.rest(true, true); } still = 12; wake(); });
-  $('#rescueMenu').onclick = () => { rescue(); play(); }; $('#newsOpen').onclick = () => news(() => sheet('more'), sheet); $('#ver').textContent = NEWS[0].name; $('#load').remove(); if (save.seen !== NEWS[0].name && known) news(() => menu(), sheet); else menu(); save.seen = NEWS[0].name; store(); window.game = { v, eco, sound, choose, get bus() { return bus; }, save, garage, menu, traffic, W, scene, renderer, cam, city, look, ctl, start, free, LINES, getLine, get trip() { return trip; }, set mode(m) { if (m !== mode) press('camera'); }, step, frame, pace, gfx, weather, speed }; renderer.setAnimationLoop(tick);
+  $('#rescueMenu').onclick = () => { rescue(); play(); }; $('#newsOpen').onclick = () => news(() => sheet('more'), sheet); $('#ver').textContent = NEWS[0].name; $('#load').remove(); if (save.seen !== NEWS[0].name && known) news(() => menu(), sheet); else menu(); save.seen = NEWS[0].name; store(); window.game = { v, eco, sound, choose, get bus() { return bus; }, save, garage, menu, traffic, W, scene, renderer, cam, city, look, ctl, start, free, LINES, getLine, get trip() { return trip; }, till, set mode(m) { if (m !== mode) press('camera'); }, step, frame, pace, gfx, weather, speed }; renderer.setAnimationLoop(tick);
 }
 boot().catch(e => { console.error(e); const t = $('#loadText'); if (t) t.textContent = 'Harita yüklenemedi. Sayfayı yenileyip tekrar dene.'; });
