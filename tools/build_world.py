@@ -5,12 +5,14 @@ Needs: pip install shapely
 
 All lengths in the output are whole decimeters, x = east, y = north.
 Streets, real buildings, water, green areas and named places come from OpenStreetMap.
-"fills" (data/fills.json) are INVENTED houses placed along real streets, because OSM
-holds only ~530 buildings for the whole area. Same seed, same city.
+"fills" (data/fills.json) are the real building footprints of map-meters/footprints.json (Microsoft ML Buildings),
+turned towards their street: [x, y, width, depth, angle, floors, style, outline if not a plain rectangle].
+Floors are a guess from the size. Without that file, houses are invented along the streets. Same seed, same city.
 """
-import heapq, json, math, random, sys
+import heapq, json, math, pathlib, random, sys
 from collections import defaultdict
 from shapely.geometry import LineString, Point, Polygon, MultiPolygon, box
+from shapely.geometry.polygon import orient
 from shapely.ops import polygonize, unary_union
 from shapely.prepared import prep
 from shapely.strtree import STRtree
@@ -260,38 +262,74 @@ def place(x, y, w, dd, a, floors, style):
     for gx in range(int(x0 // cell), int(x1 // cell) + 1):
         for gy in range(int(y0 // cell), int(y1 // cell) + 1): grid[gx, gy].append(p)
     fills.append([dm(x), dm(y), dm(w), dm(dd), round(a * 1000), floors, style]); return True
-order = sorted(rl, key=lambda q: q[0][0])
-for r, g in order:
-    c = cls_name[r[0]]
-    if c not in ("trunk", "primary", "secondary", "tertiary", "residential", "living_street", "unclassified", "road"): continue
-    if not pu.intersects(g): continue
-    L = g.length
-    for side in (1, -1):
-        s = rnd.uniform(2, 7)
-        while s < L - 3:
-            p = g.interpolate(s); far = math.dist((p.x, p.y), CENTER); town = pcity.contains(p) and far < 4200
-            main = c in MAIN
-            w = rnd.uniform(13, 21) if main and town else rnd.uniform(9.5, 15) if town else rnd.uniform(9, 13)
-            q = g.interpolate(min(L, s + w)); a = math.atan2(q.y - p.y, q.x - p.x); m = g.interpolate(min(L, s + w / 2))
-            core = max(0, 1 - far / 3000)
-            if town: fl = 1 + int(rnd.random() * 2.2 + core * rnd.uniform(1, 4) + (rnd.uniform(1, 3) if main else 0))
-            else: fl = rnd.choice((1, 1, 2, 2))
-            ok = False
-            for dd in (rnd.uniform(10, 15), 8):
-                off = r[1] / 20 + 3 + dd / 2 + (0 if main else rnd.choice((0, 0, 1.5)))
-                x, y = m.x - math.sin(a) * off * side, m.y + math.cos(a) * off * side
-                if place(x, y, w - 1.2, dd, a if side < 0 else a + math.pi, fl, (1 if main and town and fl > 1 or core > .72 and rnd.random() < .4 else 0)): ok = True; break
-            s += w + (rnd.choice((.2, .2, 2, 5)) if town else rnd.uniform(4, 14)) if ok else 4
-# sheds in industrial areas
-blocked2 = [p for p in by["industry"]]
-skip = [q for q in by["industry"]]
-btree = STRtree([q for q in blocked if not any(q is s for s in skip)]); blocked = [q for q in blocked if not any(q is s for s in skip)]
-pu = prep(unary_union(blocked2).buffer(-2))
-for p in blocked2:
-    x0, y0, x1, y1 = p.bounds
-    mr = list(p.minimum_rotated_rectangle.exterior.coords); a = math.atan2(mr[1][1] - mr[0][1], mr[1][0] - mr[0][0])
-    for _ in range(min(260, int(p.area / 260))):
-        place(rnd.uniform(x0, x1), rnd.uniform(y0, y1), rnd.uniform(14, 30), rnd.uniform(11, 18), a, 2, 2)
+# The real footprints (tools/footprints.py) are used when they are there; houses are only invented without them.
+real = pathlib.Path(src).parent / "footprints.json"
+if real.exists():
+    drv = [(r, g.buffer(r[1] / 20 + (.7 if cls_name[r[0]] not in ("service", "track") else .1), cap_style=2)) for r, g in rl if cls_name[r[0]] not in FOOT]
+    hit = [q[1] for q in drv] + [p.buffer(.5) for p in solid] + by["water"] + [LineString([(a / 10, c / 10) for a, c in zip(r[1][::2], r[1][1::2])]).buffer(3.2) for r in rails]
+    ht = STRtree(hit); line = [(r, g) for r, g in rl if cls_name[r[0]] not in FOOT and cls_name[r[0]] not in ("service", "track")]; lt = STRtree([g for _, g in line]); drop = 0
+    industry = prep(unary_union(by["industry"])) if by["industry"] else None
+    for f in json.loads(real.read_text()):
+        g = Polygon([(f[i] / 10, f[i + 1] / 10) for i in range(0, len(f), 2)]).buffer(0); full = g.area
+        for k in ht.query(g, "intersects"): g = g.difference(hit[k])
+        g = max(getattr(g, "geoms", [g]), key=lambda q: q.area) if not g.is_empty else g
+        if g.is_empty or g.area < 14 or g.area < full * .45: drop += 1; continue
+        g = g.simplify(.4); c = g.centroid
+        if not (B[0] < c.x < B[2] and B[1] < c.y < B[3]): continue
+        m = list(g.minimum_rotated_rectangle.exterior.coords); e0, e1 = math.dist(m[0], m[1]), math.dist(m[1], m[2])
+        if min(e0, e1) < 2.6: drop += 1; continue
+        # the front (+v side) looks at the nearest street
+        near = lt.nearest(c); rr, rg = line[near]; q = rg.interpolate(rg.project(c)); a = math.atan2(m[1][1] - m[0][1], m[1][0] - m[0][0]); w, dd = e0, e1
+        best = max(range(4), key=lambda k: math.cos(a + k * math.pi / 2 + math.pi / 2 - math.atan2(q.y - c.y, q.x - c.x))); a += best * math.pi / 2
+        if best % 2: w, dd = dd, w
+        a = math.atan2(math.sin(a), math.cos(a)); mr = g.minimum_rotated_rectangle; o = mr.centroid; A = g.area; lo, hi = sorted((w, dd)); far = math.dist((c.x, c.y), CENTER); town = far < 4200; h = rnd.random()
+        ind = industry and industry.contains(c)
+        if A < 32 or lo < 4: fl = 1
+        elif ind: fl = 2
+        elif A < 95: fl = 1 + (h < .25 and town)
+        elif A < 170: fl = 1 + (h < .7) + (h < .22 and town)
+        elif not town: fl = 1 + (h < .4)
+        elif hi > 30 and lo < 22: fl = 5 + int(h * 3)          # long apartment blocks
+        elif lo > 26: fl = 2 + int(h * 2)                      # big halls, markets, schools
+        else: fl = 3 + int(h * 3)
+        style = 2 if (ind and A > 60) or (not town and A > 260) or lo > 32 else 0
+        row = [dm(o.x), dm(o.y), dm(w), dm(dd), round(a * 1000), int(fl), style]
+        if g.area < mr.area * .86: row.append(flat(list(orient(g).exterior.coords)[:-1]))
+        fills.append(row)
+    print("real footprints", len(fills), "left out", drop)
+else:
+    order = sorted(rl, key=lambda q: q[0][0])
+    for r, g in order:
+        c = cls_name[r[0]]
+        if c not in ("trunk", "primary", "secondary", "tertiary", "residential", "living_street", "unclassified", "road"): continue
+        if not pu.intersects(g): continue
+        L = g.length
+        for side in (1, -1):
+            s = rnd.uniform(2, 7)
+            while s < L - 3:
+                p = g.interpolate(s); far = math.dist((p.x, p.y), CENTER); town = pcity.contains(p) and far < 4200
+                main = c in MAIN
+                w = rnd.uniform(13, 21) if main and town else rnd.uniform(9.5, 15) if town else rnd.uniform(9, 13)
+                q = g.interpolate(min(L, s + w)); a = math.atan2(q.y - p.y, q.x - p.x); m = g.interpolate(min(L, s + w / 2))
+                core = max(0, 1 - far / 3000)
+                if town: fl = 1 + int(rnd.random() * 2.2 + core * rnd.uniform(1, 4) + (rnd.uniform(1, 3) if main else 0))
+                else: fl = rnd.choice((1, 1, 2, 2))
+                ok = False
+                for dd in (rnd.uniform(10, 15), 8):
+                    off = r[1] / 20 + 3 + dd / 2 + (0 if main else rnd.choice((0, 0, 1.5)))
+                    x, y = m.x - math.sin(a) * off * side, m.y + math.cos(a) * off * side
+                    if place(x, y, w - 1.2, dd, a if side < 0 else a + math.pi, fl, (1 if main and town and fl > 1 or core > .72 and rnd.random() < .4 else 0)): ok = True; break
+                s += w + (rnd.choice((.2, .2, 2, 5)) if town else rnd.uniform(4, 14)) if ok else 4
+    # sheds in industrial areas
+    blocked2 = [p for p in by["industry"]]
+    skip = [q for q in by["industry"]]
+    btree = STRtree([q for q in blocked if not any(q is s for s in skip)]); blocked = [q for q in blocked if not any(q is s for s in skip)]
+    pu = prep(unary_union(blocked2).buffer(-2))
+    for p in blocked2:
+        x0, y0, x1, y1 = p.bounds
+        mr = list(p.minimum_rotated_rectangle.exterior.coords); a = math.atan2(mr[1][1] - mr[0][1], mr[1][0] - mr[0][0])
+        for _ in range(min(260, int(p.area / 260))):
+            place(rnd.uniform(x0, x1), rnd.uniform(y0, y1), rnd.uniform(14, 30), rnd.uniform(11, 18), a, 2, 2)
 
 # ---------- trees and lamps ----------
 # 0 broadleaf, 1 palm, 2 orange, 3 pine, 4 cypress, 5 street lamp, 6 poplar

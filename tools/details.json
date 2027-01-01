@@ -1,32 +1,827 @@
 {
-  "_": "Mahalle ayrıntıları (x doğu, y kuzey, metre). Orta refüjler çift yollardan kendiliğinden bulunur. Burada yalnız fotoğraflardan görülen farklar yazılır. Kaynak: Mapillary, asturksever, Haziran 2019, CC BY-SA 4.0.",
-  "medians": [
-    {"name": "İnönü Bulvarı", "area": [[0, 0], [60, 0], [420, -480], [960, -900], [900, -1010], [480, -820], [290, -560], [0, -130]], "kerb": "redwhite", "plant": "flower"},
-    {"name": "Uğur Mumcu Bulvarı", "area": [[-720, -150], [-600, -150], [-480, -650], [-480, -1320], [-580, -1320], [-580, -650]], "kerb": "grey", "plant": "small"}
+ "_": "Mahalle ayrıntıları (x doğu, y kuzey, metre). Orta refüjler çift yollardan kendiliğinden bulunur. Burada yalnız fotoğraflardan görülen farklar yazılır. Kaynak: Mapillary, asturksever, Haziran 2019, CC BY-SA 4.0.",
+ "medians": [
+  {
+   "name": "İnönü Bulvarı",
+   "area": [
+    [
+     0,
+     0
+    ],
+    [
+     60,
+     0
+    ],
+    [
+     420,
+     -480
+    ],
+    [
+     960,
+     -900
+    ],
+    [
+     900,
+     -1010
+    ],
+    [
+     480,
+     -820
+    ],
+    [
+     290,
+     -560
+    ],
+    [
+     0,
+     -130
+    ]
+   ],
+   "kerb": "redwhite",
+   "plant": "flower"
+  },
+  {
+   "name": "Uğur Mumcu Bulvarı",
+   "area": [
+    [
+     -720,
+     -150
+    ],
+    [
+     -600,
+     -150
+    ],
+    [
+     -480,
+     -650
+    ],
+    [
+     -480,
+     -1320
+    ],
+    [
+     -580,
+     -1320
+    ],
+    [
+     -580,
+     -650
+    ]
+   ],
+   "kerb": "grey",
+   "plant": "small"
+  }
+ ],
+ "facades": [
+  {
+   "area": [
+    [
+     60,
+     -60
+    ],
+    [
+     200,
+     -185
+    ],
+    [
+     160,
+     -182
+    ],
+    [
+     100,
+     -130
+    ]
+   ],
+   "floors": [
+    7,
+    8
+   ],
+   "colors": [
+    "#efe4c8/#d8c7a2",
+    "#e3b9a4/#c98a72",
+    "#f0ece2/#b5543f"
+   ]
+  },
+  {
+   "area": [
+    [
+     -10,
+     -70
+    ],
+    [
+     45,
+     -85
+    ],
+    [
+     150,
+     -205
+    ],
+    [
+     130,
+     -240
+    ],
+    [
+     -10,
+     -130
+    ]
+   ],
+   "floors": [
+    5,
+    7
+   ],
+   "colors": [
+    "#ece3cf/#d9ccb0",
+    "#d6a3a0/#f1ebe0",
+    "#c9cf8f/#e6e6c8",
+    "#dba58c/#efe6d6"
+   ]
+  },
+  {
+   "area": [
+    [
+     222,
+     -262
+    ],
+    [
+     262,
+     -258
+    ],
+    [
+     290,
+     -325
+    ],
+    [
+     258,
+     -335
+    ]
+   ],
+   "floors": [
+    8,
+    8
+   ],
+   "colors": [
+    "#f1ede4/#b5493a"
+   ]
+  },
+  {
+   "area": [
+    [
+     255,
+     -328
+    ],
+    [
+     300,
+     -322
+    ],
+    [
+     330,
+     -392
+    ],
+    [
+     282,
+     -400
+    ]
+   ],
+   "floors": [
+    8,
+    9
+   ],
+   "colors": [
+    "#dd9f78/#b9663f"
+   ]
+  },
+  {
+   "area": [
+    [
+     282,
+     -400
+    ],
+    [
+     335,
+     -390
+    ],
+    [
+     355,
+     -445
+    ],
+    [
+     305,
+     -458
+    ]
+   ],
+   "floors": [
+    8,
+    8
+   ],
+   "colors": [
+    "#eadcb4/#dccb9c"
+   ]
+  },
+  {
+   "area": [
+    [
+     305,
+     -458
+    ],
+    [
+     355,
+     -445
+    ],
+    [
+     368,
+     -478
+    ],
+    [
+     322,
+     -492
+    ]
+   ],
+   "floors": [
+    9,
+    9
+   ],
+   "colors": [
+    "#ecdc98/#d98d6a"
+   ]
+  },
+  {
+   "area": [
+    [
+     322,
+     -492
+    ],
+    [
+     368,
+     -478
+    ],
+    [
+     380,
+     -505
+    ],
+    [
+     338,
+     -517
+    ]
+   ],
+   "floors": [
+    8,
+    8
+   ],
+   "colors": [
+    "#e58a6c/#b04536"
+   ]
+  },
+  {
+   "area": [
+    [
+     345,
+     -530
+    ],
+    [
+     400,
+     -515
+    ],
+    [
+     445,
+     -640
+    ],
+    [
+     380,
+     -610
+    ]
+   ],
+   "floors": [
+    7,
+    8
+   ],
+   "colors": [
+    "#7f8377/#dc9a7d",
+    "#e7ded0/#b9a58c"
+   ]
+  },
+  {
+   "area": [
+    [
+     -720,
+     -260
+    ],
+    [
+     -480,
+     -260
+    ],
+    [
+     -480,
+     -1000
+    ],
+    [
+     -620,
+     -1000
+    ]
+   ],
+   "floors": [
+    1,
+    6
+   ],
+   "colors": [
+    "#f0ede6/#8a3f36",
+    "#e59c8d/#f0e3d6",
+    "#e8d9bd/#c9a877",
+    "#e0a13c/#f2e3c0",
+    "#d9dad6/#7f868a",
+    "#c96f58/#f0e6d8"
+   ]
+  }
+ ],
+ "clear": [
+  {
+   "note": "İnönü Bulvarı'nın batısındaki açık çay bahçeleri",
+   "area": [
+    [
+     222,
+     -338
+    ],
+    [
+     246,
+     -352
+    ],
+    [
+     330,
+     -520
+    ],
+    [
+     300,
+     -540
+    ],
+    [
+     236,
+     -420
+    ]
+   ]
+  },
+  {
+   "note": "turkuaz tek katlı dükkân",
+   "area": [
+    [
+     -614,
+     -480
+    ],
+    [
+     -588,
+     -480
+    ],
+    [
+     -585,
+     -520
+    ],
+    [
+     -612,
+     -522
+    ]
+   ]
+  }
+ ],
+ "lights": [
+  {
+   "x": 155,
+   "y": -193,
+   "r": 20,
+   "axis": -54
+  },
+  {
+   "x": -555,
+   "y": -594,
+   "r": 12,
+   "axis": 105
+  }
+ ],
+ "things": [
+  {
+   "k": "ceyhan",
+   "x": 206,
+   "y": -229,
+   "a": 222
+  },
+  {
+   "k": "crossing",
+   "x": 30,
+   "y": -64,
+   "a": 142
+  },
+  {
+   "k": "crossing",
+   "x": 66,
+   "y": -76,
+   "a": 142
+  },
+  {
+   "k": "cabin",
+   "x": 76,
+   "y": -66,
+   "a": 142
+  },
+  {
+   "k": "flag",
+   "x": -557,
+   "y": -560,
+   "a": 160
+  },
+  {
+   "k": "depot",
+   "x": -624,
+   "y": -214,
+   "a": 104,
+   "w": 15,
+   "d": 6
+  },
+  {
+   "k": "depot",
+   "x": -684,
+   "y": -216,
+   "a": 104,
+   "w": 15,
+   "d": 6
+  },
+  {
+   "k": "blueshop",
+   "x": -603,
+   "y": -500,
+   "a": 105,
+   "w": 14,
+   "d": 6
+  },
+  {
+   "k": "cafe",
+   "x": 219,
+   "y": -374,
+   "a": 116
+  },
+  {
+   "k": "cafe",
+   "x": 244,
+   "y": -394,
+   "a": 116
+  },
+  {
+   "k": "cafe",
+   "x": 261,
+   "y": -424,
+   "a": 116
+  },
+  {
+   "k": "cafe",
+   "x": 276,
+   "y": -454,
+   "a": 116
+  },
+  {
+   "k": "cafe",
+   "x": 292,
+   "y": -484,
+   "a": 116
+  }
+ ],
+ "shopKinds": [
+  "MARKET",
+  "FIRIN",
+  "ECZANE",
+  "KUAFÖR",
+  "BERBER",
+  "KEBAP",
+  "CAFE",
+  "PASTANE",
+  "KIRTASİYE",
+  "GİYİM",
+  "OPTİK",
+  "TELEFON",
+  "EMLAK",
+  "MOBİLYA",
+  "YAPI",
+  "OTO",
+  "BANKA",
+  "KURS",
+  "ÇEYİZ",
+  "KASAP",
+  "MANAV",
+  "ÇİĞKÖFTE",
+  "BÜFE",
+  "KLİNİK",
+  "YIKAMA",
+  "SPOR",
+  "ELEKTRONİK",
+  "DÖNER",
+  "PİZZA",
+  "KEPENK",
+  "GARAJ",
+  "DÜĞÜN"
+ ],
+ "shopRules": [
+  [
+   "-",
+   "#(historic_site|farm|public_plaza|park|lodging|home_developer)$|köyü|plaj|sitesi|konutlar|apartman|apt|evleri|bulvar|blv|sokak|mahalle|mah\\.|parkı|parkur|okul|ilkö|iöo|lise|üniv|myo|hastane|camii|cami$|kalesi|şantiye|ceyhan adana|müftü|istasyon$|lojman|konser|çiftli|muhtar|bataklık|tepesi|yetiş|bus stop|tren|kongre|kimdir|cem evi|pazarı|dakika"
   ],
-  "facades": [
-    {"area": [[60, -60], [200, -185], [160, -182], [100, -130]], "floors": [7, 8], "colors": ["#efe4c8/#d8c7a2", "#e3b9a4/#c98a72", "#f0ece2/#b5543f"]},
-    {"area": [[-10, -70], [45, -85], [150, -205], [130, -240], [-10, -130]], "floors": [5, 7], "colors": ["#ece3cf/#d9ccb0", "#d6a3a0/#f1ebe0", "#c9cf8f/#e6e6c8", "#dba58c/#efe6d6"]},
-    {"area": [[222, -262], [262, -258], [290, -325], [258, -335]], "floors": [8, 8], "colors": ["#f1ede4/#b5493a"]},
-    {"area": [[255, -328], [300, -322], [330, -392], [282, -400]], "floors": [8, 9], "colors": ["#dd9f78/#b9663f"]},
-    {"area": [[282, -400], [335, -390], [355, -445], [305, -458]], "floors": [8, 8], "colors": ["#eadcb4/#dccb9c"]},
-    {"area": [[305, -458], [355, -445], [368, -478], [322, -492]], "floors": [9, 9], "colors": ["#ecdc98/#d98d6a"]},
-    {"area": [[322, -492], [368, -478], [380, -505], [338, -517]], "floors": [8, 8], "colors": ["#e58a6c/#b04536"]},
-    {"area": [[345, -530], [400, -515], [445, -640], [380, -610]], "floors": [7, 8], "colors": ["#7f8377/#dc9a7d", "#e7ded0/#b9a58c"]},
-    {"area": [[-720, -260], [-480, -260], [-480, -1000], [-620, -1000]], "floors": [1, 6], "colors": ["#f0ede6/#8a3f36", "#e59c8d/#f0e3d6", "#e8d9bd/#c9a877", "#e0a13c/#f2e3c0", "#d9dad6/#7f868a", "#c96f58/#f0e6d8"]}
+  [
+   "ECZANE",
+   "ecza|pharmacy"
   ],
-  "clear": [
-    {"note": "İnönü Bulvarı'nın batısındaki açık çay bahçeleri", "area": [[222, -338], [246, -352], [330, -520], [300, -540], [236, -420]]},
-    {"note": "turkuaz tek katlı dükkân", "area": [[-614, -480], [-588, -480], [-585, -520], [-612, -522]]}
+  [
+   "KURS",
+   "kurs|etüt|akademi|dershane|eğitim|öğre|anaokul|ana okul|kulüb|okulu"
   ],
-  "lights": [{"x": 155, "y": -193, "r": 20, "axis": -54}, {"x": -555, "y": -594, "r": 12, "axis": 105}],
-  "things": [
-    {"k": "ceyhan", "x": 206, "y": -229, "a": 222},
-    {"k": "crossing", "x": 30, "y": -64, "a": 142}, {"k": "crossing", "x": 66, "y": -76, "a": 142},
-    {"k": "cabin", "x": 76, "y": -66, "a": 142},
-    {"k": "flag", "x": -557, "y": -560, "a": 160},
-    {"k": "depot", "x": -624, "y": -214, "a": 104, "w": 15, "d": 6}, {"k": "depot", "x": -684, "y": -216, "a": 104, "w": 15, "d": 6},
-    {"k": "blueshop", "x": -603, "y": -500, "a": 105, "w": 14, "d": 6},
-    {"k": "cafe", "x": 219, "y": -374, "a": 116}, {"k": "cafe", "x": 244, "y": -394, "a": 116}, {"k": "cafe", "x": 261, "y": -424, "a": 116}, {"k": "cafe", "x": 276, "y": -454, "a": 116}, {"k": "cafe", "x": 292, "y": -484, "a": 116}
+  [
+   "SPOR",
+   "spor|gym|fitness|sport|karate|pilates"
+  ],
+  [
+   "KLİNİK",
+   "diş|dent|diyet|fizyo|doktor|poliklin|sağlık|diyaliz|veteriner|tıp|psikoloji|rehabil|kuantum|hemodiy|doctor|medical"
+  ],
+  [
+   "YIKAMA",
+   "yıkama|car wash"
+  ],
+  [
+   "BERBER",
+   "erkek kuaf|barber|berber"
+  ],
+  [
+   "KUAFÖR",
+   "kuaf|salon |güzellik|hair|beauty|coiffeur|estetik"
+  ],
+  [
+   "ÇİĞKÖFTE",
+   "çiğ ?k|cigk|komagene|oses"
+  ],
+  [
+   "PİZZA",
+   "pizza"
+  ],
+  [
+   "DÖNER",
+   "döner|doner|chicken|tavuk|hamburger|sandwich|sandviç|kokore|kumpir"
+  ],
+  [
+   "KEBAP",
+   "kebap|köfte|lokanta|restoran|restaurant|ciğer|ocakbaşı|kelle|paça|chef|garden"
+  ],
+  [
+   "PASTANE",
+   "pasta|tatlı|baklava|künefe|dondur|mado|bici"
+  ],
+  [
+   "FIRIN",
+   "fırın|unlu|ekmek|firin|bakery"
+  ],
+  [
+   "CAFE",
+   "cafe|kafe|caffe|coffee|kahve|nargile|çay bahçe|lounge|oasis|büfe siesta|playstation|bilardo|cafeteria"
+  ],
+  [
+   "BÜFE",
+   "tekel|büfe|drinks|shop #|kuruyemiş|çerez|liquor"
+  ],
+  [
+   "KASAP",
+   "kasap|et market"
+  ],
+  [
+   "MANAV",
+   "manav"
+  ],
+  [
+   "MARKET",
+   "market|şok|migros|a101|bim|gıda|süt evi|grocery|supermarket"
+  ],
+  [
+   "KIRTASİYE",
+   "kırtasiye|kirtasiye|kitap|kütüphane|book"
+  ],
+  [
+   "OPTİK",
+   "optik"
+  ],
+  [
+   "TELEFON",
+   "vodafone|turkcell|telekom|telefon|mobile_phone"
+  ],
+  [
+   "BANKA",
+   "banka|halkbank|ziraat bank|şube 1|bank$|atm$"
+  ],
+  [
+   "ÇEYİZ",
+   "çeyiz|perde|tuhafiye|tekstil|halı|yün|baby"
+  ],
+  [
+   "GİYİM",
+   "giyim|butik|botique|ayakkabı|casual|moda|clothing|shoe"
+  ],
+  [
+   "EMLAK",
+   "emlak|gayrimenkul|inşaat|insaat|real_estate|mühendis|estate|i̇nş|inş"
+  ],
+  [
+   "ELEKTRONİK",
+   "vestel|bilgisayar|elektr|güvenlik sis|klima|teknik|electronics|appliance"
+  ],
+  [
+   "YAPI",
+   "yapı|yapi|izolasyon|prefabrik|hardware|building"
+  ],
+  [
+   "OTO",
+   "otomotiv|oto |auto|petrol|yakıt"
+  ],
+  [
+   "DÜĞÜN",
+   "düğün|müzikhol|organizasyon|party"
+  ],
+  [
+   "MOBİLYA",
+   "mobilya|furniture|antika"
   ]
+ ],
+ "fillers": [
+  "MARKET",
+  "GİYİM",
+  "EMLAK",
+  "KEPENK",
+  "KUAFÖR",
+  "ÇEYİZ",
+  "ELEKTRONİK",
+  "KEPENK",
+  "TELEFON",
+  "MOBİLYA",
+  "BÜFE",
+  "KIRTASİYE",
+  "CAFE",
+  "KEPENK",
+  "YAPI"
+ ],
+ "skipPlaces": [],
+ "noShops": [],
+ "boards": [
+  {
+   "name": "NAMIK KEMAL İLKOKULU",
+   "x": -571,
+   "y": -412,
+   "k": "school"
+  },
+  {
+   "name": "KADİR SEVİL AYDAR ANAOKULU",
+   "x": -210,
+   "y": -771,
+   "k": "school"
+  },
+  {
+   "name": "CEYHAN ANADOLU LİSESİ",
+   "x": 178,
+   "y": -661,
+   "k": "school"
+  },
+  {
+   "name": "ŞEHİT HÜSEYİN BİRİMEN ORTAOKULU",
+   "x": 482,
+   "y": -735,
+   "k": "school"
+  },
+  {
+   "name": "75. YIL CUMHURİYET ANAOKULU",
+   "x": 520,
+   "y": -782,
+   "k": "school"
+  },
+  {
+   "name": "HAYDAR ALİYEV ANADOLU LİSESİ",
+   "x": 261,
+   "y": -959,
+   "k": "school"
+  },
+  {
+   "name": "CENGİZ TOPEL İLKOKULU",
+   "x": 786,
+   "y": -759,
+   "k": "school"
+  },
+  {
+   "name": "TOROS TARIM ANADOLU LİSESİ",
+   "x": 856,
+   "y": -748,
+   "k": "school"
+  },
+  {
+   "name": "SOSYAL BİLİMLER LİSESİ",
+   "x": 1,
+   "y": -264,
+   "k": "school"
+  },
+  {
+   "name": "GAZİ İLKOKULU",
+   "x": -13,
+   "y": -498,
+   "k": "school"
+  },
+  {
+   "name": "YARSUVAT ANADOLU LİSESİ",
+   "x": 529,
+   "y": -527,
+   "k": "school"
+  },
+  {
+   "name": "KASIM GARİPOĞLU ANADOLU LİSESİ",
+   "x": 716,
+   "y": -579,
+   "k": "school"
+  },
+  {
+   "name": "CEYHAN İMAM HATİP ORTAOKULU",
+   "x": 624,
+   "y": -34,
+   "k": "school"
+  },
+  {
+   "name": "ÖĞRETMENEVİ",
+   "x": -49,
+   "y": -607,
+   "k": "office"
+  },
+  {
+   "name": "CEYHAN MESLEK YÜKSEKOKULU",
+   "x": -524,
+   "y": -1218,
+   "k": "school"
+  },
+  {
+   "name": "İLÇE MÜFTÜLÜĞÜ",
+   "x": -365,
+   "y": -316,
+   "k": "office"
+  },
+  {
+   "name": "NAMIK KEMAL MAHALLESİ MUHTARLIĞI",
+   "x": -69,
+   "y": -1038,
+   "k": "office"
+  },
+  {
+   "name": "3 NOLU SAĞLIK OCAĞI",
+   "x": 221,
+   "y": -24,
+   "k": "office"
+  },
+  {
+   "name": "CUMHURİYET PARKI",
+   "x": 174,
+   "y": -204,
+   "k": "park"
+  },
+  {
+   "name": "DOSTLUK PARKI",
+   "x": -62,
+   "y": -51,
+   "k": "park"
+  },
+  {
+   "name": "AZERBAYCAN PARKI",
+   "x": 40,
+   "y": -145,
+   "k": "park"
+  },
+  {
+   "name": "NECDET SEVİNÇ PARKI",
+   "x": -372,
+   "y": -714,
+   "k": "park"
+  },
+  {
+   "name": "AFETEVLERİ PARKI",
+   "x": -42,
+   "y": -1002,
+   "k": "park"
+  },
+  {
+   "name": "HÜSEYİN BULUT PARKI",
+   "x": 579,
+   "y": -789,
+   "k": "park"
+  },
+  {
+   "name": "HASAN AĞA CAMİİ",
+   "x": -331,
+   "y": -400,
+   "k": "mosque"
+  },
+  {
+   "name": "ADNAN MENDERES SPOR SALONU",
+   "x": 864,
+   "y": -668,
+   "k": "office"
+  },
+  {
+   "name": "CEYHAN TREN İSTASYONU",
+   "x": -400,
+   "y": -169,
+   "k": "office",
+   "reach": 150
+  }
+ ]
 }

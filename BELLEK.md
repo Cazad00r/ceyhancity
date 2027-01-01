@@ -19,3 +19,5 @@
 - **Namık Kemal sınırı:** Kuzeyde demiryolu, batıda Uğur Mumcu Bulvarı, güneyde kanal, kuzeydoğuda Cumhuriyet sınırı. Onaylandı.
 - **Araçlar:** Örnek fotoğraflara göre üç araç: turkuaz ve beyaz klasik dolmuş, açık mavi alçak tabanlı midibüs, beyaz yüksek tavanlı servis. Dış biçim, renk, kapı düzeni ve kabin fotoğraflara mümkün olduğunca bağlı kalır. Üretici adı ve amblemi konmaz.
 - **Fotoğraf kaynağı:** Mapillary, asturksever, Haziran 2019, CC BY-SA 4.0. Menüde kaynak yazısı kalmalı. Fotoğraflar yalnız bakılarak çizildi, depoda fotoğraf yok.
+- **Bina ve işletme kaynağı:** Overture Maps 2026-12-16 sürümü. Binalar Microsoft ML Buildings (ODbL), işletmeler Meta, Foursquare ve diğerleri (CDLA-Permissive 2.0, Apache 2.0, CC0). Kaynak menüde yazar. Depoya telefon, e-posta ve adres konmaz.
+- **Odak:** Cumhuriyet ve Namık Kemal. Teknikler burada olgunlaşır, sonra diğer mahallelere uygulanır. Şehir merkezi proje sahibinin kararıyla şimdilik kapalı.

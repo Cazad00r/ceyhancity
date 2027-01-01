@@ -80,16 +80,87 @@ for l in cfg["lights"]:
             if not into: u = (-u[0], -u[1])
             o = r[1] / 2 + .9; ins.append([dm(p.x), dm(p.y), dm(p.x + u[1] * o), dm(p.y - u[0] * o), round(math.atan2(u[1], u[0]) * 1000), dm(r[1])])
     lights.append([dm(l["x"]), dm(l["y"]), dm(l["r"]), round(math.radians(l["axis"]) * 1000), ins])
-# houses: remove, or change height and colour
-fills = load("fills"); fa = [(Polygon(f["area"]), f) for f in cfg["facades"]]; cl = [Polygon(c["area"]) for c in cfg["clear"]]; gone = []; look = {}; cols = []
+# houses: real footprints; change height and colour where photos show them
+import re
+from shapely.prepared import prep
+from shapely.geometry.polygon import orient
+fills = load("fills"); real = load("buildings"); fa = [(Polygon(f["area"]), f) for f in cfg["facades"]]; cl = [Polygon(c["area"]) for c in cfg["clear"]]; gone = []; look = {}; cols = []; pn = prep(near)
+def shape(f):
+    if len(f) > 7: return Polygon(ring(f[7]))
+    return translate(rotate(box(-f[2] / 20, -f[3] / 20, f[2] / 20, f[3] / 20), f[4] / 1000, origin=(0, 0), use_radians=True), f[0] / 10, f[1] / 10)
+hood = {}      # every building of the open area: ("f", index) or ("b", index) -> outline
 for i, f in enumerate(fills):
     p = Point(f[0] / 10, f[1] / 10)
-    if any(c.contains(p) for c in cl): gone.append(i); continue
+    if not pn.contains(p): continue
+    hood["f", i] = orient(shape(f))
     for a, s in fa:
-        if a.contains(p) and f[6] != 2:
+        if a.contains(p) and f[6] != 2 and f[2] * f[3] > 9000:
             h = (i * 2654435761 >> 7) % 1000; c = s["colors"][h % len(s["colors"])]
             if c not in cols: cols.append(c)
-            lo, hi = s["floors"]; street = f[6] == 1; look[i] = [lo + h // 7 % (hi - lo + 1) if street else f[5], cols.index(c)]; break
+            lo, hi = s["floors"]; look[i] = [lo + h // 7 % (hi - lo + 1), cols.index(c)]; break
+for i, b in enumerate(real):
+    g = Polygon(ring(b[3]))
+    if g.is_valid and g.area > 20 and pn.contains(g.centroid): hood["b", i] = orient(g)
+
+# ---------- shops: businesses stand where they really are, on the wall that looks at the street ----------
+KINDS = cfg["shopKinds"]; rules = [(re.compile(r), k) for k, r in cfg["shopRules"]]
+low = lambda t: t.replace("İ", "i").replace("I", "ı").lower()
+kind_of = lambda n, c: next((k for r, k in rules if r.search(low(n) + " #" + c)), None)
+drive = [r for r in roads if r[0] not in foot and r[0] not in ("track",)]; dtree = STRtree([r[3] for r in drive]); hk = list(hood); htree = STRtree([hood[k] for k in hk])
+MAINS = ("trunk", "primary", "secondary", "tertiary"); walls = []      # [outline key, edge, a, b, length, road class, gap to the road]
+for k, g in hood.items():
+    if k[0] == "f" and fills[k[1]][6] == 2 and g.area < 400: continue
+    if k[0] == "b" and real[k[1]][0] in (2, 6, 7, 9): continue      # mosque, roof, greenhouse, station
+    q = list(g.exterior.coords)
+    for e, (a, b) in enumerate(zip(q, q[1:])):
+        L = math.dist(a, b)
+        if L < 3.4: continue
+        u = ((b[0] - a[0]) / L, (b[1] - a[1]) / L); n = (u[1], -u[0]); m = ((a[0] + b[0]) / 2, (a[1] + b[1]) / 2); best = None
+        ray = LineString([(m[0] + n[0] * .3, m[1] + n[1] * .3), (m[0] + n[0] * 20, m[1] + n[1] * 20)])
+        for i in dtree.query(ray, "intersects"):
+            r = drive[i]; x = r[3].intersection(ray); d = Point(m).distance(x) - r[1] / 2
+            if best is None or d < best[0]: best = (d, r[0])
+        if not best or best[0] > 15: continue
+        cut = LineString([(m[0] + n[0] * .3, m[1] + n[1] * .3), (m[0] + n[0] * max(.5, best[0]), m[1] + n[1] * max(.5, best[0]))])
+        if any(hk[i] != k for i in htree.query(cut, "intersects")): continue
+        walls.append([k, e, a, b, L, best[1], best[0]])
+wtree = STRtree([LineString([w[2], w[3]]) for w in walls]); put = {}; unknown = []; boards = []; stats = {}
+for n, c, x, y in json.loads((R / "map-meters/places.json").read_text()):
+    p = Point(x / 10, y / 10)
+    if not pn.contains(p) or n in cfg["skipPlaces"]: continue
+    k = kind_of(n, c)
+    if not k: unknown.append((n, c)); continue
+    if k == "-": continue
+    c2 = [(w[0] + (4 if walls[i][5] not in MAINS else 0), i) for i in wtree.query(p.buffer(45)) for w in [(LineString([walls[i][2], walls[i][3]]).distance(p),)]]
+    if c2: i = min(c2)[1]; put.setdefault(i, []).append((LineString([walls[i][2], walls[i][3]]).project(p), k)); stats[k] = stats.get(k, 0) + 1
+shops = []; fl_of = lambda k: (look.get(k[1]) or [fills[k[1]][5]])[0] if k[0] == "f" else max(1, round((real[k[1]][1] / 10 - .5) / 3.1))
+plain = ("school", "hospital"); 
+for i, w in enumerate(walls):
+    k, e, a, b, L, c, gap = w; here = sorted(put.get(i, [])); h = lambda s: ((round(a[0] * 10) * 73856093 ^ round(a[1] * 10) * 19349663 ^ s * 83492791) * 2654435761 >> 5) % 1000 / 1000
+    area = hood[k].area; filler = {"primary": .9, "secondary": .8, "tertiary": .45}.get(c, 0) if gap < 9 and fl_of(k) > 2 and area > 120 and (k[0] == "f" or real[k[1]][0] in (1, 0, 5)) else 0
+    if any(Polygon(x["area"]).contains(Point(a)) for x in cfg["noShops"]): filler = 0
+    if filler and h(1) > filler: filler = 0
+    if not here and not filler: continue
+    n = max(1, round(L / 4.6)); slots = [None] * n
+    for t, kd in here:
+        s = min(n - 1, int(t / L * n)); free = [j for j in range(n) if slots[j] is None]
+        if free: slots[min(free, key=lambda j: abs(j - s))] = kd
+    for j in range(n):
+        if slots[j] is None and filler: slots[j] = cfg["fillers"][int(h(10 + j) * len(cfg["fillers"]))]
+    j = 0
+    while j < n:      # neighbouring slots make one strip
+        if slots[j] is None: j += 1; continue
+        m = j
+        while m < n and slots[m]: m += 1
+        P2 = lambda t: (a[0] + (b[0] - a[0]) * t / n, a[1] + (b[1] - a[1]) * t / n); u, v = P2(j), P2(m); shops.append([dm(u[0]), dm(u[1]), dm(v[0]), dm(v[1])] + [KINDS.index(x) for x in slots[j:m]]); j = m
+
+# ---------- name boards of schools, parks, mosques and public offices, at the street in front of them ----------
+bnames = []
+for q in cfg["boards"]:
+    p = Point(q["x"], q["y"]); rs = sorted((drive[i][3].distance(p) - drive[i][1] / 2, i) for i in dtree.query(p.buffer(q.get("reach", 90))) if drive[i][0] != "service")
+    if not rs: print("no street for", q["name"]); continue
+    r = drive[rs[0][1]]; t = r[3].project(p); m = r[3].interpolate(t); e = r[3].interpolate(min(r[3].length, t + 1)); o = r[3].interpolate(max(0, t - 1)); u = (e.x - o.x, e.y - o.y); l = math.hypot(*u); n = (-u[1] / l, u[0] / l); sd = 1 if n[0] * (p.x - m.x) + n[1] * (p.y - m.y) > 0 else -1; n = (n[0] * sd, n[1] * sd); d = r[1] / 2 + 2.9
+    boards.append([dm(m.x + n[0] * d), dm(m.y + n[1] * d), round(math.atan2(-n[1], -n[0]) * 1000), q["name"], q.get("k", "school")])
 strips = unary_union([Polygon(ring(m[1:])) for m in medians]).buffer(.8); no = []
 for k, t in enumerate(load("trees")):
     for j in range(1, len(t), 2):
@@ -99,10 +170,11 @@ road = unary_union([r[3].buffer(r[1] / 2 + .2) for r in roads if r[0] not in foo
 for t in cfg["things"]:
     w, d = t.get("w", {"cafe": 9, "ceyhan": 5}.get(t["k"], .5)), t.get("d", {"cafe": 5, "ceyhan": .6}.get(t["k"], .5)); b = translate(rotate(box(-w, -d, w, d), t["a"], origin=(0, 0)), t["x"], t["y"])
     if t["k"] != "flag" and b.intersects(road): bad.append((t["k"], t["x"], t["y"], round(b.intersection(road).area, 1)))
-    hitf = [i for i, f in enumerate(fills) if i not in gone and abs(f[0] / 10 - t["x"]) < 40 and abs(f[1] / 10 - t["y"]) < 40 and translate(rotate(box(-f[2] / 20, -f[3] / 20, f[2] / 20, f[3] / 20), f[4] / 1000, origin=(0, 0), use_radians=True), f[0] / 10, f[1] / 10).intersects(b)]
-    gone += hitf
-out = dict(widths=widths, medians=medians, lights=lights, plants=plants, gone=sorted(gone), look=look, colors=cols, noTrees=no, things=[[t["k"], dm(t["x"]), dm(t["y"]), round(math.radians(t["a"]) * 1000), dm(t.get("w", 0)), dm(t.get("d", 0))] for t in cfg["things"]])
+    for i in htree.query(b, "intersects"):
+        if hk[i][0] == "f" and hk[i][1] not in gone: gone.append(hk[i][1]); bad.append(("house removed", t["k"], round(hood[hk[i]].area)))
+out = dict(widths=widths, medians=medians, lights=lights, plants=plants, gone=sorted(gone), look=look, colors=cols, shopKinds=KINDS, shops=shops, boards=boards, noTrees=no, things=[[t["k"], dm(t["x"]), dm(t["y"]), round(math.radians(t["a"]) * 1000), dm(t.get("w", 0)), dm(t.get("d", 0))] for t in cfg["things"]])
 (R / "data/details.json").write_text(json.dumps([out], ensure_ascii=False, separators=(",", ":")))
+print("walls", len(walls), "shop strips", len(shops), "known shops", stats, "\nunknown", unknown)
 print("medians", len(medians), {k: len(v) for k, v in plants.items()}, "lights", [len(l[4]) for l in lights], "gone", len(gone), "look", len(look), "noTrees", len(no) // 2, "ON ROAD", bad)
 if "-v" in __import__("sys").argv:
     for m in medians: p = Polygon(ring(m[1:])); print(m[0], round(p.area), [round(v) for v in p.bounds])

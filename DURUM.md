@@ -2,7 +2,14 @@
 
 Yeni bir oturum veya başka bir yapay zekâ [AGENTS.md](AGENTS.md) ile başlar. İstekler ve hedefler [YOLHARITASI.md](YOLHARITASI.md), kalıcı kararlar [BELLEK.md](BELLEK.md) dosyasında. Her adımda hepsi güncellenir ve kaydedilir.
 
-**Son güncelleme:** 1 Ocak 2027. **Sürüm:** Prototip 4. **Şu an yapılan:** Mapillary'de bütün Ceyhan'ın taranması (40.647 fotoğraf, 14.975 konumlu nesne bulundu) ve araçların gerçek sesleri.
+**Son güncelleme:** 1 Ocak 2027. **Sürüm:** Prototip 4. **Şu an yapılan:** İki açık mahallenin gerçek görünümü (en yüksek öncelik).
+
+### Yapılan işin günlüğü (en yenisi üstte)
+
+- **Gerçek bina verisi:** Uydurma 25.880 ev yerine Microsoft'un uydu görüntüsünden çıkardığı 17.041 gerçek bina tabanı kondu (`map-meters/footprints.json`), 1.261'i açık mahallelerde. Yer, yön ve ölçü gerçek, kat sayısı tabana göre tahmin. `tools/build_world.py` işler.
+- **Gerçek işletmeler:** Overture Maps'ten 2.000 kadar işletmenin yeri ve türü (`map-meters/places.json`). `tools/details.py` her birini durduğu binanın sokağa bakan cephesine yerleştirir, tabelada türü yazar (ECZANE, FIRIN gibi). Okul, park, cami levhaları `tools/details.json` içindeki `boards` listesinde.
+- **Mapillary taraması:** Bütün Ceyhan'da 40.647 fotoğraf ve 14.975 konumlu nesne listelendi. İki açık mahallede fotoğraf yalnız Uğur Mumcu, İnönü bulvarları ve ana yolda var.
+- **Sırada:** dükkân cephelerinin ve levhaların oyunda çizimi (`js/city.js`, `js/details.js`), konumlu lamba ve levhalar, bahçe duvarları, kat sayılarını fotoğraflarla düzeltme, sonra araç sesleri.
 
 **Açık mahalleler:** Cumhuriyet, Namık Kemal (2,4 km²). Diğerleri kapalı, "Geliştiriliyor".
 
@@ -29,7 +36,7 @@ Yeni bir oturum veya başka bir yapay zekâ [AGENTS.md](AGENTS.md) ile başlar. 
 - Namık Kemal sınırının yalnız kuzeydoğu kenarı OSM'de var. Kuzeyde demiryolu, batıda Uğur Mumcu Bulvarı, güneyde kanal kabul edildi, 1 Ocak 2027'de onaylandı.
 - İki mahallede sokakların çoğunun adı OSM'de yok, bazı duraklar bu yüzden numaralı (Namık Kemal 2 gibi).
 - Ova düz kabul edildi. Yalnız Yılankale ve Ada Tepesi yükseltili, çünkü haritada yükseklik verisi yok.
-- OSM'de 531 bina var. Diğer 25.880 ev gerçek sokaklar boyunca üretilmiş tahmindir.
+- Binaların yeri ve ölçüsü gerçek, kat sayısı ve rengi fotoğraf olmayan sokaklarda tahmindir.
 - Gerçek telefonda kare hızı henüz ölçülmedi.
 
 ## Mimari

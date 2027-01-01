@@ -30,7 +30,8 @@ Bir iş bu dört maddeden birine hizmet etmiyorsa sıraya girmez.
 | 11 | Şehit Tuncay Ateş İmam Hatip Okulu ve M. Sepetçioğlu Bulvarı eklensin | Yeri OSM'de bu adla yok, yer tarifi veya kendi fotoğrafı bekleniyor |
 | 12 | Genel düzen oturunca grafik, derinlik ve ışıklandırma ayrıntıları | Sırada |
 | 13 | Oyuncu gerçek Ceyhan'da sürüyormuş gibi hissetsin, yabancılık çekmesin, keyif alsın, oyun sorunsuz olsun (misyon) | Kalıcı hedef |
-| 14 | Her aşama, istek ve hedef bu depoda güncel tutulsun, başka yapay zekâ da kolayca devam edebilsin | Kalıcı kural |
+| 14 | En yüksek öncelik Cumhuriyet ve Namık Kemal: her şey gerçek görüntünün oyuna yansıması gibi olsun, teknikler burada denensin, sonra diğer mahallelere aynısı uygulansın. Merkez şimdilik kapalı kalsın | Sürüyor |
+| 15 | Her aşama, istek ve hedef bu depoda güncel tutulsun, başka yapay zekâ da kolayca devam edebilsin | Kalıcı kural, her aşama anında yazılır |
 
 ## Sıradaki aşamalar
 
