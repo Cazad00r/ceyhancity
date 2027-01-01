@@ -20,13 +20,14 @@ vec3 skyAt(vec3 d){ float h=max(d.y,0.); vec3 c=mix(uHor,uMid,smoothstep(0.,.22,
 `;
 S.fog_pars_vertex = '#ifdef USE_FOG\nvarying float vFogDepth; varying vec3 vRay;\n#endif\n#ifdef WIND\nuniform float uTime;\n#endif';
 S.fog_vertex = '#ifdef USE_FOG\nvFogDepth=-mvPosition.z; vRay=(vec4(mvPosition.xyz,0.)*viewMatrix).xyz;\n#endif';
+S.normal_fragment_begin = S.normal_fragment_begin.replace('float faceDirection = gl_FrontFacing ? 1.0 : - 1.0;', '#ifdef LEAF\nfloat faceDirection = 1.0;\n#else\nfloat faceDirection = gl_FrontFacing ? 1.0 : - 1.0;\n#endif');
 S.begin_vertex += `
 #ifdef WIND
 { float ph=0.; 
 #ifdef USE_INSTANCING
 ph=instanceMatrix[3].x*.37+instanceMatrix[3].z*.23;
 #endif
-float w=smoothstep(.8,6.,transformed.y)*float(WIND); transformed.x+=(sin(uTime*1.3+ph)*.6+sin(uTime*3.1+ph*2.+position.y*1.7+position.z)*.28)*w; transformed.z+=(cos(uTime*1.1+ph)*.45+sin(uTime*3.7+ph+position.x*1.9)*.25)*w; transformed.y+=sin(uTime*2.7+ph+position.x*2.1+position.z*1.3)*.1*w; }
+float w=(.25+smoothstep(.8,6.,transformed.y))*float(WIND)*step(.01,uv.x+uv.y); transformed.x+=(sin(uTime*1.3+ph)*.6+sin(uTime*3.1+ph*2.+position.y*1.7+position.z)*.28)*w; transformed.z+=(cos(uTime*1.1+ph)*.45+sin(uTime*3.7+ph+position.x*1.9)*.25)*w; transformed.y+=sin(uTime*2.7+ph+position.x*2.1+position.z*1.3)*.1*w; }
 #endif`;
 S.fog_pars_fragment = '#ifdef USE_FOG\nuniform vec3 fogColor; varying float vFogDepth; varying vec3 vRay;\n#ifdef FOG_EXP2\nuniform float fogDensity;\n#else\nuniform float fogNear, fogFar;\n#endif\n' + DECL + '\n#endif\nfloat gGlass=0.;';
 S.map_fragment = `#ifdef USE_MAP
@@ -43,6 +44,9 @@ S.opaque_fragment = `#ifdef USE_FOG
 { vec3 wp=cameraPosition+vRay, rd=normalize(vRay);
 #ifdef GROUNDED
 outgoingLight*=mix(.62,1.,smoothstep(-.2,3.6,wp.y))*mix(.94,1.05,smoothstep(2.,24.,wp.y));
+#endif
+#ifdef LEAF
+outgoingLight+=diffuseColor.rgb*uSunCol*pow(max(dot(rd,uSun),0.),3.)*.35*(1.-uNight);
 #endif
 #ifndef BARE
 { float cl=texture2D(tNoise,wp.xz*.0019+uTime*vec2(.0026,.0011)).r; outgoingLight*=1.-uCloud*.3*smoothstep(.52,.66,cl); }

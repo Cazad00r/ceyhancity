@@ -6,6 +6,7 @@ Yeni bir oturum veya başka bir yapay zekâ [AGENTS.md](AGENTS.md) ile başlar. 
 
 ### Yapılan işin günlüğü (en yenisi üstte)
 
+- **Ağaç ve bitkiler (kalem 2):** 12 ağaç türü yapraklı kartlarla yeniden yapıldı (çınar, portakal, zakkum, palmiye, servi, çam, kavak), küre gibi ışık alır ve rüzgârda sallanır. Uzakta aynı ağacın az yapraklı hâli çizilir. Refüj, bahçe ve parklarda kameranın çevresinde çimen öbekleri var (`js/city.js` treeKinds, grassCell).
 - **Işık ve ambiyans (Prototip 6, kalem 1):** `js/look.js` eklendi. Güneş rengi ve sis güneşe göre değişir, bulutların gölgesi sokakta gezer, camlar göğü yansıtır, duvar dipleri ve araç altları koyulaşır. Alan derinliği, parlama ve renk ayarı son geçişte yapılır ("Hızlı" görüntüde kapalı). Menüde Saat: gündüz, akşamüstü, gece, akan zaman. Gece pencereler, dükkânlar, sokak lambaları ve farlar yanar.
 - **Prototip 5 yayında.** Testler: 4 hat, 7 sefer, normal trafikte en çok 2 çarpma, kaçan durak 0. Yollara taşan bina, duvar, ağaç taraması temiz (kalanlar yalnız mahalle sınırı çitleri). En yoğun görüntü 1,25 milyon üçgen, 384 çizim. Gerçek telefonda hız ölçülmedi.
 - **Sokak adları:** OSM'de adı olmayan 13 cadde ve bulvar işletme adreslerinden adlandırıldı: Orhan Ekinci, Şehitler, Seyit Ahmet Arvasi, Hasan Cerit, Mehmet Sepetçioğlu, Yavuz Bülent Bakiler, Serdengeçti, Adnan Menderes bulvarları ve Ebulfez Elçibey, Prof. Dr. Kemal Dal, Fazıl Güleç, Ziya Paşa caddeleri (`tools/details.json`, `streets`). Demiryolunun güneyindeki bulvar İnönü değil, Orhan Ekinci'dir.

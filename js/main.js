@@ -23,7 +23,7 @@ try { Object.assign(save, JSON.parse(localStorage.getItem(KEY) || '{}')); } catc
 const eco = new Economy(save);
 const store = () => { try { localStorage.setItem(KEY, JSON.stringify(save)); } catch { /* private mode */ } };
 document.body.classList.toggle('touch', touch);
-const QUALITY = { dusuk: { view: 480, trees: 200, dpr: 1, shadow: 0, fx: false }, orta: { view: 800, trees: 280, dpr: touch ? 2.2 : 1.5, shadow: 1024, fx: true }, yuksek: { view: 1400, trees: 650, dpr: 2, shadow: 2048, fx: true } };
+const QUALITY = { dusuk: { view: 480, trees: 200, dpr: 1, shadow: 0, fx: false, grass: 0 }, orta: { view: 800, trees: 280, dpr: touch ? 2.2 : 1.5, shadow: 1024, fx: true, grass: 34 }, yuksek: { view: 1400, trees: 650, dpr: 2, shadow: 2048, fx: true, grass: 60 } };
 
 const renderer = new T.WebGLRenderer({ canvas: $('#view'), antialias: true, powerPreference: 'high-performance' });
 renderer.shadowMap.type = T.PCFShadowMap;

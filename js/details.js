@@ -10,12 +10,12 @@ const paint = (w, h, f) => { const c = document.createElement('canvas'); c.width
 const FONT = '"Barlow Semi Condensed",Arial,sans-serif';
 
 // tree kinds 7 to 12 of city.js; posts are turned along the street (local x = along)
-export function streetKinds(mk, trunk, leaf, ico, M) {
+export function streetKinds(mk, stem, crown, limb, Lf, M) {
   return [
-    mk(b => { b.geo(new T.CylinderGeometry(.17, .26, 4.6, 6, 1, true), M(0, 2.3, 0), rgb('#a89c86')); const c = leaf('#6f9a45', 3.4, 9.5); b.geo(ico, M(0, 6, 0, 2.5, 2.3, 2.5), c); b.geo(ico, M(.9, 7.9, .4, 1.8, 1.7, 1.8, 1), c); b.geo(ico, M(-1, 7.3, -.5, 1.7, 1.5, 1.7, 2), c); }),
-    mk(b => { trunk(b, .1, 1.7); b.geo(ico, M(0, 2.5, 0, 1.05, 1, 1.05), leaf('#5f8f43', 1.5, 3.5)); }),
-    mk(b => { for (const [x, z] of [[.18, 0], [-.14, .12], [-.05, -.18]]) b.geo(new T.CylinderGeometry(.05, .07, 1.7, 5, 1, true), M(x, .85, z), rgb('#7d6a52')); const c = leaf('#5d8748', 1.1, 3.6); b.geo(ico, M(0, 2.3, 0, 1.25, 1.1, 1.25), c); const P = ['#e86f9c', '#f29bbb', '#d9567f'].map(rgb); for (let i = 0; i < 48; i++) { const a = i * 2.4, y = 1 - 2 * (i + .5) / 48, r = Math.sqrt(1 - y * y); if (y < -.55) continue; b.geo(new T.OctahedronGeometry(.15), M(Math.cos(a) * r * 1.2, 2.35 + y * 1.1, Math.sin(a) * r * 1.2), P[i % 3]); } }),
-    mk(b => b.geo(ico, M(0, .55, 0, .8, .68, .8), leaf('#4d7c3a', 0, 1.2))),
+    mk(b => { const c = rgb('#b5a98f'); stem(b, .28, 4.8, 0, c); limb(b, [0, 3.8, 0], [1.4, 6.6, .6], .16, c); limb(b, [0, 4, 0], [-1.3, 6.4, -.7], .16, c); crown(b, [[0, 6.1, 0, 2.3, 1.9], [1.3, 7.5, .6, 1.75, 1.5], [-1.3, 7.1, -.7, 1.8, 1.5], [.1, 8.7, 0, 1.5, 1.2]], '#6a9a3c', Lf.plane, { n: 32, s: .6 }); }),
+    mk(b => { stem(b, .1, 1.8); crown(b, [[0, 2.45, 0, 1, .9], [.2, 3, .1, .62, .5]], '#4f8a35', Lf.broad, { n: 30, s: .6 }); }),
+    mk(b => { for (const [x, z] of [[.18, 0], [-.14, .12], [-.05, -.18]]) b.geo(new T.CylinderGeometry(.05, .07, 1.7, 5, 1, true), M(x, .85, z), rgb('#7d6a52')); crown(b, [[0, 2.2, 0, 1.2, 1.05], [.35, 2.9, .2, .7, .6]], '#5f9146', Lf.flower, { n: 34, s: .62, warm: '#9cc06a' }); }),
+    mk(b => crown(b, [[0, .5, 0, .78, .6]], '#467a30', Lf.broad, { n: 26, s: .5, warm: '#8fb04a' })),
     mk(b => { const c = rgb('#a9b0b3'); b.geo(new T.CylinderGeometry(.06, .11, 8.6, 7, 1, true), M(0, 4.3, 0), c); for (const s of [-1, 1]) { b.geo(new T.BoxGeometry(.07, .07, 1.9), at(0, 8.75, s * .92, -s * .22), c); b.geo(new T.BoxGeometry(.2, .1, .62), at(0, 8.96, s * 2), rgb('#e9e7db')); } }),
     // keep-right sign at both ends of a median
     mk(b => { b.geo(new T.CylinderGeometry(.035, .035, 2.1, 6, 1, true), M(0, 1.05, 0), rgb('#8d9497')); for (const s of [-1, 1]) { b.geo(new T.CylinderGeometry(.36, .36, .03, 20), at(s * .04, 2.1, 0, 0, 0, Math.PI / 2), rgb('#f4f4f0')); b.geo(new T.CylinderGeometry(.33, .33, .03, 20), at(s * .05, 2.1, 0, 0, 0, Math.PI / 2), rgb('#1f62b3')); b.geo(new T.BoxGeometry(.02, .34, .08), at(s * .07, 2.13, s * .04, s * -.7), rgb('#ffffff')); b.geo(new T.BoxGeometry(.02, .2, .08), at(s * .07, 1.98, s * .1), rgb('#ffffff')); b.geo(new T.BoxGeometry(.02, .08, .2), at(s * .07, 1.98, s * .1), rgb('#ffffff')); } for (let k = 0; k < 4; k++) b.geo(new T.BoxGeometry(.09, .22, .34), at(0, .5 + k * .22, 0), rgb(k % 2 ? '#25282b' : '#f3c01c')); }),
