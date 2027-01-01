@@ -2,6 +2,8 @@
 
 Hangi yapay zekâ olursan ol buradan başla. Proje, gerçek Ceyhan haritasında geçen bir dolmuş ve servis sürme oyunudur. Tarayıcıda, telefonda ve bilgisayarda çalışır (Three.js, derleme adımı yok).
 
+**Misyon:** Oyuncu gerçek Ceyhan'da dolmuş sürüyormuş gibi hissetsin, sokakları tanısın, yaşayan bir şehirde keyifle ve sorunsuz oynasın. Ayrıntısı [YOLHARITASI.md](YOLHARITASI.md) başında.
+
 ## Okuma sırası
 
 1. **Bu dosya:** çalışma kuralları.

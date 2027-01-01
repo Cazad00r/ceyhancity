@@ -1,6 +1,15 @@
 # YOL HARİTASI: hedef, istekler ve sıradaki aşamalar
 
-**Ana hedef:** Oyuncu kendini gerçekten Ceyhan'da sürüyor hissetmeli. Aynı sokaklar, caddeler, bulvarlar ve kavşaklar; gerçekteki yerinde, şeklinde ve büyüklüğünde dükkânlar, apartmanlar, müstakil evler, parklar, bahçeler, tabelalar, ışıklar, kaldırımlar. Çizim havası korunur, ama yerleşim ve biçim gerçeğe olabildiğince bağlı kalır.
+## Misyon (kalıcı)
+
+Oyuna giren kişi gerçekten Ceyhan'ın bir simülasyonunu oynuyormuş gibi hissetmeli. Haritada, yollarda ve sokaklarda yabancılık çekmemeli, dolmuşunu rahatça kullanabilmeli ve yüksek keyif almalı.
+
+- **Tanıdık şehir:** Aynı sokaklar, caddeler, bulvarlar ve kavşaklar. Dükkânlar, apartmanlar, müstakil evler, parklar, bahçeler, tabelalar, ışıklar ve kaldırımlar gerçekteki yerinde, biçiminde ve büyüklüğünde.
+- **Yaşayan dünya:** Gerçek sesler, yolcular, yayalar ve trafik şehre canlılık verir.
+- **Keyif:** Her yeni özellik, derinlik ve teknik ayrıntı oyuncunun keyfini artırmak için eklenir.
+- **Sorunsuz oyun:** Telefonda ve bilgisayarda takılmadan, hatasız oynanır.
+
+Bir iş bu dört maddeden birine hizmet etmiyorsa sıraya girmez.
 
 **Yöntem:** Önce genel görünüm düzeni yakalanır. Ardından grafik, derinlik ve ışıklandırma üzerinde ayrıntılı çalışılır. Mahalle mahalle ilerlenir.
 
@@ -20,7 +29,8 @@
 | 10 | Dükkânlar, evler, apartmanlar, parklar, tabelalar, ışıklar, kaldırımlar gerçek yerinde ve büyüklüğünde olsun, gereken modeller yapılsın | Sürüyor |
 | 11 | Şehit Tuncay Ateş İmam Hatip Okulu ve M. Sepetçioğlu Bulvarı eklensin | Yeri OSM'de bu adla yok, yer tarifi veya kendi fotoğrafı bekleniyor |
 | 12 | Genel düzen oturunca grafik, derinlik ve ışıklandırma ayrıntıları | Sırada |
-| 13 | Her aşama, istek ve hedef bu depoda güncel tutulsun, başka yapay zekâ da kolayca devam edebilsin | Kalıcı kural |
+| 13 | Oyuncu gerçek Ceyhan'da sürüyormuş gibi hissetsin, yabancılık çekmesin, keyif alsın, oyun sorunsuz olsun (misyon) | Kalıcı hedef |
+| 14 | Her aşama, istek ve hedef bu depoda güncel tutulsun, başka yapay zekâ da kolayca devam edebilsin | Kalıcı kural |
 
 ## Sıradaki aşamalar
 

@@ -1,5 +1,6 @@
 # BELLEK: kalıcı kararlar
 
+- **Misyon:** Oyuncu gerçekten Ceyhan'ın simülasyonunu oynadığını hissetmeli: tanıdık sokaklar, yaşayan dünya, yüksek keyif, sorunsuz oyun. Tam metin YOLHARITASI.md başında.
 - **Oyun:** Gerçek Ceyhan haritasında dolmuşçuluk ve servisçilik oyunu. Örnek alınan görünüm: dokunmatik direksiyon, iki pedal, H vites, ortada navigasyonlu düğme paneli, kasa, dış ve kabin kamerası.
 - **Platform:** Telefon ve bilgisayar, tarayıcı bağlantısıyla.
 - **Motor:** Three.js. Godot ile karşılaştırıldı, 1 Ocak 2027'de Three.js'te kalma kararı verildi.
