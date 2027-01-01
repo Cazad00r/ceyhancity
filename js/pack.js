@@ -4,6 +4,7 @@
 // A parcel is a square of ground with its pieces. It is copied into the buffers a little every frame when it comes near,
 // and its place is given to another one when it is far behind.
 import * as T from '../vendor/three.module.min.js';
+import { hyp } from './world.js';
 
 // ---------- many pieces in one order ----------
 let job = null;
@@ -15,7 +16,7 @@ class List {
 // three.js draws the whole set; here the order is replaced by the pieces that are needed (and, for herd.js, how many copies of each)
 export const jobs = m => { const on = () => job = m.userData.list, off = () => job = null; m.onBeforeRender = m.onBeforeShadow = on; m.onAfterRender = m.onAfterShadow = off; m.frustumCulled = false; m.matrixAutoUpdate = false; return m; };
 export function hook(r) {
-  const gl = r.getContext(), one = gl.drawElements.bind(gl), many = r.extensions.get('WEBGL_multi_draw');
+  const gl = r.getContext(), one = gl.drawElements.bind(gl), get = () => gl.getExtension('WEBGL_multi_draw'); let many = get(); r.domElement.addEventListener('webglcontextrestored', () => many = get());   // what was got before the chip was taken away draws nothing any more
   gl.drawElements = (mode, n, type, at) => {
     const j = job; if (!j) return one(mode, n, type, at); if (!j.n) return;
     if (j.i) { if (many) many.multiDrawElementsInstancedWEBGL(mode, j.c, 0, type, j.s, 0, j.i, 0, j.n); else for (let k = 0; k < j.n; k++) gl.drawElementsInstanced(mode, j.c[k], type, j.s[k], j.i[k]); }
@@ -96,7 +97,7 @@ export class Pack {
     this.seal(); const V = view * 1.02, W = this.at ||= { x: 1e9, z: 0, v: 0 }; if (all || Math.hypot(W.x - x, W.z - z) > 8 || W.v !== V) {
       W.x = x; W.z = z; W.v = V; const come = []; let n = 0; for (const p of this.parcels) { if (!p.keep) continue; const d = Math.hypot(p.x - x, p.z - z) - p.r, lim = p.near === Infinity ? 1e9 : Math.min(V, p.near); if (!p.on && d < lim + 40) { come.push(p); n += p.F.n; p.d = d; } else if (p.on && d > lim + 260) this.drop(p); }
       if (all) { const need = this.live.reduce((s, p) => s + p.F.n, 0) + n; if (this.cap < need) this.grow(Math.ceil(need * 1.5)); for (const p of come) this.load(p, true); this.come = []; } else this.come = come.sort((a, b) => b.d - a.d);
-      this.live.sort((a, b) => Math.hypot(a.x - x, a.z - z) - a.r - Math.hypot(b.x - x, b.z - z) + b.r);
+      this.live.sort((a, b) => hyp(a.x - x, a.z - z) - a.r - hyp(b.x - x, b.z - z) + b.r);
     }
     if (all) { this.whole(); return; } if (!this.queue.length && this.come?.length) { const p = this.come.pop(); if (!p.on) this.load(p); } this.send();
   }
@@ -112,10 +113,10 @@ export class Pack {
     for (let i = 0; i < 4; i++) { const s = i & 1 ? -1 : 1, r = i >> 1, a = e[3] + s * e[r], b = e[7] + s * e[4 + r], c = e[11] + s * e[8 + r], d = e[15] + s * e[12 + r], l = Math.hypot(a, b, c); L[i * 4] = a / l; L[i * 4 + 1] = b / l; L[i * 4 + 2] = c / l; L[i * 4 + 3] = d / l; }
     for (const k of this.kinds.values()) for (const l of k.lists) l.n = 0; D.n = 0;
     for (const p of this.live) {
-      if (p.sent < p.F.n) continue; const d = Math.hypot(p.x - X, p.y - Y, p.z - Z) - p.r; if (d > far + more && p.near < Infinity || d > p.near) continue; let all = true, out = false; for (let i = 0; i < 16; i += 4) { const s = L[i] * p.x + L[i + 1] * p.y + L[i + 2] * p.z + L[i + 3]; if (s < -p.r) { out = true; break; } if (s < p.r) all = false; } if (out) continue;
+      if (p.sent < p.F.n) continue; const d = hyp(p.x - X, p.y - Y, p.z - Z) - p.r; if (d > far + more && p.near < Infinity || d > p.near) continue; let all = true, out = false; for (let i = 0; i < 16; i += 4) { const s = L[i] * p.x + L[i + 1] * p.y + L[i + 2] * p.z + L[i + 3]; if (s < -p.r) { out = true; break; } if (s < p.r) all = false; } if (out) continue;
       for (const q of p.parts) {
-        if (d + 2 * p.r > far || q.near < 1e5) { const w = Math.hypot(q.x - X, q.y - Y, q.z - Z) - q.r; if (w > q.near || q.near < Infinity && w > (q.list.k.solid ? far + more : far)) continue; } if (!all) { const r = -q.r; if (L[0] * q.x + L[1] * q.y + L[2] * q.z + L[3] < r || L[4] * q.x + L[5] * q.y + L[6] * q.z + L[7] < r || L[8] * q.x + L[9] * q.y + L[10] * q.z + L[11] < r || L[12] * q.x + L[13] * q.y + L[14] * q.z + L[15] < r) continue; }
-        q.list.add(q.first, q.n * 6); if (q.list.k.solid && (q.near >= 1e5 || Math.hypot(q.x - X, q.y - Y, q.z - Z) - q.r < 95)) D.add(q.first, q.n * 6);   // small things far away do not matter for the picture of distances
+        if (d + 2 * p.r > far || q.near < 1e5) { const w = hyp(q.x - X, q.y - Y, q.z - Z) - q.r; if (w > q.near || q.near < Infinity && w > (q.list.k.solid ? far + more : far)) continue; } if (!all) { const r = -q.r; if (L[0] * q.x + L[1] * q.y + L[2] * q.z + L[3] < r || L[4] * q.x + L[5] * q.y + L[6] * q.z + L[7] < r || L[8] * q.x + L[9] * q.y + L[10] * q.z + L[11] < r || L[12] * q.x + L[13] * q.y + L[14] * q.z + L[15] < r) continue; }
+        q.list.add(q.first, q.n * 6); if (q.list.k.solid && (q.near >= 1e5 || hyp(q.x - X, q.y - Y, q.z - Z) - q.r < 95)) D.add(q.first, q.n * 6);   // small things far away do not matter for the picture of distances
       }
     }
     for (const k of this.kinds.values()) { let l = k.lists[0]; if (k.lists.length > 1) { l = k.all ||= new List(); l.n = 0; for (const q of k.lists) for (let i = 0; i < q.n; i++) l.add(q.s[i], q.c[i]); } k.mesh.userData.list = l; k.mesh.visible = l.n > 0; }

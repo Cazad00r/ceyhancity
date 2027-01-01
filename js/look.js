@@ -165,15 +165,16 @@ function thin(r) {
 export class Look {
   constructor(renderer, scene) {
     this.r = renderer; this.scene = scene; hook(renderer); this.sets = scene.userData.sets ||= []; U.tNoise.value = noise(); this.time = 'gunduz'; this.t = 0; this.cur = null;
-    this.sun = new T.DirectionalLight('#fff', 3); this.hemi = new T.HemisphereLight('#fff', '#888', 1.5); scene.add(this.sun, this.sun.target, this.hemi);
+    this.sun = new T.DirectionalLight('#fff', 3); this.hemi = new T.HemisphereLight('#fff', '#888', 1.5); scene.add(this.sun, this.sun.target, this.hemi); this.sun.layers.enable(4); this.hemi.layers.enable(4);   // the same lights in every picture, or three.js looks up all its shaders again each time
     // the shadow picture sees layer 1 as well (simple stand-ins that only throw shadows), never the layers of a view
-    const sm = renderer.shadowMap, draw = sm.render, only = new T.Camera(); only.layers.enable(1); // Tell the chip what it may forget: the four samples of every pixel once they are mixed, and the unused colours of the shadow
+    const only = new T.Camera(); only.layers.enable(1); // Tell the chip what it may forget: the four samples of every pixel once they are mixed, and the unused colours of the shadow
     // picture. three.js does this on one headset only; a phone otherwise writes some 100 MB a frame to memory for nothing.
     const gl = renderer.getContext(), blit = gl.blitFramebuffer.bind(gl); this.drop = true;
     gl.blitFramebuffer = (...a) => { blit(...a); if (this.drop && a[8] & gl.COLOR_BUFFER_BIT && this.inside) gl.invalidateFramebuffer(gl.READ_FRAMEBUFFER, [gl.COLOR_ATTACHMENT0, gl.DEPTH_ATTACHMENT]); };
     // the distances are a picture of their own (layer 4, half as wide, no colours): keeping the depth of four samples for every pixel cost an iPhone 13 three milliseconds
     this.solid = new T.MeshDepthMaterial({ side: T.DoubleSide }); this.solid.colorWrite = false; scene.userData.solid = this.solid;
-    sm.render = (l, sc) => { if (!sm.enabled || !sm.autoUpdate && !sm.needsUpdate || !l.length) return; draw.call(sm, l, sc, only); const m = this.sun.shadow.map; if (!m || !this.drop) return; const was = renderer.getRenderTarget(); renderer.setRenderTarget(m); gl.invalidateFramebuffer(gl.FRAMEBUFFER, [gl.COLOR_ATTACHMENT0]); renderer.setRenderTarget(was); };
+    // three.js makes a new one after the chip was taken away and given back
+    const wrap = () => { const sm = renderer.shadowMap, draw = sm.render; sm.render = (l, sc) => { if (!sm.enabled || !sm.autoUpdate && !sm.needsUpdate || !l.length) return; draw.call(sm, l, sc, only); const m = this.sun.shadow.map; if (!m || !this.drop) return; const was = renderer.getRenderTarget(); renderer.setRenderTarget(m); gl.invalidateFramebuffer(gl.FRAMEBUFFER, [gl.COLOR_ATTACHMENT0]); renderer.setRenderTarget(was); }; }; wrap(); renderer.domElement.addEventListener('webglcontextrestored', wrap);
     const s = this.sun.shadow; s.camera.near = 10; s.camera.far = 420; for (const [k, v] of [['left', -75], ['right', 75], ['top', 75], ['bottom', -75]]) s.camera[k] = v; s.bias = -.0005; s.normalBias = .1; s.radius = 2.4;
     this.dome = new T.Mesh(new T.SphereGeometry(4000, 32, 20), new T.ShaderMaterial({ side: T.BackSide, depthWrite: false, depthTest: false, fog: false, uniforms: { ...U }, vertexShader: 'varying vec3 vD; void main(){ vD=position; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.); }',
       fragmentShader: 'varying vec3 vD;\n' + DECL + `

@@ -7,6 +7,8 @@ const APPROX = 1.97e6; // total bytes, only for the progress bar
 const PLANTS = [['plane', 7], ['small', 8], ['flower', 9], ['bush', 10], ['lamp', 11], ['arrow', 12]];
 
 export const W = {};
+// Math.hypot is slow and leaves garbage behind, this is called some ten thousand times a second
+export const hyp = (a, b, c = 0) => Math.sqrt(a * a + b * b + c * c);
 
 export async function load(onProgress) {
   let got = 0;
@@ -167,7 +169,7 @@ export function groundAt(x, z, y) {
   for (const s of W.seg.at(x, z)) {
     const ax = W.nx[s.a], az = W.nz[s.a], dx = W.nx[s.b] - ax, dz = W.nz[s.b] - az;
     const t = Math.max(0, Math.min(1, ((x - ax) * dx + (z - az) * dz) / (dx * dx + dz * dz || 1)));
-    const d = Math.hypot(x - ax - dx * t, z - az - dz * t), h = W.nh[s.a] * (1 - t) + W.nh[s.b] * t;
+    const d = hyp(x - ax - dx * t, z - az - dz * t), h = W.nh[s.a] * (1 - t) + W.nh[s.b] * t;
     if (d > s.r.w / 2 + .6) continue;
     if (s.r.bridge && h + base > y + 1.6) continue;         // we are under this bridge
     const top = base + h + (base > .3 ? .35 : 0);
@@ -183,7 +185,7 @@ export const push = { x: 0, z: 0, nx: 0, nz: 0 };
 function edge(ax, az, bx, bz) {
   const dx = bx - ax, dz = bz - az, t = Math.max(0, Math.min(1, ((push.x - ax) * dx + (push.z - az) * dz) / (dx * dx + dz * dz || 1)));
   const ex = push.x - ax - dx * t, ez = push.z - az - dz * t;
-  E.x = ex; E.z = ez; return E.l = Math.hypot(ex, ez);
+  E.x = ex; E.z = ez; return E.l = hyp(ex, ez);
 }
 const E = { l: 0, x: 0, z: 0 };
 function shove(nx, nz, m) { push.x += nx * m; push.z += nz * m; push.nx += nx; push.nz += nz; }
@@ -205,11 +207,11 @@ export function collide(x, z, rad, lift) {
     if (l < r && l > 1e-4) { shove(E.x / l, E.z / l, r - l); any = true; }
   }
   for (const p of W.trunk.at(x, z)) {
-    const ex = push.x - p[0], ez = push.z - p[1], l = Math.hypot(ex, ez), r = rad + .18;
+    const ex = push.x - p[0], ez = push.z - p[1], l = hyp(ex, ez), r = rad + .18;
     if (l < r && l > 1e-4) { shove(ex / l, ez / l, r - l); any = true; }
   }
   for (const p of W.post.at(x, z)) {
-    const ex = push.x - p[0], ez = push.z - p[1], l = Math.hypot(ex, ez), r = rad + p[2];
+    const ex = push.x - p[0], ez = push.z - p[1], l = hyp(ex, ez), r = rad + p[2];
     if (l < r && l > 1e-4) { shove(ex / l, ez / l, r - l); any = true; }
   }
   const q = Math.hypot(push.nx, push.nz); if (q > 1e-6) { push.nx /= q; push.nz /= q; }
@@ -220,7 +222,7 @@ const CYCLE = [14, 3, 2, 12, 3, 2], ALONG = [2, 1, 0, 0, 0, 0], ACROSS = [0, 0, 
 export function lightOf(l, q, t) { let s = (t + l.x) % 36; if (s < 0) s += 36; let i = 0; while (s >= CYCLE[i]) s -= CYCLE[i++]; return (q.g ? ACROSS : ALONG)[i]; }
 // the light ahead of something at (x, z) that looks along (fx, fz): { l, q, d } with d = meters to the line
 export function lightAhead(x, z, fx, fz, reach) {
-  for (const l of W.lights) { if (Math.hypot(l.x - x, l.z - z) > reach + l.r) continue; for (const q of l.ins) { if (q.dx * fx + q.dz * fz < .72) continue; const ex = q.x - x, ez = q.z - z, d = ex * q.dx + ez * q.dz; if (d > -1 && d < reach && Math.abs(-ex * q.dz + ez * q.dx) < q.w / 2 + 1) return { l, q, d }; } }
+  for (const l of W.lights) { if (hyp(l.x - x, l.z - z) > reach + l.r) continue; for (const q of l.ins) { if (q.dx * fx + q.dz * fz < .72) continue; const ex = q.x - x, ez = q.z - z, d = ex * q.dx + ez * q.dz; if (d > -1 && d < reach && Math.abs(-ex * q.dz + ez * q.dx) < q.w / 2 + 1) return { l, q, d }; } }
   return null;
 }
 export function buildingAt(x, z) { for (const b of W.solid.at(x, z)) if (inRing(b.p, x, z)) return b; return null; }
