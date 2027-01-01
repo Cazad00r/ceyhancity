@@ -148,7 +148,7 @@ export function frame(now) {
   const dt = Math.min(.1, (now - last) / 1000 || 0); last = now; clock += dt;
   if (running) { const n = Math.max(1, Math.ceil(dt * 60 - .1)); if (dt > .0005) for (let i = 0; i < n; i++) inp = step(dt / n); }
   const blink = clock % .8 < .4, sig = v.signal || v.hazard; if (running && sig && blink !== blinkWas) sound.tick(blink); blinkWas = blink;
-  bus.update(v, blink, trip ? trip.aboard.length : 0, inp.brake > .05, mode === 'cabin', dt); stops.update(dt); cars.update(traffic, blink); city.details.update(traffic.clock); camera(dt); city.update(cam.position.x, cam.position.z); sound.engine(v.rpm, running ? inp.gas : 0, v.horn, running, v.v);
+  v.load = trip ? trip.aboard.length : 0; bus.update(v, blink, trip ? trip.aboard.length : 0, inp.brake > .05, mode === 'cabin', dt); stops.update(dt); cars.update(traffic, blink); city.details.update(traffic.clock); camera(dt); city.update(cam.position.x, cam.position.z); sound.engine(v.rpm, running ? inp.gas : 0, v.horn, running, v.v);
   if (running) { if (v.gear !== gearWas) sound.gear(); const sp = Math.abs(v.v); if (sp < 2.2 && spWas >= 2.2 && inp.brake > .25) sound.brake(Math.min(1, .4 + inp.brake * .6)); spWas = sp; } gearWas = v.gear;
   if (running) hud.update(dt, v, trip, blink, `Toplam ${save.total} TL`, `Yakıt %${Math.ceil(save.fuel / eco.tank * 100)}${save.health < 40 ? `, araç %${Math.ceil(save.health)}` : ''}`); if (running) { const low = save.fuel < eco.tank * .15 || save.health < 30; if (low !== frame.low) $('#fuel').classList.toggle('low', frame.low = low); } look.render(cam, dt, mode === 'cabin' ? CABIN : CHASE);
   if (running) pace(dt);

@@ -6,6 +6,7 @@ import { Buf, rgb, shade } from './buf.js';
 import { textTexture } from './busmodel.js';
 import { person, give, Driver } from './people.js';
 import { blob } from './look.js';
+import { wheelAngle } from './controls.js';
 
 const M = (x, y, z, rx = 0, ry = 0, rz = 0) => new T.Matrix4().compose(new T.Vector3(x, y, z), new T.Quaternion().setFromEuler(new T.Euler(rx, ry, rz)), new T.Vector3(1, 1, 1));
 const FONT = '"Barlow Semi Condensed",Arial', K = '#17191c', lerp = (a, b, t) => a + (b - a) * t, clamp = (v, a, b) => Math.max(a, Math.min(b, v));
@@ -260,9 +261,9 @@ export class Bus {
   board(s) { for (const q of this.signs) { const c = q.tex.image, g = c.getContext('2d'); if (q.clear) g.clearRect(0, 0, c.width, c.height); else { g.fillStyle = q.bg; g.fillRect(0, 0, c.width, c.height); } g.fillStyle = q.ink; g.font = `700 46px ${FONT}`; g.textAlign = 'center'; g.fillText(q.clear ? `CEYHAN-${s}` : s, c.width / 2, 48, c.width - 14); q.tex.needsUpdate = true; } }
   dash(v) { const gear = v.gear === 'R' ? 'G' : String(v.gear || 'B'), k = [Math.round(v.kmh), Math.round(v.rpm * 24), gear].join(); if (k === this.dk) return; this.dk = k; const c = this.ctex.image; CLUSTER[this.cstyle](c.getContext('2d'), c.width, c.height, v, gear); this.ctex.needsUpdate = true; }
   update(v, blink, riders, braking, cabin, dt = .016) {
-    this.g.position.set(v.x, v.y, v.z); this.g.rotation.set(v.pitch, v.yaw, 0, 'YXZ'); this.body.rotation.set(v.dive, 0, v.sway); this.body.position.y = -v.bump * .06;
+    this.g.position.set(v.x, v.y, v.z); this.g.rotation.set(v.pitch, v.yaw, 0, 'YXZ'); this.body.rotation.set(v.dive, 0, v.sway); this.body.position.y = -v.bump * .06 + v.heave;
     const d = v.door; for (const l of this.leaves) if (l.h) l.p.rotation.y = -l.h * d * 1.45; else l.p.position.set(l.px + .07 * Math.min(1, d * 4), 0, l.hz + d * (this.car.door[1] - this.car.door[0] - .04));
-    this.wheel.rotation.z = -v.steer * 4.2; this.driver.update(dt, -v.steer * 4.2, v.gear, cabin, v.signal * -.3); this.wheels.forEach((w, i) => { w.rotation.y = i < 2 ? -v.steer * .5 : 0; w.w.rotation.x = -v.spin; });
+    const turn = -wheelAngle(v.steer); this.wheel.rotation.z = turn; this.driver.update(dt, turn, v.gear, cabin, v.signal * -.3); this.wheels.forEach((w, i) => { w.rotation.y = i < 2 ? -v.steer * .5 : 0; w.w.rotation.x = -v.spin; });
     if (v.lights) this.head.material.color.setRGB(4, 3.8, 3.1); else this.head.material.color.set('#dfe6e6'); this.tail.material.color.set(braking ? '#ff3020' : v.lights ? '#c3241c' : '#8a1a16');
     this.left.material.color.set(blink && (v.hazard || v.signal < 0) ? '#ffa51f' : '#a8641c'); this.right.material.color.set(blink && (v.hazard || v.signal > 0) ? '#ffa51f' : '#a8641c');
     this.riders.forEach((r, i) => r.visible = i < riders); if (cabin && (this.t = (this.t + 1) % 5) === 0) this.dash(v);

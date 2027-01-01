@@ -1,6 +1,8 @@
 // Keyboard, mouse and touch become one input: { steer, gas, brake }. Also draws the on-screen wheel, pedals and shifter.
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v)), $ = s => document.querySelector(s);
 const SLOT = { 1: [0, 0], 2: [0, 1], 3: [1, 0], 4: [1, 1], 5: [2, 0], R: [2, 1], 0: [1, .5] };
+// radians from the middle to full lock, the same on the screen and in the cabin; the last part of the turn bites harder
+export const LOCK = 3.7, CURVE = 1.35, wheelAngle = s => Math.sign(s) * Math.abs(s) ** (1 / CURVE) * LOCK;
 export class Controls {
   constructor(on) {
     this.on = on; this.steer = 0; this.gas = 0; this.brake = 0; this.keys = new Set(); this.turn = 0; this.ped = { gas: 0, brake: 0 }; this.look = { x: 0, y: 0, t: 9 }; this.held = null;
@@ -19,7 +21,7 @@ export class Controls {
   wheel() {
     const w = $('#wheel'); let id = null, last = 0; const ang = e => { const r = w.getBoundingClientRect(); return Math.atan2(e.clientY - r.top - r.height / 2, e.clientX - r.left - r.width / 2); };
     w.addEventListener('pointerdown', e => { if (id !== null) return; id = e.pointerId; w.setPointerCapture(id); last = ang(e); this.grab = true; e.preventDefault(); });
-    w.addEventListener('pointermove', e => { if (e.pointerId !== id) return; const a = ang(e); let d = a - last; if (d > Math.PI) d -= 2 * Math.PI; if (d < -Math.PI) d += 2 * Math.PI; last = a; this.turn = clamp(this.turn + d / 3, -1, 1); });
+    w.addEventListener('pointermove', e => { if (e.pointerId !== id) return; const a = ang(e); let d = a - last; if (d > Math.PI) d -= 2 * Math.PI; if (d < -Math.PI) d += 2 * Math.PI; last = a; this.turn = clamp(this.turn + d / LOCK, -1, 1); });
     const up = e => { if (e.pointerId === id) { id = null; this.grab = false; } }; w.addEventListener('pointerup', up); w.addEventListener('pointercancel', up); this.wel = w.firstElementChild;
   }
   // pressing nearer the top of a pedal presses it harder
@@ -44,12 +46,12 @@ export class Controls {
   }
   update(dt, v) {
     const L = this.down('KeyA', 'ArrowLeft'), R = this.down('KeyD', 'ArrowRight'), t = (R ? 1 : 0) - (L ? 1 : 0), go = (a, b, r) => a + clamp(b - a, -r * dt, r * dt);
-    if (!this.grab) this.turn = t ? go(this.turn, t, Math.sign(t) !== Math.sign(this.turn) ? 4.5 : 1.7 / (1 + Math.abs(v.v) * .03)) : go(this.turn, 0, 1.1 + Math.min(2.6, Math.abs(v.v) * .3));
-    this.steer = Math.sign(this.turn) * Math.abs(this.turn) ** 1.35;
+    if (!this.grab) this.turn = t ? go(this.turn, t, Math.sign(t) !== Math.sign(this.turn) ? 4.5 : 1.7 / (1 + Math.abs(v.v) * .03)) : go(this.turn, 0, .35 + Math.min(2.9, Math.abs(v.v) * .45));
+    this.steer = Math.sign(this.turn) * Math.abs(this.turn) ** CURVE;
     const up = this.down('KeyW', 'ArrowUp'), dn = this.down('KeyS', 'ArrowDown');
     this.kg = go(this.kg || 0, up ? 1 : 0, up ? 2.2 : 6); this.kb = go(this.kb || 0, dn ? 1 : 0, dn ? 1 : 7); if (dn) this.kb = Math.max(this.kb, .35);
     this.gas = Math.max(this.ped.gas, this.kg); this.brake = Math.max(this.ped.brake, this.kb); if (this.down('Space')) this.brake = 1;
-    this.look.t += dt; this.wel.style.transform = `rotate(${this.turn * 172}deg)`;
+    this.look.t += dt; this.wel.style.transform = `rotate(${this.turn * LOCK}rad)`;
     $('#gas').style.setProperty('--p', this.gas); $('#brake').style.setProperty('--p', this.brake);
     if (!this.held) this.place(...SLOT[v.gear]);
   }

@@ -6,6 +6,7 @@ Yeni bir oturum veya başka bir yapay zekâ [AGENTS.md](AGENTS.md) ile başlar. 
 
 ### Yapılan işin günlüğü (en yenisi üstte)
 
+- **Sürüş fiziği (kalem 6):** Motor torku devre göre değişir, vites geçerken debriyaj açılıp çekiş kesilir, yolcu sayısı aracı ağırlaştırır, yüksek viteste yavaş gidince gövde titrer. Fren basıldıkça sertleşir. Gövde yaylıdır: dönüşte yatar, durunca öne eğilip oturur. Direksiyon dururken ağırdır, hareket edince kendi toplar; ekrandaki ve kabindeki direksiyon aynı açıyla döner (`wheelAngle`). Robot sürüşü: 4 hattın hepsi tamamlandı, konfor eskisinden yüksek.
 - **İnsanlar (kalem 4) ve şoför (kalem 5):** 6 tip insan (ceketli, tişörtlü, kasketli amca, uzun saçlı, başörtülü, sırt çantalı genç) yüzleri, diz ve dirsek hareketleriyle yeniden yapıldı (`js/people.js`). Şoför dışarıdan görünür, sinyal yönüne bakar. Kabinde iki kolu direksiyonu birlikte çevirir, fazla dönünce eli yeniden tutar, vites değişince sağ el kola gider.
 - **Yol ve kaldırım (kalem 3):** İki mahallede yol kenarlarına gerçek yükseklikte bordür taşı kondu ve sokak köşeleri yuvarlatıldı (`tools/details.py` kerbs/fillets, `js/city.js` kerbs). Asfalt, kilit taşı ve çim dokuları yeniden çizildi (`js/textures.js` asphalt, paving, lawn).
 - **Ağaç ve bitkiler (kalem 2):** 12 ağaç türü yapraklı kartlarla yeniden yapıldı (çınar, portakal, zakkum, palmiye, servi, çam, kavak), küre gibi ışık alır ve rüzgârda sallanır. Uzakta aynı ağacın az yapraklı hâli çizilir. Refüj, bahçe ve parklarda kameranın çevresinde çimen öbekleri var (`js/city.js` treeKinds, grassCell).

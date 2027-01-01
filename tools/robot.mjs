@@ -3,9 +3,9 @@
 import { createRequire } from 'module';
 const { chromium } = createRequire(process.env.NODE_MODULES || import.meta.url)('playwright');
 const b = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] });
-// one page per line, at the same time; optional arguments: traffic level (yok, az, normal, yogun), vehicle id
+// one page per line, at the same time; optional arguments: traffic level (yok, az, normal, yogun), vehicle id or -, numbers of the lines
 const level = process.argv[2] || 'normal';
-await Promise.all([0, 1, 2, 3].map(async nr => {
+await Promise.all((process.argv[4] ? process.argv[4].split(',').map(Number) : [0, 1, 2, 3]).map(async nr => {
 const p = await b.newPage({ viewport: { width: 320, height: 180 } }); p.on('pageerror', e => console.log('ERR', e.stack.slice(0, 600)));
 await p.goto('http://localhost:8123/index.html'); await p.waitForFunction(() => window.game, null, { timeout: 60000 });
 await p.evaluate(() => game.renderer.setAnimationLoop(null));
@@ -32,6 +32,6 @@ console.log(JSON.stringify(await p.evaluate(async ([nr, level, car]) => {
     c.update = upd; out.push([d.id, back ? 'back' : 'go', t.done ? 'done' : 'NO', Math.round(sim) + 's', t.carried + ' carried', t.cash + ' TL', 'comfort ' + Math.round(t.comfort), 'hits ' + hits, 'scares ' + scares, 'off ' + maxOff.toFixed(1), 'missed ' + missed.join('/'), t.line.stops.length]);
   }
   return out;
-}, [nr, level, process.argv[3]]), null, 0).replaceAll('],[', ']\n['));
+}, [nr, level, (process.argv[3] || '-').replace('-', '')]), null, 0).replaceAll('],[', ']\n['));
 }));
 await b.close();
