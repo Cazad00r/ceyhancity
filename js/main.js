@@ -28,7 +28,7 @@ import { TrafficView } from './trafficview.js';
 const $ = s => document.querySelector(s), touch = matchMedia('(pointer:coarse)').matches;
 const KEY = 'ceyhan-dolmus', save = { total: 0, trips: 0, auto: true, sound: true, car: 'dolmus', traffic: 'normal', time: 'gunduz', sky: 'degisken', change: 'ben', music: true, voices: true };
 try { Object.assign(save, JSON.parse(localStorage.getItem(KEY) || '{}')); } catch { /* private mode */ }
-save.gfx = { ...FRESH(), ...save.gfx }; if (save.gfx.of !== NEWS[0].name) Object.assign(save.gfx, { of: NEWS[0].name, bad: -1, step: 1 });   // a new version may be lighter: what the phone could not hold is tried again
+save.gfx = { ...FRESH(), ...save.gfx }; if (save.gfx.of !== NEWS[0].name) Object.assign(save.gfx, { of: NEWS[0].name, bad: -1, step: Math.max(1, Math.min(3, save.gfx.step ?? 2)) });   // a new version may be lighter: what the phone could not hold is tried again
  delete save.quality; const gfx = save.gfx, known = save.trips > 0 || save.total > 0 || 'seen' in save || !!save.fuel;
 const eco = new Economy(save);
 const store = () => { try { localStorage.setItem(KEY, JSON.stringify(save)); } catch { /* private mode */ } };
@@ -192,7 +192,7 @@ function setView(i) {
   if (swap) { eye = null; document.body.classList.toggle('cabin', cabin); hud.refit(); }
 }
 const lens = [0, 0, 0];
-const STILL = [.3, 150, 680, 1], CHASE = [.3, 150, 680, 1], CABIN = [.25, 110, 560, 1];   // depth of field: sharp from, blur starts, full blur (metres)
+const STILL = [.3, 150, 680, 0], CHASE = [.3, 150, 680, 3.6], CABIN = [.25, 110, 560, 0];   // depth of field: sharp from, blur starts, full blur (metres), leaves nearer than this give way
 const HQ = new T.Quaternion(), HE = new T.Euler(0, 0, 0, 'YXZ'); let nightWas = false, eye = null; const tgt = new T.Vector3(), want = new T.Vector3(), aim = new T.Vector3();
 // upright screens: the angle that shows this much to each side (tangent of half the width), within limits
 const tall = (w, a, b) => Math.max(a, Math.min(b, 2 * Math.atan(w / cam.aspect) * 180 / Math.PI));
@@ -259,7 +259,7 @@ async function boot() {
   const bar = $('#bar'); await Promise.all(['700 20px "Barlow Semi Condensed"', '600 20px "Saira Extra Condensed"', '400 20px "Saira Extra Condensed"', '900 20px Doto'].map(f => document.fonts?.load?.(f, 'aşğİı').catch(() => 0))); await load(p => bar.style.width = p * 80 + '%'); $('#loadText').textContent = 'Ceyhan kuruluyor'; await new Promise(r => setTimeout(r, 30));
   city = new City(scene, { ...values(gfx), order: W.meta.areas }); look.bake(new Field(look.grain.data, look.grain.width)); bar.style.width = '92%'; await new Promise(r => setTimeout(r, 10));
   sound.prepare(talk.list.flatMap(l => l.say.map(q => q.file))); prepareTraffic(LINES.flatMap(d => [getLine(d), getLine(d, true)]).flatMap(l => l ? l.stops : [])); city.along(LINES.map(d => getLine(d)).filter(Boolean).flatMap(l => { const o = []; for (let s = 0; s < l.stops.at(-1).s; s += 40) o.push(pointAt(l, s)); return o; })); city.parked(W.parked); city.details.zebras(); traffic = new Traffic(event, touch); traffic.level = save.traffic in LEVELS ? save.traffic : 'normal'; cars = new TrafficView(scene, city); bus = new Bus(v.spec); scene.add(bus.g); stops = new StopView(scene, city.pack); map = new CityMap($('#map'), { go: p => { bus.used = true; free(p.x, p.z); } });
-  ctl = new Controls({ press, gear, horn: on => v.horn = on && running, touch: () => running && sound.start() }); setView(Math.max(0, VIEWS.findIndex(q => q.id === save.cam))); pace.bad = gfx.bad ?? -1; pace.reset(gfx.step); graphics(); { const p = pointAt(getLine(LINES[0]), 825); v.reset(p.x - p.dz * 1.7, p.z + p.dx * 1.7, Math.atan2(-p.dx, -p.dz)); snap(); } camera(.016); $('#loadText').textContent = 'Işıklar hazırlanıyor'; bar.style.width = '96%'; await look.warm(cam);
+  ctl = new Controls({ press, gear, horn: on => v.horn = on && running, touch: () => running && sound.start() }); setView(Math.max(0, VIEWS.findIndex(q => q.id === save.cam))); pace.bad = gfx.bad ?? -1; pace.reset(gfx.step); graphics(); { const p = pointAt(getLine(LINES[0]), 825); v.reset(p.x - p.dz * 1.7, p.z + p.dx * 1.7, Math.atan2(-p.dx, -p.dz)); snap(); } camera(.016); $('#loadText').textContent = 'Işıklar hazırlanıyor'; bar.style.width = '96%'; await look.warm(cam); hud.nav.first(v.x, v.z);
   for (const b of document.querySelectorAll('[data-k]')) b.onclick = () => { press(b.dataset.k); b.blur(); };
   const h = $('#bHorn'); h.onpointerdown = e => { h.setPointerCapture(e.pointerId); sound.start(); v.horn = running; h.classList.add('on'); }; h.onpointerup = h.onpointercancel = () => { v.horn = false; h.classList.remove('on'); };
   $('#resume').onclick = $('#signGo').onclick = ignite; $('#signPrev').onclick = () => turnSign(-1); $('#signNext').onclick = () => turnSign(1); $('#carPrev').onclick = () => change(-1); $('#carNext').onclick = () => change(1); $('#moreOpen').onclick = () => { $('#rescueMenu').hidden = !bus.used; sheet('more'); }; $('#moreBack').onclick = menu; $('#settings').addEventListener('change', () => { still = 30; const t = save.time; if (look.time !== t) look.set(t); });

@@ -85,6 +85,8 @@ outgoingLight*=mix(.62,1.,smoothstep(-.2,3.6,wp.y))*mix(.94,1.05,smoothstep(2.,2
 #ifdef LEAF
 // a leaf picture seen from its edge is only a row of dark dots: leave it out. At night the town's glow keeps the crowns from being black holes
 if(abs(dot(normalize(cross(dFdx(vRay),dFdy(vRay))),rd))<.09) discard;
+// seen from outside, a crown must not stand between the eye and the vehicle: leaves close to the eye, and those on the line to the vehicle, give way
+if(uFocus.w>0.){ float n=fract(52.98*fract(dot(floor(gl_FragCoord.xy),vec2(.0671,.00584)))), far=length(vRay), to=distance(uHeadP,cameraPosition); if(far<uFocus.w*(.75+.5*n)||far<to*.8&&dot(rd,(uHeadP-cameraPosition)/to)>.975+.02*n) discard; }
 outgoingLight+=diffuseColor.rgb*(uSunCol*pow(max(dot(rd,uSun),0.),3.)*.35*(1.-uNight)+vec3(.1,.085,.07)*uNight);
 #endif
 #ifndef BARE
@@ -281,10 +283,17 @@ void main(){ vec3 c=sharp();
   place(p) { const a = this.sun.position, b = this.sun.target.position; if (!p) return [a.clone(), b.clone()]; a.copy(p[0]); b.copy(p[1]); this.sun.updateMatrixWorld(true); this.sun.target.updateMatrixWorld(true); }
   run(m, to, set) { for (const k in set) { const u = m.uniforms[k]; if (u.value?.isVector2) u.value.set(...set[k]); else u.value = set[k]; } this.q.material = m; this.r.setRenderTarget(to); this.r.clear(true, false, false); this.r.render(this.sc2, this.cam2); }
   // builds every shader before the first drive, so that none has to be built on the road
-  async warm(cam) { const r = this.r; if (!this.rt) return; r.toneMapping = T.NoToneMapping; r.setRenderTarget(this.rt); const p = r.compileAsync(this.scene, cam); r.setRenderTarget(null); await Promise.race([p, new Promise(k => setTimeout(k, 8000))]).catch(() => 0); }
+  // All shaders are made while the game loads. A phone finishes each one only when something is drawn with it, once for every kind of picture it is drawn into:
+  // so everything there is, also what is hidden now (rain, lamps, open doors), is drawn once into two tiny pictures. Otherwise the first rain or the first lighter level stops the game for a moment.
+  async warm(cam) {
+    const r = this.r; if (!this.rt) return; r.toneMapping = T.NoToneMapping; r.setRenderTarget(this.rt); const p = r.compileAsync(this.scene, cam); r.setRenderTarget(null); await Promise.race([p, new Promise(k => setTimeout(k, 8000))]).catch(() => 0);
+    this.render(cam, 0); await new Promise(k => setTimeout(k, 0)); const off = [], auto = r.shadowMap.autoUpdate; this.scene.traverse(o => { if (!o.visible) { o.visible = true; off.push(o); } }); r.shadowMap.autoUpdate = false; r.toneMapping = T.NoToneMapping;
+    for (const o of [{ type: T.HalfFloatType }, this.small && { format: T.RGBFormat, type: T.UnsignedInt101111Type }]) if (o) { const t = new T.WebGLRenderTarget(16, 8, { ...o, samples: this.msaa ?? 4, generateMipmaps: false }); r.setRenderTarget(t); try { r.render(this.scene, cam); } catch (e) { console.warn(e); } r.setRenderTarget(null); t.dispose(); await new Promise(k => setTimeout(k, 0)); }
+    for (const o of off) o.visible = false; r.shadowMap.autoUpdate = auto;
+  }
   render(cam, dt, focus) {
     this.t += dt; U.uTime.value = this.t; if (this.time === 'akan') this.flow(dt); this.dome.position.copy(cam.position); this.dome.scale.setScalar(Math.min(1, cam.far / 4200)); this.dome.updateMatrixWorld(); const r = this.r; let mark = 0; for (const s of this.sets) mark += s.mark || 0; if (mark !== this.mark) { if (!this.held || this.mark === undefined || !this.hold) { this.mark = mark; this.stale = true; } else if (!this.phase && !this.stale && this.t - (this.again || 0) > .4) { this.mark = mark; this.again = this.t; this.goal = this.place(); this.phase = 1; } } const dark = r.shadowMap.enabled && this.right, still = dark && (this.stale || this.phase === 1) && r.shadowMap.autoUpdate, mid = this.stale || !this.goal ? this.sun.target.position : this.goal[1];
-    U.uHub.value.copy(mid); if (this.field) { this.field.sun(U.uSun.value, this.time !== 'akan'); this.field.step(.8); } if (focus) U.uFocus.value.set(focus[0], focus[1] * (this.dof < 1 ? 1.8 : 1), focus[2] * (this.dof < 1 ? 1.8 : 1), 1);
+    U.uHub.value.copy(mid); if (this.field) { this.field.sun(U.uSun.value, this.time !== 'akan'); this.field.step(.8); const f = this.field.tex, g = this.r.properties.get(f).__version; if (g && g !== f.version) this.r.initTexture(f); } if (focus) U.uFocus.value.set(focus[0], focus[1] * (this.dof < 1 ? 1.8 : 1), focus[2] * (this.dof < 1 ? 1.8 : 1), focus[3]);
     // Every list and picture that has changed goes to the chip before the first stroke: an upload in the middle of a picture makes a phone put the
     // whole unfinished picture away and fetch it again, four samples for every pixel.
     for (const s of this.sets) { s.blur = this.dof > 0; s.pick(cam, this.view * 1.03, 250); if (still) s.shadows(mid, SIDE, this.right, this.up); if (dark) s.casts?.(); s.ready?.(r); } for (const t of PAINT) if (r.properties.get(t).__version) r.initTexture(t); PAINT.clear();

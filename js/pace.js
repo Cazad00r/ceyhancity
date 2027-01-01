@@ -28,7 +28,7 @@ export class Pace {
       if (!this.first) { this.first = { m, rung: this.rung }; this.was = this.bad; this.bad = this.rung; }
       if (this.rung < last) return this.go(Math.min(last, this.rung + (m > goal * 1.6 && !trial ? 2 : 1)));
       if (m > this.first.m * .92) { this.stuck = m; this.low = even && Math.abs(m - 1 / 30) < .0015; this.bad = this.was; const r = this.first.rung; this.first = null; this.go(this.low ? Math.max(1, Math.min(r, 2)) : Math.min(last, Math.max(r, 3))); }
-    } else { this.late = 0; if (++this.calm < 6) return; this.first = null; this.tried = null; if (this.calm >= 12 && this.rung > this.top && this.t > this.hold[this.rung - 1]) { this.calm = 0; this.tried = this.rung - 1; this.go(this.rung - 1); } }
+    } else { this.late = 0; if (++this.calm < 6) return; this.first = null; this.tried = null; if (this.calm >= (this.hold[this.rung - 1] ? 12 : 7) && this.rung > this.top && this.t > this.hold[this.rung - 1]) { this.calm = 0; this.tried = this.rung - 1; this.go(this.rung - 1); } }
   }
   go(r) { this.rung = r; this.rest(.4); this.apply(); }
   get scale() { return this.steps[this.rung][0]; }

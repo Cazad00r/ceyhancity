@@ -78,6 +78,8 @@ const people = t => t.next === t.line.stops.length - 1 ? 'Son durak' : t.stop.wa
 export class Nav {
   constructor() { this.hit = { s: 0, off: 0, dx: 0, dz: 0 }; this.yaw = null; this.ahead = 120; this.wrong = 0; this.wait = 0; this.labels = new Map(); this.info = { kind: 'free', dist: 0, name: '', stop: 0, left: 0, min: 0 }; }
   ready() { if (W.roads) this.tiles ||= new Tiles(); }
+  // the first street pictures are painted while the game loads, not in the first moment of the ride
+  first(x, z) { this.ready(); for (let n = 0; n < 9 && this.tiles.work(x, z, true, true); n++); }
   // where we are on the way and what to say; called a few times a second
   think(dt, v, trip) {
     const o = this.info, H = this.hit; this.trip = trip; o.road = v.road?.name || (v.road ? 'Adsız sokak' : 'Yol dışı'); if (!trip) { this.way = this.back = null; o.kind = 'free'; return o; }

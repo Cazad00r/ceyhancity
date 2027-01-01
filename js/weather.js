@@ -50,10 +50,11 @@ void main(){ float s=since(vP);
 // Three small pictures: each side mirror looks back along its own side, the one in the middle looks through the vehicle with
 // everybody who sits in it and out of the rear window. One of them is drawn at a time, in turn, and only if it can be seen.
 // [width, height, angle from top to bottom, turned outwards, tilted down, how far one sees]
+const NONE = new T.DataTexture(new Uint8Array(4), 1, 1); NONE.needsUpdate = true;   // stands in until there is a picture, so that the shader is the same
 const LOOKS = { side: [112, 200, 40, .1, -.07, 220], in: [384, 108, 31, 0, -.17, 140] }, AT = new T.Vector3();
 export class Mirror {
   constructor() { this.on = true; this.n = this.turn = 0; this.sets = new Map(); this.cam = new T.PerspectiveCamera(28, 4, .12, 220); this.cam.layers.enable(3); this.cam.rotation.order = 'YXZ'; }
-  set(k) { let s = this.sets.get(k); if (!s) this.sets.set(k, s = { k, rt: null, mat: new T.MeshBasicMaterial({ fog: false, color: '#dfe6e8' }) }); return s; }
+  set(k) { let s = this.sets.get(k); if (!s) this.sets.set(k, s = { k, rt: null, mat: new T.MeshBasicMaterial({ fog: false, color: '#dfe6e8', map: NONE }) }); return s; }
   // k: -1 left, 1 right, 0 in the middle. A mirror shows things the other way round
   pane(body, w, h, m, k) { const g = new T.PlaneGeometry(w, h), a = g.attributes.uv; for (let i = 0; i < 4; i++) a.setX(i, 1 - a.getX(i)); const q = new T.Mesh(g, this.set(k).mat); q.applyMatrix4(m); q.visible = false; q.userData.mirror = true; q.k = k; body.add(q); return q; }
   // main: the driver's camera; every: pictures of the game between two refreshes
@@ -61,7 +62,7 @@ export class Mirror {
     const show = cabin && this.on && !!look.rt, L = bus.mirrors; for (const p of L) p.visible = show; if (!show) { this.n = 0; return; } const first = L.find(p => !this.set(p.k).rt); if (this.n++ % every && !first) return;
     let p = first; main.updateMatrixWorld(); for (let i = 0; i < 4 && !p; i++) { const k = [-1, 0, 1, 0][this.turn++ & 3], q = L.find(o => o.k === k); if (!q) continue; AT.setFromMatrixPosition(q.matrixWorld).project(main); if (Math.abs(AT.x) < 1.25 && Math.abs(AT.y) < 1.5 && AT.z < 1) p = q; } if (!p) return;
     const s = this.set(p.k), [w, h, fov, out, tilt, far] = LOOKS[p.k ? 'side' : 'in'], c = this.cam;
-    if (!s.rt) { s.rt = new T.WebGLRenderTarget(w, h, { ...(look.small ? { format: T.RGBFormat, type: T.UnsignedInt101111Type } : { type: T.HalfFloatType }), samples: 4, resolveDepthBuffer: false }); s.mat.map = s.rt.texture; s.mat.needsUpdate = true; }
+    if (!s.rt) { s.rt = new T.WebGLRenderTarget(w, h, { ...(look.small ? { format: T.RGBFormat, type: T.UnsignedInt101111Type } : { type: T.HalfFloatType }), samples: 4, resolveDepthBuffer: false }); s.mat.map = s.rt.texture; }
     c.fov = fov; c.aspect = w / h; c.far = far; c.updateProjectionMatrix(); c.position.copy(p.position); c.position.z += .06; c.rotation.set(tilt, Math.PI + p.k * out, 0); c.updateMatrix(); bus.body.updateWorldMatrix(true, false); c.matrixWorld.multiplyMatrices(bus.body.matrixWorld, c.matrix).decompose(c.position, c.quaternion, c.scale);
     for (const q of L) q.visible = false; const was = rain.map(r => r.visible); for (const r of rain) r.visible = false; look.rear(s.rt, c); for (const q of L) q.visible = true; rain.forEach((r, i) => r.visible = was[i]);
   }

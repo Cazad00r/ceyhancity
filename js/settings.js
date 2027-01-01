@@ -10,7 +10,7 @@ const SET = {
 const VIEW = { 480: [200, 0], 800: [280, 30], 1000: [340, 40], 1400: [650, 60] };
 // what the automatic level gives up before the picture loses its sharpness: first far things and their blur, then corner shadows and finer shadows, then the glow
 const LESS = [{}, { view: 800, trees: 240, grass: 20, dof: 0 }, { view: 700, trees: 210, grass: 0, dof: 0, light: 1, shadow: 1024 }, { view: 600, trees: 180, grass: 0, dof: 0, light: 0, shadow: 1024 }], SEEN = ['view', 'trees', 'grass'];
-export const FRESH = () => ({ preset: 'oto', res: 'oto', fps: 60, show: false, step: 1, bad: -1, own: {} });
+export const FRESH = () => ({ preset: 'oto', res: 'oto', fps: 60, show: false, step: touch ? 2 : 1, bad: -1, own: {} });
 export function values(g, level = 0) {
   const q = { ...SET[g.preset === 'oto' ? 'yuksek' : g.preset] || SET.yuksek, ...g.own }; if (g.own.view) [q.trees, q.grass] = VIEW[g.own.view] || [q.trees, q.grass];
   for (const k in LESS[level]) if (!(k in g.own) && !(g.own.view && SEEN.includes(k))) q[k] = Math.min(q[k], LESS[level][k]); return q;   // what the player chose stays

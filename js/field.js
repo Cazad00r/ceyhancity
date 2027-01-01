@@ -38,11 +38,13 @@ export class Field {
     for (let i = 0; i < w; i++) for (const o of [i, (h - 1) * w + i]) px[o * 4] = 255; for (let j = 0; j < h; j++) for (const o of [j * w, j * w + w - 1]) px[o * 4] = 255;
   }
   // shadows for a sun in this direction. All at once while nothing is moving, otherwise a few rows at a time (step)
-  sun(d, now) { if (this.was && this.was.dot(d) > (now ? .99999 : .9965)) return; if (this.job && !now) return; this.was = d.clone(); this.job = this.cast(d.clone()); if (now) { while (!this.job.next().done); this.job = null; } }
-  step(ms) { if (!this.job) return; const t = performance.now() + ms; do if (this.job.next().done) { this.job = null; return; } while (performance.now() < t); }
+  sun(d, now) { if (this.was && this.was.dot(d) > (now ? .99999 : .9965)) return; if (this.job && !now) return; this.was = d.clone(); this.job = this.cast(d.clone()); if (now) { while (!this.job.next().done); this.job = null; this.tex.clearUpdateRanges(); this.tex.needsUpdate = true; } }
+  step(ms) { if (!this.job) return; const t = performance.now() + ms; do { const q = this.job.next(); if (q.done) { this.job = null; return; } if (q.value) return; } while (performance.now() < t); }   // one strip for the chip a frame
   *cast(d) {
     const { w, h, high, px } = this, L = Math.hypot(d.x, d.z) || 1, tan = d.y / L, dx = d.x / L, dz = d.z / L, n = Math.min(40, Math.ceil(36 / tan / 2.6)), off = [], drop = [], s = 36 / tan / n; for (let k = 1; k <= n; k++) { off.push([Math.round(dx * s * k / CELL), Math.round(dz * s * k / CELL)]); drop.push(s * k * tan); }
-    for (let j = 0; j < h; j++) { for (let i = 0; i < w; i++) { let top = 0; for (let k = 0; k < n; k++) { const a = i + off[k][0], b = j + off[k][1]; if (a < 0 || b < 0 || a >= w || b >= h) break; const y = high[b * w + a] - drop[k]; if (y > top) top = y; } px[(j * w + i) * 4 + 2] = Math.min(255, top * 255 / HIGH); } if (j % 8 === 7) yield; }
-    this.tex.needsUpdate = true;
+    const to = this.to ||= new Uint8Array(w * h);
+    for (let j = 0; j < h; j++) { for (let i = 0; i < w; i++) { let top = 0; for (let k = 0; k < n; k++) { const a = i + off[k][0], b = j + off[k][1]; if (a < 0 || b < 0 || a >= w || b >= h) break; const y = high[b * w + a] - drop[k]; if (y > top) top = y; } to[j * w + i] = Math.min(255, top * 255 / HIGH); } if (j & 1) yield; }
+    // the whole picture is some megabytes: it is handed over in strips, one in each frame
+    for (let j = 0; j < h; j += 64) { const e = Math.min(h, j + 64) * w; for (let o = j * w; o < e; o++) px[o * 4 + 2] = to[o]; for (let o = j * w; o < e; o += w) this.tex.addUpdateRange(o * 4, w * 4); this.tex.needsUpdate = true; yield true; }
   }
 }
