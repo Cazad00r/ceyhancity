@@ -35,8 +35,16 @@ OUT=/tmp node tools/shot.mjs '[["anaokulu",527,-777,-15,4]]'  # bir yerin ekran 
 node tools/perf.mjs                     # üçgen ve çizim sayısı
 node tools/load.mjs chase               # yükün dökümü (chase veya cabin); who.mjs en ağır nesneler, spike.mjs en uzun işler
 node tools/ui.mjs                       # sürüş ekranı: resimler ve üst üste binen düğmeler
+node tools/speed.mjs                    # oyun içi hız testini çalıştırır
 node tools/screen.mjs                   # siyah kare, ayarlar ve otomatik kalite
 python3 tools/app.py                    # her kayıttan önce
 python3 tools/build_world.py map-meters/ceyhan_meters.json data   # haritayı yeniden üret (shapely gerekir)
 python3 tools/zones.py && python3 tools/details.py                # mahalleler ve sokak ayrıntıları
 ```
+
+## Ekip (Patron'un kararı, 1 Ocak 2027)
+Patron yalnız koordinatörle konuşur. İki ajan aynı anda, ayrı dallarda ve ayrı klasörlerde (git worktree) çalışır; birleştirmeyi, son testi ve yayını koordinatör yapar.
+- **Teknik Şef** (`teknik` dalı): sürüş ve çarpışma fiziği, direksiyon ve dokunma, yolcular, yayalar, kol ve iskelet hareketleri, hız (en az 60 kare), hatalar, testler. Dosyaları: `vehicle`, `controls`, `boarding`, `line`, `traffic`, `trafficview`, `people`, `busmodel`, `scatter`, `pace`, `speed`, `economy`.
+- **Görünüm Şefi** (`gorunum` dalı): navigasyon, paneller, menüler, araç modelleri, kaplamalar, ışık, gölge, yansıma, yol, çimen, tabelalar. Dosyaları: `hud`, `map`, `css`, `index.html`, `busbody`, `look`, `textures`, `city`, `details`, `sites`, `weather`.
+- **Koordinatör:** iş sırası, denetim, `js/news.js`, `*.md`, `sw.js`, sürüm ve yayın. Başka bir ajanın dosyasına dokunması gereken, bunu küçük tutar ve raporunda yazar.
+- Aynı anda birkaç sunucu: `PORT=8131 node tools/...` bütün araçlarda çalışır.

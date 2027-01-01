@@ -2,7 +2,7 @@
 import { createRequire } from 'module'; const { chromium } = createRequire(process.env.NODE_MODULES || import.meta.url)('playwright');
 const b = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] });
 const p = await (await b.newContext({ viewport: { width: 422, height: 195 }, hasTouch: true, isMobile: true })).newPage(); p.on('pageerror', e => console.log('ERR', e.stack.slice(0, 400)));
-await p.goto('http://localhost:8123/'); await p.waitForFunction(() => window.game, null, { timeout: 90000 });
+await p.goto(`http://localhost:${process.env.PORT || 8123}/`); await p.waitForFunction(() => window.game, null, { timeout: 90000 });
 console.log(await p.evaluate(() => {
   const G = game, T = {}, wrap = (o, k, n) => { const f = o[k]; o[k] = function (...a) { const t = performance.now(), r = f.apply(this, a); (T[n] ||= []).push(performance.now() - t); return r; }; }; G.renderer.setAnimationLoop(null); G.weather.set('acik', true); G.start(G.LINES[0], false);
   const line = G.trip.line; wrap(G.city, 'update', 'şehir'); wrap(G.city, 'look', 'seçme'); wrap(G.city, 'block', 'bina parçası'); wrap(G.city, 'square', 'bina karesi'); wrap(G.traffic, 'step', 'trafik'); wrap(G.bus, 'update', 'araç'); wrap(G.city.trees, 'shadows', 'gölge seçimi'); wrap(G.weather, 'update', 'hava'); G.look.render = () => 0; let now = performance.now(); G.ctl.update = () => 0;

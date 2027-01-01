@@ -405,7 +405,8 @@ export class City {
   update(x, z, all) {
     const L = this.at ||= [1e9, 1e9, 0], o = this.opt; if (!all && !this.busy && !this.job && L[2] === o.view && Math.hypot(L[0] - x, L[1] - z) < 4) return; L[0] = x; L[1] = z; L[2] = o.view;
     const V = o.view; this.busy = false;
-    for (const c of this.far) c.g.visible = Math.hypot(c.x - x, c.z - z) < Math.min(V, c.near || V) + c.r;
+    // what is left far behind gives its graphics memory back; three.js loads it again should we return
+    for (const c of this.far) { const d = Math.hypot(c.x - x, c.z - z) - Math.min(V, c.near || V) - c.r; c.g.visible = d < 0; if (d < 0) c.used = true; else if (c.used && d > 350) { c.used = false; c.g.traverse(m => m.geometry?.dispose()); } }
     // a block of the city is built over several frames, so that driving never stutters
     const J = this.job; if (J) { if (all) this.job = null; else if (J.i < J.l.length) { J.B = this.block(J.l.slice(J.i, J.i + 30), J.B); J.i += 30; } }
     this.near(this.cells, this.S, x, z, V, 'b', all, (l, key) => {
@@ -446,7 +447,7 @@ export class City {
     const n = Math.ceil(R / S), ci = Math.floor(x / S), cj = Math.floor(z / S); let best = null, bd = 1e9;
     for (const [k, c] of this.chunks) if (c.tag === tag) {
       const d = Math.hypot(c.x - x, c.z - z); c.g.visible = d < R + S * .7; if (c.g.fine && c.g.visible) for (const f of c.g.fine) f.visible = Math.hypot(f.x - x, f.z - z) < 215;
-      if (d > R + S * 3) { this.scene.remove(c.g); c.g.traverse(m => { if (m.isInstancedMesh) m.dispose(); else if (m.geometry) m.geometry.dispose(); }); this.chunks.delete(k); }
+      if (d > R + S * (tag === 'b' ? 1.3 : 2.5)) { this.scene.remove(c.g); c.g.traverse(m => { if (m.isInstancedMesh) m.dispose(); else if (m.geometry) m.geometry.dispose(); }); this.chunks.delete(k); }
     }
     for (let i = ci - n; i <= ci + n; i++) for (let j = cj - n; j <= cj + n; j++) {
       const key = i + ',' + j, l = cells.get(key); if (!l || this.chunks.has(tag + key)) continue;

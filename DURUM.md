@@ -2,17 +2,19 @@
 
 Yeni bir oturum veya başka bir yapay zekâ [AGENTS.md](AGENTS.md) ile başlar. İstekler ve hedefler [YOLHARITASI.md](YOLHARITASI.md), kalıcı kararlar [BELLEK.md](BELLEK.md) dosyasında. Her adımda hepsi güncellenir ve kaydedilir.
 
-**Son güncelleme:** 1 Ocak 2027, 20:05. **Sürüm:** 0.10. `main` dalı çalışan son sürümdür.
+**Son güncelleme:** 1 Ocak 2027, 20:15. **Sürüm:** 0.11. `main` dalı çalışan son sürümdür.
 
 ### Devralan için: tam olarak nerede kaldık
 
 - **Son biten işler:** Sürüm 0.10 (çizim yükü yarıdan aza indi), 0.9 (ekran düzeni, yağmur, güncelleme notları), 0.8 (net görüntü, siyah ekran düzeltmesi, Ayarlar ekranı). Ondan önce anaokulları, 8 okul ve 5 park; oyunun adı (Müsait Bir Yerde); ana ekran uygulaması.
 - **Yayın:** GitHub Pages açıldı ve kuruldu: https://cazad00r.github.io/ceyhancity/ . `main` dalına her gönderimde kendiliğinden yenilenir. Ayrı bir Claude önizleme sayfası da var, onu yalnız Claude günceller, geride kalabilir.
-- **Patron'dan beklenenler:** 1) Uygulamayı iPhone'a kurup yatay ekran görüntüsü atması (saat ve pil kayboluyor mu). 2) Sürüm 0.10'u iPhone 13'te denemesi: Yüksek kalitede, Ayarlar > Kare sayısını göster açıkken okunan sayı. 3) Şehit Tuncay Ateş İmam Hatip'in gerçek yeri (şu an tahmin). 4) İsterse okul ve sokakların kendi çektiği fotoğrafları.
+- **Patron'dan beklenenler:** 1) Uygulamayı iPhone'a kurup yatay ekran görüntüsü atması (saat ve pil kayboluyor mu). 2) iPhone 13'te Ayarlar > Hız testi sonucunun ekran görüntüsü. 3) Şehit Tuncay Ateş İmam Hatip'in gerçek yeri (şu an tahmin). 4) İsterse okul ve sokakların kendi çektiği fotoğrafları.
 - **Patron yeni bir şey demezse** aşağıdaki "Sıradaki iş" listesinin başından devam et.
 
 ### Yapılan işin günlüğü (en yenisi üstte)
 
+- **Sürüm 0.11, hız testi:** Patron 0.10 yayınlandıktan sonra da 40 kare gördü (sürümü doğrulanmadı). Ayarlar > Hız testi (`js/speed.js`, `tools/speed.mjs`) her parçayı sırayla kapatıp kaç milisaniye sürdüğünü telefonda ölçer. Sonucuna göre asıl ağır parça hafifletilecek. Ayrıca `look.js` MSAA örneklerini ve gölge resminin boş renklerini `invalidateFramebuffer` ile belleğe yazdırmaz (three.js bunu yalnız bir başlıkta yapıyor), uzak mahallelerin modelleri bellekten silinir.
+- **Motor kararı (1 Ocak):** WebGPU şimdilik yok, bugünkü motor (WebGL) geliştirilecek. Patron karar kartında seçti.
 - **Sürüm 0.10, hafifletme (istek 25):** Patron iPhone 13'te 40-45 kare ölçtü. Çözünürlük basamakları bunu düzeltmediğine göre sınır piksel değil, çizim sayısı ve üçgendi. Aynı üç yerde ölçüldü (`tools/load.mjs`): resim 950 binden 400 bin üçgene, gölge 270 binden 125 bin üçgene, toplam çizim 490'dan 365'e indi. Yöntem: `js/scatter.js` ağaç, direk ve park etmiş araçları tek tek seçer (kare içinde mi, uzaklığı ne); balkonun yanı, altı ve üstü, çatı kenarı, duvar dibi gölgesi yalnız 215 m içinde çizilir (`fine`); gölge resmi kendi basit modellerini görür (katman 1); insanların uzak hâli var; çimen ve binalar kare başına 1-2 ms'lik parçalarla kurulur (`tools/spike.mjs`); ana resim 64 yerine 32 bitlik piksel kullanır (`thin`, destek yoksa eskisi). Görüntü eski sürümle yan yana karşılaştırıldı, fark görülmedi. iPhone'da yeniden ölçülecek.
 - **Sürüm 0.9, sürüş ekranı (istek 23, 24):** Ekran düzeni baştan yazıldı (`css/style.css`, "driving screen"). Her şey kenarda, orta boş. Solda navigasyon, sokak, direksiyon; sağda kamera, menü, hız, vites, pedallar; altta tek sıra düğme. İç kamerada hız saati ve yol resmi gizlenir, gösterge paneli ve ayna açık kalır. Otomatikte H kolu yerine İ/B/G düğmeleri. "Yola koy" yalnız takılınca çıkar. `tools/ui.mjs` altı ekran boyunda üst üste binme arar.
 - **Güncelleme notları:** `js/news.js`. Yeni sürüm ilk açılışta kendiliğinden gösterir, menüde düğmesi var. Menüdeki sürüm adı da oradan gelir.

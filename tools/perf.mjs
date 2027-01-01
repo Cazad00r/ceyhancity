@@ -2,6 +2,6 @@
 import { createRequire } from 'module'; const { chromium } = createRequire(process.env.NODE_MODULES || import.meta.url)('playwright');
 const b = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] });
 const p = await b.newPage({ viewport: { width: 844, height: 390 } }); p.on('pageerror', e => console.log('ERR', e.stack.slice(0, 700)));
-const t = Date.now(); await p.goto('http://localhost:8123/'); await p.waitForFunction(() => window.game, null, { timeout: 40000 }); console.log('load', Date.now() - t);
+const t = Date.now(); await p.goto(`http://localhost:${process.env.PORT || 8123}/`); await p.waitForFunction(() => window.game, null, { timeout: 40000 }); console.log('load', Date.now() - t);
 console.log(await p.evaluate(async () => { game.renderer.setAnimationLoop(null); const o = {}; for (const [n, x, y, a] of [['inonu', 170, -214, 143], ['ugur', -594, -440, 165], ['orta', 560, -845, 110], ['sokak', -310, -480, 165]]) { game.v.reset(x, -y, -a * Math.PI / 180); game.city.update(x, -y, true); const i = game.renderer.info; i.autoReset = false; i.reset(); game.frame(performance.now()); const c = game.city; const t0 = performance.now(); for (const l of c.cells.values()) { if (l.some(q => Math.abs(q.x - x) < 200 && Math.abs(q.z + y) < 200)) { c.block(l.slice(0, 45)); break; } } o[n] = [i.render.calls, i.render.triangles, i.memory.geometries, Math.round(performance.now() - t0) + 'ms/45']; } return o; }));
 await b.close();

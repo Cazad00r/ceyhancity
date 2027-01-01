@@ -7,7 +7,7 @@ const b = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftsha
 const level = process.argv[2] || 'normal';
 await Promise.all((process.argv[4] ? process.argv[4].split(',').map(Number) : [0, 1, 2, 3]).map(async nr => {
 const p = await b.newPage({ viewport: { width: 320, height: 180 } }); p.on('pageerror', e => console.log('ERR', e.stack.slice(0, 600)));
-await p.goto('http://localhost:8123/index.html'); await p.waitForFunction(() => window.game, null, { timeout: 60000 });
+await p.goto(`http://localhost:${process.env.PORT || 8123}/index.html`); await p.waitForFunction(() => window.game, null, { timeout: 60000 });
 await p.evaluate(() => game.renderer.setAnimationLoop(null));
 console.log(JSON.stringify(await p.evaluate(async ([nr, level, car]) => {
   const L = await import('./js/line.js'), L2 = await import('./js/world.js'), out = [];

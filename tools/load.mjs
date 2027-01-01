@@ -3,7 +3,7 @@
 import { createRequire } from 'module'; const { chromium } = createRequire(process.env.NODE_MODULES || import.meta.url)('playwright');
 const b = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] });
 const p = await (await b.newContext({ viewport: { width: 422, height: 195 }, deviceScaleFactor: 1, hasTouch: true, isMobile: true })).newPage(); p.on('pageerror', e => console.log('ERR', e.stack.slice(0, 500)));
-await p.goto('http://localhost:8123/'); await p.waitForFunction(() => window.game, null, { timeout: 90000 });
+await p.goto(`http://localhost:${process.env.PORT || 8123}/`); await p.waitForFunction(() => window.game, null, { timeout: 90000 });
 const r = await p.evaluate(async mode => {
   const G = game; G.renderer.setAnimationLoop(null); G.weather?.set('acik', true); G.start(G.LINES[0], false); G.mode = mode; const gl = G.renderer.getContext(), out = {}, names = new Map(Object.entries(G.city.mat).map(([k, m]) => [m, k]));
   const E = HTMLCanvasElement && gl; let tag = '', rec = null; const add = n => { if (!rec) return; const k = (gl.getParameter(gl.FRAMEBUFFER_BINDING) === null ? 'ekran' : tag); const q = rec[k] ||= [0, 0]; q[0]++; q[1] += n / 3; };

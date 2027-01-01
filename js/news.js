@@ -1,6 +1,11 @@
 // What changed in each version, newest first, in the player's words. Shown once after an update and from the menu.
 // Every published version gets an entry here (rule in AGENTS.md).
 export const NEWS = [
+  { name: 'Sürüm 0.11', date: '1 Ocak 2027', items: [
+    'Ayarlar\'a Hız testi geldi: telefonunda gölge, ağaç, bina ve efektlerin kaçar milisaniye sürdüğünü gösterir. Sonucun ekran görüntüsünü gönderirsen oyunu telefonuna göre hızlandırabiliriz.',
+    'Uzaklaştığın mahallelerin modelleri bellekten siliniyor.',
+    'Ekran kartının her karede boşuna belleğe yazdığı veriler kaldırıldı.',
+  ] },
   { name: 'Sürüm 0.10', date: '1 Ocak 2027', items: [
     'Oyun çok daha hafif: aynı görüntü için telefona binen çizim yükü yarıdan aza indi.',
     'Ağaçlar, park etmiş araçlar ve insanlar tek tek seçiliyor, yalnız gördüklerin çiziliyor.',

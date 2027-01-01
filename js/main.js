@@ -9,6 +9,7 @@ import { StopView } from './busmodel.js';
 import { Bus, MIRROR } from './busbody.js';
 import { Weather } from './weather.js';
 import { FLEET, carOf } from './fleet.js';
+import { bindSpeed } from './speed.js';
 import { NEWS, news } from './news.js';
 import { LINES, buildLine, Trip, pointAt } from './line.js';
 import { Controls } from './controls.js';
@@ -194,9 +195,9 @@ async function boot() {
   const gate = () => document.body.classList.toggle('auto', v.auto); gate(); A.onchange = () => { v.auto = save.auto = A.value === 'oto'; gate(); store(); }; for (const b of document.querySelectorAll('#auto button')) b.onpointerdown = e => { e.preventDefault(); gear(b.dataset.g === 'R' ? 'R' : +b.dataset.g); }; S.onchange = () => { save.sound = S.value === 'acik'; sound.mute(save.sound); store(); };
   const H = $('#sTime'); H.value = save.time; look.set(save.time); H.onchange = () => { save.time = H.value; look.set(H.value); store(); };
   const Y = $('#sSky'); Y.value = save.sky; weather.set(save.sky, true); Y.onchange = () => { save.sky = Y.value; weather.set(Y.value, true); store(); };
-  bind(gfx, { change: () => { graphics(true); gfx.rung = 0; store(); }, back: () => menu() }); $('#setOpen').onclick = () => sheet('settings');
+  bind(gfx, { change: () => { graphics(true); gfx.rung = 0; store(); }, back: () => menu() }); $('#setOpen').onclick = () => sheet('settings'); const speed = bindSpeed({ look, cam, city, scene, renderer, sheet, menu, focus: CHASE, version: NEWS[0].name, stop: () => renderer.setAnimationLoop(null), go: () => { last = performance.now(); renderer.setAnimationLoop(tick); }, logic: () => { const r = look.render; look.render = () => 0; running = true; const t = trip; frame(last + 16.7); running = false; look.render = r; } });
   const fs = $('#full'); if (!document.fullscreenEnabled) fs.hidden = true; fs.onclick = () => (document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen()).catch(() => { fs.hidden = true; });
   document.addEventListener('visibilitychange', () => { if (document.hidden && running) menu(); });
-  $('#rescueMenu').onclick = () => { rescue(); play(); }; $('#newsOpen').onclick = () => news(() => menu(), sheet); $('#ver').textContent = NEWS[0].name; $('#load').remove(); if (save.seen !== NEWS[0].name && known) news(() => menu(), sheet); else menu(); save.seen = NEWS[0].name; store(); window.game = { v, eco, sound, choose, get bus() { return bus; }, save, garage, menu, traffic, W, scene, renderer, cam, city, look, ctl, start, free, LINES, getLine, get trip() { return trip; }, set mode(m) { if (m !== mode) press('camera'); }, step, frame, pace, gfx, weather }; renderer.setAnimationLoop(tick);
+  $('#rescueMenu').onclick = () => { rescue(); play(); }; $('#newsOpen').onclick = () => news(() => menu(), sheet); $('#ver').textContent = NEWS[0].name; $('#load').remove(); if (save.seen !== NEWS[0].name && known) news(() => menu(), sheet); else menu(); save.seen = NEWS[0].name; store(); window.game = { v, eco, sound, choose, get bus() { return bus; }, save, garage, menu, traffic, W, scene, renderer, cam, city, look, ctl, start, free, LINES, getLine, get trip() { return trip; }, set mode(m) { if (m !== mode) press('camera'); }, step, frame, pace, gfx, weather, speed }; renderer.setAnimationLoop(tick);
 }
 boot().catch(e => { console.error(e); const t = $('#loadText'); if (t) t.textContent = 'Harita yüklenemedi. Sayfayı yenileyip tekrar dene.'; });

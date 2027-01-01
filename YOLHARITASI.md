@@ -50,8 +50,9 @@ Bir iş bu dört maddeden birine hizmet etmiyorsa sıraya girmez.
 | 31 | Araç modellerinin kaplama ve biçim hataları gerçek araçlara bakılarak onarılsın, daha ayrıntılı ve estetik olsun | Sırada |
 | 32 | Sürüş, yaya, yolcu, adım, kol, iskelet ve çarpışma yeni yöntemlerle gerçekçi ve göze hoş hâle gelsin | Sırada |
 | 33 | Yolcular araç gövdesinden geçmeden, sırayla, iç içe durmadan, gerçek hayattaki gibi binip insin | Sırada |
-| 34 | Yüksek kalitede ışık, yansıma, gölge, kaplama, yol, toprak, çimen, tabela ve alan derinliği çok daha profesyonel olsun, hız hiç düşmesin; iyi gelecekse WebGPU motoru eklensin, fikirler paylaşılıp birlikte karar verilsin | Sırada, WebGPU araştırıldı |
+| 34 | Yüksek kalitede ışık, yansıma, gölge, kaplama, yol, toprak, çimen, tabela ve alan derinliği çok daha profesyonel olsun, hız hiç düşmesin; iyi gelecekse WebGPU motoru eklensin, fikirler paylaşılıp birlikte karar verilsin | Sırada. WebGPU: araştırıldı, Patron bugünkü motorla devam dedi |
 | 35 | Sürümler "Prototip" yerine 0.1, 0.2 diye sırayla adlansın, eskiler de değişsin | Yapıldı, kalıcı kural |
+| 37 | Yüksek ayarda hâlâ 40 kare; her zaman en az 60 olsun, görünmeyen yerler çizilmesin, geride kalanlar bellekten silinsin | Sürüyor: 0.11 hız testi telefonda asıl ağır parçayı ölçecek |
 | 36 | Söylenen, yapılan ve yapılacak her şey GitHub'daki dosyalarda güncel dursun | Kalıcı kural |
 
 ## Sıradaki aşamalar

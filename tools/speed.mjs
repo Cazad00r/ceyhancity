@@ -1,0 +1,5 @@
+// Runs the in-game speed test and prints it, with a picture of the result. Run: OUT=/tmp node tools/speed.mjs
+import { createRequire } from 'module'; const { chromium } = createRequire(process.env.NODE_MODULES || import.meta.url)('playwright');
+const b = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] });
+const p = await (await b.newContext({ viewport: { width: 422, height: 195 }, deviceScaleFactor: 1, hasTouch: true, isMobile: true })).newPage(); p.on('pageerror', e => console.log('ERR', e.stack.slice(0, 500))); p.on('console', m => m.type() === 'error' || /GL_INVALID|WebGL: /.test(m.text()) ? console.log(m.text().slice(0, 300)) : 0);
+await p.goto(`http://localhost:${process.env.PORT || 8123}/`); await p.waitForFunction(() => window.game, null, { timeout: 90000 }); const r = await p.evaluate(() => game.speed()); console.log(r.map(q => q.join(': ')).join('\n')); await p.setViewportSize({ width: 844, height: 390 }); await p.waitForTimeout(300); await p.screenshot({ path: (process.env.OUT || '.') + '/hiz.png', timeout: 90000 }); await b.close();

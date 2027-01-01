@@ -142,7 +142,11 @@ export class Look {
     this.r = renderer; this.scene = scene; U.tNoise.value = noise(); this.time = 'gunduz'; this.t = 0; this.cur = null;
     this.sun = new T.DirectionalLight('#fff', 3); this.hemi = new T.HemisphereLight('#fff', '#888', 1.5); scene.add(this.sun, this.sun.target, this.hemi);
     // the shadow picture sees layer 1 as well (simple stand-ins that only throw shadows), never the layers of a view
-    const sm = renderer.shadowMap, draw = sm.render, only = new T.Camera(); only.layers.enable(1); sm.render = (l, sc) => draw.call(sm, l, sc, only);
+    const sm = renderer.shadowMap, draw = sm.render, only = new T.Camera(); only.layers.enable(1); // Tell the chip what it may forget: the four samples of every pixel once they are mixed, and the unused colours of the shadow
+    // picture. three.js does this on one headset only; a phone otherwise writes some 100 MB a frame to memory for nothing.
+    const gl = renderer.getContext(), blit = gl.blitFramebuffer.bind(gl); this.drop = true;
+    gl.blitFramebuffer = (...a) => { blit(...a); if (this.drop && a[8] & gl.COLOR_BUFFER_BIT && this.inside) gl.invalidateFramebuffer(gl.READ_FRAMEBUFFER, [gl.COLOR_ATTACHMENT0, gl.DEPTH_ATTACHMENT]); };
+    sm.render = (l, sc) => { if (!sm.enabled || !sm.autoUpdate && !sm.needsUpdate || !l.length) return; draw.call(sm, l, sc, only); const m = this.sun.shadow.map; if (!m || !this.drop) return; const was = renderer.getRenderTarget(); renderer.setRenderTarget(m); gl.invalidateFramebuffer(gl.FRAMEBUFFER, [gl.COLOR_ATTACHMENT0]); renderer.setRenderTarget(was); };
     const s = this.sun.shadow; s.camera.near = 10; s.camera.far = 420; for (const [k, v] of [['left', -75], ['right', 75], ['top', 75], ['bottom', -75]]) s.camera[k] = v; s.bias = -.0005; s.normalBias = .1; s.radius = 2.4;
     this.dome = new T.Mesh(new T.SphereGeometry(4000, 32, 20), new T.ShaderMaterial({ side: T.BackSide, depthWrite: false, depthTest: false, fog: false, uniforms: { ...U }, vertexShader: 'varying vec3 vD; void main(){ vD=position; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.); }',
       fragmentShader: 'varying vec3 vD;\n' + DECL + `
@@ -215,10 +219,11 @@ void main(){ vec3 c=sharp();
   rear(rt, cam) { const r = this.r, sh = r.shadowMap.autoUpdate; cam.updateMatrixWorld(); this.dome.position.copy(cam.position); this.dome.scale.setScalar(cam.far / 4200); this.dome.updateMatrixWorld(); this.floor.visible = false; r.shadowMap.autoUpdate = false; r.toneMapping = T.NoToneMapping; r.setRenderTarget(rt); r.render(this.scene, cam); r.shadowMap.autoUpdate = sh; }
   // w, h: pixels of the inner picture; part: how much of the screen's own resolution that is
   size(w, h, part = 1) {
-    w = Math.round(w); h = Math.round(h); U.uBias.value = Math.max(-1, Math.log2(part) * .8 - .2); this.pOut.uniforms.uSharp.value = part > .99 ? .09 : .15; if (this.rt && this.w === w && this.h === h) return;
+    w = Math.round(w); h = Math.round(h); U.uBias.value = Math.max(-1, Math.log2(part) * .8 - .2); this.pOut.uniforms.uSharp.value = part > .99 ? .09 : .15; if (this.rt && this.w === w && this.h === h) return; this.part = part;
     this.w = w; this.h = h; for (const k of ['rt', 'a', 'b', 'c', 'd', 'e', 'f']) { const t = this[k]; if (!t) continue; t.depthTexture?.dispose(); t.dispose(); this[k] = null; } if (!this.hdr) return; const o = { type: T.HalfFloatType, depthBuffer: false, generateMipmaps: false }, pix = this.small ? { format: T.RGBFormat, type: T.UnsignedInt101111Type } : { type: T.HalfFloatType }, mk = k => new T.WebGLRenderTarget(Math.max(2, w / k | 0), Math.max(2, h / k | 0), o);
-    this.rt = new T.WebGLRenderTarget(w, h, { ...pix, samples: 4, depthTexture: new T.DepthTexture(w, h, T.UnsignedIntType) }); this.a = mk(4); this.b = mk(4); this.c = mk(8); this.d = mk(8); this.e = mk(2); this.f = mk(2);   // storage is made on first use
+    this.rt = new T.WebGLRenderTarget(w, h, { ...pix, samples: this.msaa ?? 4, ...(this.plain ? {} : { depthTexture: new T.DepthTexture(w, h, T.UnsignedIntType) }) }); this.a = mk(4); this.b = mk(4); this.c = mk(8); this.d = mk(8); this.e = mk(2); this.f = mk(2);   // storage is made on first use
   }
+  renew() { const { w, h, part } = this; this.w = 0; this.size(w, h, part); }
   // the shadow picture moves in whole pixels of itself, otherwise every edge crawls while driving
   follow(x, y, z, fx, fz) {
     const t = this.sun.target.position, d = U.uSun.value, px = 150 / (this.sun.shadow.mapSize.x || 1024), R = this.right ||= V(), P = this.up ||= V(); t.set(x + fx * 30, y, z + fz * 30); R.set(0, 1, 0).cross(d).normalize(); P.copy(d).cross(R);
@@ -230,7 +235,7 @@ void main(){ vec3 c=sharp();
   render(cam, dt, focus) {
     this.t += dt; U.uTime.value = this.t; if (this.time === 'akan') this.flow(dt); this.dome.position.copy(cam.position); this.dome.scale.setScalar(Math.min(1, cam.far / 4200)); this.dome.updateMatrixWorld(); this.floor.position.x = cam.position.x; this.floor.position.z = cam.position.z; this.floor.visible = !!this.rt && (this.dof > 0 || this.ao); const r = this.r;
     if (!this.rt) { r.toneMapping = T.ACESFilmicToneMapping; r.toneMappingExposure = this.exp * .82; r.setRenderTarget(null); r.render(this.scene, cam); return; }
-    r.toneMapping = T.NoToneMapping; r.setRenderTarget(this.rt); r.render(this.scene, cam); const auto = r.autoClear, sh = r.shadowMap.autoUpdate; r.autoClear = false; r.shadowMap.autoUpdate = false;
+    r.toneMapping = T.NoToneMapping; r.setRenderTarget(this.rt); this.inside = true; r.render(this.scene, cam); this.inside = false; const auto = r.autoClear, sh = r.shadowMap.autoUpdate; r.autoClear = false; r.shadowMap.autoUpdate = false;
     const D = this.rt.depthTexture, M = this.rt.texture, { a, b, c, d, e, f } = this, far = this.dof < 1 ? 1.8 : 1; this.uCam.value.set(cam.near, cam.far); if (focus) this.uFocus.value.set(focus[0], focus[1] * far, focus[2] * far, 1);
     if (this.ao) { const t = Math.tan(cam.fov * Math.PI / 360); this.run(this.pAo, e, { tDepth: D, uPx: [1 / this.w, 1 / this.h], uTan: [t * cam.aspect, t] }); this.run(this.pAoBlur, f, { tMap: e.texture, uPx: [1 / e.width, 1 / e.height] }); }
     if (this.dof || this.glow) this.run(this.pDown, a, { tMap: M, tDepth: D, uPx: [1 / this.w, 1 / this.h] });

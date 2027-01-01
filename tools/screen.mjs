@@ -4,7 +4,7 @@ import { createRequire } from 'module'; const { chromium } = createRequire(proce
 const b = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] });
 const c = await b.newContext({ viewport: { width: 240, height: 112 }, deviceScaleFactor: 3, hasTouch: true, isMobile: true }), p = await c.newPage(); let bad = 0;
 p.on('pageerror', e => { bad++; console.log('ERR', e.stack.slice(0, 600)); }); p.on('console', m => m.type() === 'error' && !/ERR_|404/.test(m.text()) && (bad++, console.log(m.text().slice(0, 900))));
-await p.goto('http://localhost:8123/'); await p.waitForFunction(() => window.game, null, { timeout: 90000 });
+await p.goto(`http://localhost:${process.env.PORT || 8123}/`); await p.waitForFunction(() => window.game, null, { timeout: 90000 });
 const r = await p.evaluate(async () => {
   const G = game; G.renderer.setAnimationLoop(null); G.start(G.LINES[0], false); const k = document.createElement('canvas'); k.width = 32; k.height = 16; const x = k.getContext('2d', { willReadFrequently: true }); let now = performance.now();
   const dark = () => { x.fillStyle = '#000'; x.fillRect(0, 0, 32, 16); x.drawImage(G.renderer.domElement, 0, 0, 32, 16); const d = x.getImageData(0, 0, 32, 16).data; let s = 0; for (let i = 0; i < d.length; i += 4) s += d[i] + d[i + 1] + d[i + 2]; return s / 1536 < 8; };

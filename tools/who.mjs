@@ -2,7 +2,7 @@
 import { createRequire } from 'module'; const { chromium } = createRequire(process.env.NODE_MODULES || import.meta.url)('playwright');
 const b = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] }), at = process.argv.slice(2).map(Number);
 const p = await (await b.newContext({ viewport: { width: 422, height: 195 }, hasTouch: true, isMobile: true })).newPage(); p.on('pageerror', e => console.log('ERR', e.stack.slice(0, 400)));
-await p.goto('http://localhost:8123/'); await p.waitForFunction(() => window.game, null, { timeout: 90000 });
+await p.goto(`http://localhost:${process.env.PORT || 8123}/`); await p.waitForFunction(() => window.game, null, { timeout: 90000 });
 console.log(await p.evaluate(([x = 170, y = -214, a = 143]) => {
   const G = game, out = new Map(), names = new Map(Object.entries(G.city.mat).map(([k, m]) => [m, k])); G.renderer.setAnimationLoop(null); G.weather.set('acik', true); G.start(G.LINES[0], false); G.v.reset(x, -y, -a * Math.PI / 180); G.traffic.fill(G.v); G.city.update(x, -y, true); G.frame(performance.now());
   const real = G.renderer.renderBufferDirect; G.renderer.renderBufferDirect = function (c, s, g, m, o, gr) {
