@@ -16,7 +16,7 @@ await p.evaluate(async () => {
 // 1 asks, sign, pulled in beside the pavement, out on foot
 await p.evaluate(() => { set(300); game.v.v = 9; run(1); }); let r = await text(); ok('asks', r.now, r.msg); await shot('ister');
 await p.evaluate(async () => { const q = game.trip.wish.now; const z = game.trip.spot(q.s); const v = game.v; v.reset(z.px, z.pz, Math.atan2(-z.dx, -z.dz)); game.trip.s = q.s; run(.5); }); await shot('yer'); r = await text(); ok('green sign', r.cls.includes('ok') && r.door === 'Kapıyı aç', JSON.stringify(r));
-await p.evaluate(() => { game.v.doorOpen = true; run(4); }); await shot('iner'); await p.evaluate(() => run(6)); r = await text(); ok('out', !r.now && r.carried === 1 && r.tips === 5 && r.comfort === 100, JSON.stringify(r)); ok('close the door', r.door === 'Kapıyı kapat', r.door); await shot('indi');
+await p.evaluate(() => { game.v.doorOpen = true; run(4); }); await shot('iner'); await p.evaluate(() => run(6)); await shot('indi'); r = await text(); ok('out', !r.now && r.carried === 1 && r.tips === 5 && r.comfort === 100, JSON.stringify(r)); ok('close the door', r.door === 'Kapıyı kapat', r.door);
 // 2 in the middle of the road
 await p.evaluate(() => { set(300, -1.2); game.v.v = 9; run(1); game.v.v = 0; put(game.trip.wish.now.s, -1.5); run(.5); }); await shot('olmaz'); r = await text(); ok('red sign', r.cls.includes('no'), JSON.stringify(r));
 await p.evaluate(() => { game.v.doorOpen = true; run(8); }); r = await text(); ok('unsafe costs', r.comfort < 98 && r.tips === 0 && r.carried === 1, JSON.stringify(r)); await p.evaluate(() => {}); await shot('tehlike');

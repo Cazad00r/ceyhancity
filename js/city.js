@@ -39,11 +39,11 @@ export class City {
     const PACKED = '1.'; this.mat = {
       ground: lam({ map: tiles.map, depthTest: false, depthWrite: false, defines: { PACKED, LAYERS: '', MACRO: 'gMac', WETS: 'gWet' } }),
       deck: lam({ map: grain, side: T.DoubleSide, defines: { PACKED } }), mark: lam({ polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -4, defines: { PACKED } }),
-      house: lam({ map: half(X.house()), defines: { PACKED, GLASS: '1.', GROUNDED: '', CELL: 'vec2(2.,2.)' } }), flat: lam({ map: half(X.flat()), defines: { PACKED, GLASS: '1.', GROUNDED: '', CELL: 'vec2(4.,2.)' } }), shop: lam({ map: X.shops(W.shopKinds), defines: { PACKED, GLASS: '.55', SHOP: '' } }), stone: lam({ map: X.stone(), defines: { PACKED, GROUNDED: '' } }), metal: lam({ map: X.metal(), defines: { PACKED, GROUNDED: '' } }), tile: lam({ map: X.tiles(), defines: { PACKED } }), plain: lam({ defines: { PACKED } }), kerb: lam({ side: T.DoubleSide, defines: { PACKED } }),
+      house: lam({ map: half(X.house()), defines: { PACKED, GLASS: '1.', FIELD: '', CELL: 'vec2(2.,2.)' } }), flat: lam({ map: half(X.flat()), defines: { PACKED, GLASS: '1.', FIELD: '', CELL: 'vec2(4.,2.)' } }), shop: lam({ map: X.shops(W.shopKinds), defines: { PACKED, GLASS: '.55', SHOP: '', FIELD: '' } }), stone: lam({ map: X.stone(), defines: { PACKED, FIELD: '' } }), metal: lam({ map: X.metal(), defines: { PACKED, FIELD: '' } }), tile: lam({ map: X.tiles(), defines: { PACKED } }), plain: lam({ defines: { PACKED } }), kerb: lam({ side: T.DoubleSide, defines: { PACKED } }),
       tree: lam({ side: T.DoubleSide, map: X.leaves(), alphaTest: .42, alphaToCoverage: true, defines: { WIND: '.055', LEAF: '' } }), ao: SOFT.clone(), poster: lam({ alphaTest: .5, defines: { PACKED } }), wire: new T.LineBasicMaterial({ color: '#3c4145', transparent: true, opacity: .55 }),
     };
     const m = this.mat, kinds = { ground: { mat: m.ground }, ao: { mat: m.ao, shadow: false } }; m.ao.defines = { PACKED }; GROUND.forEach((k, i) => kinds[k] = { into: 'ground', mat: m.ground, layer: i, uv: (tiles.uv[i] || 1) * (k === 'walk' ? .5 : 1) }); for (const k of ['deck', 'mark', 'house', 'flat', 'shop', 'stone', 'metal', 'tile', 'plain', 'kerb', 'sign', 'board', 'poster']) kinds[k] = { get mat() { return m[k]; }, solid: k !== 'mark' };
-    this.pack = new Pack(scene, kinds); (scene.userData.sets ||= []).push(this.pack); this.pack.proxies({ one: new T.MeshLambertMaterial(), two: new T.MeshLambertMaterial({ side: T.DoubleSide }), deep: scene.userData.solid });
+    this.pack = new Pack(scene, kinds); (scene.userData.sets ||= []).push(this.pack); this.pack.proxies({ one: new T.MeshLambertMaterial(), two: new T.MeshLambertMaterial({ side: T.DoubleSide }) });
     this.ground(); this.roads(); this.plan(); this.hills(); this.lines(); this.kerbs(); this.border(); this.beyond(); this.treeKinds(); this.sort(); this.details = addDetails(this, scene);
   }
   // a picture that hangs somewhere: a sign, a name, a flag. near: metres from where on it is not drawn
@@ -362,7 +362,7 @@ export class City {
       if (!nearAt(p[0], p[1])) return; const h = hash(p[0] * 10, p[1] * 10), post = k === 5 || k > 10, s = post ? 1 : .76 + h * .5, h2 = hash(p[1] * 10, p[0] * 10 + 3), y = hillAt(p[0], p[1]), turn = p[2] !== undefined && post ? p[2] : k === 5 ? 0 : h * 6.28;
       all.push({ k, x: p[0], z: p[1], m: M(p[0], y, p[1], s, s * (post ? 1 : .84 + h2 * .42), s * (post ? 1 : 1.1 - h2 * .2), turn), c: post ? WHITE : new T.Color().setRGB(.84 + hash(h * 1e4, 1) * .5, .88 + hash(h * 1e4, 2) * .26, .62 + hash(h * 1e4, 3) * .5), b: !post && y < .1 ? M(p[0], .035, p[1], R[k], 1, R[k]) : null }); if (k === 5 || k === 11) lamps.push([k, p[0], p[1], p[2]]);
     }));
-    this.trees = new Herd(this.scene, { models: [this.kinds, this.low, this.mini], items: all, mat: this.mat.tree, cells: 4, defines: { HERD_TINT: '' }, steps: [55, 150], casts: k => k !== 5 && k < 11, size: 6, order: 1, deepTo: 2, deep: Object.assign(new T.MeshDepthMaterial({ side: T.DoubleSide, map: this.mat.tree.map, alphaTest: .42 }), { colorWrite: false }) }); this.dots = all.filter(t => t.b).map(t => ({ k: 0, x: t.x, z: t.z, m: t.b }));
+    this.trees = new Herd(this.scene, { models: [this.kinds, this.low, this.mini], items: all, mat: this.mat.tree, cells: 4, defines: { HERD_TINT: '' }, steps: [55, 150], casts: k => k !== 5 && k < 11, size: 6, order: 1 }); this.dots = all.filter(t => t.b).map(t => ({ k: 0, x: t.x, z: t.z, m: t.b }));
     this.grass = new Herd(this.scene, { models: [[this.tuft, this.bloom]], mat: this.mat.tree, cells: 4, defines: { HERD_TINT: '' }, size: .6, plants: 16384, cell: 40, mirror: false, receive: true, order: 1 });
     this.lampLight(lamps);
   }
@@ -566,7 +566,7 @@ export class City {
   }
   // room: for the cars that drive, see trafficview.js
   parked(list) {
-    const c = new T.Color(), full = CAR_GEO.map(f => f()), far = [...CAR_FAR.map(f => f()), full[3], full[4]]; this.cars = new Herd(this.scene, { models: [full, far], items: list.map(t => ({ k: t.kind, x: t.x, z: t.z, m: M(t.x, .06, t.z, 1, 1, 1, t.yaw), c: c.set(t.color).clone() })), mat: carMat, cells: 4, defines: { HERD_TINT: '' }, steps: [60], casts: () => true, size: 2.6, room: 64, deep: this.scene.userData.solid });
+    const c = new T.Color(), full = CAR_GEO.map(f => f()), far = [...CAR_FAR.map(f => f()), full[3], full[4]]; this.cars = new Herd(this.scene, { models: [full, far], items: list.map(t => ({ k: t.kind, x: t.x, z: t.z, m: M(t.x, .06, t.z, 1, 1, 1, t.yaw), c: c.set(t.color).clone() })), mat: carMat, cells: 4, defines: { HERD_TINT: '' }, steps: [60], casts: () => true, size: 2.6, room: 64 });
     this.spots = new Herd(this.scene, { models: [[blob()]], items: [...this.dots, ...list.map(t => ({ k: 0, x: t.x, z: t.z, m: M(t.x, .035, t.z, 1.25, 1, 2.75, t.yaw) }))], mat: SOFT, size: 2.6, flat: true, room: 200, order: 2 }); this.dots = null;
   }
   near(cells, S, x, z, R, tag, all, make) {

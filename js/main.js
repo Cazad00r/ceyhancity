@@ -3,7 +3,7 @@
 import * as T from '../vendor/three.module.min.js';
 import { load, W, nearestNode, hillAt, buildingAt, groundAt } from './world.js';
 import { City } from './city.js';
-import { Look, U } from './look.js';
+import { Field } from './field.js'; import { Look, U } from './look.js';
 import { Vehicle } from './vehicle.js';
 import { StopView } from './busmodel.js';
 import { Bus, MIRROR } from './busbody.js';
@@ -257,7 +257,7 @@ let cn = 0, ct = 0, cw = 0; function count(dt) { cn++; ct += dt; cw = Math.max(c
 
 async function boot() {
   const bar = $('#bar'); await Promise.all(['700 20px "Barlow Semi Condensed"', '600 20px "Saira Extra Condensed"', '400 20px "Saira Extra Condensed"', '900 20px Doto'].map(f => document.fonts?.load?.(f, 'aşğİı').catch(() => 0))); await load(p => bar.style.width = p * 80 + '%'); $('#loadText').textContent = 'Ceyhan kuruluyor'; await new Promise(r => setTimeout(r, 30));
-  city = new City(scene, { ...values(gfx), order: W.meta.areas }); bar.style.width = '92%'; await new Promise(r => setTimeout(r, 10));
+  city = new City(scene, { ...values(gfx), order: W.meta.areas }); look.bake(new Field(look.grain.data, look.grain.width)); bar.style.width = '92%'; await new Promise(r => setTimeout(r, 10));
   sound.prepare(talk.list.flatMap(l => l.say.map(q => q.file))); prepareTraffic(LINES.flatMap(d => [getLine(d), getLine(d, true)]).flatMap(l => l ? l.stops : [])); city.parked(W.parked); city.details.zebras(); traffic = new Traffic(event, touch); traffic.level = save.traffic in LEVELS ? save.traffic : 'normal'; cars = new TrafficView(scene, city); bus = new Bus(v.spec); scene.add(bus.g); stops = new StopView(scene, city.pack); map = new CityMap($('#map'), { go: p => { bus.used = true; free(p.x, p.z); } });
   ctl = new Controls({ press, gear, horn: on => v.horn = on && running, touch: () => running && sound.start() }); setView(Math.max(0, VIEWS.findIndex(q => q.id === save.cam))); pace.bad = gfx.bad ?? -1; pace.reset(gfx.step); graphics(); { const p = pointAt(getLine(LINES[0]), 825); v.reset(p.x - p.dz * 1.7, p.z + p.dx * 1.7, Math.atan2(-p.dx, -p.dz)); snap(); } camera(.016); $('#loadText').textContent = 'Işıklar hazırlanıyor'; bar.style.width = '96%'; await look.warm(cam);
   for (const b of document.querySelectorAll('[data-k]')) b.onclick = () => { press(b.dataset.k); b.blur(); };

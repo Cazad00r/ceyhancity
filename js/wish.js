@@ -6,8 +6,8 @@ export const wishes = () => Math.random() < .27;   // who is somebody like that,
 // Can people get off here? '' or what is wrong. door: metres from the middle of the vehicle to the door, forwards is minus
 export function unsafe(v, door) {
   const c = Math.cos(v.yaw), s = Math.sin(v.yaw), at = (x, z) => [v.x + c * x + s * z, v.z - s * x + c * z];
-  for (const q of W.seg.at(v.x, v.z)) for (const n of [q.a, q.b]) if (W.cross.has(n) && hyp(W.nx[n] - v.x, W.nz[n] - v.z) < W.crossW.get(n) + 4) return 'Kavşak';
-  for (const z of W.zebras) if (hyp(z.x - v.x, z.z - v.z) < 7.5) return 'Yaya geçidi';
+  for (const q of W.seg.at(v.x, v.z)) for (const n of [q.a, q.b]) if (W.cross?.has(n) && hyp(W.nx[n] - v.x, W.nz[n] - v.z) < W.crossW.get(n) + 4) return 'Kavşak';
+  for (const z of W.zebras || []) if (hyp(z.x - v.x, z.z - v.z) < 7.5) return 'Yaya geçidi';
   const g = groundAt(v.x, v.z, v.y || 0); if (g.y > .3 || g.road?.bridge) return 'Köprü'; if (v.v < -.3 || v.gear === 'R') return 'Geri gitme';
   let gap = 0; for (gap = .95; gap < 4.4; gap += .15) if (!asphaltAt(...at(gap, door))) break;
   if (gap > 2.5) return 'Sağa yanaş'; for (const x of [gap + .5, gap + 1.4]) { const p = at(x, door); if (asphaltAt(...p)) return 'Sağa yanaş'; if (buildingAt(...p)) return 'Yer dar'; } return '';
@@ -34,5 +34,5 @@ export class Wish {
       if (why) t.comfort = Math.max(0, t.comfort - 3); else { this.kept++; t.tips += TIP; t.comfort = Math.min(100, t.comfort + 3); } t.emit('off', q.p); t.emit('wished', { p: q.p, why });
     } else if (t.s > q.s + LATE) { this.now = null; t.comfort = Math.max(0, t.comfort - 2); t.emit('unwished', q.p); }
   }
-  place(from, to) { for (let s = from; s < to; s += 9) { const q = this.trip.spot(s); if (q && !W.zebras.some(z => hyp(z.x - q.px, z.z - q.pz) < 11) && !W.seg.at(q.px, q.pz).some(g => [g.a, g.b].some(n => W.cross.has(n) && hyp(W.nx[n] - q.px, W.nz[n] - q.pz) < W.crossW.get(n) + 7))) return q; } return null; }
+  place(from, to) { for (let s = from; s < to; s += 9) { const q = this.trip.spot(s); if (q && !(W.zebras || []).some(z => hyp(z.x - q.px, z.z - q.pz) < 11) && !W.seg.at(q.px, q.pz).some(g => [g.a, g.b].some(n => W.cross?.has(n) && hyp(W.nx[n] - q.px, W.nz[n] - q.pz) < W.crossW.get(n) + 7))) return q; } return null; }
 }

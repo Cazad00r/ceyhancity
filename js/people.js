@@ -118,7 +118,7 @@ export function give(m) { m.removeFromParent(); figures.delete(m); }
 
 // everybody, drawn with one order: n walkers and the figures
 export class Crowd {
-  constructor(scene, n) { this.scene = scene; const K = MAKE.map((f, k) => k); this.K = K.length; this.herd = new Herd(scene, { models: [K.map(k => geo(k)), K.map(k => geo(k, 1)), K.map(k => geo(k, 2))], shade: 2, mat, cells: 7, size: 1.1, room: n + 120, casts: () => true, deep: scene.userData.solid, deepTo: 1 }); this.who = new WeakMap(); this.eye = { x: 0, z: 0 }; }
+  constructor(scene, n) { this.scene = scene; const K = MAKE.map((f, k) => k); this.K = K.length; this.herd = new Herd(scene, { models: [K.map(k => geo(k)), K.map(k => geo(k, 1)), K.map(k => geo(k, 2))], shade: 2, mat, cells: 7, size: 1.1, room: n + 120, casts: () => true }); this.who = new WeakMap(); this.eye = { x: 0, z: 0 }; }
   begin() { this.herd.begin(); }
   look(w) { let l = this.who.get(w); if (!l) this.who.set(w, l = look(w.seed)); return l; }
   one(l, big, e, cast, phase, swing, sit) { const h = this.herd, id = h.put(big * this.K + l.kind, e, cast); if (id < 0) return; const c = colors(l); h.extra(id, 3, phase, swing, sit, l.seed); for (let k = 0; k < 3; k++) h.extra(id, 4 + k, c[k * 4], c[k * 4 + 1], c[k * 4 + 2], c[k * 4 + 3]); }

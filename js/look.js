@@ -11,12 +11,13 @@ const V = (x, y, z) => new T.Vector3(x, y, z), C = h => new T.Color(h);
 export const U = {
   uTime: { value: 0 }, uSun: { value: V(-.55, .8, .5).normalize() }, uSunCol: { value: C('#fff0d2') }, uTop: { value: C('#3f8fd0') }, uMid: { value: C('#8cc0e2') }, uHor: { value: C('#d6e4ea') }, uGlow: { value: C('#fff1d0') }, uGround: { value: C('#8b8574') },
   uNight: { value: 0 }, uCloud: { value: .5 }, uHeadP: { value: V(0, 0, 0) }, uHeadD: { value: V(0, 0, -1) }, uHeadI: { value: 0 }, uBias: { value: 0 }, uRain: { value: 0 }, uWet: { value: 0 }, tNoise: { value: null },
+  tField: { value: null }, uField: { value: new T.Vector4(0, 0, 1, 1) }, uHub: { value: V(0, 0, 0) }, uFocus: { value: new T.Vector4(3, 120, 520, 1) },   // field.js, and where the picture starts to blur
 };
 // every material sees the same values
 T.Material.prototype.onBeforeCompile = function (s) { Object.assign(s.uniforms, U, this.own); };
 
 const S = T.ShaderChunk, DECL = `
-uniform float uTime, uNight, uCloud, uHeadI, uBias, uRain, uWet; uniform vec3 uSun, uSunCol, uTop, uMid, uHor, uGlow, uGround, uHeadP, uHeadD; uniform sampler2D tNoise;
+uniform float uTime, uNight, uCloud, uHeadI, uBias, uRain, uWet; uniform vec3 uSun, uSunCol, uTop, uMid, uHor, uGlow, uGround, uHeadP, uHeadD, uHub; uniform vec4 uField, uFocus; uniform sampler2D tNoise, tField; vec4 gField;
 vec3 grain(){ return 1.+(fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))))-.5)*vec3(.011,.011,.02); }   // hides the steps of the 32 bit picture
 vec2 six(float s){ s*=s; s*=s*s; float t=s*s; t*=t; return vec2(s,t*t); }   // s to the 6th and to the 48th
 vec3 skyAt(vec3 d){ float h=max(d.y,0.); vec3 c=mix(uHor,uMid,smoothstep(0.,.22,h)); c=mix(c,uTop,smoothstep(.12,.8,h)); vec2 s=six(max(dot(d,uSun),0.)); return c+uGlow*(s.x*.16+s.y*.3)*(1.-uNight); }
@@ -57,8 +58,21 @@ gGlass = 1.-smoothstep(.52,.72,sampledDiffuseColor.a); gOwn = 1.-smoothstep(.82,
 diffuseColor *= sampledDiffuseColor;
 #endif
 #if defined(MACRO) && defined(USE_FOG)
-{ vec3 w0=cameraPosition+vRay; vec2 n2=texture2D(tNoise,w0.xz*.0105).rg; float n=n2.r*.62+n2.g*.38; diffuseColor.rgb*=1.+(n-.5)*float(MACRO); }
+{ vec3 w0=cameraPosition+vRay; gField=texture2D(tField,(w0.xz-uField.xy)*uField.zw); diffuseColor.rgb*=1.+(gField.a-.5)*float(MACRO); }
 #endif`;
+// the light that stands still (field.js): less sky and a little warm light from the walls between the houses, and the shadows of houses beyond the shadow picture
+S.aomap_fragment = `#if defined(USE_FOG) && (defined(MACRO) || defined(FIELD))
+{ vec3 w1=cameraPosition+vRay;
+#ifdef FIELD
+vec3 n1=(vec4(normal,0.)*viewMatrix).xyz; gField=texture2D(tField,(w1.xz+n1.xz*1.9-uField.xy)*uField.zw); float op=mix(min(1.,gField.r*1.5),1.,smoothstep(-1.,15.,w1.y));
+#else
+float op=gField.r;
+#endif
+reflectedLight.indirectDiffuse*=mix(vec3(.27,.27,.29)+uSunCol*vec3(.24,.2,.15)*(1.-uNight),vec3(1.),op);
+reflectedLight.directDiffuse*=1.-smoothstep(66.,76.,distance(w1.xz,uHub.xz))*smoothstep(-.9,.9,gField.b*40.-1.1-w1.y);
+}
+#endif
+` + S.aomap_fragment;
 // colours of the packed city are kept as square roots
 S.color_vertex = S.color_vertex.replace('vColor *= color;', 'vColor *= color;\n#ifdef PACKED\nvColor.rgb*=vColor.rgb*float(PACKED);\n#endif');
 // frames, curtains and air conditioners keep their own colour on a painted wall
@@ -121,6 +135,9 @@ float fogFactor=1.-exp(-fogDensity*fogDensity*vFogDepth*vFogDepth);
 float fogFactor=smoothstep(fogNear,fogFar,vFogDepth); fogFactor=max(fogFactor,(1.-exp(-vFogDepth*.0005))*.72);
 #endif
 { vec3 d=normalize(vRay); vec3 fc=mix(uHor,uMid,.12); vec2 s=six(max(dot(d,uSun),0.)); fc+=uGlow*(s.x*.16+s.y*.2)*(1.-uNight); gl_FragColor.rgb=mix(gl_FragColor.rgb,fc,fogFactor)*grain(); }
+#ifdef OPAQUE
+gl_FragColor.a=min(1.-smoothstep(uFocus.y,uFocus.z,vFogDepth),smoothstep(uFocus.x*.35,uFocus.x,vFogDepth));   // how sharp this dot stays: no picture of distances is needed for the blur
+#endif
 #endif`;
 
 // dark soft patches that multiply what lies under them
@@ -158,10 +175,6 @@ const PAINT = new Set(), NEW = Object.getOwnPropertyDescriptor(T.Texture.prototy
 const SIDE = 78;   // half the width of the square with shadows, metres
 const GREY = new T.Color(), quadGeo = new T.BufferGeometry(); quadGeo.setAttribute('position', new T.Float32BufferAttribute([-1, -1, 0, 3, -1, 0, -1, 3, 0], 3));
 const pass = (frag, uniforms, defines = {}) => new T.RawShaderMaterial({ glslVersion: T.GLSL3, depthTest: false, depthWrite: false, uniforms, defines, vertexShader: 'in vec3 position; out vec2 uv; void main(){ uv=position.xy*.5+.5; gl_Position=vec4(position.xy,0.,1.); }', fragmentShader: 'precision highp float; in vec2 uv; out vec4 o;\n' + frag });
-const DEPTH = 'uniform highp sampler2D tDepth; uniform vec2 uCam; float dist(vec2 p){ float z=texture(tDepth,p).r*2.-1.; return 2.*uCam.x*uCam.y/(uCam.y+uCam.x-z*(uCam.y-uCam.x)); } float far(float d){ return d>2500.?90.:d; }\n';
-// tAo: red how open a place is, green how far the nearest thing there is (the sky counts as near, it stays sharp)
-const FOCUS = 'uniform sampler2D tAo; uniform vec4 uFocus; float coc(float d){ return max(smoothstep(uFocus.y,uFocus.z,d), 1.-smoothstep(uFocus.x*.35,uFocus.x,d)); }\n';
-
 // Can this chip draw into 32 bit floating point pixels (11, 11 and 10 bits)? They are half the size of the usual ones, and moving pixels is what heats a phone.
 function thin(r) {
   const g = r.getContext(); if (!r.extensions.has('EXT_color_buffer_float')) return false; const f = g.createFramebuffer(), b = g.createRenderbuffer(); g.bindRenderbuffer(g.RENDERBUFFER, b); g.renderbufferStorageMultisample(g.RENDERBUFFER, 4, g.R11F_G11F_B10F, 16, 16); g.bindFramebuffer(g.FRAMEBUFFER, f); g.framebufferRenderbuffer(g.FRAMEBUFFER, g.COLOR_ATTACHMENT0, g.RENDERBUFFER, b);
@@ -170,7 +183,7 @@ function thin(r) {
 
 export class Look {
   constructor(renderer, scene) {
-    this.r = renderer; this.scene = scene; hook(renderer); this.sets = scene.userData.sets ||= []; U.tNoise.value = noise(); this.time = 'gunduz'; this.t = 0; this.cur = null; this.stale = true;
+    this.r = renderer; this.scene = scene; hook(renderer); this.sets = scene.userData.sets ||= []; U.tNoise.value = noise(); U.tField.value = new T.DataTexture(new Uint8Array([255, 0, 0, 128]), 1, 1); U.tField.value.needsUpdate = true; this.time = 'gunduz'; this.t = 0; this.cur = null; this.stale = true;
     this.sun = new T.DirectionalLight('#fff', 3); this.hemi = new T.HemisphereLight('#fff', '#888', 1.5); scene.add(this.sun, this.sun.target, this.hemi); this.sun.layers.enable(4); this.hemi.layers.enable(4);   // the same lights in every picture, or three.js looks up all its shaders again each time
     // the shadow picture sees layer 1 as well (simple stand-ins that only throw shadows), never the layers of a view
     const only = new T.Camera(); only.layers.enable(1);
@@ -183,8 +196,6 @@ export class Look {
     // picture. three.js does this on one headset only; a phone otherwise writes some 100 MB a frame to memory for nothing.
     const gl = renderer.getContext(), blit = gl.blitFramebuffer.bind(gl); this.drop = true;
     gl.blitFramebuffer = (...a) => { blit(...a); if (this.drop && a[8] & gl.COLOR_BUFFER_BIT && this.inside) gl.invalidateFramebuffer(gl.READ_FRAMEBUFFER, [gl.COLOR_ATTACHMENT0, gl.DEPTH_ATTACHMENT]); };
-    // the distances are a picture of their own (layer 4, a third as wide, no colours): keeping the depth of four samples for every pixel cost an iPhone 13 three milliseconds
-    this.solid = new T.MeshDepthMaterial({ side: T.DoubleSide }); this.solid.colorWrite = false; scene.userData.solid = this.solid;
     // three.js makes a new one after the chip was taken away and given back
     const wrap = () => { const sm = renderer.shadowMap, draw = sm.render; sm.render = (l, sc) => { if (!sm.enabled || !sm.autoUpdate && !sm.needsUpdate || !l.length) return; const s = this.sun.shadow, m = s.map, was = renderer.getRenderTarget(), once = (to, who) => { s.map = to; draw.call(sm, l, sc, who); if (this.drop) { renderer.setRenderTarget(to); gl.invalidateFramebuffer(gl.FRAMEBUFFER, [gl.COLOR_ATTACHMENT0]); } };
       if (this.stale) { this.stale = false; this.phase = 0; this.copy.visible = false; once(this.hold, town); this.copy.visible = true; s.map = m; }
@@ -208,26 +219,14 @@ void main(){ vec3 d=normalize(vD); vec3 c=skyAt(d); float s=dot(d,uSun);
  #include <colorspace_fragment>
 }` }));
     this.dome.renderOrder = -500; this.dome.frustumCulled = false; scene.add(this.dome);
-    // the painted ground writes no depth; this floor stands for it in the picture of distances
-    this.floor = new T.Mesh(new T.PlaneGeometry(9000, 9000).rotateX(-Math.PI / 2), this.solid); this.floor.layers.set(4); this.floor.matrixAutoUpdate = true; this.floor.position.y = -.05; scene.add(this.floor);
     // after drawing
     this.cam2 = new T.Camera(); this.sc2 = new T.Scene(); this.q = new T.Mesh(quadGeo, null); this.q.frustumCulled = false; this.sc2.add(this.q); const t = () => ({ value: null }), px = () => ({ value: new T.Vector2() });
-    this.uCam = { value: new T.Vector2() }; this.uFocus = { value: new T.Vector4(3, 120, 520, 1) };
-    this.pDown = pass(FOCUS + 'uniform sampler2D tMap; uniform vec2 uPx; void main(){ vec4 s=vec4(0.); for(int i=0;i<4;i++){ vec2 p=uv+(vec2(i&1,i>>1)-.5)*2.*uPx; vec3 c=clamp(texture(tMap,p).rgb,0.,12.); float w=.02+coc(texture(tAo,p).g); s+=vec4(c*w,w); } o=s*.25; }', { tMap: t(), tAo: t(), uPx: px(), uFocus: this.uFocus });
+    this.pDown = pass('uniform sampler2D tMap; uniform vec2 uPx; void main(){ vec4 s=vec4(0.); for(int i=0;i<4;i++){ vec2 p=uv+(vec2(i&1,i>>1)-.5)*2.*uPx; vec4 m=texture(tMap,p); vec3 c=clamp(m.rgb,0.,12.); float w=.02+clamp(1.-m.a,0.,1.); s+=vec4(c*w,w); } o=s*.25; }', { tMap: t(), uPx: px() });
     this.pBlur = pass('uniform sampler2D tMap; uniform vec2 uPx; void main(){ vec4 s=texture(tMap,uv)*.2042; s+=(texture(tMap,uv+uPx*1.407)+texture(tMap,uv-uPx*1.407))*.304; s+=(texture(tMap,uv+uPx*3.294)+texture(tMap,uv-uPx*3.294))*.0939; o=s; }', { tMap: t(), uPx: px() });
     this.pSoft = pass('uniform sampler2D tMap; uniform vec2 uPx; void main(){ vec4 s=texture(tMap,uv)*.25; for(int i=0;i<4;i++){ vec2 d=(vec2(i&1,i>>1)-.5)*2.; s+=texture(tMap,uv+d*uPx)*.0625+texture(tMap,uv+(i<2?vec2(d.x,0.):vec2(0.,d.x))*uPx)*.125; } o=s; }', { tMap: t(), uPx: px() });   // far things out of focus: one pass, nine looks
     this.pBright = pass('uniform sampler2D tMap; uniform vec2 uPx; uniform float uCut; void main(){ vec3 s=vec3(0.); for(int i=0;i<4;i++){ vec4 c=texture(tMap,uv+(vec2(i&1,i>>1)-.5)*2.*uPx); vec3 k=c.rgb/max(c.a,1e-3); float l=max(k.r,max(k.g,k.b)); s+=k*smoothstep(uCut,uCut*2.2,l); } o=vec4(min(s*.25,vec3(6.)),1.); }', { tMap: t(), uPx: px(), uCut: { value: 1.05 } });
-    // (the turn of the looks repeats every 3 x 3 pixels, which the 3 x 3 blur after it removes completely)
-    // darker where surfaces meet: how much of the half sphere above a point is covered by something near
-    this.pAo = pass(DEPTH + `uniform vec2 uPx, uTan; vec3 at(vec2 p){ float d=dist(p); return vec3((p*2.-1.)*uTan*d,d); }
-void main(){ vec3 P=at(uv); if(P.z>90.){ o=vec4(1.,far(P.z),0.,1.); return; } vec3 r=at(uv+vec2(uPx.x,0.))-P, l=P-at(uv-vec2(uPx.x,0.)), t=at(uv+vec2(0.,uPx.y))-P, b=P-at(uv-vec2(0.,uPx.y)); vec3 N=normalize(cross(abs(r.z)<abs(l.z)?r:l, abs(t.z)<abs(b.z)?t:b)); if(N.z>0.) N=-N;
- ivec2 q3=ivec2(gl_FragCoord.xy)%3; float n=(float((q3.x*5+q3.y*3+q3.x*q3.y*2)%9)+.5)/9., R=clamp(P.z*.28,.12,1.5), s=0.; vec2 k=R/(uTan*P.z*2.); k=min(k,vec2(.12,.2));
- for(int i=0;i<7;i++){ float a=(float(i)+n)*2.39996+n*6.283, q=sqrt((float(i)+.5)/7.); vec3 v=at(uv+vec2(cos(a),sin(a))*q*k)-P; float d2=dot(v,v); s+=max(dot(v,N)-.02*R-.004*P.z,0.)*R*.667/(d2+.027*R*R)*smoothstep(R*R*2.,R*R*.3,d2); }
- o=vec4(mix(clamp(1.-s*.343*mix(.45,1.,smoothstep(1.,7.,P.z)),.25,1.),1.,smoothstep(45.,90.,P.z)),P.z,0.,1.); }`, { tDepth: t(), uPx: px(), uTan: px(), uCam: this.uCam });
-    this.pAoBlur = pass('uniform sampler2D tMap; uniform vec2 uPx; void main(){ vec2 c=texture(tMap,uv).rg; float s=0., w=0., n=c.g; for(int y=-1;y<2;y++) for(int x=-1;x<2;x++){ vec2 q=texture(tMap,uv+vec2(x,y)*uPx).rg; float k=step(abs(q.g-c.g),.15+c.g*.04)+.001; s+=q.r*k; w+=k; if(x*y==0) n=min(n,q.g); } o=vec4(s/w,n,0.,1.); }', { tMap: t(), uPx: px() });
-    this.pFar = pass(DEPTH + 'void main(){ o=vec4(1.,far(dist(uv)),0.,1.); }', { tDepth: t(), uCam: this.uCam });   // only the distances, when corners are not darkened
     // the inner picture may have fewer pixels than the screen: a smooth curve through 16 of them (Catmull-Rom) and careful sharpening, both from the same five looks
-    this.pOut = pass(FOCUS + `uniform sampler2D tMap, tBlur, tGlow; uniform vec2 uSize; uniform float uExp, uBloom, uDof, uAo, uNight, uVig, uSharp, uFull; uniform vec3 uWarm;
+    this.pOut = pass(`uniform sampler2D tMap, tBlur, tGlow; uniform vec2 uSize; uniform float uExp, uBloom, uDof, uNight, uVig, uSharp, uFull; uniform vec3 uWarm;
 vec3 tone(vec3 c){ c*=uExp; float a=.22,b=.30,cc=.10,d=.20,e=.01,f=.30; c*=1.9; vec3 x=((c*(a*c+cc*b)+d*e)/(c*(a*c+b)+d*f))-e/f; float w=7.; float ww=((w*(a*w+cc*b)+d*e)/(w*(a*w+b)+d*f))-e/f; return x/ww; }
 vec3 px(vec2 p){ vec3 c=min(max(texture(tMap,p).rgb,0.),vec3(200.)); return c/(1.+max(c.r,max(c.g,c.b))); }
 vec3 sharp(){ vec2 s=1./uSize, q=uv*uSize, m=floor(q-.5)+.5, f=uFull>.5?vec2(0.):q-m; vec2 w0=f*(-.5+f*(1.-.5*f)), w1=1.+f*f*(-2.5+1.5*f), w2=f*(.5+f*(2.-1.5*f)), w3=f*f*(-.5+.5*f), w=w1+w2, p=uFull>.5?uv:(m+w2/w)*s, p0=uFull>.5?uv-s:(m-1.)*s, p3=uFull>.5?uv+s:(m+2.)*s;
@@ -235,13 +234,15 @@ vec3 sharp(){ vec2 s=1./uSize, q=uv*uSize, m=floor(q-.5)+.5, f=uFull>.5?vec2(0.)
  float wc=w.x*w.y; c=c*wc+a*w0.x*w.y+b*w3.x*w.y+d*w.x*w0.y+e*w.x*w3.y; c/=wc+(w0.x+w3.x)*w.y+w.x*(w0.y+w3.y);
  c=clamp(c+(c*4.-a-b-d-e)*k/(1.+4.*k),mn*.9,min(mx*1.05,vec3(.992))); return c/(1.-max(c.r,max(c.g,c.b))); }
 void main(){ vec3 c=sharp();
- vec2 near=texture(tAo,uv).rg; c*=mix(1.,near.r,uAo);
- if(uDof>0.){ float k=coc(near.g)*uDof; if(k>.003){ vec4 b=texture(tBlur,uv); vec3 bc=b.rgb/max(b.a,1e-3); c=mix(c,bc,smoothstep(0.,.55,k)*min(1.,uDof+.25)); } }
+ if(uDof>0.){ float k=clamp(1.-texture(tMap,uv).a,0.,1.)*uDof; if(k>.003){ vec4 b=texture(tBlur,uv); vec3 bc=b.rgb/max(b.a,1e-3); c=mix(c,bc,smoothstep(0.,.55,k)*min(1.,uDof+.25)); } }
  if(uBloom>0.) c+=texture(tGlow,uv).rgb*uBloom; vec2 q=uv-.5; c*=1.-uVig*smoothstep(.25,1.05,dot(q,q)*2.6);
  c=tone(c); float l=dot(c,vec3(.2126,.7152,.0722)); c=mix(vec3(l),c,1.2); c=mix(c*vec3(.975,.99,1.03),c*uWarm,smoothstep(.1,.7,l)); c=clamp(c,0.,1.); c=mix(c,c*c*(3.-2.*c),.22);
- c=mix(12.92*c,1.055*pow(max(c,vec3(1e-5)),vec3(1./2.4))-.055,step(.0031308,c)); float n=fract(52.98*fract(dot(gl_FragCoord.xy,vec2(.0671,.00584)))); o=vec4(c+(n-.5)/255.,1.); }`, { tMap: t(), tBlur: t(), tGlow: t(), tAo: t(), uSize: px(), uFocus: this.uFocus, uExp: { value: 1 }, uBloom: { value: .55 }, uDof: { value: 1 }, uAo: { value: 0 }, uSharp: { value: .12 }, uFull: { value: 0 }, uNight: U.uNight, uVig: { value: .36 }, uWarm: { value: V(1.02, 1, .97) } });
+ c=mix(12.92*c,1.055*pow(max(c,vec3(1e-5)),vec3(1./2.4))-.055,step(.0031308,c)); float n=fract(52.98*fract(dot(gl_FragCoord.xy,vec2(.0671,.00584)))); o=vec4(c+(n-.5)/255.,1.); }`, { tMap: t(), tBlur: t(), tGlow: t(), uSize: px(), uExp: { value: 1 }, uBloom: { value: .55 }, uDof: { value: 1 }, uSharp: { value: .12 }, uFull: { value: 0 }, uNight: U.uNight, uVig: { value: .36 }, uWarm: { value: V(1.02, 1, .97) } });
     this.set('gunduz');
   }
+  // the light that stands still, made once the town is known
+  bake(field) { this.field = field; U.tField.value = field.tex; U.uField.value.copy(field.at); field.sun(U.uSun.value, true); }
+  get grain() { return U.tNoise.value.image; }
   // one of the names in TIMES, or "akan" for a day that passes while you drive
   set(name) { this.time = name; if (name !== 'akan') this.mix(TIMES[name] || TIMES.gunduz, null, 0); else this.flow(0); }
   flow(dt) { this.day = ((this.day ?? .02) + dt / 720) % 1; const K = [[0, 'gunduz'], [.38, 'gunduz'], [.5, 'aksam'], [.6, 'aksam'], [.67, 'gece'], [.88, 'gece'], [.95, 'aksam'], [1, 'gunduz']]; let i = 1; while (this.day > K[i][0]) i++; const t = (this.day - K[i - 1][0]) / (K[i][0] - K[i - 1][0]); this.mix(TIMES[K[i - 1][1]], TIMES[K[i][1]], t); }
@@ -257,7 +258,7 @@ void main(){ vec3 c=sharp();
     c('sun', U.uSunCol.value); c('top', U.uTop.value); c('mid', U.uMid.value); c('hor', U.uHor.value); c('glow', U.uGlow.value); c('ground', U.uGround.value); U.uNight.value = n('night'); U.uCloud.value = n('cloud'); this.exp = n('exp'); this.night = n('night'); const k = Math.max(0, this.night * 1.4 - .4); POOL.visible = BULB.visible = k > 0; POOL.color.setScalar(4.2 * k); BULB.color.setRGB(6 * k, 4.4 * k, 2.4 * k); for (const m of [POOL, BULB]) for (const t of m.twins) { t.visible = m.visible; t.color.copy(m.color); } this.cloudy(U.uRain.value);
   }
   quality(q) {
-    const x = this.r.extensions; this.hdr = x.has('EXT_color_buffer_half_float') || x.has('EXT_color_buffer_float'); this.small ??= thin(this.r); this.dof = q.dof || 0; this.glow = q.light > 0; this.ao = q.light > 1; if (this.view !== q.view) this.range(q.view); const on = q.shadow > 0, s = this.sun.shadow;
+    const x = this.r.extensions; this.hdr = x.has('EXT_color_buffer_half_float') || x.has('EXT_color_buffer_float'); this.small ??= thin(this.r); this.dof = q.dof || 0; this.glow = q.light > 0; this.rich = q.light > 1; if (this.rt && this.wide !== this.dof > 0) this.renew(); if (this.view !== q.view) this.range(q.view); const on = q.shadow > 0, s = this.sun.shadow;
     if (this.r.shadowMap.enabled !== on) { this.r.shadowMap.enabled = on; this.scene.traverse(o => o.material && (o.material.needsUpdate = true)); } this.sun.castShadow = on; if (on && s.mapSize.x !== q.shadow) { s.mapSize.set(q.shadow, q.shadow); const mk = old => { old?.depthTexture?.dispose(); old?.dispose(); const m = new T.WebGLRenderTarget(q.shadow, q.shadow, { format: T.RedFormat, generateMipmaps: false }); m.depthTexture = new T.DepthTexture(q.shadow, q.shadow, T.UnsignedShortType); return m; }; s.map = mk(s.map); const d = s.map.depthTexture; d.compareFunction = T.LessEqualCompare; d.minFilter = d.magFilter = T.LinearFilter; for (const k of ['hold', 'next']) { this[k] = mk(this[k]); this[k].depthTexture.minFilter = this[k].depthTexture.magFilter = T.NearestFilter; } this.held = null; this.phase = 0; s.camera.updateProjectionMatrix(); }   // 16 bits are 6 mm here and half of the memory traffic
   }
   range(view) { this.view = view; const f = this.scene.fog ||= new T.Fog("#fff", 1, 2), k = U.uRain.value; f.near = view * .35 * (1 - .6 * k); f.far = view * 1.02 * (1 - .25 * k); }
@@ -266,8 +267,8 @@ void main(){ vec3 c=sharp();
   // w, h: pixels of the inner picture; part: how much of the screen's own resolution that is
   size(w, h, part = 1) {
     w = Math.round(w); h = Math.round(h); U.uBias.value = Math.max(-1, Math.log2(part) * .8 - .2); this.pOut.uniforms.uSharp.value = part > .99 ? .09 : .15; this.pOut.uniforms.uFull.value = part > .99 ? 1 : 0; if (this.rt && this.w === w && this.h === h) return; this.part = part;
-    this.w = w; this.h = h; for (const k of ['rt', 'far', 'a', 'b', 'c', 'd', 'e', 'f']) { const t = this[k]; if (!t) continue; t.depthTexture?.dispose(); t.dispose(); this[k] = null; } if (!this.hdr) return; const o = { type: T.HalfFloatType, depthBuffer: false, generateMipmaps: false }, pix = this.small ? { format: T.RGBFormat, type: T.UnsignedInt101111Type } : { type: T.HalfFloatType }, mk = (k, more) => new T.WebGLRenderTarget(Math.max(2, w / k | 0), Math.max(2, h / k | 0), { ...o, ...more });
-    this.rt = new T.WebGLRenderTarget(w, h, { ...pix, samples: this.msaa ?? 4, resolveDepthBuffer: false }); const W = Math.max(2, w / 3 | 0), H = Math.max(2, h / 3 | 0); this.far = new T.WebGLRenderTarget(W, H, { format: T.RedFormat, generateMipmaps: false, minFilter: T.NearestFilter, magFilter: T.NearestFilter, depthTexture: new T.DepthTexture(W, H, T.UnsignedIntType) }); this.a = mk(4); this.b = mk(4); this.c = mk(8); this.d = mk(8); this.e = mk(3, { format: T.RGFormat }); this.f = mk(3, { format: T.RGFormat });   // storage is made on first use
+    this.w = w; this.h = h; for (const k of ['rt', 'a', 'b', 'c', 'd']) { const t = this[k]; if (!t) continue; t.depthTexture?.dispose(); t.dispose(); this[k] = null; } if (!this.hdr) return; const o = { type: T.HalfFloatType, depthBuffer: false, generateMipmaps: false }, pix = this.small && !(this.wide = this.dof > 0) ? { format: T.RGBFormat, type: T.UnsignedInt101111Type } : { type: T.HalfFloatType }, mk = (k, more) => new T.WebGLRenderTarget(Math.max(2, w / k | 0), Math.max(2, h / k | 0), { ...o, ...more });
+    this.rt = new T.WebGLRenderTarget(w, h, { ...pix, samples: this.msaa ?? 4, resolveDepthBuffer: false }); this.a = mk(4); this.b = mk(4); this.c = mk(8); this.d = mk(8);   // storage is made on first use
   }
   renew() { const { w, h, part } = this; this.w = 0; this.size(w, h, part); }
   // The shadow picture stays where it is until its middle is 8 m away from where it should be, then it jumps a little ahead, in whole pixels of
@@ -282,18 +283,17 @@ void main(){ vec3 c=sharp();
   // builds every shader before the first drive, so that none has to be built on the road
   async warm(cam) { const r = this.r; if (!this.rt) return; r.toneMapping = T.NoToneMapping; r.setRenderTarget(this.rt); const p = r.compileAsync(this.scene, cam); r.setRenderTarget(null); await Promise.race([p, new Promise(k => setTimeout(k, 8000))]).catch(() => 0); }
   render(cam, dt, focus) {
-    this.t += dt; U.uTime.value = this.t; if (this.time === 'akan') this.flow(dt); this.dome.position.copy(cam.position); this.dome.scale.setScalar(Math.min(1, cam.far / 4200)); this.dome.updateMatrixWorld(); this.floor.position.x = cam.position.x; this.floor.position.z = cam.position.z; const r = this.r; let mark = 0; for (const s of this.sets) mark += s.mark || 0; if (mark !== this.mark) { if (!this.held || this.mark === undefined || !this.hold) { this.mark = mark; this.stale = true; } else if (!this.phase && !this.stale && this.t - (this.again || 0) > .4) { this.mark = mark; this.again = this.t; this.goal = this.place(); this.phase = 1; } } const dark = r.shadowMap.enabled && this.right, still = dark && (this.stale || this.phase === 1) && r.shadowMap.autoUpdate, mid = this.stale || !this.goal ? this.sun.target.position : this.goal[1];
+    this.t += dt; U.uTime.value = this.t; if (this.time === 'akan') this.flow(dt); this.dome.position.copy(cam.position); this.dome.scale.setScalar(Math.min(1, cam.far / 4200)); this.dome.updateMatrixWorld(); const r = this.r; let mark = 0; for (const s of this.sets) mark += s.mark || 0; if (mark !== this.mark) { if (!this.held || this.mark === undefined || !this.hold) { this.mark = mark; this.stale = true; } else if (!this.phase && !this.stale && this.t - (this.again || 0) > .4) { this.mark = mark; this.again = this.t; this.goal = this.place(); this.phase = 1; } } const dark = r.shadowMap.enabled && this.right, still = dark && (this.stale || this.phase === 1) && r.shadowMap.autoUpdate, mid = this.stale || !this.goal ? this.sun.target.position : this.goal[1];
+    U.uHub.value.copy(mid); if (this.field) { this.field.sun(U.uSun.value, this.time !== 'akan'); this.field.step(.8); } if (focus) U.uFocus.value.set(focus[0], focus[1] * (this.dof < 1 ? 1.8 : 1), focus[2] * (this.dof < 1 ? 1.8 : 1), 1);
     // Every list and picture that has changed goes to the chip before the first stroke: an upload in the middle of a picture makes a phone put the
     // whole unfinished picture away and fetch it again, four samples for every pixel.
     for (const s of this.sets) { s.blur = this.dof > 0; s.pick(cam, this.view * 1.03, 250); if (still) s.shadows(mid, SIDE, this.right, this.up); if (dark) s.casts?.(); s.ready?.(r); } for (const t of PAINT) if (r.properties.get(t).__version) r.initTexture(t); PAINT.clear();
     if (!this.rt) { r.toneMapping = T.ACESFilmicToneMapping; r.toneMappingExposure = this.exp * .82; r.setRenderTarget(null); r.render(this.scene, cam); return; }
     r.toneMapping = T.NoToneMapping; r.setRenderTarget(this.rt); this.inside = true; r.render(this.scene, cam); this.inside = false; const auto = r.autoClear, sh = r.shadowMap.autoUpdate; r.autoClear = false; r.shadowMap.autoUpdate = false;
-    const D = this.far.depthTexture, M = this.rt.texture, { a, b, c, d, e, f } = this, far = this.dof < 1 ? 1.8 : 1; this.uCam.value.set(cam.near, cam.far); if (focus) this.uFocus.value.set(focus[0], focus[1] * far, focus[2] * far, 1);
-    if ((this.ao || this.dof) && !this.skip) { const was = cam.layers.mask; cam.layers.set(4); r.setRenderTarget(this.far); r.clear(true, true, false); r.render(this.scene, cam); const gl = r.getContext(); gl.invalidateFramebuffer(gl.FRAMEBUFFER, [gl.COLOR_ATTACHMENT0]); cam.layers.mask = was; }
-    if (this.ao) { const t = Math.tan(cam.fov * Math.PI / 360); this.run(this.pAo, e, { tDepth: D, uPx: [1 / this.far.width, 1 / this.far.height], uTan: [t * cam.aspect, t] }); this.run(this.pAoBlur, f, { tMap: e.texture, uPx: [1 / e.width, 1 / e.height] }); } else if (this.dof) this.run(this.pFar, f, { tDepth: D });
-    if (this.dof || this.glow) this.run(this.pDown, a, { tMap: M, tAo: f.texture, uPx: [1 / this.w, 1 / this.h] });
-    if (this.glow) { this.run(this.pBright, c, { tMap: a.texture, uPx: [.5 / a.width, .5 / a.height], uCut: this.night > .5 ? .8 : 1.5 }); for (const k of [1, 2.4]) { this.run(this.pBlur, d, { tMap: c.texture, uPx: [k / c.width, 0] }); this.run(this.pBlur, c, { tMap: d.texture, uPx: [0, k / c.height] }); } }
+    const M = this.rt.texture, { a, b, c, d } = this;
+    if (this.dof || this.glow) this.run(this.pDown, a, { tMap: M, uPx: [1 / this.w, 1 / this.h] });
+    if (this.glow) { this.run(this.pBright, c, { tMap: a.texture, uPx: [.5 / a.width, .5 / a.height], uCut: this.night > .5 ? .8 : 1.5 }); for (const k of this.rich ? [1, 2.4] : [1.7]) { this.run(this.pBlur, d, { tMap: c.texture, uPx: [k / c.width, 0] }); this.run(this.pBlur, c, { tMap: d.texture, uPx: [0, k / c.height] }); } }
     if (this.dof) this.run(this.pSoft, b, { tMap: a.texture, uPx: [2 / a.width, 2 / a.height] });
-    this.run(this.pOut, null, { tMap: M, tBlur: b.texture, tGlow: c.texture, tAo: f.texture, uSize: [this.w, this.h], uExp: this.exp, uBloom: this.glow ? .4 + this.night * .6 : 0, uDof: this.dof, uAo: this.ao ? .9 : 0 }); r.autoClear = auto; r.shadowMap.autoUpdate = sh;
+    this.run(this.pOut, null, { tMap: M, tBlur: b.texture, tGlow: c.texture, uSize: [this.w, this.h], uExp: this.exp, uBloom: this.glow ? .4 + this.night * .6 : 0, uDof: this.dof }); r.autoClear = auto; r.shadowMap.autoUpdate = sh;
   }
 }
