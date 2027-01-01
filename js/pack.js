@@ -55,7 +55,7 @@ export class Holes {
   give(a, n) { const H = this.l; let i = 0; while (i < H.length && H[i].a < a) i++; H.splice(i, 0, { a, n }); for (const j of [i, i - 1]) if (j >= 0 && H[j + 1] && H[j].a + H[j].n === H[j + 1].a) { H[j].n += H[j + 1].n; H.splice(j + 1, 1); } }
 }
 
-const PV = new T.Matrix4(), CELL = 200, BIG = 150, PIECE = 5000;   // PIECE: faces sent to the chip in one frame
+const NONE = new Uint32Array(0), PV = new T.Matrix4(), CELL = 200, BIG = 150, PIECE = 5000;   // PIECE: faces sent to the chip in one frame
 export class Pack {
   // kinds: name -> { mat, layer (place in the picture stack of the ground), uv, solid: throws shadows and hides things }
   constructor(scene, kinds) { this.scene = scene; this.def = kinds; this.kinds = new Map(); this.wait = []; this.parcels = []; this.live = []; this.cap = 0; this.mark = 0; this.holes = new Holes(); this.queue = []; this.geo = null; this.at = null; this.shade = new List(); this.shade2 = new List(); this.deep = new List(); }
@@ -76,6 +76,7 @@ export class Pack {
       });
     }
     for (const c of cells.values()) { let n = 0; for (const p of c.parts.values()) for (const g of p.from) n += g.q.length / 4; const F = new Faces(n), parts = []; n = 0; for (const p of c.parts.values()) { const a = n; for (const g of p.from) for (let i = 0; i < g.q.length; i += 4, n++) for (let v = 0; v < 4; v++) F.put(n, v, g.w.buf, g.q[i + v], g.d.layer ?? 255, g.d.uv || 1); parts.push(this.part(F, a, n - a, p.name, p.order, c.near, p.cast)); } made.push(this.parcel(F, parts, c.near)); }
+    for (const w of W) { const b = w.buf; b.p = []; b.n = []; b.u = []; b.c = []; b.i = []; }   // whoever filled it may still hold it: 65 MB of plain numbers
     this.parcels.push(...made); this.at = null; return made;
   }
   part(F, a, n, name, order, near, cast) { return { ...F.ball(a, n), a, n, near, cast, list: this.list(name, order) }; }
@@ -86,14 +87,17 @@ export class Pack {
     let a = this.holes.take(n); if (a >= 0) return a; const W = this.at; if (W?.v) { const far = this.live.filter(p => p.keep && p.near < Infinity).map(p => [hyp(p.x - W.x, p.z - W.z) - p.r - Math.min(W.v, p.near), p]).filter(q => q[0] > 60).sort((p, q) => q[0] - p[0]); for (const [, p] of far) { this.drop(p); a = this.holes.take(n); if (a >= 0) return a; } }
     this.grow(Math.max(this.cap + n, Math.ceil(this.cap * 1.35))); return this.holes.take(n);
   }
+  // the corners of every face in their order; the chip has them, so the phone's memory forgets them again
+  order(cap) { const I = new Uint32Array(cap * 6); for (let i = 0, k = 0, v = 0; i < cap; i++, v += 4) { I[k++] = v; I[k++] = v + 1; I[k++] = v + 2; I[k++] = v; I[k++] = v + 2; I[k++] = v + 3; } return I; }
+  again() { if (this.geo) this.geo.index.array = this.order(this.cap); this.mark++; }
   grow(cap) {
-    const old = this.all, F = new Faces(cap), G = new T.BufferGeometry(), I = new Uint32Array(cap * 6); for (let i = 0, k = 0, v = 0; i < cap; i++, v += 4) { I[k++] = v; I[k++] = v + 1; I[k++] = v + 2; I[k++] = v; I[k++] = v + 2; I[k++] = v + 3; }
+    const old = this.all, F = new Faces(cap), G = new T.BufferGeometry();
     if (old) for (const k of ['p', 'm', 'u', 'c']) F[k].set(old[k]); this.holes.give(this.cap, cap - this.cap); this.cap = cap; this.all = F;
-    const A = { position: [F.p, 3], normal: [F.m, 4, true], uv: [F.u, 2], color: [F.c, 4, true] }; for (const k in A) { const a = new T.BufferAttribute(...A[k]); a.setUsage(T.DynamicDrawUsage); a.onUploadCallback = () => { this.sent = true; }; G.setAttribute(k, a); } this.sent = false; G.setIndex(new T.BufferAttribute(I, 1)); G.boundingSphere = new T.Sphere(new T.Vector3(), 1e5);
+    const A = { position: [F.p, 3], normal: [F.m, 4, true], uv: [F.u, 2], color: [F.c, 4, true] }; for (const k in A) { const a = new T.BufferAttribute(...A[k]); a.setUsage(T.DynamicDrawUsage); a.onUploadCallback = () => { this.sent = true; }; G.setAttribute(k, a); } this.sent = false; const I = new T.BufferAttribute(this.order(cap), 1); I.onUploadCallback = () => { I.array = NONE; }; G.setIndex(I); G.boundingSphere = new T.Sphere(new T.Vector3(), 1e5);
     this.geo?.dispose(); this.geo = G; for (const k of this.kinds.values()) k.mesh.geometry = G; for (const m of this.extra || []) m.geometry = G; this.queue = []; for (const p of this.live) p.sent = p.F.n;
   }
-  load(p, all) { const n = p.F.n, a = p.at = this.room(n), F = p.F, B = this.all; B.p.set(F.p, a * 12); B.m.set(F.m, a * 16); B.u.set(F.u, a * 8); B.c.set(F.c, a * 16); p.on = true; p.sent = all ? n : 0; if (!all) this.queue.push(p); this.live.push(p); this.far = null; for (const q of p.parts) q.first = (a + q.a) * 24; if (!p.keep) p.F = { n }; }   // what can be made again does not keep a second copy
-  drop(p) { if (!p.on) return; p.on = false; this.holes.give(p.at, p.F.n); p.at = -1; const i = this.live.indexOf(p); this.live[i] = this.live[this.live.length - 1]; this.live.pop(); const q = this.queue.indexOf(p); if (q >= 0) this.queue.splice(q, 1); }
+  load(p, all) { const n = p.F.n, a = p.at = this.room(n), F = p.F, B = this.all; B.p.set(F.p, a * 12); B.m.set(F.m, a * 16); B.u.set(F.u, a * 8); B.c.set(F.c, a * 16); p.on = true; p.sent = all ? n : 0; if (!all) this.queue.push(p); this.live.push(p); this.far = null; for (const q of p.parts) q.first = (a + q.a) * 24; p.F = { n }; }   // never two copies: a parcel that leaves takes its corners with it
+  drop(p) { if (!p.on) return; p.on = false; if (p.keep) { const n = p.F.n, a = p.at, F = p.F = new Faces(n), B = this.all; F.p.set(B.p.subarray(a * 12, (a + n) * 12)); F.m.set(B.m.subarray(a * 16, (a + n) * 16)); F.u.set(B.u.subarray(a * 8, (a + n) * 8)); F.c.set(B.c.subarray(a * 16, (a + n) * 16)); } this.holes.give(p.at, p.F.n); p.at = -1; const i = this.live.indexOf(p); this.live[i] = this.live[this.live.length - 1]; this.live.pop(); const q = this.queue.indexOf(p); if (q >= 0) this.queue.splice(q, 1); }
   put(p, all) { this.parcels.push(p); this.load(p, all); }
   remove(p) { this.drop(p); this.parcels.splice(this.parcels.indexOf(p), 1); }
   // what is near comes in, what is far behind goes out
@@ -108,7 +112,7 @@ export class Pack {
   whole() { const A = this.geo.attributes; for (const k in A) { A[k].clearUpdateRanges(); A[k].needsUpdate = true; } this.sent = false; this.queue = []; this.mark++; for (const p of this.live) p.sent = p.F.n; }
   send() {
     if (!this.queue.length) return; if (!this.sent) { this.whole(); return; }   // everything is on its way already: a range would cut it short
-    let left = PIECE; const A = this.geo.attributes; while (left > 0 && this.queue.length) { const p = this.queue[0], n = Math.min(left, p.F.n - p.sent), a = p.at + p.sent; for (const [k, w] of [['position', 12], ['normal', 16], ['uv', 8], ['color', 16]]) { A[k].addUpdateRange(a * w, n * w); A[k].needsUpdate = true; } p.sent += n; left -= n; if (p.sent >= p.F.n) { this.queue.shift(); this.mark++; } }
+    let left = PIECE; const A = this.geo.attributes; while (left > 0 && this.queue.length) { const p = this.queue[0], n = Math.min(left, p.F.n - p.sent), a = p.at + p.sent; for (const [k, w] of [['position', 12], ['normal', 16], ['uv', 8], ['color', 16]]) { A[k].addUpdateRange(a * w, n * w); A[k].needsUpdate = true; } p.sent += n; left -= n; if (p.sent >= p.F.n) { this.queue.shift(); const l = this.last; if (!l || hyp(p.x - l.x, p.y - l.y, p.z - l.z) < l.h * 2 + p.r) this.mark++; } }
   }
   // ---------- what is in the picture ----------
   // far: where the haze has swallowed the ground; buildings still stand out as pale shapes for another `more` metres
@@ -127,7 +131,7 @@ export class Pack {
   }
   // what throws a shadow into the square of the shadow picture: middle t, half side h, its two directions R and P
   shadows(t, h, R, P) {
-    const A = this.shade, B = this.shade2; A.n = B.n = 0; if (!this.geo) return; const a = t.dot(R), b = t.dot(P), hit = q => Math.abs(q.x * R.x + q.y * R.y + q.z * R.z - a) < h + q.r && Math.abs(q.x * P.x + q.y * P.y + q.z * P.z - b) < h + q.r;
+    const A = this.shade, B = this.shade2; this.last = { x: t.x, y: t.y, z: t.z, h }; A.n = B.n = 0; if (!this.geo) return; const a = t.dot(R), b = t.dot(P), hit = q => Math.abs(q.x * R.x + q.y * R.y + q.z * R.z - a) < h + q.r && Math.abs(q.x * P.x + q.y * P.y + q.z * P.z - b) < h + q.r;
     for (const p of this.live) { if (p.sent < p.F.n || !hit(p)) continue; for (const q of p.parts) if (q.cast && hit(q)) (q.list.k.two ? B : A).add(q.first, q.n * 6); } for (const m of this.extra || []) if (m.castShadow) m.visible = m.userData.list.n > 0;
   }
   // stand-ins without colour: layer 5 throws the shadows, layer 4 is for the picture of distances

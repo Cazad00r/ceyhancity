@@ -43,7 +43,7 @@ export class Rig {
     const lam = (d, o) => { const m = new T.MeshLambertMaterial({ vertexColors: true, ...o }); m.defines = { ...DEFS, ...d }; return m; };
     mk(I.one, lam({}), m => { }); mk(I.two, lam({ GLOSS: 'vRig.a' }, { side: T.DoubleSide }), m => m.receiveShadow = true); mk(I.glass, lam({ GLOSS: 'vRig.a' }, { transparent: true, depthWrite: false }), m => m.renderOrder = 61);
     mk(I.cast, new T.MeshBasicMaterial({ side: T.DoubleSide }), m => { m.layers.set(1); m.castShadow = true; m.customDepthMaterial = depth(); m.customDepthMaterial.own = own1; });
-    mk([...I.one, ...I.two], Object.assign(depth(), { side: T.DoubleSide, allowOverride: false }), m => m.layers.set(4));
+    mk([...I.one, ...I.two], Object.assign(depth(), { side: T.DoubleSide, allowOverride: false }), m => m.layers.set(4)); for (const o of [q, I]) for (const k in o) o[k] = null;   // the small functions above would keep them for good
   }
   // where the parts are now; once in a picture is enough
   pose(r) {
