@@ -99,6 +99,8 @@ export class Pack {
     this.parcels.push(...made); this.at = null; return made;
   }
   part(F, a, n, name, order, near, cast) { const list = this.list(name, order); return { ...F.ball(a, n), a, n, near, cast, list, c: list.k.solid && !list.k.two ? F.cone(a, n) : null }; }
+  // all that pick() has to know about the parts, as plain numbers in one row: it asks some thousands of them every frame, and objects would leave a heap of rubbish behind
+  box(p) { const B = new Float32Array(p.parts.length * 9); p.parts.forEach((q, i) => { const k = q.list.k, c = q.c; B.set([q.x, q.y, q.z, q.r, q.near, k.solid ? 1 : k.name === 'ground' ? -1 : 0, c ? c[0] : 0, c ? c[1] : 0, c ? c[2] : -9], i * 9); }); return B; }
   parcel(F, parts, near) { const b = F.ball(0, F.n); return { ...b, F, parts, near, on: false, at: -1, keep: true }; }
   // ---------- room in the buffers ----------
   // no place: what is out of sight leaves first, because larger buffers have to be sent again as a whole, which is seen as a jerk
@@ -142,11 +144,12 @@ export class Pack {
     const flat = Math.max(280, (Y - groundAt(X, Z).y) * 110);
     for (const p of this.live) {
       if (p.sent < p.F.n) continue; const d = hyp(p.x - X, p.y - Y, p.z - Z) - p.r; if (d > far + more && p.near < Infinity || d > p.near) continue; let all = true, out = false; for (let i = 0; i < 16; i += 4) { const s = L[i] * p.x + L[i + 1] * p.y + L[i + 2] * p.z + L[i + 3]; if (s < -p.r) { out = true; break; } if (s < p.r) all = false; } if (out) continue;
-      for (let i = 0; i < p.parts.length; i++) { const q = p.parts[i];
-        if (d + 2 * p.r > far || q.near < 1e5) { const w = hyp(q.x - X, q.y - Y, q.z - Z) - q.r; if (w > q.near || q.near < Infinity && w > (q.list.k.solid ? far + more : far)) continue; } if (!all) { const r = -q.r; if (L[0] * q.x + L[1] * q.y + L[2] * q.z + L[3] < r || L[4] * q.x + L[5] * q.y + L[6] * q.z + L[7] < r || L[8] * q.x + L[9] * q.y + L[10] * q.z + L[11] < r || L[12] * q.x + L[13] * q.y + L[14] * q.z + L[15] < r) continue; }
-        if (q.list.k.name === 'ground' && q.near < Infinity && hyp(q.x - X, q.y - Y, q.z - Z) - q.r > flat) continue;   // painted ground that is a line of a few points at the horizon
-        const c = q.c; if (c) { const x = q.x - X, z = q.z - Z; if (c[0] * x + c[1] * z > c[2] * Math.hypot(x, q.y - Y, z) + q.r) continue; }   // all of it looks away
-        q.list.part(p, i);
+      const B = p.box ||= this.box(p);
+      for (let i = 0, o = 0; i < p.parts.length; i++, o += 9) { const x = B[o] - X, y = B[o + 1] - Y, z = B[o + 2] - Z, r = B[o + 3], near = B[o + 4], kind = B[o + 5], w = Math.sqrt(x * x + y * y + z * z);
+        if (near < Infinity && (w - r > (kind > 0 ? far + more : far) || w - r > near)) continue; if (!all) { let k = 0; for (; k < 16; k += 4) if (L[k] * B[o] + L[k + 1] * B[o + 1] + L[k + 2] * B[o + 2] + L[k + 3] < -r) break; if (k < 16) continue; }
+        if (kind < 0 && near < Infinity && w - r > flat) continue;   // painted ground that is a line of a few points at the horizon
+        if (B[o + 8] > -2 && B[o + 6] * x + B[o + 7] * z > B[o + 8] * w + r) continue;   // all of it looks away
+        p.parts[i].list.part(p, i);
       }
     }
     for (const k of this.kinds.values()) { let l = k.lists[0]; if (k.lists.length > 1) { l = k.all ||= new List(); l.n = 0; for (const q of k.lists) for (let i = 0; i < q.n; i++) l.add(q.s[i], q.c[i]); } k.mesh.userData.list = l; k.mesh.visible = l.n > 0; }

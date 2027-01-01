@@ -45,10 +45,10 @@ class Tiles {
     const k = PX / (SIDE + 2 * EDGE); g.setTransform(1, 0, 0, 1, 0, 0); g.fillStyle = P.land; g.fillRect(0, 0, PX, PX); g.setTransform(k, 0, 0, k, -(i * SIDE - EDGE) * k, -(j * SIDE - EDGE) * k); g.lineJoin = g.lineCap = 'round';
     const line = (p, shut) => { g.moveTo(p[0][0], p[0][1]); for (let n = 1; n < p.length; n++) g.lineTo(p[n][0], p[n][1]); if (shut) g.closePath(); };
     for (const city of [true, false]) for (const a of c.area) if ((a.k === 'city') === city) { g.fillStyle = city ? P.city : GREEN.has(a.k) ? P.green : P.water; g.beginPath(); for (const r of a.rings) line(r, true); g.fill('evenodd'); yield; }
-    g.fillStyle = P.build; for (let n = 0; n < c.build.length; n += 24) { g.beginPath(); for (const b of c.build.slice(n, n + 24)) line(b, true); g.fill(); yield; }
-    const shapes = function* (big) { for (let n = 0, l = big === undefined ? c.plan : c.plan.filter(q => q.big === big); n < l.length; n += 8) { g.beginPath(); for (const q of l.slice(n, n + 8)) for (const r of q.rings) line(r, true); if (big !== undefined) g.fill('evenodd'); g.stroke(); yield; } };
-    let n = 0; g.strokeStyle = P.edge; g.lineWidth = 3; yield* shapes(); for (const r of c.roads) { g.lineWidth = r.w + 2.2; g.beginPath(); line(r.p); g.stroke(); if (n++ % 6 === 5) yield; }
-    for (const r of c.roads) { g.strokeStyle = r.k === 3 ? P.big : r.k === 2 ? P.mid : P.road; g.lineWidth = r.w; g.beginPath(); line(r.p); g.stroke(); if (n++ % 6 === 5) yield; }
+    g.fillStyle = P.build; for (let n = 0; n < c.build.length; n += 8) { g.beginPath(); for (const b of c.build.slice(n, n + 8)) line(b, true); g.fill(); yield; }
+    const shapes = function* (big) { for (let n = 0, l = big === undefined ? c.plan : c.plan.filter(q => q.big === big); n < l.length; n += 2) { g.beginPath(); for (const q of l.slice(n, n + 2)) for (const r of q.rings) line(r, true); if (big !== undefined) g.fill('evenodd'); g.stroke(); yield; } };
+    let n = 0; g.strokeStyle = P.edge; g.lineWidth = 3; yield* shapes(); for (const r of c.roads) { g.lineWidth = r.w + 2.2; g.beginPath(); line(r.p); g.stroke(); if (n++ % 3 === 2) yield; }
+    for (const r of c.roads) { g.strokeStyle = r.k === 3 ? P.big : r.k === 2 ? P.mid : P.road; g.lineWidth = r.w; g.beginPath(); line(r.p); g.stroke(); if (n++ % 3 === 2) yield; }
     g.lineWidth = .9; for (const big of [false, true]) { g.fillStyle = g.strokeStyle = big ? P.mid : P.road; yield* shapes(big); }
   }
 }

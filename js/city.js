@@ -542,7 +542,7 @@ export class City {
     // what is left far behind gives its graphics memory back; three.js loads it again should we return
     for (const c of this.far) { const d = Math.hypot(c.x - x, c.z - z) - Math.min(V, c.near || V) - c.r; c.g.visible = d < 0; if (d < 0) c.used = true; else if (c.used && d > 350) { c.used = false; c.g.traverse(m => m.geometry?.dispose()); } }
     // a block of the city is built over several frames, so that driving never stutters
-    const J = this.job; if (J) { if (all) this.job = null; else if (J.i < J.l.length) { J.B = this.block(J.l.slice(J.i, J.i + 30), J.B); J.i += 30; } }
+    const J = this.job; if (J) { if (all) this.job = null; else if (J.i < J.l.length) { const end = performance.now() + 1; do { J.B = this.block(J.l.slice(J.i, J.i + 5), J.B); J.i += 5; } while (J.i < J.l.length && performance.now() < end); } }
     this.near(this.cells, this.S, x, z, V, 'b', all, (l, key) => {
       if (all) { const j = this.square(l.B || this.block(l), key.split(',')); let r; do r = j.next(); while (!r.done); this.pack.put(r.value, true); return { parcel: r.value }; }
       const j = this.job; if (j?.key !== key) { if (!j || j.i >= j.l.length) this.job = { key, l, i: 0 }; return null; } if (j.i < l.length) return null;

@@ -78,6 +78,7 @@ const A = {}, B = {}, C = {};
 // where the bus will be in a moment: cars wait for the room it needs in a corner
 const SOON = { x: 0, z: 0, fx: 0, fz: 1 }, SPAN = [-2.2, 1, 3];
 
+const NEAR = [], BUS = [-2.5, 0, 2.5], MAN = [0];   // what may be in the way of the car that is thinking, and where along its length it is tested
 export class Traffic {
   constructor(emit, touch) { this.emit = emit; this.cars = []; this.walkers = []; this.level = 'normal'; this.radius = touch ? 270 : 400; this.scale = touch ? .75 : 1; this.tick = 0; this.wait = 0; this.clock = 0; }
   clear() { this.cars.length = this.walkers.length = 0; }
@@ -121,20 +122,20 @@ export class Traffic {
     for (const q of P.p) if (q.s > c.s && q.s < c.s + 60 && q.cap < 99) goal = Math.min(goal, Math.sqrt(q.cap * q.cap + 2 * 1.9 * Math.max(0, q.s - c.s - 2)));
     if (P.end) { const d = P.last - c.s - half - 1; goal = Math.min(goal, Math.sqrt(2 * 1.6 * Math.max(0, d))); if (d < 16) c.latT = (c.road?.w || 6) / 2 + .8 - (c.road?.one ? 0 : (c.road?.w || 6) / 4); }   // a dead end: park at the kerb
     // things in the way, tested along the path this car is going to take
-    const near = []; const see = (o, r, pts, fx, fz, sp) => { if (hyp(o.x - c.x, o.z - c.z) < reach + 9) near.push({ o, r, pts, sp: sp * (fx * c.fx + fz * c.fz) }); };
+    NEAR.n = 0; const far = (reach + 9) ** 2, see = (o, r, pts, fx, fz, sp) => { const ex = o.x - c.x, ez = o.z - c.z; if (ex * ex + ez * ez >= far) return; const q = NEAR[NEAR.n] ||= {}; NEAR.n++; q.o = o; q.r = r; q.pts = pts; q.sp = sp * (fx * c.fx + fz * c.fz); };
     c.hug = 0;
     if (Math.abs(v.y - c.y) < 3) {
-      see(v, 1.15, [-2.5, 0, 2.5], v.fx, v.fz, v.v); const dx = v.x - c.x, dz = v.z - c.z, f = dx * c.fx + dz * c.fz, al = v.fx * c.fx + v.fz * c.fz, w = c.road?.w || 6;
+      see(v, 1.15, BUS, v.fx, v.fz, v.v); const dx = v.x - c.x, dz = v.z - c.z, f = dx * c.fx + dz * c.fz, al = v.fx * c.fx + v.fz * c.fz, w = c.road?.w || 6;
       const F = -dx * v.fx - dz * v.fz, S = dx * v.fz - dz * v.fx;   // where this car is, seen from the bus; one that is already before it drives on and does not stop there
       if (v.v > .5 && v.v < 7 && al < .8 && (al > -.8 || Math.abs(v.turn) > .12) && !(F > 2 && Math.abs(S) < 2.8)) see(SOON, 1.25, SPAN, SOON.fx, SOON.fz, 0);
       // the bus comes the other way: keep well to the right, and slowly where the street is narrow
       if (al < -.3 && f > -6 && f < 42 && Math.abs(-dx * c.fz + dz * c.fx) < 7 && !c.road?.one) { c.hug = clamp(w / 4 - .97, 0, .9); if (w < 7.5 && f > 0 && f < 24) goal = Math.min(goal, 6.5); }
     }
-    for (const d of this.cars) if (d !== c && Math.abs(d.y - c.y) < 3 && !(c.ghost > 0)) see(d, d.wide, [-d.len * .28, d.len * .28], d.fx, d.fz, d.v);
-    for (const w of this.walkers) if (w.onRoad || w.waiting && (w.x - c.x) * c.fx + (w.z - c.z) * c.fz > 4 + c.v * c.v / 6) see(w, w.waiting ? 1.5 : .55, [0], 0, 0, 0);
-    if (near.length) scan: for (let d = half * .6; d < reach; d += 1.6) {
+    for (const d of this.cars) if (d !== c && Math.abs(d.y - c.y) < 3 && !(c.ghost > 0)) see(d, d.wide, d.pts ||= [-d.len * .28, d.len * .28], d.fx, d.fz, d.v);
+    for (const w of this.walkers) if (w.onRoad || w.waiting && (w.x - c.x) * c.fx + (w.z - c.z) * c.fz > 4 + c.v * c.v / 6) see(w, w.waiting ? 1.5 : .55, MAN, 0, 0, 0);
+    if (NEAR.n) scan: for (let d = half * .6; d < reach; d += 1.6) {
       P.at(c.s + d, C); const x = C.x - C.dz * c.lat, z = C.z + C.dx * c.lat;
-      for (const q of near) for (const k of q.pts) { const f = q.o.fx || 0, g = q.o.fz || 0; if (hyp(q.o.x + f * k - x, q.o.z + g * k - z) < q.r + c.wide + .06) { gap = Math.max(.05, d - half - .6); lead = Math.max(0, q.sp); who = q.o === SOON ? v : q.o; break scan; } }
+      for (let i = 0; i < NEAR.n; i++) for (const k of NEAR[i].pts) { const q = NEAR[i]; const f = q.o.fx || 0, g = q.o.fz || 0; if (hyp(q.o.x + f * k - x, q.o.z + g * k - z) < q.r + c.wide + .06) { gap = Math.max(.05, d - half - .6); lead = Math.max(0, q.sp); who = q.o === SOON ? v : q.o; break scan; } }
     }
     // giving way at junctions
     const J = P.p.find(q => q.node >= 0 && q.s > c.s - 2 && q.s < c.s + 26); c.yield = false;

@@ -218,7 +218,7 @@ export function collide(x, z, rad, lift) {
     const ex = push.x - p[0], ez = push.z - p[1], l = hyp(ex, ez), r = rad + p[2];
     if (l < r && l > 1e-4) { shove(ex / l, ez / l, r - l); any = true; }
   }
-  const q = Math.hypot(push.nx, push.nz); if (q > 1e-6) { push.nx /= q; push.nz /= q; }
+  const q = hyp(push.nx, push.nz); if (q > 1e-6) { push.nx /= q; push.nz /= q; }
   return any;
 }
 // Traffic lights: both directions of one street share a phase. 0 red, 1 yellow, 2 green

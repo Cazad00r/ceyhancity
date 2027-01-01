@@ -10,15 +10,16 @@ const MAX = 60, tint = new T.Color(), m = new T.Matrix4(), q = new T.Quaternion(
 const SIDES = [-1, 1], ONE = [0], HEAD = new T.Color(5, 4.6, 3.8), TAIL = new T.Color(1.6, .08, .05), RAYS = [new T.Color(1.6, 2, 3), new T.Color(1.5, .12, .12)], WHITE = '#ffffff';
 export const carMat = new T.MeshLambertMaterial({ vertexColors: true }); carMat.defines = { GLOSS: '.34' };
 
+const HUES = new Map(), hue = c => { let t = HUES.get(c); if (!t) HUES.set(c, t = new T.Color(c)); return t; };   // a colour's name is read once, not for every car in every frame
 export class TrafficView {
   constructor(scene, city) {
     this.city = city; const l = this.lamp = new T.InstancedMesh(new T.PlaneGeometry(1, 1), new T.MeshBasicMaterial(), MAX * 4); l.frustumCulled = false; l.count = 0; l.setColorAt(0, tint.set(WHITE)); scene.add(l); this.crowd = new Crowd(scene, 60); this.wild = city.wild = new Animals(COUNT);
   }
-  set(i, mat, c) { const n = i.count; if (n >= i.instanceMatrix.count) return; i.setMatrixAt(n, mat); if (c) i.setColorAt(n, tint.set(c)); i.count = n + 1; }
+  set(i, mat, c) { const n = i.count; if (n >= i.instanceMatrix.count) return; i.setMatrixAt(n, mat); if (c) i.setColorAt(n, hue(c)); i.count = n + 1; }
   update(tr, blink) {
     const { cars, spots, pools, bulbs } = this.city, K = cars.kinds, wet = U.uWet.value > .02, streak = (x, y, z, col) => { p.set(x, y, z).applyMatrix4(m); const id = bulbs.put(LAMP.streak, m3.makeScale(.5, p.y * 1.3, .5).setPosition(p.x, 0, p.z).elements); if (id >= 0) bulbs.extra(id, 3, col.r, col.g, col.b, 1); }, l = this.lamp, night = U.uNight.value > .3, eye = this.crowd.eye; l.count = 0; cars.begin(); spots.begin(); pools.begin(); bulbs.begin();
     for (const c of tr.cars) {
-      const two = c.kind === 8 || c.kind === 9, d = (c.x - eye.x) ** 2 + (c.z - eye.z) ** 2, lv = (d < 484 ? 0 : d < 3600 ? 1 : 2) * K, show = k => { const id = cars.put(lv + k, m.elements); if (id >= 0) { tint.set(c.color); cars.extra(id, 3, tint.r, tint.g, tint.b, 1); } };
+      const two = c.kind === 8 || c.kind === 9, d = (c.x - eye.x) ** 2 + (c.z - eye.z) ** 2, lv = (d < 484 ? 0 : d < 3600 ? 1 : 2) * K, show = k => { const id = cars.put(lv + k, m.elements); if (id >= 0) { const t = hue(c.color); cars.extra(id, 3, t.r, t.g, t.b, 1); } };
       if (c.kind === 7) {   // the trailer follows its hitch
         const hx = c.x + c.fx * .25, hz = c.z + c.fz * .25, t = c.cart ||= { x: 1e9, z: 0 }; let dx = hx - t.x, dz = hz - t.z, l = Math.hypot(dx, dz); if (l > 6 || l < .1) { dx = c.fx; dz = c.fz; l = 1; } dx /= l; dz /= l; t.x = hx - dx * 2.6; t.z = hz - dz * 2.6;
         e.set(c.pitch || 0, Math.atan2(-dx, -dz), 0); m.compose(p.set(t.x, c.y + .01, t.z), q.setFromEuler(e), one); show(TRAILER); if (c.y < 1) spots.put(0, m3.multiplyMatrices(m, m2.makeScale(1.2, 1, 1.9).setPosition(0, .03, 0)).elements);

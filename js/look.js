@@ -159,15 +159,15 @@ gl_FragColor.a=min(1.-smoothstep(uFocus.y,uFocus.z,vFogDepth),smoothstep(uFocus.
 #endif
 #endif`;
 
-// dark soft patches that multiply what lies under them
-export const SOFT = new T.MeshBasicMaterial({ vertexColors: true, transparent: true, depthWrite: false, fog: false, blending: T.CustomBlending, blendSrc: T.ZeroFactor, blendDst: T.SrcColorFactor, side: T.DoubleSide });
+// dark soft patches that multiply what lies under them. Flat things have one side to the eye: three.js would otherwise draw them twice, back and front, and look its shaders up again each time
+export const SOFT = new T.MeshBasicMaterial({ forceSinglePass: true, vertexColors: true, transparent: true, depthWrite: false, fog: false, blending: T.CustomBlending, blendSrc: T.ZeroFactor, blendDst: T.SrcColorFactor, side: T.DoubleSide });
 let disc; export function blob() {
   if (!disc) { const p = [0, 0, 0], c = [.42, .42, .42], i = [], N = 18; for (const [r, k] of [[.55, .6], [1, 1]]) for (let j = 0; j < N; j++) { const a = j / N * 6.2832; p.push(Math.cos(a) * r, 0, Math.sin(a) * r); c.push(k, k, k); } for (let j = 0; j < N; j++) { const q = 1 + j, r = 1 + (j + 1) % N; i.push(0, r, q, q, r, q + N, r, r + N, q + N); } disc = new T.BufferGeometry(); disc.setAttribute('position', new T.Float32BufferAttribute(p, 3)); disc.setAttribute('color', new T.Float32BufferAttribute(c, 3)); disc.setIndex(i); disc.computeBoundingSphere(); }
   return disc;
 }
 
 // light of street lamps and cars: round patches that brighten what is painted under them, and the bright lamp itself. Only there at night.
-export const POOL = new T.MeshBasicMaterial({ vertexColors: true, transparent: true, depthWrite: false, fog: false, blending: T.CustomBlending, blendSrc: T.DstColorFactor, blendDst: T.OneFactor, side: T.DoubleSide }), BULB = new T.MeshBasicMaterial({ color: '#fff', fog: false, vertexColors: true, transparent: true, depthWrite: false, side: T.DoubleSide, blending: T.CustomBlending, blendSrc: T.OneFactor, blendDst: T.OneFactor, blendSrcAlpha: T.ZeroFactor, blendDstAlpha: T.OneFactor });
+export const POOL = new T.MeshBasicMaterial({ forceSinglePass: true, vertexColors: true, transparent: true, depthWrite: false, fog: false, blending: T.CustomBlending, blendSrc: T.DstColorFactor, blendDst: T.OneFactor, side: T.DoubleSide }), BULB = new T.MeshBasicMaterial({ forceSinglePass: true, color: '#fff', fog: false, vertexColors: true, transparent: true, depthWrite: false, side: T.DoubleSide, blending: T.CustomBlending, blendSrc: T.OneFactor, blendDst: T.OneFactor, blendSrcAlpha: T.ZeroFactor, blendDstAlpha: T.OneFactor });
 let ring; export function pool() {
   if (!ring) { const p = [0, 0, 0], c = [1, .72, .38], i = [], N = 20; for (const [r, k] of [[.3, .62], [.6, .24], [1, 0]]) for (let j = 0; j < N; j++) { const a = j / N * 6.2832; p.push(Math.cos(a) * r, 0, Math.sin(a) * r); c.push(k, k * .72, k * .38); } for (let j = 0; j < N; j++) { const q = 1 + j, r = 1 + (j + 1) % N; i.push(0, r, q); for (const o of [0, N]) i.push(q + o, r + o, q + o + N, r + o, r + o + N, q + o + N); } ring = new T.BufferGeometry(); ring.setAttribute('position', new T.Float32BufferAttribute(p, 3)); ring.setAttribute('color', new T.Float32BufferAttribute(c, 3)); ring.setIndex(i); ring.computeBoundingSphere(); }
   return ring;
