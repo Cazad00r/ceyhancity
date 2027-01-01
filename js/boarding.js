@@ -41,7 +41,8 @@ export class Flow {
   }
   enter(p, v) { const q = this.pick(p); q.p = p; p.seat = q; p.n = ++this.count; p.does = 'enters'; this.ask(p, q); const [x, z] = this.in(v, p.b.x, p.b.z), row = q.z - .36; Object.assign(p.b, { bus: true, x, z, yaw: p.b.yaw - v.yaw }); p.way = [[1.34, this.door], [.72, this.door], [this.aisle, this.door], [this.aisle, row], [q.x, row]]; }
   // first of the queue, if standing ready beside the door
-  head(s, v) { const p = s.wait.find(p => p.b.ready); if (!p) return p; const [X, Z] = this.out(v, 1.4, this.door); return this.people.some(o => o.does === 'goes' && hyp(o.b.x - X, o.b.z - Z) < .75) ? null : p; }
+  // (when every free seat has a neighbour to get up first, whoever walks in the aisle must sit down before: otherwise the one who made room stands in the way of the other for ever)
+  head(s, v) { const p = s.wait.find(p => p.b.ready); if (!p) return p; if (this.people.some(o => o.does === 'enters') && this.seats.every(q => q.p || this.seats.some(o => o.p && this.nearer(o, q)))) return null; const [X, Z] = this.out(v, 1.4, this.door); return this.people.some(o => o.does === 'goes' && hyp(o.b.x - X, o.b.z - Z) < .75) ? null : p; }
   // the next one may get up: nobody is making room, nobody is still looking for a seat, and not everybody at the same time
   get calm() { let n = 0; for (const p of this.people) if (p.b.bus) { if (p.does === 'yields' || p.does === 'enters') return false; if (p.does === 'leaves') n++; } return n < 4; }
   get roomy() { return !this.people.some(p => p.does === 'yields' || p.for); }
