@@ -8,6 +8,7 @@ import { Driver } from './driver.js';
 import { blob } from './look.js';
 import { Screen, Mirror } from './weather.js';
 import { wheelAngle } from './controls.js';
+import { Rig, Sheet } from './rig.js';
 import { pad, wheel, shape, round, rim, pane as win, seam, frame, handle, band, bowl, frit, cooler } from './bodyparts.js';
 
 const M = (x, y, z, rx = 0, ry = 0, rz = 0) => new T.Matrix4().compose(new T.Vector3(x, y, z), new T.Quaternion().setFromEuler(new T.Euler(rx, ry, rz)), new T.Vector3(1, 1, 1));
@@ -76,7 +77,7 @@ const mirror = (b, x, y, z, bus) => { block(b, x - .19, x + .19, y - .06, y + .0
 function ring(b, r, t, c) { b.geo(new T.TorusGeometry(r, t, 8, 30), M(0, 0, 0), rgb(c)); }
 const spoke = (b, a, r0, r1, w, c, z = 0) => b.geo(new T.BoxGeometry(w, r1 - r0, .022), M(Math.sin(a) * (r0 + r1) / 2, -Math.cos(a) * (r0 + r1) / 2, z, 0, 0, a), rgb(c));
 const quadTex = (tex, w, h, m, parent, basic = true) => { const q = new T.Mesh(new T.PlaneGeometry(w, h), basic ? new T.MeshBasicMaterial({ map: tex }) : new T.MeshLambertMaterial({ map: tex })); q.applyMatrix4(m); parent.add(q); return q; };
-const PLATE = () => textTexture(256, 60, (c, w, h) => { c.fillStyle = '#f5f5f3'; c.fillRect(0, 0, w, h); c.fillStyle = '#20489c'; c.fillRect(0, 0, 26, h); c.fillStyle = '#111'; c.font = `700 46px ${FONT}`; c.textAlign = 'center'; c.fillText('01 M 1909', 142, 47); });
+const picture = (w, h, f) => { const c = document.createElement('canvas'); c.width = w; c.height = h; f(c.getContext('2d'), w, h); return c; }, PLATE = () => picture(256, 60, (c, w, h) => { c.fillStyle = '#f5f5f3'; c.fillRect(0, 0, w, h); c.fillStyle = '#20489c'; c.fillRect(0, 0, 26, h); c.fillStyle = '#111'; c.font = `700 46px ${FONT}`; c.textAlign = 'center'; c.fillText('01 M 1909', 142, 47); });
 
 // ---------- the three models ----------
 export const MODELS = {
@@ -255,7 +256,7 @@ const CLUSTER = {
 // ---------- the vehicle as the game uses it ----------
 export class Bus {
   constructor(car) {
-    const g = this.g = new T.Group(), body = this.body = new T.Group(), k = MODELS[car.id], o = new Buf(), i = new Buf(); this.car = car; this.k = k; this.signs = []; this.mirrors = []; this.t = 0; g.userData.bus = true; g.add(body);
+    const g = this.g = new T.Group(), body = this.body = new T.Group(), k = MODELS[car.id], o = new Buf(), i = new Buf(); this.car = car; this.k = k; this.signs = []; this.mirrors = []; this.t = 0; this.sheet = new Sheet(1024, 512); this.boards = { lit: new Buf(), clear: new Buf() }; g.userData.bus = true; g.add(body);
     const mesh = (b, mat = lam, cast = true) => { const m = new T.Mesh(b.build(), mat); m.castShadow = cast; body.add(m); return m; }, [d0, d1] = car.door, skin = new Skin(k.rows, k.ys, k.zs, k.bow), W = y => skin.row(y)[3];
     const q = skin.build(k.paint, k.lining), pane = (b, mat, n) => { const m = mesh(b, mat, false); m.renderOrder = 60 + n; return m; };
     k.outside(o, skin, body, this);
@@ -269,30 +270,31 @@ export class Bus {
     for (const s of [-1, 1]) for (const z of [zf, zr]) i.geo(new T.BoxGeometry(.24, .34, .9), M(s * .84, .66, z), rgb(fl));
     for (const z of [-.2, 1.1, 2.1]) for (const s of [-1, 1]) { const y = k.roof - .17; block(i, s * .36 - .07, s * .36 + .07, y, y + .03, z - .3, z + .3, '#f4f5f0'); }   // ceiling lamps
     const col = k.cabin(i, this), IN = [q.inn, i].reduce((a, b) => { const n = a.p.length / 3; for (const c of ['p', 'n', 'u', 'c']) for (const v of b[c]) a[c].push(v); for (const v of b.i) a.i.push(v + n); return a; }); this.inside = mesh(IN, lam, false); // one mesh for everything inside
-    const sw = new Buf(); col.make(sw); const hold = new T.Group(); this.wheel = new T.Mesh(sw.build(), lam); hold.add(this.wheel); hold.position.set(...col.at); hold.rotation.x = col.tilt; body.add(hold); const st = new Buf(); tube(st, [col.at[0], col.at[1], col.at[2]], [col.at[0], col.at[1] - .16, col.at[2] - .24], .035, '#26292c'); mesh(st, lam, false);
+    const sw = new Buf(); col.make(sw); const hold = new T.Group(); this.wheel = new T.Mesh(sw.build(), lam); this.wheel.userData.moves = true; hold.add(this.wheel); hold.position.set(...col.at); hold.rotation.x = col.tilt; body.add(hold); const st = new Buf(); tube(st, [col.at[0], col.at[1], col.at[2]], [col.at[0], col.at[1] - .16, col.at[2] - .24], .035, '#26292c'); mesh(st, lam, false);
     // ---------- doors ----------
     const slide = car.id === 'servis', leaf = (z0, z1) => { const b = new Buf(), gl = new Buf(), y0 = k.ys.includes(.36) ? .36 : .5, y1 = slide ? 2.16 : 2.2, x = y => W(y) + .012, cell = (za, zb, ya, yb, c, to = b) => { to.quad([x(ya), ya, zb], [x(ya), ya, za], [x(yb), yb, za], [x(yb), yb, zb], rgb(c)); }, Z = [z0, z0 + .07, z1 - .07, z1];
       const strip = (ya, yb, f) => { for (let n = 0; n < 3; n++) { const c = f(n); c === 'glass' ? cell(Z[n], Z[n + 1], ya, yb, '#1a2229', gl) : cell(Z[n], Z[n + 1], ya, yb, c); } };
       if (slide) { const w = '#f7f7f5'; strip(.46, .56, () => '#3a3d40'); strip(.56, .655, () => w); strip(.655, .745, () => '#32363a'); strip(.745, 1.3, () => w); strip(1.3, 1.36, () => K); strip(1.36, 2.02, n => n === 1 ? 'glass' : K); strip(2.02, 2.08, () => K); strip(2.08, 2.16, () => w); b.geo(new T.BoxGeometry(.03, .05, .18), M(x(1.1) + .01, 1.1, z0 + .16), rgb('#2b2e31')); }
       else if (car.id === 'midibus') { strip(.36, .44, () => K); strip(.44, 2.14, n => n === 1 ? 'glass' : K); strip(2.14, 2.26, () => K); } else { const t = '#1fa3ae'; strip(.5, .78, n => n === 1 ? t : K); strip(.78, 1.06, n => n === 1 ? t : K); strip(1.06, 1.2, n => n === 1 ? '#e2922f' : K); strip(1.2, 1.36, n => n === 1 ? '#f5f4ef' : K); strip(1.36, 2.1, n => n === 1 ? 'glass' : K); strip(2.1, 2.2, () => K); }
       return [b, gl]; };
-    this.leaves = (slide ? [[d0, d1, 0]] : [[d0, (d0 + d1) / 2, -1], [(d0 + d1) / 2, d1, 1]]).map(([a, b, h]) => { const hz = h > 0 ? b : a, p = new T.Group(), px = slide ? 0 : W(1.2), [s, w] = leaf(a, b); for (const [f, m, n] of [[s, paint, 0], [w, GLASS.side, 62]]) { const e = new T.Mesh(f.build(), m === GLASS.side ? (this.doorGlass ||= new T.MeshLambertMaterial({ vertexColors: true, transparent: true, opacity: .5, side: T.DoubleSide, depthWrite: false })) : m); e.position.set(-px, 0, -hz); e.renderOrder = n; e.castShadow = e.receiveShadow = !n; p.add(e); } p.position.set(px, 0, hz); body.add(p); return { p, h, px, hz }; });
+    this.leaves = (slide ? [[d0, d1, 0]] : [[d0, (d0 + d1) / 2, -1], [(d0 + d1) / 2, d1, 1]]).map(([a, b, h]) => { const hz = h > 0 ? b : a, p = new T.Group(), px = slide ? 0 : W(1.2), [s, w] = leaf(a, b); for (const [f, m, n] of [[s, paint, 0], [w, GLASS.side, 62]]) { const e = new T.Mesh(f.build(), m === GLASS.side ? (this.doorGlass ||= new T.MeshLambertMaterial({ vertexColors: true, transparent: true, opacity: .5, side: T.DoubleSide, depthWrite: false })) : m); e.position.set(-px, 0, -hz); e.renderOrder = n; e.castShadow = e.receiveShadow = !n; p.add(e); } p.position.set(px, 0, hz); p.userData.moves = true; body.add(p); return { p, h, px, hz }; });
     if (k.ramp) { const b = new Buf(); block(b, .5, .99, .48, .52, d0 + .08, d1 - .08, '#b53a2c'); mesh(b, lam, false); }
     pane(q.back, GLASS.inner, 0); pane(q.side, GLASS.side, 1); pane(q.front, GLASS.front, 2);
     // ---------- lamps, plates ----------
     const lamp = (c, f) => { const b = new Buf(); f(b); const m = new T.Mesh(b.build(), new T.MeshBasicMaterial({ color: c, vertexColors: true })); body.add(m); return m; }, mir = p => [p[1], p[0], p[3], p[2]].map(([x, y]) => [-x, y]), one = (b, f, p, s) => skin.patch(b, f, s > 0 ? p : mir(p), '#ffffff', .03, 3);
     this.head = lamp('#c3cbcc', b => { for (const [x, y, w] of k.head) for (const s of [-1, 1]) skin.disc(b, 'f', x * s, y, w, '#8d9aa2', .03, '#ffffff'); }); this.tail = lamp('#6b1512', b => { for (const s of [-1, 1]) one(b, 'r', k.tail, s); });
     [this.left, this.right] = [-1, 1].map(s => lamp('#7a4a12', b => { one(b, 'f', k.sigF, s); one(b, 'r', k.sigR, s); }));
-    const pl = PLATE(), [pf, pr] = k.plate; quadTex(pl, .5, .115, M(0, pf, skin.frontZ(0, pf) - k.plateOut, 0, Math.PI), body); quadTex(pl, .5, .115, M(0, pr, skin.rearZ(0, pr) + .03), body);
+    const pl = PLATE(), [pf, pr] = k.plate; for (const m of [M(0, pf, skin.frontZ(0, pf) - k.plateOut, 0, Math.PI), M(0, pr, skin.rearZ(0, pr) + .03)]) this.sheet.put(this.boards.lit, new T.PlaneGeometry(.5, .115), m, pl);
     // ---------- wheels ----------
-    const geo = wheel(r, { rim: k.hub, holes: car.id === 'servis' ? 5 : 8, band: k.white && '#eceae2', cap: k.white && '#b2352c' }); this.wheels = [[-1, zf], [1, zf], [-1, zr], [1, zr]].map(([s, z]) => { const h = new T.Group(), w = new T.Mesh(geo, lam); w.castShadow = true; w.scale.x = s; h.position.set(s * (W(.5) - .1), r, z); h.add(w); h.w = w; h.rotation.order = 'YXZ'; g.add(h); return h; });
+    const geo = wheel(r, { rim: k.hub, holes: car.id === 'servis' ? 5 : 8, band: k.white && '#eceae2', cap: k.white && '#b2352c' }); this.wheels = [[-1, zf], [1, zf], [-1, zr], [1, zr]].map(([s, z]) => { const h = new T.Group(), w = new T.Mesh(geo, lam); w.castShadow = true; w.scale.x = s; h.position.set(s * (W(.5) - .1), r, z); h.add(w); h.w = w; h.userData.moves = true; h.rotation.order = 'YXZ'; g.add(h); return h; });
     this.driver = new Driver(body, k.eye, col);
-    this.screenRain = new Screen(body, skin, car.id); this.board('SERBEST');
+    this.screenRain = new Screen(body, skin, car.id); const map = this.sheet.tex; for (const [b, m] of [[this.boards.lit, new T.MeshBasicMaterial({ map })], [this.boards.clear, new T.MeshLambertMaterial({ map, transparent: true, alphaTest: .3 })]]) if (b.size) body.add(new T.Mesh(b.build(), m));
+    this.board('SERBEST'); this.rig = new Rig(g, body);
   }
-  sign({ w, h, m, bg, ink, clear, up = 0 }) { const H = 64, tex = textTexture(Math.round(H * w / h), H, () => { }), q = new T.Mesh(new T.PlaneGeometry(w, h), clear ? new T.MeshLambertMaterial({ map: tex, transparent: true, alphaTest: .3 }) : new T.MeshBasicMaterial({ map: tex })); q.applyMatrix4(m); this.body.add(q); this.signs.push({ tex, bg, ink, clear }); }
+  sign({ w, h, m, bg, ink, clear }) { const img = picture(Math.round(64 * w / h), 64, () => { }); this.sheet.put(this.boards[clear ? 'clear' : 'lit'], new T.PlaneGeometry(w, h), m, img); this.signs.push({ img, bg, ink, clear }); }
   cluster({ w, h, m, style }) { this.ctex = textTexture(512, Math.round(512 * h / w), () => { }); this.cstyle = style; quadTex(this.ctex, w, h, m, this.body); }
   screen({ w, h, m }) { const t = this.glass = textTexture(384, Math.round(384 * h / w), (g, w, h) => { g.fillStyle = '#0d1822'; g.fillRect(0, 0, w, h); }); t.generateMipmaps = false; t.minFilter = T.LinearFilter; quadTex(t, w, h, m, this.body); }   // the navigation (hud.js) draws on it
-  board(s) { for (const q of this.signs) { const c = q.tex.image, g = c.getContext('2d'); if (q.clear) g.clearRect(0, 0, c.width, c.height); else { g.fillStyle = q.bg; g.fillRect(0, 0, c.width, c.height); } g.fillStyle = q.ink; g.font = `700 46px ${FONT}`; g.textAlign = 'center'; g.fillText(q.clear ? `CEYHAN-${s}` : s, c.width / 2, 48, c.width - 14); q.tex.needsUpdate = true; } }
+  board(s) { for (const q of this.signs) { const c = q.img, g = c.getContext('2d'); if (q.clear) g.clearRect(0, 0, c.width, c.height); else { g.fillStyle = q.bg; g.fillRect(0, 0, c.width, c.height); } g.fillStyle = q.ink; g.font = `700 46px ${FONT}`; g.textAlign = 'center'; g.fillText(q.clear ? `CEYHAN-${s}` : s, c.width / 2, 48, c.width - 14); this.sheet.paint(c); } }
   dash(v) { const gear = v.gear === 'R' ? 'G' : String(v.gear || 'B'), k = [Math.round(v.kmh), Math.round(v.rpm * 24), gear].join(); if (k === this.dk) return; this.dk = k; const c = this.ctex.image; CLUSTER[this.cstyle](c.getContext('2d'), c.width, c.height, v, gear); this.ctex.needsUpdate = true; }
   update(v, blink, braking, cabin, dt = .016) {
     this.g.position.set(v.x, v.y, v.z); this.g.rotation.set(v.pitch, v.yaw, 0, 'YXZ'); this.body.rotation.set(v.dive, 0, v.sway); this.body.position.y = -v.bump * .06 + v.heave;

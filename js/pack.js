@@ -64,16 +64,17 @@ export class Pack {
   list(name, order) { const k = this.kind(name); let l = k.lists.find(q => q.order === order); if (!l) { l = new List(); l.order = order; l.k = k; k.lists.push(l); k.lists.sort((a, b) => a.order - b.order); } return l; }
   // cuts what was added into parcels
   seal() {
-    const cells = new Map(), W = this.wait; this.wait = []; if (!W.length) return;
+    const cells = new Map(), W = this.wait, made = []; this.wait = []; if (!W.length) return made;
     for (const w of W) {
       const b = w.buf, P = b.p, d = this.def[w.kind], name = d.into || w.kind; let last = null, lk = NaN;
       faces(b, 0, b.i.length, (a, c, e, f) => {
-        const xa = P[a * 3], xe = P[e * 3], za = P[a * 3 + 2], ze = P[e * 3 + 2], big = Math.abs(xa - xe) > BIG || Math.abs(za - ze) > BIG || Math.abs(P[c * 3] - P[f * 3]) > BIG || Math.abs(P[c * 3 + 2] - P[f * 3 + 2]) > BIG, S = big ? 1600 : CELL, i = Math.floor((xa + xe) / 2 / S), j = Math.floor((za + ze) / 2 / S), id = (i + 500) * 2000 + (j + 500) * 2 + big;
+        const xa = P[a * 3], xe = P[e * 3], za = P[a * 3 + 2], ze = P[e * 3 + 2], big = Math.abs(xa - xe) > BIG || Math.abs(za - ze) > BIG || Math.abs(P[c * 3] - P[f * 3]) > BIG || Math.abs(P[c * 3 + 2] - P[f * 3 + 2]) > BIG, S = big ? 1600 : w.near < 1e4 ? CELL / 2 : CELL, i = Math.floor((xa + xe) / 2 / S), j = Math.floor((za + ze) / 2 / S), id = (i + 500) * 4000 + (j + 500) * 2 + big;
         if (id !== lk) { lk = id; const key = w.near + ':' + id; let cell = cells.get(key); if (!cell) cells.set(key, cell = { near: w.near, parts: new Map() }); const pk = `${name}|${w.order}|${w.castShadow}`; last = cell.parts.get(pk); if (!last) cell.parts.set(pk, last = { name, order: w.order, cast: w.castShadow, from: [] }); }
         const g = last.from; let r = g[g.length - 1]; if (!r || r.w !== w) g.push(r = { w, d, q: [] }); r.q.push(a, c, e, f);
       });
     }
-    for (const c of cells.values()) { let n = 0; for (const p of c.parts.values()) for (const g of p.from) n += g.q.length / 4; const F = new Faces(n), parts = []; n = 0; for (const p of c.parts.values()) { const a = n; for (const g of p.from) for (let i = 0; i < g.q.length; i += 4, n++) for (let v = 0; v < 4; v++) F.put(n, v, g.w.buf, g.q[i + v], g.d.layer ?? 255, g.d.uv || 1); parts.push(this.part(F, a, n - a, p.name, p.order, c.near, p.cast)); } this.parcels.push(this.parcel(F, parts, c.near)); }
+    for (const c of cells.values()) { let n = 0; for (const p of c.parts.values()) for (const g of p.from) n += g.q.length / 4; const F = new Faces(n), parts = []; n = 0; for (const p of c.parts.values()) { const a = n; for (const g of p.from) for (let i = 0; i < g.q.length; i += 4, n++) for (let v = 0; v < 4; v++) F.put(n, v, g.w.buf, g.q[i + v], g.d.layer ?? 255, g.d.uv || 1); parts.push(this.part(F, a, n - a, p.name, p.order, c.near, p.cast)); } made.push(this.parcel(F, parts, c.near)); }
+    this.parcels.push(...made); this.at = null; return made;
   }
   part(F, a, n, name, order, near, cast) { return { ...F.ball(a, n), a, n, near, cast, list: this.list(name, order) }; }
   parcel(F, parts, near) { const b = F.ball(0, F.n); return { ...b, F, parts, near, on: false, at: -1, keep: true }; }

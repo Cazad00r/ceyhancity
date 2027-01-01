@@ -24,7 +24,7 @@ export function streetKinds(mk, stem, crown, limb, Lf, M) {
 }
 
 export function addDetails(city, scene) {
-  const grass = new Buf(), kerb = new Buf(), solid = new Buf(), white = rgb('#eceae2'), red = rgb('#c4473a'), grey = rgb('#c9c5bb'), steel = rgb('#8d9497'), line = new Buf();
+  const grass = new Buf(), kerb = new Buf(), solid = new Buf(), fine = new Buf() /* thinner than a pixel from 230 m on */, white = rgb('#eceae2'), red = rgb('#c4473a'), grey = rgb('#c9c5bb'), steel = rgb('#8d9497'), line = new Buf();
   // ---------- medians ----------
   for (const m of W.medians) {
     city.poly(grass, [m.p], 0, rgb('#8fae58'), 5); let run = 0; const n = m.p.length, cw = T.ShapeUtils.area(m.p.map(p => new T.Vector2(p[0], -p[1]))) < 0;
@@ -43,21 +43,21 @@ export function addDetails(city, scene) {
   const lampMat = new T.MeshBasicMaterial(), lamp = new T.InstancedMesh(new T.CircleGeometry(.125, 14), lampMat, Math.max(1, bulbs.length)), C = new T.Color(); bulbs.forEach((b, i) => { lamp.setMatrixAt(i, at(b.x, b.y, b.z, 0, Math.atan2(-b.q.dx, -b.q.dz))); lamp.setColorAt(i, C.set('#333')); }); lamp.computeBoundingSphere(); lamp.count = bulbs.length; scene.add(lamp);
 
   // ---------- landmarks ----------
-  const sign = (tex, w, h, x, y, z, ry, o = {}) => { const m = new T.Mesh(new T.PlaneGeometry(w, h), new T.MeshLambertMaterial({ map: tex, ...o })); m.position.set(x, y, z); m.rotation.y = ry; scene.add(m); return m; };
+  const sign = (tex, w, h, x, y, z, ry) => city.poster(tex.image, new T.PlaneGeometry(w, h), at(x, y, z, 0, ry), { near: h < 1 ? 260 : 700 });
   for (const t of W.things) {
     const c = Math.cos(t.a), s = Math.sin(t.a), P = (u, v) => [t.x + c * u - s * v, t.z - s * u - c * v], B = (u, v, y0, y1, w, d, col) => { const p = P(u, v); solid.box(p[0], y0, y1, p[1], w, d, t.a, typeof col === 'string' ? rgb(col) : col, true); };
     if (t.k === 'ceyhan') {
       B(0, 0, 0, .45, 5.3, .7, '#d9d3c6'); B(0, 0, .45, .55, 5.1, .6, '#f4f1ea');
       const word = side => paint(1024, 200, (g, w, h) => { g.clearRect(0, 0, w, h); g.fillStyle = side; g.font = `700 205px ${FONT}`; g.textAlign = 'left'; g.textBaseline = 'alphabetic'; g.fillText('CEYHAN', 230, 178, 770); g.fillStyle = side === '#ffffff' ? '#e0393b' : '#a02326'; g.beginPath(); g.moveTo(110, 186); g.bezierCurveTo(-40, 90, 20, 5, 75, 18); g.bezierCurveTo(95, 22, 108, 40, 110, 55); g.bezierCurveTo(112, 40, 125, 22, 145, 18); g.bezierCurveTo(200, 5, 260, 90, 110, 186); g.fill(); });
-      const face = word('#ffffff'), edge = word('#b9b4a8'); for (let k = -3; k <= 3; k++) { const p = P(0, k * .05); sign(edge, 9.6, 1.9, p[0], 1.5, p[1], t.a, { alphaTest: .5 }); } for (const g of [1, -1]) { const p = P(0, -g * .2); sign(face, 9.6, 1.9, p[0], 1.5, p[1], t.a + (g > 0 ? 0 : Math.PI), { alphaTest: .5 }); }
+      const face = word('#ffffff'), edge = word('#b9b4a8'); for (let k = -3; k <= 3; k++) { const p = P(0, k * .05); sign(edge, 9.6, 1.9, p[0], 1.5, p[1], t.a); } for (const g of [1, -1]) { const p = P(0, -g * .2); sign(face, 9.6, 1.9, p[0], 1.5, p[1], t.a + (g > 0 ? 0 : Math.PI)); }
     } else if (t.k === 'crossing') {
       B(0, 0, 0, 1.15, .22, .3, '#e0a91b'); const p = P(0, 0); for (let k = 0; k < 9; k++) solid.geo(new T.BoxGeometry(.1, .56, .1), new T.Matrix4().makeTranslation(p[0], 1.05, p[1]).multiply(new T.Matrix4().makeRotationY(t.a)).multiply(at(Math.sin(.12) * (k + .5) * .56, Math.cos(.12) * (k + .5) * .56, 0, 0, 0, -.12)), k % 2 ? white : red);
       B(1, 0, 0, 2.6, .04, .04, steel); const q = P(1, 0); for (const r of [.7, -.7]) solid.geo(new T.BoxGeometry(1.15, .16, .05), new T.Matrix4().makeTranslation(q[0], 2.65, q[1]).multiply(new T.Matrix4().makeRotationY(t.a)).multiply(at(0, 0, .03, 0, 0, r)), r > 0 ? white : red);
-      for (const r of [0, Math.PI]) sign(stop(), .72, .72, q[0] + Math.sin(t.a + r) * .06, 1.85, q[1] + Math.cos(t.a + r) * .06, t.a + r, { alphaTest: .5 });
+      for (const r of [0, Math.PI]) sign(stop(), .72, .72, q[0] + Math.sin(t.a + r) * .06, 1.85, q[1] + Math.cos(t.a + r) * .06, t.a + r);
     } else if (t.k === 'cabin') { B(0, 0, 0, 2.5, 1.2, 1, '#eeb51d'); B(0, 0, 2.5, 2.65, 1.4, 1.2, '#f6efe0'); for (const g of [-1, 1]) { B(0, g * .99, 1.05, 1.95, .8, .03, '#4a5d68'); B(g * 1.19, 0, 1.05, 1.95, .03, .6, '#4a5d68'); } }
     else if (t.k === 'flag') {
       solid.geo(new T.CylinderGeometry(.07, .14, 15, 8), at(t.x, 7.5, t.z), rgb('#e6e8e8')); const geo = new T.PlaneGeometry(4.5, 3, 12, 1); geo.translate(2.3, 0, 0); { const p = geo.attributes.position; for (let i = 0; i < p.count; i++) p.setZ(i, Math.sin(p.getX(i) * 1.9) * .16 * p.getX(i) / 3); geo.computeVertexNormals(); }
-      const m = new T.Mesh(geo, new T.MeshLambertMaterial({ side: T.DoubleSide, map: paint(384, 256, (g, w, h) => { g.fillStyle = '#e30a17'; g.fillRect(0, 0, w, h); g.fillStyle = '#fff'; g.beginPath(); g.arc(128, 128, 64, 0, 7); g.fill(); g.fillStyle = '#e30a17'; g.beginPath(); g.arc(144, 128, 51, 0, 7); g.fill(); g.fillStyle = '#fff'; g.beginPath(); for (let i = 0; i < 10; i++) { const r = i % 2 ? 12.2 : 32, k = Math.PI + i * Math.PI / 5; g.lineTo(213 + Math.cos(k) * r, 128 + Math.sin(k) * r); } g.fill(); }) })); m.position.set(t.x, 13.2, t.z); m.rotation.y = .5; m.castShadow = true; scene.add(m);
+      const flag = paint(384, 256, (g, w, h) => { g.fillStyle = '#e30a17'; g.fillRect(0, 0, w, h); g.fillStyle = '#fff'; g.beginPath(); g.arc(128, 128, 64, 0, 7); g.fill(); g.fillStyle = '#e30a17'; g.beginPath(); g.arc(144, 128, 51, 0, 7); g.fill(); g.fillStyle = '#fff'; g.beginPath(); for (let i = 0; i < 10; i++) { const r = i % 2 ? 12.2 : 32, k = Math.PI + i * Math.PI / 5; g.lineTo(213 + Math.cos(k) * r, 128 + Math.sin(k) * r); } g.fill(); }); city.poster(flag.image, geo, at(t.x, 13.2, t.z, 0, .5), { both: true, cast: true });
     } else if (t.k === 'cafe') {
       { const q = [P(-9, -4.5), P(9, -4.5), P(9, 4.5), P(-9, 4.5)]; city.poly(grass, [q], 0, rgb('#9aa866'), 5); }
       const col = ['#c8473b', '#e9b43c', '#3f8f6b', '#3f6fa5']; for (let k = 0; k < 4; k++) { const [x, z] = P(-6 + k * 4, k % 2 ? 1.2 : -1.2); solid.geo(new T.CylinderGeometry(.04, .04, 2.4, 6), at(x, 1.2, z), white); solid.geo(new T.ConeGeometry(1.75, .6, 8), at(x, 2.5, z), (px, py, pz) => Math.floor((Math.atan2(pz - z, px - x) + 3.2) / .785) % 2 ? rgb('#f6f1e6') : rgb(col[k])); solid.geo(new T.CylinderGeometry(.5, .5, .06, 10), at(x, .74, z), rgb('#b98a58')); for (const a of [0, 1.57, 3.14, 4.71]) { solid.box(x + Math.cos(a) * .95, .4, .47, z + Math.sin(a) * .95, .22, .22, -a, rgb('#d8cbb0'), true); solid.box(x + Math.cos(a) * 1.16, .1, .9, z + Math.sin(a) * 1.16, .03, .22, -a, rgb('#d8cbb0')); } }
@@ -79,7 +79,7 @@ export function addDetails(city, scene) {
   W.yards.forEach((y, i) => {
     const p = y.p, c = wallC[i * 7 % 5], low = y.big ? .45 : .95; city.poly(grass, [p], 0, green[i % 3], 5);
     for (let k = 1; k < 4; k++) {
-      const a = p[k - 1], b = p[k], L = Math.hypot(b[0] - a[0], b[1] - a[1]); if (L < .6) continue; const ang = Math.atan2(a[1] - b[1], b[0] - a[0]), part = (s, e) => { const m = (s + e) / 2 / L, x = a[0] + (b[0] - a[0]) * m, z = a[1] + (b[1] - a[1]) * m, h = (e - s) / 2; if (h < .15) return; solid.box(x, 0, low, z, h, .1, ang, c); solid.box(x, low, low + .07, z, h + .03, .14, ang, cap); if (y.big || i % 3 === 0) { solid.box(x, low + .55, low + .6, z, h, .025, ang, steel); solid.box(x, low + .3, low + .34, z, h, .02, ang, steel); } };
+      const a = p[k - 1], b = p[k], L = Math.hypot(b[0] - a[0], b[1] - a[1]); if (L < .6) continue; const ang = Math.atan2(a[1] - b[1], b[0] - a[0]), part = (s, e) => { const m = (s + e) / 2 / L, x = a[0] + (b[0] - a[0]) * m, z = a[1] + (b[1] - a[1]) * m, h = (e - s) / 2; if (h < .15) return; solid.box(x, 0, low, z, h, .1, ang, c); fine.box(x, low, low + .07, z, h + .03, .14, ang, cap); if (y.big || i % 3 === 0) { fine.box(x, low + .55, low + .6, z, h, .025, ang, steel); fine.box(x, low + .3, low + .34, z, h, .02, ang, steel); } };
       if (k === 2 && L > 4) { const g = L * (i % 2 ? .3 : .7); part(0, g - .7); part(g + .7, L); for (const e of [-.78, .78]) { const m = (g + e) / L; solid.box(a[0] + (b[0] - a[0]) * m, 0, 1.55, a[1] + (b[1] - a[1]) * m, .16, .16, ang, c); } const m = g / L; solid.box(a[0] + (b[0] - a[0]) * m, .08, 1.35, a[1] + (b[1] - a[1]) * m, .66, .03, ang, rgb(['#4a6a58', '#5b4a3c', '#3f5a75'][i % 3])); } else part(0, L);
     }
   });
@@ -87,14 +87,14 @@ export function addDetails(city, scene) {
   const plates = [];
   for (const q of W.posts) {
     const c = Math.cos(q.a), s = Math.sin(q.a), P = (u, v) => [q.x + c * u + s * v, q.z - s * u + c * v];   // u along the street, v to the right
-    if (q.k === 'bin') { solid.geo(new T.CylinderGeometry(.2, .16, .6, 8), at(q.x, .75, q.z), rgb('#3f7d4f')); solid.box(q.x, 0, 1.15, q.z, .03, .03, q.a, steel); }
-    else if (q.k === 'bench') { for (const v of [-.18, 0, .18]) { const p = P(0, v); solid.box(p[0], .42, .47, p[1], .8, .07, q.a, rgb('#a4703f'), true); } for (const u of [-.6, .6]) { const p = P(u, 0); solid.box(p[0], 0, .42, p[1], .04, .2, q.a, rgb('#3f4549')); } const b = P(0, .28); solid.box(b[0], .55, .85, b[1], .8, .03, q.a, rgb('#a4703f'), true); }
+    if (q.k === 'bin') { fine.geo(new T.CylinderGeometry(.2, .16, .6, 8), at(q.x, .75, q.z), rgb('#3f7d4f')); fine.box(q.x, 0, 1.15, q.z, .03, .03, q.a, steel); }
+    else if (q.k === 'bench') { for (const v of [-.18, 0, .18]) { const p = P(0, v); fine.box(p[0], .42, .47, p[1], .8, .07, q.a, rgb('#a4703f'), true); } for (const u of [-.6, .6]) { const p = P(u, 0); fine.box(p[0], 0, .42, p[1], .04, .2, q.a, rgb('#3f4549')); } const b = P(0, .28); fine.box(b[0], .55, .85, b[1], .8, .03, q.a, rgb('#a4703f'), true); }
     else if (q.k === 'box') { solid.box(q.x, 0, 1.25, q.z, .42, .2, q.a, rgb('#b9bdb8')); solid.box(q.x, 1.25, 1.31, q.z, .47, .25, q.a, rgb('#8f9592')); }
     else if (q.k === 'pole') { solid.geo(new T.CylinderGeometry(.09, .15, 8.4, 7), at(q.x, 4.2, q.z), rgb('#9b9a94')); solid.box(q.x, 7.7, 7.82, q.z, .05, .8, q.a, rgb('#7f858a'), true); }
     else { const big = q.k === 'direction', y = big ? 4.2 : 2.35; for (const u of big ? [-1.1, 1.1] : [0]) { const p = P(0, u); solid.geo(new T.CylinderGeometry(.04, .04, y, 6, 1, true), at(p[0], y / 2, p[1]), steel); } plates.push({ k: q.k, x: q.x - c * .06, z: q.z + s * .06, y, ry: Math.atan2(-c, s), big }); }
   }
-  for (const q of plates) { const w = q.big ? 2.9 : .68; sign(plate(q.k), w, q.big ? 1.45 : .68, q.x, q.y - (q.big ? .4 : 0), q.z, q.ry, q.big ? {} : { alphaTest: .5 }); }
-  addSites(city, scene, solid, sign);
+  for (const q of plates) { const w = q.big ? 2.9 : .68; sign(plate(q.k), w, q.big ? 1.45 : .68, q.x, q.y - (q.big ? .4 : 0), q.z, q.ry); }
+  addSites(city, scene, solid, sign, fine);
   // ---------- name boards ----------
   const board = new Buf(), rows = Math.max(1, W.boards.length);
   W.boards.forEach((q, i) => {
@@ -107,13 +107,13 @@ export function addDetails(city, scene) {
     g.fillStyle = '#fff'; g.textAlign = 'center'; let f = 50; do g.font = `700 ${f}px ${FONT}`; while (g.measureText(q.name).width > 470 && (f -= 2) > 20); g.fillText(q.name, 256, y + 50 + f * .36);
   })) });
   city.mat.board.defines = { PACKED: '1.' }; city.add(shop, 'shop', 40, undefined, true); city.add(board, 'board', 40);
-  city.add(grass, 'earth', 11); city.add(line, 'line', 12.5); city.add(solid.join(kerb), 'plain', 40, 560, true);
+  city.add(grass, 'earth', 11); city.add(line, 'line', 12.5); city.add(solid.join(kerb), 'plain', 40, 560, true); city.add(fine, 'plain', 40, 230, true);
 
   const OFF = ['#3d1412', '#3d3110', '#123a1d'], ON = ['#ff3b2c', '#ffc22e', '#3dff6e']; let last = '';
   return {
     update(t) { const st = W.lights.flatMap(l => l.ins.map(q => lightOf(l, q, t))), k = st.join(''); if (k === last) return; last = k; bulbs.forEach((b, i) => lamp.setColorAt(i, C.set(st[Math.floor(i / 3)] === 2 - b.k ? ON[b.k] : OFF[b.k]))); lamp.instanceColor.needsUpdate = true; },
     // crossing signs; called once the crossings are known
-    zebras() { const b = new Buf(); for (const z of W.zebras) for (const g of [-1, 1]) { const o = z.w / 2 + 1, x = z.x - z.dz * o * g - z.dx * 2.2 * g, y = z.z + z.dx * o * g - z.dz * 2.2 * g, a = Math.atan2(-z.dz, z.dx), r = Math.atan2(-z.dx * g, -z.dz * g); b.geo(new T.CylinderGeometry(.035, .035, 2.5, 6, 1, true), at(x, 1.25, y), steel); b.box(x, 1.85, 2.5, y, .025, .33, a, rgb('#1f62b3'), true); W.post.add(x - 3, y - 3, x + 3, y + 3, [x, y, .1]); signs.push([x - z.dx * .035 * g, 2.175, y - z.dz * .035 * g, r]); } city.add(b, 'plain', 40, 560); const g = new Buf(), c = rgb('#eceae2'); for (const z of W.zebras) for (let o = -z.w / 2 + .5; o < z.w / 2 - .3; o += 1) { const P = (u, v) => [z.x + z.dx * u - z.dz * v, 0, z.z + z.dz * u + z.dx * v]; g.quad(P(-1.6, o), P(-1.6, o + .5), P(1.6, o + .5), P(1.6, o), c); } city.add(g, 'line', 13); const i = new T.InstancedMesh(new T.PlaneGeometry(.62, .62), new T.MeshLambertMaterial({ map: walker() }), Math.max(1, signs.length)); signs.forEach((p, k) => i.setMatrixAt(k, at(p[0], p[1], p[2], 0, p[3]))); i.count = signs.length; i.computeBoundingSphere(); scene.add(i); },
+    zebras() { const b = new Buf(); for (const z of W.zebras) for (const g of [-1, 1]) { const o = z.w / 2 + 1, x = z.x - z.dz * o * g - z.dx * 2.2 * g, y = z.z + z.dx * o * g - z.dz * 2.2 * g, a = Math.atan2(-z.dz, z.dx), r = Math.atan2(-z.dx * g, -z.dz * g); b.geo(new T.CylinderGeometry(.035, .035, 2.5, 6, 1, true), at(x, 1.25, y), steel); b.box(x, 1.85, 2.5, y, .025, .33, a, rgb('#1f62b3'), true); W.post.add(x - 3, y - 3, x + 3, y + 3, [x, y, .1]); signs.push([x - z.dx * .035 * g, 2.175, y - z.dz * .035 * g, r]); } city.add(b, 'plain', 40, 560); const g = new Buf(), c = rgb('#eceae2'); for (const z of W.zebras) for (let o = -z.w / 2 + .5; o < z.w / 2 - .3; o += 1) { const P = (u, v) => [z.x + z.dx * u - z.dz * v, 0, z.z + z.dz * u + z.dx * v]; g.quad(P(-1.6, o), P(-1.6, o + .5), P(1.6, o + .5), P(1.6, o), c); } city.add(g, 'line', 13); const pic = walker().image, q = new T.PlaneGeometry(.62, .62); for (const p of signs) city.poster(pic, q, at(p[0], p[1], p[2], 0, p[3]), { near: 260 }); },
   };
 }
 const signs = [];

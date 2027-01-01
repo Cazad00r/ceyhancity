@@ -9,6 +9,7 @@ import { Herd } from './herd.js';
 import { Pack, Faces, faces, stack } from './pack.js';
 import { addDetails, streetKinds } from './details.js';
 import { SOFT, BULB, POOL, pool, blob } from './look.js';
+import { Sheet } from './rig.js';
 
 const FOOT = new Set(['footway', 'path', 'steps', 'pedestrian']);
 const MARKED = new Set(['motorway', 'trunk', 'primary', 'secondary', 'tertiary']);
@@ -32,11 +33,17 @@ export class City {
       ground: lam({ map: tiles.map, depthTest: false, depthWrite: false, defines: { PACKED, LAYERS: '', MACRO: 'gMac', WETS: 'gWet' } }),
       deck: lam({ map: grain, side: T.DoubleSide, defines: { PACKED } }), mark: lam({ polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -4, defines: { PACKED } }),
       house: lam({ map: half(X.house()), defines: { PACKED, GLASS: '1.', GROUNDED: '', CELL: 'vec2(2.,2.)' } }), flat: lam({ map: half(X.flat()), defines: { PACKED, GLASS: '1.', GROUNDED: '', CELL: 'vec2(4.,2.)' } }), shop: lam({ map: X.shops(W.shopKinds), defines: { PACKED, GLASS: '.55', SHOP: '' } }), stone: lam({ map: X.stone(), defines: { PACKED, GROUNDED: '' } }), metal: lam({ map: X.metal(), defines: { PACKED, GROUNDED: '' } }), tile: lam({ map: X.tiles(), defines: { PACKED } }), plain: lam({ defines: { PACKED } }), kerb: lam({ side: T.DoubleSide, defines: { PACKED } }),
-      tree: lam({ side: T.DoubleSide, map: X.leaves(), alphaTest: .42, alphaToCoverage: true, defines: { WIND: '.055', LEAF: '' } }), ao: SOFT.clone(), wire: new T.LineBasicMaterial({ color: '#3c4145', transparent: true, opacity: .55 }),
+      tree: lam({ side: T.DoubleSide, map: X.leaves(), alphaTest: .42, alphaToCoverage: true, defines: { WIND: '.055', LEAF: '' } }), ao: SOFT.clone(), poster: lam({ alphaTest: .5, defines: { PACKED } }), wire: new T.LineBasicMaterial({ color: '#3c4145', transparent: true, opacity: .55 }),
     };
-    const m = this.mat, kinds = { ground: { mat: m.ground }, line: { into: 'ground', mat: m.ground, layer: 6 }, ao: { mat: m.ao, shadow: false } }; m.ao.defines = { PACKED }; GROUND.forEach((k, i) => kinds[k] = { into: 'ground', mat: m.ground, layer: i, uv: tiles.uv[i] }); for (const k of ['deck', 'mark', 'house', 'flat', 'shop', 'stone', 'metal', 'tile', 'plain', 'kerb', 'sign', 'board']) kinds[k] = { get mat() { return m[k]; }, solid: k !== 'mark' };
+    const m = this.mat, kinds = { ground: { mat: m.ground }, line: { into: 'ground', mat: m.ground, layer: 6 }, ao: { mat: m.ao, shadow: false } }; m.ao.defines = { PACKED }; GROUND.forEach((k, i) => kinds[k] = { into: 'ground', mat: m.ground, layer: i, uv: tiles.uv[i] }); for (const k of ['deck', 'mark', 'house', 'flat', 'shop', 'stone', 'metal', 'tile', 'plain', 'kerb', 'sign', 'board', 'poster']) kinds[k] = { get mat() { return m[k]; }, solid: k !== 'mark' };
     this.pack = new Pack(scene, kinds); (scene.userData.sets ||= []).push(this.pack); this.pack.proxies({ one: new T.MeshLambertMaterial(), two: new T.MeshLambertMaterial({ side: T.DoubleSide }) });
     this.ground(); this.roads(); this.hills(); this.lines(); this.kerbs(); this.border(); this.treeKinds(); this.sort(); this.details = addDetails(this, scene);
+  }
+  // a picture that hangs somewhere: a sign, a name, a flag. near: metres from where on it is not drawn
+  poster(img, geo, m, o = {}) { (this.posters ||= []).push([img, geo, m, o]); }
+  hang() {
+    const L = this.posters, all = [...new Set(L.map(p => p[0]))].sort((a, b) => b.height - a.height), w = 2064, s = new Sheet(w, Sheet.need(all, w)); this.posters = null; for (const i of all) s.place(i); this.mat.poster.map = s.tex;
+    for (const [img, geo, m, { near = 700, both = false, cast = false }] of L) { const b = new Buf(); s.put(b, geo, m, img, both); this.add(b, 'poster', 0, near, cast); }
   }
   // hands static triangles to pack.js. order: place in the stack of painted ground
   add(buf, kind, order, near, cast = false) { return this.pack.add(kind, buf, { order, near, cast }); }
@@ -394,7 +401,7 @@ export class City {
 
   // ---------- loading around the camera ----------
   update(x, z, all) {
-    const L = this.at ||= [1e9, 1e9, 0], o = this.opt; this.pack.update(x, z, o.view, all); if (!all && !this.busy && !this.job && L[2] === o.view && Math.hypot(L[0] - x, L[1] - z) < 4) return; L[0] = x; L[1] = z; L[2] = o.view;
+    if (this.posters) this.hang(); const L = this.at ||= [1e9, 1e9, 0], o = this.opt; this.pack.update(x, z, o.view, all); if (!all && !this.busy && !this.job && L[2] === o.view && Math.hypot(L[0] - x, L[1] - z) < 4) return; L[0] = x; L[1] = z; L[2] = o.view;
     const V = o.view; this.busy = false;
     // what is left far behind gives its graphics memory back; three.js loads it again should we return
     for (const c of this.far) { const d = Math.hypot(c.x - x, c.z - z) - Math.min(V, c.near || V) - c.r; c.g.visible = d < 0; if (d < 0) c.used = true; else if (c.used && d > 350) { c.used = false; c.g.traverse(m => m.geometry?.dispose()); } }
