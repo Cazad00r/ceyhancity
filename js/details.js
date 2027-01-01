@@ -14,7 +14,7 @@ const FONT = '"Barlow Semi Condensed",Arial,sans-serif';
 export function streetKinds(mk, stem, crown, limb, Lf, M) {
   return [
     mk(b => { const c = rgb('#b5a98f'); stem(b, .28, 4.8, 0, c); limb(b, [0, 3.8, 0], [1.4, 6.6, .6], .16, c); limb(b, [0, 4, 0], [-1.3, 6.4, -.7], .16, c); crown(b, [[0, 6.1, 0, 2.3, 1.9], [1.3, 7.5, .6, 1.75, 1.5], [-1.3, 7.1, -.7, 1.8, 1.5], [.1, 8.7, 0, 1.5, 1.2]], '#6a9a3c', Lf.plane, { n: 32, s: .6 }); }),
-    mk(b => { stem(b, .1, 1.8); crown(b, [[0, 2.35, 0, .95, .68], [.48, 2.9, .22, .66, .55], [-.42, 2.8, -.28, .62, .52]], '#4f8a35', Lf.broad, { n: 20, s: .66 }); }),
+    mk(b => { stem(b, .1, 1.8); crown(b, [[0, 2.35, 0, .95, .68], [.48, 2.9, .22, .66, .55], [-.42, 2.8, -.28, .62, .52]], '#4f8a35', Lf.broad, { n: 22, s: .7 }); }),
     mk(b => { for (const [x, z] of [[.18, 0], [-.14, .12], [-.05, -.18]]) b.geo(new T.CylinderGeometry(.05, .07, 1.7, 5, 1, true), M(x, .85, z), rgb('#7d6a52')); crown(b, [[0, 2.2, 0, 1.2, 1.05], [.35, 2.9, .2, .7, .6]], '#5f9146', Lf.flower, { n: 34, s: .62, warm: '#9cc06a' }); }),
     mk(b => crown(b, [[0, .5, 0, .78, .6]], '#467a30', Lf.broad, { n: 26, s: .5, warm: '#8fb04a' })),
     mk(b => { const c = rgb('#a9b0b3'); b.geo(new T.CylinderGeometry(.06, .11, 8.6, 7, 1, true), M(0, 4.3, 0), c); for (const s of [-1, 1]) { b.geo(new T.BoxGeometry(.07, .07, 1.9), at(0, 8.75, s * .92, -s * .22), c); b.geo(new T.BoxGeometry(.2, .1, .62), at(0, 8.96, s * 2), rgb('#e9e7db')); } }),
