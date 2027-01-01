@@ -21,7 +21,7 @@ import { CityMap } from './map.js';
 import { Pace } from './pace.js';
 import { values, pixels, bind, FRESH } from './settings.js';
 import { Economy, UPGRADES, PRICE } from './economy.js';
-import { Sound } from './sound.js'; import { MENU } from './radio.js'; import { Talk, CAST } from './talk.js'; import { look as looks } from './people.js';
+import { Sound } from './sound.js'; import { MENU } from './radio.js'; import { Talk, CAST, voiceOf } from './talk.js'; import { look as looks } from './people.js';
 import { Traffic, prepareTraffic, LEVELS } from './traffic.js';
 import { TrafficView } from './trafficview.js';
 
@@ -87,8 +87,8 @@ function free(x = 190, z = 240) { trip = till.desk = null; stops.show(null); bus
 const till = new Till({ sound: k => sound.money(k), paid: o => { hear(o.kind === 'right' && o.tip >= 500 ? 'tip' : o.kind === 'much' ? '' : o.kind); trip.tips += o.tip / 100; if (o.kind === 'much') trip.cash -= o.by / 100; if (o.kind === 'short' || o.kind === 'late') trip.comfort = Math.max(0, trip.comfort - (o.kind === 'late' ? 2 : 1)); } });
 function desk(dt) { const d = trip.desk; if (d.now && v.kmh > 5) { const n = d.settle(); if (n) hud.say(n > 1 ? `${n} ödemenin üstünü yolda verdin` : 'Para üstünü yolda verdin'); } till.step(dt); }
 // what the people say (talk.js): who is there, what is going on, and the line that is due
-const kindOf = p => p.kind ??= looks(p.look).kind, farEnd = /hastane/i;
-function hear(on, who = trip?.aboard) { if (on && who?.length && running && save.voices && talk.any) talk.hear(on, who.map(kindOf), { hospital: !!trip && farEnd.test(title.toLocaleLowerCase('tr')), night: U.uNight.value > .5, rain: weather.rain > .2, radio: sound.radio.on }); }
+const voice = p => p.voice ??= voiceOf(looks(p.look)), farEnd = /hastane/i;
+function hear(on, who = trip?.aboard, off = false) { if (on && who?.length && running && save.voices && talk.any) talk.hear(on, who.map(voice), { off, hospital: !!trip && farEnd.test(title.toLocaleLowerCase('tr')), night: U.uNight.value > .5, rain: weather.rain > .2, radio: sound.radio.on }); }
 let stood = 0, lifeT = 0, nextLife = 70, lastEzan = -1e9;
 // the sounds of the neighbourhood: birds and streets by day, crickets at night, cicadas in the heat; now and then a melon seller or a wedding, and near a mosque the call to prayer
 function around(dt) {
