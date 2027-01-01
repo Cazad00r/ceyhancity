@@ -39,5 +39,9 @@
 ## Ad ve telefon uygulaması
 - Oyunun adı "Müsait Bir Yerde", alt başlık "Ceyhan Dolmuş Simülatörü", simge altında "Müsait" (Patron, 1 Ocak 2027). Ad yalnız `tools/app.py` içinde değişir.
 - Her kayıttan önce `python3 tools/app.py` çalıştır: `sw.js` içindeki sürümü yeniler. Çalıştırılmazsa telefonlar eski sürümde kalır. Simge: `tools/icon.svg` + `node tools/icon.mjs`.
-- Uygulama yalnız kendi adresinde çalışır (GitHub Pages: https://cazad00r.github.io/ceyhancity/, Patron açacak). claude.ai sayfası çerçeve içinde olduğu için `js/app.js` orada bir şey yapmaz.
+- Uygulama yalnız kendi adresinde çalışır (GitHub Pages: https://cazad00r.github.io/ceyhancity/, 1 Ocak 2027'de açıldı). claude.ai sayfası çerçeve içinde olduğu için `js/app.js` orada bir şey yapmaz.
 - iPhone: web uygulaması saat ve pili gizleyemez, dik tutuşta görünür. Yatay tutuşta iOS'un gizlemesi bekleniyor, gerçek telefonda denenmedi. Android: manifest `fullscreen` ile gizlenir, yatay açılır.
+
+## Dış veriye yeniden ulaşmak
+- Mapillary: proje sahibinin ücretsiz hesabından alınan anahtar gerekir, `graph.mapillary.com` isteğinde başlık olarak gönderilir. Anahtar depoda yoktur ve yazılmaz; yeni bir ajan gerekirse Patron'dan kendi ortamının gizli ayarına eklemesini ister. Taramanın sonucu `map-meters/objects.json` içinde hazır, günlük iş için anahtar gerekmez.
+- Overture Maps: herkese açık S3 (`overturemaps-us-west-2`), anahtar istemez. Betik `tools/footprints.py`.

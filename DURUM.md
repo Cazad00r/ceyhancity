@@ -2,10 +2,18 @@
 
 Yeni bir oturum veya başka bir yapay zekâ [AGENTS.md](AGENTS.md) ile başlar. İstekler ve hedefler [YOLHARITASI.md](YOLHARITASI.md), kalıcı kararlar [BELLEK.md](BELLEK.md) dosyasında. Her adımda hepsi güncellenir ve kaydedilir.
 
-**Son güncelleme:** 1 Ocak 2027. **Sürüm:** Prototip 6 yayında. **Şu an yapılan:** Grafik ve sürüş yenilemesinin 8 kalemi bitti, Patron'un telefonda denemesi bekleniyor.
+**Son güncelleme:** 1 Ocak 2027, 19:20. **Sürüm:** Prototip 7. Yarım kalan kod yok, `main` dalı çalışan son sürümdür.
+
+### Devralan için: tam olarak nerede kaldık
+
+- **Son biten işler:** anaokulları, 8 okul ve 5 park; oyunun adı (Müsait Bir Yerde); ana ekran uygulaması.
+- **Yayın:** GitHub Pages açıldı ve kuruldu: https://cazad00r.github.io/ceyhancity/ . `main` dalına her gönderimde kendiliğinden yenilenir. Ayrı bir Claude önizleme sayfası da var, onu yalnız Claude günceller, geride kalabilir.
+- **Patron'dan beklenenler:** 1) Uygulamayı iPhone'a kurup yatay ekran görüntüsü atması (saat ve pil kayboluyor mu). 2) Yeni grafik ve sürüşü telefonda denemesi, hız ve his hakkında görüşü. 3) Şehit Tuncay Ateş İmam Hatip'in gerçek yeri (şu an tahmin). 4) İsterse okul ve sokakların kendi çektiği fotoğrafları.
+- **Patron yeni bir şey demezse** aşağıdaki "Sıradaki iş" listesinin başından devam et.
 
 ### Yapılan işin günlüğü (en yenisi üstte)
 
+- Devir için bütün dosyalar gözden geçirildi, ekran görüntüsü ve hız ölçüm araçları depoya eklendi.
 - Prototip 7: oyunun adı Müsait Bir Yerde oldu, ana ekrana eklenen uygulama dosyaları eklendi (simge, tam ekran, internetsiz çalışma). GitHub Pages açılması bekleniyor.
 - 75. Yıl Cumhuriyet Anaokulu ve Kadir Sevil Aydar Anaokulu, 8 okul ve 5 park bina, bahçe, çit, kapı, oyun alanı ve saha ile yapıldı (js/sites.js). 3 hat robotla bitti, en çok 1,29 M üçgen / 500 çizim.
 - **Prototip 6 yayında (kalem 8, hız):** Uzak ağaç ve araçlar basitleşir, büyük çizimler karelere bölünür; en yoğun görüntü 1,23 milyon üçgen, 498 çizim (Prototip 5: 1,25 milyon). Telefon yetişemezse önce çözünürlük, sonra efektler kendiliğinden düşer. Robot: 4 hat, 7 sefer, normal trafikte hepsi bitti, çarpma sefer başına en çok 2. Gerçek iPhone'da hız henüz ölçülmedi.
@@ -23,7 +31,7 @@ Yeni bir oturum veya başka bir yapay zekâ [AGENTS.md](AGENTS.md) ile başlar. 
 - **Gerçek bina verisi:** Uydurma evler yerine Microsoft'un uydu görüntüsünden çıkardığı gerçek tabanlar (`map-meters/footprints.json`). Yer, yön ve ölçü gerçek, kat sayısı tabana göre tahmin. Uzun sıralar tek tek binalara bölünür.
 - **Mapillary taraması:** Bütün Ceyhan'da 40.647 fotoğraf ve 14.975 konumlu nesne listelendi (`map-meters/objects.json`). İki açık mahallede fotoğraf yalnız Uğur Mumcu, Orhan Ekinci bulvarları ve ana yolda var.
 
-**Sıradaki iş:** 1) Uğur Mumcu ve Orhan Ekinci bulvarlarındaki binaları fotoğrafla tek tek eşleştirip kat, renk ve dükkânı düzeltmek (`tools/details.json` içinde `houses`). 2) Kalan sokakların adları. 3) Okul bahçeleri, spor sahaları, parkların iç düzeni. 4) Aşama 6.
+**Sıradaki iş:** 1) Uygulama ve telefon denemesinden gelen sorunlar. 2) Uğur Mumcu ve Orhan Ekinci bulvarlarındaki binaları fotoğrafla tek tek eşleştirip kat, renk ve dükkânı düzeltmek (`tools/details.json` içinde `houses`). 3) Kalan ara sokakların adları. 4) Yalnız tabelası olan yerlerin binaları (liste BELLEK.md içinde). 5) Yağmur ve çalışan silecek, aynalarda görüntü. 6) Para üstü.
 
 **Açık mahalleler:** Cumhuriyet, Namık Kemal (2,4 km²). Diğerleri kapalı, "Geliştiriliyor".
 
@@ -39,7 +47,8 @@ Yeni bir oturum veya başka bir yapay zekâ [AGENTS.md](AGENTS.md) ile başlar. 
 | 4c | Fotoğraflardan ayrıntı | İki ana bulvar bitti | Mapillary fotoğraflarına bakılarak Orhan Ekinci ve Uğur Mumcu bulvarları: orta refüj, boyalı bordür, zakkum, çınar, çift kollu lamba, bina boyu ve renkleri, balkon, 8 tür dükkân, 2 kavşakta çalışan trafik ışığı, levhalar, hemzemin geçit, CEYHAN yazısı, çay bahçeleri, pembe depolar, bayrak direği. Başka sokaklarda fotoğraf yok |
 | 5 | Ekonomi ve ilerleme | Bitti, fiyatlar ince ayar bekliyor | Yakıt, aşınma, tamir, garajda 3 geliştirme, günün görevi. Yakıt bitince araç 18 km/sa ile gider, yolda kalmaz. Garajda 3 araçtan biri ücretsiz seçilir. Para üstü henüz yok, yeni hatlar mahalle açıldıkça gelir |
 | 6 | Hava ve saat | Gece bitti | Gündüz, akşamüstü, gece, akan zaman, sokak lambaları, farlar hazır. Kalan: yağmur ve çalışan silecek, aynalarda görüntü |
-| 7 | Modeller ve grafik | Araçlar bitti, kalanı en son | 3 araç dışı ve kabiniyle hazır: klasik dolmuş, şehir midibüsü, servis minibüsü. Kalan: insanlar, trafikteki araçlar, kaplama ve ışık çeşitleri |
+| 7 | Modeller ve grafik | Büyük bölümü bitti (Prototip 6) | 3 araç, insanlar, şoför, ağaçlar, yol, kaldırım, cepheler, ışık ve alan derinliği hazır. Kalan: trafikteki araçların biçimi daha ayrıntılı olabilir |
+| 8 | Telefon uygulaması | Hazır, telefonda denenecek | Ana ekrana ekleme, tam ekran, internetsiz çalışma, yeni sürüm bildirimi |
 
 ## Bilinen eksikler
 
@@ -62,6 +71,7 @@ Derleme adımı yok. `index.html` bir web sunucusundan açılır: `npx http-serv
 | `map-meters/` | OSM'den metreye çevrilmiş ham harita ve çeviri betiği |
 | `tools/build_world.py` | Ham haritadan `data/` dosyalarını üretir (shapely gerekir) |
 | `tools/robot.mjs` | Bütün hatları kendi kendine süren test |
+| `tools/shot.mjs`, `tools/shotcar.mjs`, `tools/perf.mjs` | Bir yerin resmi, sürerken telefon ekranı resmi, çizim yükü ölçümü |
 | `js/world.js` | Veri yükleme, zemin yüksekliği, çarpışma, yol tarifi, enlem ve boylam |
 | `js/city.js`, `js/textures.js`, `js/buf.js` | Şehrin çizimi |
 | `tools/zones.json`, `tools/zones.py` | Hangi mahalle açık: `data/zones.json` dosyasını üretir |
@@ -95,6 +105,6 @@ Hat eklemek: `js/line.js` içindeki `LINES` listesine ad ve geçilecek noktalar�
 
 ## Son test
 
-`node tools/robot.mjs normal`: açık 4 hat, dönüşlerle 7 sefer. Prototip 5: seferlerin hepsi bitti, çarpma en çok 2, kaçan durak 0. Trafik seviyesi ve araç adı verilebilir: `node tools/robot.mjs yogun servis`.
+`node tools/robot.mjs normal`: açık 4 hat, dönüşlerle 7 sefer. Prototip 6: hepsi bitti, sefer başına en çok 2 çarpma. Okullar eklendikten sonra 3 hat yeniden sürüldü (5 sefer): hepsi bitti, sefer başına en çok 1 çarpma. Prototip 7 yalnız menü ve uygulama dosyalarını değiştirdi; menü telefon boyutunda, internetsiz açılış masaüstü Chromium ile denendi, gerçek telefonda denenmedi. Trafik seviyesi ve araç adı verilebilir: `node tools/robot.mjs yogun servis`.
 Trafik ışıkları (Prototip 4): iki kavşakta 4'er dakika, kırmızıda geçen araç 0.
 Koordinatlar: 25.366 nokta OSM'nin enlem ve boylamıyla karşılaştırıldı, en büyük fark 1,4 cm.

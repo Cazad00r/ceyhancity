@@ -28,7 +28,7 @@ Bir iş bu dört maddeden birine hizmet etmiyorsa sıraya girmez.
 | 9 | Mapillary'de bütün Ceyhan taransın, kullanılabilecek her bina, dükkân, sokak ve yol eklensin | Tarama bitti, açık mahallelere işlendi, merkez verisi hazır bekliyor |
 | 10 | Dükkânlar, evler, apartmanlar, parklar, tabelalar, ışıklar, kaldırımlar gerçek yerinde ve büyüklüğünde olsun, gereken modeller yapılsın | Sürüyor |
 | 11 | Şehit Tuncay Ateş İmam Hatip Okulu ve M. Sepetçioğlu Bulvarı eklensin | Bulvar eklendi. Okul levhası Prof. Dr. Kemal Dal Caddesi'ne kondu, yeri onay bekliyor |
-| 12 | Genel düzen oturunca grafik, derinlik ve ışıklandırma ayrıntıları | Başladı, bkz. 16 |
+| 12 | Genel düzen oturunca grafik, derinlik ve ışıklandırma ayrıntıları | Büyük bölümü yapıldı, bkz. 16 |
 | 13 | Oyuncu gerçek Ceyhan'da sürüyormuş gibi hissetsin, yabancılık çekmesin, keyif alsın, oyun sorunsuz olsun (misyon) | Kalıcı hedef |
 | 14 | En yüksek öncelik Cumhuriyet ve Namık Kemal: her şey gerçek görüntünün oyuna yansıması gibi olsun, teknikler burada denensin, sonra diğer mahallelere aynısı uygulansın. Merkez şimdilik kapalı kalsın | Sürüyor |
 | 15 | Her aşama, istek ve hedef bu depoda güncel tutulsun, başka yapay zekâ da kolayca devam edebilsin | Kalıcı kural, her aşama anında yazılır |
@@ -37,13 +37,14 @@ Bir iş bu dört maddeden birine hizmet etmiyorsa sıraya girmez.
 | 18 | Dolmuş şoförü dışarıdan görünsün, iç kamerada elleri ve kolları direksiyonla birlikte dönsün | Yapıldı (Prototip 6), Patron deneyecek |
 | 19 | Her kalem bitince ayrı ayrı GitHub'a kaydedilsin, agent dosyaları her kalemde güncellensin | Kalıcı kural |
 | 20 | 75. Yıl Cumhuriyet Anaokulu yazan yere gerçek bir anaokulu yapılsın; her yer olması gerektiği gibi olsun | Anaokulları, 8 okul ve 5 park yapıldı; fotoğrafı olmayan binaların görünüşü tahmin. Yeri belirsiz okul ve daireler bekliyor |
-| 21 | Oyuna isim bulunsun; telefonda ana ekrana uygulama olarak eklensin, tam ekran açılsın, saat ve pil görünmesin | Ad "Müsait Bir Yerde" (Patron seçti). Uygulama dosyaları hazır; GitHub Pages açılınca telefonda denenecek |
+| 21 | Oyuna isim bulunsun; telefonda ana ekrana uygulama olarak eklensin, tam ekran açılsın, saat ve pil görünmesin | Ad "Müsait Bir Yerde" (Patron seçti). Uygulama dosyaları hazır; GitHub Pages açıldı, Patron telefona kurup deneyecek |
 
 ## Sıradaki aşamalar
 
+0. **Telefon denemesi (bekliyor):** uygulama ve Prototip 6 grafik ve sürüşü hakkında Patron'un görüşü.
 1. **Gerçek sokaklar (şimdi):** Mapillary'nin konumlu nesneleri (tabela, lamba, direk, trafik levhası, ışık) ve fotoğraflar bütün şehir için işlenir. Önce açık iki mahalle, ardından komşu sokaklar.
 2. **Gerçek araç sesleri:** bağlandı, ayarı proje sahibinin kulağına göre yapılacak.
 3. **Parklar, bahçeler, müstakil evler, kaldırımlar:** fotoğrafta görülen düzen ve ölçü.
-4. **Işık ve derinlik:** gölge, gökyüzü, gece ve sokak lambaları, yağmur, silecek, aynalar.
+4. **Hava:** yağmur, silecek, aynalar. Gölge, gökyüzü, gece ve sokak lambaları bitti.
 5. **Yeni mahalleler:** aynı yöntemle sırayla açılır, yeni hatlar eklenir.
 6. **İnce ayar:** para üstü, fiyatlar, trafik, gerçek telefonda hız.

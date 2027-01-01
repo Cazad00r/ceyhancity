@@ -1,0 +1,8 @@
+// Pictures while driving, with the touch controls. Server on 8123 first. Car: 0 dolmus, 1 servis, 2 midibus. Run: OUT=/tmp node tools/shotcar.mjs LIST
+import { createRequire } from 'module'; const { chromium } = createRequire(process.env.NODE_MODULES || import.meta.url)('playwright');
+const OUT = process.env.OUT || '.';
+// node ph2.mjs '[["name",carIndex,"chase|cabin","gunduz",w,h,driveSeconds]]'
+const b = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] });
+await Promise.all(JSON.parse(process.argv[2]).map(async ([n, l, mode, time, w = 844, h = 390, sec = 2, steer = 0]) => { const c = await b.newContext({ viewport: { width: w, height: h }, hasTouch: true, isMobile: true }); const p = await c.newPage(); p.on('pageerror', e => console.log('ERR', e.stack.slice(0, 500))); p.on('console', m => ['error', 'warning'].includes(m.type()) && !/GPU stall|ERR_|ReadPixels/.test(m.text()) && console.log(n, m.text().slice(0, 600))); await p.goto('http://localhost:8123/'); await p.waitForFunction(() => window.game, null, { timeout: 60000 });
+  await p.evaluate(([l, mode, time, sec, steer]) => { const G = game; G.renderer.setAnimationLoop(null); G.choose(['dolmus', 'servis', 'midibus'][l]); G.start(G.LINES[0], false); G.look.set(time); G.mode = mode; G.traffic.fill(G.v); for (let i = 0; i < 60; i++) G.step(1 / 60); let t = performance.now(); if (sec > 2) { G.ctl.update = () => { }; G.ctl.steer = steer; G.ctl.gas = .8; G.ctl.brake = 0; for (let i = 0; i < (sec - 1) * 60; i++) G.step(1 / 60); } G.city.update(G.v.x, G.v.z, true); for (let i = 0; i < 12; i++) G.frame(t += 50); }, [l, mode, time, sec, steer]); await p.screenshot({ path: `${OUT}/${n}.png` }); await c.close(); }));
+await b.close();
