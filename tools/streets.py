@@ -76,7 +76,7 @@ for g in polys(gap.buffer(.8).buffer(-.8).difference(U.buffer(.02)).buffer(-.3).
     w = 2 * g.area / g.length
     if g.area < 7 or w < .55: fill.append(g.buffer(.5)); continue
     # no notches, round noses: wide parts get a large curve, narrow ones what fits
-    s = close(Polygon(g.exterior), 9).difference(U.buffer(-.55)).buffer(-.12); wd = s.buffer(-1.1).buffer(1.1, quad_segs=5); s = unary_union([wd, s.buffer(-.42).buffer(.42, quad_segs=4).difference(wd.buffer(1.3))]).buffer(.6).buffer(-.6).difference(U.buffer(-.55))
+    s = close(Polygon(g.exterior), 9).difference(U.buffer(-.55)).buffer(-.12); wd = s.buffer(-1.1).buffer(1.1, quad_segs=5); s = unary_union([wd, *(q for q in polys(s.buffer(-.42).buffer(.42, quad_segs=4).difference(wd.buffer(1.3))) if q.area > 5 and q.length > 13)]).buffer(.75).buffer(-.75).difference(U.buffer(-.55))
     for s in polys(s):
         if s.area < 5: fill.append(s.buffer(.4)); continue
         s = s.simplify(.05); red = 1 if any(old[i][0] and old[i][1].intersection(s).area > .3 * s.area for i in om.query(s)) else 0; med.append([red, 1 if 2 * s.area / s.length < 1.15 else 0, s])
@@ -183,6 +183,11 @@ pa = prep(A.buffer(.15)); pm = prep(M.buffer(-.35))
 for s in ("plants", "trees"):
     for k, l in d[s].items():
         keep = [p for p in l if not pa.contains(Point(p[0] / 10, p[1] / 10)) and (s == "trees" or pm.contains(Point(p[0] / 10, p[1] / 10)) or not near.contains(Point(p[0] / 10, p[1] / 10)))]; n[k] = len(l) - len(keep); d[s][k] = keep
+cut = set(zip(d["noTrees"][::2], d["noTrees"][1::2]))      # the town's own trees
+for k, t in enumerate(load("trees")):
+    for i in range(1, len(t), 2):
+        if (k, i // 2) not in cut and pa.contains(Point(t[i] / 10, t[i + 1] / 10)): cut.add((k, i // 2)); n["town trees"] = n.get("town trees", 0) + 1
+d["noTrees"] = [v for q in sorted(cut) for v in q]
 for p in d["posts"] + d["boards"]:
     o = 1 if p in d["posts"] else 0; q = Point(p[o] / 10, p[o + 1] / 10)
     if pa.contains(q) and not M.contains(q): b = A.boundary; m = b.interpolate(b.project(q)); l = q.distance(m) or 1; p[o] = round((m.x + (m.x - q.x) / l * .7) * 10); p[o + 1] = round((m.y + (m.y - q.y) / l * .7) * 10); n["posts"] = n.get("posts", 0) + 1

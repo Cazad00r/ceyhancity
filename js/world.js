@@ -74,6 +74,7 @@ function prepare(raw) {
   // the ground plan made by tools/streets.py: shapes that fit each other, as steps of a centimetre
   const walkd = a => { const o = []; let x = 0, y = 0; for (let i = 0; i < a.length; i += 2) o.push([(x += a[i]) / 100, -(y += a[i + 1]) / 100]); return o; }, st = dt.street, at3 = q => ({ x: q[0] / 100, z: -q[1] / 100, a: q[2] / 1000, k: q[3] || 0 });
   W.plan = { road: st.road.map(q => ({ big: q[0] === 1, rings: q.slice(1).map(walkd) })), walk: st.walk.map(q => q.map(walkd)), paint: st.paint.map(q => q.map((v, i) => (i % 2 && i < 4 ? -v : v) / 100)), give: st.give.map(at3), arrow: st.arrow.map(at3), drops: st.drops.map(walkd) };
+  W.carriage = new Grid(20); for (const q of W.plan.road) { const o = box(q.rings); W.carriage.add(o.x0, o.z0, o.x1, o.z1, o); }
   W.kerbs = st.kerbs.map(walkd); W.medians = st.medians.map(m => ({ red: m[0] === 1, paved: m[1] === 1, p: ring(m.slice(2)) }));
   W.lights = dt.lights.map(l => ({ x: l[0] / 10, z: -l[1] / 10, r: l[2] / 10, ins: l[4].map(q => { const a = q[4] / 1000, dx = Math.cos(a), dz = -Math.sin(a); return { x: q[0] / 10, z: -q[1] / 10, px: q[2] / 10, pz: -q[3] / 10, dx, dz, w: q[5] / 10, g: Math.abs(Math.cos(a - l[3] / 1000)) > .7 ? 0 : 1 }; }) }));
   W.things = dt.things.map(t => ({ k: t[0], x: t[1] / 10, z: -t[2] / 10, a: t[3] / 1000, w: t[4] / 10, d: t[5] / 10 }));
@@ -154,6 +155,7 @@ export function inRing(r, x, z) {
   }
   return c;
 }
+export const asphaltAt = (x, z) => inBoxes(W.carriage.at(x, z), x, z);   // on a carriageway of the open neighbourhoods
 export const openAt = (x, z) => inBox(W.open, x, z);   // can be driven
 export const nearAt = (x, z) => inBox(W.near, x, z);   // gets full detail
 const inBox = (p, x, z) => { if (!(x > p.x0 && x < p.x1 && z > p.z0 && z < p.z1 && inRing(p.rings[0], x, z))) return false; for (let i = 1; i < p.rings.length; i++) if (inRing(p.rings[i], x, z)) return false; return true; }, inBoxes = (l, x, z) => { for (const p of l) if (inBox(p, x, z)) return true; return false; };

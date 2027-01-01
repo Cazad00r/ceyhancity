@@ -23,6 +23,7 @@ const r = await p.evaluate(() => {
   for (const q of W.parked) { const ux = Math.sin(q.yaw), uz = Math.cos(q.yaw); let n = 0; for (const u of [-2, 0, 2]) for (const v of [-.8, .8]) if (road(q.x + ux * u + uz * v, q.z + uz * u - ux * v, .9)) n++; if (n > 1) add('parked car in a lane', q.x, q.z); if (J.some(j => Math.hypot(j.x - q.x, j.z - q.z) < 11)) add('parked car at a corner', q.x, q.z); }
   for (const q of W.zebras) { for (const v of [-q.w / 2 + .4, 0, q.w / 2 - .4]) for (const u of [-1.5, 1.5]) if (!road(q.x + q.dx * u - q.dz * v, q.z + q.dz * u + q.dx * v, -.1)) add('zebra beside the road', q.x, q.z); for (const j of J) if (Math.hypot(j.x - q.x, j.z - q.z) < 6) add('zebra inside a junction', q.x, q.z); }
   for (const r of W.roads) if (!NO.test(r.c)) for (const [e, o] of [[0, 1], [r.n.length - 1, r.n.length - 2]]) { const n = r.n[e]; if (nb.get(n)?.size !== 1 || !W.nodeOpen[n]) continue; const L = r.n.slice(1).reduce((s, n, i) => s + Math.hypot(W.nx[n] - W.nx[r.n[i]], W.nz[n] - W.nz[r.n[i]]), 0); if (L < 9) add('dead stub', W.nx[n], W.nz[n]); }
+  for (const [n] of nb) if (W.nh[n] > .05 && near(W.nx[n], W.nz[n])) add('street lifted off the ground', W.nx[n], W.nz[n]);
   for (const [n, s] of nb) if (s.size === 2 && W.nodeOpen[n]) { const w = new Set(); for (const q of W.seg.at(W.nx[n], W.nz[n])) if (!NO.test(q.r.c) && (q.a === n || q.b === n)) w.add(q.r.w); const l = [...w]; if (!S && l.length > 1 && Math.max(...l) - Math.min(...l) > .8) add('width jump', W.nx[n], W.nz[n], l.join('/')); }
   return { n: J.length, F };
 });
