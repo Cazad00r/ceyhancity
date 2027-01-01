@@ -18,7 +18,7 @@ import { Desk } from './change.js';
 import { Till } from './till.js';
 import { sign, purse, rows, stars, job, leads } from './panels.js';
 import { CityMap } from './map.js';
-import { Pace } from './pace.js';
+import { Pace } from './pace.js'; import { Tea } from './tea.js';
 import { values, pixels, bind, FRESH } from './settings.js';
 import { Economy, UPGRADES, PRICE } from './economy.js';
 import { Sound } from './sound.js'; import { MENU } from './radio.js'; import { Talk, CAST, voiceOf } from './talk.js'; import { look as looks } from './people.js';
@@ -80,7 +80,7 @@ function getLine(def, back) { const k = def.id + (back ? 'b' : ''); return lines
 function start(def, back = false) {
   delete lines[def.id + (back ? 'b' : '')]; const line = getLine(def, back); if (!line) return hud.say('Bu hat geliştiriliyor');
   const s = line.stops[0], p = pointAt(line, Math.max(1, s.s - 24)), o = Math.max(0, (groundAt(p.x, p.z, 1).road?.w || 5) / 2 - 1.5); v.reset(p.x - p.dz * o, p.z + p.dx * o, Math.atan2(-p.dx, -p.dz));
-  trip = new Trip(line, event, v.spec, bus.k.seats); trip.desk = till.desk = new Desk(); trip.soft = eco.softness; trip.s = Math.max(0, s.s - 24); stops.show(line); stops.target(s); bus.board(title = def.name.split(' – ').at(back ? 0 : -1).toLocaleUpperCase('tr')); snap(); play(); hud.say(`${s.name} durağına yanaş, dur ve kapıyı aç`, 6);
+  trip = new Trip(line, event, v.spec, bus.k.seats); trip.desk = till.desk = new Desk(); { const rest = tea.use(); trip.soft = eco.softness * rest; trip.rest = rest; } trip.s = Math.max(0, s.s - 24); stops.show(line); stops.target(s); bus.board(title = def.name.split(' – ').at(back ? 0 : -1).toLocaleUpperCase('tr')); snap(); play(); hud.say(trip.rest < 1 ? `Çay iyi geldi, yolcular daha rahat. ${s.name} durağına yanaş` : `${s.name} durağına yanaş, dur ve kapıyı aç`, 6);
 }
 function free(x = 190, z = 240) { trip = till.desk = null; stops.show(null); bus.board(title = 'SERBEST'); putOnRoad(x, z); play(); }
 // the cash desk: runs beside everything else. Driving off settles what is still open; upright it lies over the pedals, so closing the door puts it away
@@ -124,10 +124,11 @@ function event(k, a) {
   else if (k === 'next') { stops.target(a); hud.say(`Sıradaki durak: ${a.name}`); }
   else if (k === 'done') { a.prize = eco.trip(a); store(); stops.target(null); setTimeout(() => result(a), 900); }
 }
+const tea = new Tea($('#tea'), $('#rTea'));
 function result(t) {
   $('#rTitle').replaceChildren(t.line.def.name.split(' – ').join(', '), Object.assign(document.createElement('small'), { textContent: `${Math.floor(t.t / 60)} dk ${Math.floor(t.t % 60)} sn` })); stars(t);
   rows('#rRows', [['Taşınan yolcu', t.carried], ['Bilet', tl(t.cash)], ...(t.tips ? [['Bahşiş', `${tl(t.tips)}${t.desk.best > 1 ? `, seri ${t.desk.best}` : ''}`]] : []), ...(t.wish.asked ? [['Müsait bir yerde', `${t.wish.kept}/${t.wish.asked}`]] : []), ['Kaçan yolcu', t.missed], ['Konfor primi', `${t.bonus} TL`], ['Konfor', `%${Math.round(t.comfort)}`], ...(t.prize ? [['Günün görevi', `${t.prize} TL`]] : []), ['Toplam para', tl(save.total)]]);
-  const back = $('#rBack'), serv = t.line.def.kind === 'servis'; back.textContent = serv ? 'Tekrar sür' : 'Dönüş seferine çık'; back.onclick = () => start(t.line.def, serv ? false : !t.line.back); sheet('result');
+  const back = $('#rBack'), serv = t.line.def.kind === 'servis'; back.textContent = serv ? 'Tekrar sür' : 'Dönüş seferine çık'; back.onclick = () => start(t.line.def, serv ? false : !t.line.back); tea.offer(); sheet('result');
 }
 
 // ---------- screens ----------
@@ -161,7 +162,7 @@ function parts() {
 }
 const tl = n => `${n.toLocaleString('tr')} TL`;
 function garage() {
-  const f = eco.fuelOffer(), r = eco.repairOffer(), row = (name, text, price, ok, act, level) => job(name, text, price, ok, () => { act(); store(); if (trip) trip.soft = eco.softness; garage(); }, level);
+  const f = eco.fuelOffer(), r = eco.repairOffer(), row = (name, text, price, ok, act, level) => job(name, text, price, ok, () => { act(); store(); if (trip) trip.soft = eco.softness * (trip.rest || 1); garage(); }, level);
   $('#gMoney').textContent = tl(save.total); $('#gList').replaceChildren(
     row('Tamir et', `Araç durumu %${Math.floor(save.health)}`, r.need < 1 ? 'Bakımlı' : r.cost ? tl(r.cost) : 'Para yetmiyor', r.need >= 1 && r.cost > 0, () => eco.repair()),
     row('Yakıt al', `${Math.round(save.fuel)}/${eco.tank} litre`, f.need < .5 ? 'Depo dolu' : f.cost ? tl(f.cost) : 'Para yetmiyor', f.need >= .5 && f.cost > 0, () => eco.refuel()),

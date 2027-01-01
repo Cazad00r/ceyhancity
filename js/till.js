@@ -4,7 +4,7 @@ import { MONEY, lira } from './change.js';
 const $ = s => document.querySelector(s), INK = { 1000: '#b0413c', 2000: '#3f8a4e', 5000: '#d07a25', 10000: '#3573ad', 20000: '#a84f86' };
 const piece = v => v >= 1000 ? `<span class="note" style="--c:${INK[v]}">${v / 100}</span>` : `<span class="coin c${v}">${v === 50 ? '50<small>kr</small>' : v / 100}</span>`;
 const WORD = ['', 'bir', 'iki', 'üç'], cap = s => s.charAt(0).toLocaleUpperCase('tr') + s.slice(1), who = m => [m.full && `${WORD[m.full]} tam`, m.pupil && `${WORD[m.pupil]} öğrenci`].filter(Boolean).join(', ');
-const HELLO = ['{} kaptan.', 'Selam, {}.', '{} alır mısın?', '{}, sağ ol.'], QUICK = ['Maşallah, ne hızlı!', 'Bozuğu sende kalsın.', 'Bereket versin kaptan.'], FINE = ['Sağ ol kaptan.', 'Hayırlı işler.', 'Eyvallah.'], LATE = ['Kalsın kalsın, geç kaldım!', 'Üstü sende kalsın artık.'];
+const HELLO = ['{} kaptan.', 'Selam, {}.', '{}, buyur.', '{}, sağ ol.'], QUICK = ['Maşallah, ne hızlı!', 'Bozuğu sende kalsın.', 'Bereket versin kaptan.'], FINE = ['Sağ ol kaptan.', 'Hayırlı işler.', 'Eyvallah.'], LATE = ['Kalsın kalsın, geç kaldım!', 'Üstü sende kalsın artık.'];
 export class Till {
   // on: sound(kind), paid(result) for the money and the mood of the trip
   constructor(on) {
