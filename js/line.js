@@ -1,9 +1,14 @@
 // Lines, stops, passengers and the cash box. Pure rules; people and shelters are drawn by stopview.js.
-import { W, route, groundAt, buildingAt, hoodAt } from './world.js';
+import { W, route, groundAt, buildingAt, hoodAt, openAt } from './world.js';
 
 const FARE = 25, MAX = 14;
 // Each line is a list of real places; the way between them is found on the real streets.
+// A line with a place in a closed neighbourhood shows up as "Geliştiriliyor" until that neighbourhood opens.
 export const LINES = [
+  { id: 'cumhuriyet', name: 'İnönü Bulvarı – Cumhuriyet – Devlet Hastanesi', via: [[165, 215], [340, 520], [700, 500], [1480, 262]], viaBack: [[1480, 262], [165, 215]], kind: 'dolmus' },
+  { id: 'namikkemal', name: 'Namık Kemal – Uğur Mumcu Bulvarı', via: [[165, 215], [75, 690], [-235, 870], [-300, 1180], [-560, 330]], kind: 'dolmus' },
+  { id: 'ikimahalle', name: 'Uğur Mumcu Bulvarı – Devlet Hastanesi', via: [[-560, 330], [-300, 1180], [340, 520], [700, 500], [1480, 262]], viaBack: [[1480, 262], [-160, 860], [-300, 1180], [-560, 330]], kind: 'dolmus' },
+  { id: 'ortaokul', name: 'Öğrenci servisi – Ş. H. Birimen Ortaokulu', via: [[-400, 1380], [-400, 560], [100, 300], [880, 450], [483, 705]], kind: 'servis', time: 600 },
   { id: 'otogar', name: 'Otogar – Meydan – Gar', via: [[1470, -800], [0, 18], [-400, 160]], kind: 'dolmus' },
   { id: 'hastane', name: 'Stadyum – Çarşı – Devlet Hastanesi', via: [[-800, -3180], [-330, -1400], [-270, -790], [0, 18], [1470, 170]], kind: 'dolmus' },
   { id: 'mangit', name: 'Çarşı – Büyükmangıt köy hattı', via: [[-270, -790], [-1490, -1400], [-4811, -2110]], kind: 'dolmus' },
@@ -12,7 +17,7 @@ export const LINES = [
 const rnd = (a, b) => a + Math.random() * (b - a);
 
 export function buildLine(def, back) {
-  const via = back ? def.via.slice().reverse() : def.via; let path = [];
+  const via = back ? def.viaBack || def.via.slice().reverse() : def.via; let path = []; if (!via.every(p => openAt(...p))) return null;
   for (let i = 1; i < via.length; i++) { const r = route(...via[i - 1], ...via[i]); if (!r) return null; path = path.concat(path.length ? r.slice(1) : r); }
   // drop out-and-back spurs at the waypoints
   for (let i = 1; i < path.length - 1; i++) if (Math.hypot(path[i - 1][0] - path[i + 1][0], path[i - 1][1] - path[i + 1][1]) < .5) { path.splice(i, 2); i = Math.max(0, i - 2); }
@@ -43,11 +48,11 @@ function spot(line, s) {
   for (const k of [-4, 0, 4]) { const x = o.x + p.dx * k, z = o.z + p.dz * k; if (buildingAt(x, z) || groundAt(x, z, 1).road) return null; }
   return { s, px: p.x + rx * Math.max(0, w - 1.3), pz: p.z + rz * Math.max(0, w - 1.3), x: o.x, z: o.z, dx: p.dx, dz: p.dz, rx, rz, road: road.name, wait: [] };
 }
-const GOOD = { square: 9, hospital: 8, station: 8, train_station: 8, bus_station: 8, stadium: 7, park: 7, school: 6, place_of_worship: 6, courthouse: 6, community_centre: 7, clinic: 5, pharmacy: 2, social_facility: 5 };
+const GOOD = { square: 9, hospital: 8, station: 8, train_station: 8, bus_station: 8, stadium: 7, park: 7, school: 6, place_of_worship: 6, courthouse: 6, community_centre: 7, clinic: 5, pharmacy: 4, bakery: 3, social_facility: 5 };
 const short = n => n.replace(/ (İlkokulu|Ortaokulu|Anaokulu|Mesleki ve Teknik Anadolu Lisesi|Anadolu Lisesi)$/, ' Okulu').replace(/^Ceyhan (?=.{9})/, '');
 function nameFor(s, used) {
   let best = null, bs = 0;
-  for (const p of W.places) { const q = GOOD[p.k]; if (!q) continue; const d = Math.hypot(p.x - s.x, p.z - s.z), v = q - d / 32, n = short(p.name); if (d < 200 && v > bs && !used.has(n) && n.length < 27) { bs = v; best = n; } }
+  for (const p of W.places) { const q = GOOD[p.k]; if (!q) continue; const d = Math.hypot(p.x - s.x, p.z - s.z), v = q - d / 40, n = short(p.name); if (d < 200 && v > bs && !used.has(n) && n.length < 27) { bs = v; best = n; } }
   if (best) return best;
   for (const n of [s.road, hoodAt(s.x, s.z) + ' Mah.']) if (n && !used.has(n)) return n;
   for (let i = 2; ; i++) { const n = `${s.road || hoodAt(s.x, s.z)} ${i}`; if (!used.has(n)) return n; }

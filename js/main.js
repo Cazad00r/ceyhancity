@@ -48,11 +48,11 @@ function rescue() { if (trip) { const p = pointAt(trip.line, trip.s), g = ground
 // ---------- trips ----------
 function getLine(def, back) { const k = def.id + (back ? 'b' : ''); return lines[k] || (lines[k] = buildLine(def, back)); }
 function start(def, back = false) {
-  delete lines[def.id + (back ? 'b' : '')]; const line = getLine(def, back); if (!line) return hud.say('Bu hat için yol bulunamadı');
+  delete lines[def.id + (back ? 'b' : '')]; const line = getLine(def, back); if (!line) return hud.say('Bu hat geliştiriliyor');
   const s = line.stops[0], p = pointAt(line, Math.max(1, s.s - 24)), o = Math.max(0, (groundAt(p.x, p.z, 1).road?.w || 5) / 2 - 1.5); v.reset(p.x - p.dz * o, p.z + p.dx * o, Math.atan2(-p.dx, -p.dz));
   trip = new Trip(line, event); trip.s = Math.max(0, s.s - 24); stops.show(line); stops.target(s); bus.board(def.name.split(' – ').at(back ? 0 : -1).toLocaleUpperCase('tr')); snap(); play(); hud.say(`${s.name} durağına yanaş, dur ve kapıyı aç`, 6);
 }
-function free(x = -12, z = 60) { trip = null; stops.show(null); bus.board('SERBEST'); putOnRoad(x, z); play(); }
+function free(x = 190, z = 240) { trip = null; stops.show(null); bus.board('SERBEST'); putOnRoad(x, z); play(); }
 function event(k, a) {
   if (k === 'on') { stops.board(a, trip.at, v); if (trip.line.def.kind !== 'servis') sound.cash(); }
   else if (k === 'off') stops.alight(a, v);
@@ -74,7 +74,7 @@ function sheet(id) { for (const s of document.querySelectorAll('.sheet')) s.hidd
 function play() { sheet(null); sound.start(); last = performance.now(); }
 function menu() {
   $('#resume').hidden = !bus.used; $('#money').textContent = `Toplam para ${save.total} TL, ${save.trips} sefer`;
-  $('#lines').replaceChildren(...LINES.map(d => { const l = getLine(d), b = document.createElement('button'), n = document.createElement('strong'), s = document.createElement('span'); n.textContent = d.name; s.textContent = l ? `${km(l.length)}, ${l.stops.length} durak${d.time ? `, ${Math.round(d.time / 60)} dk süre` : ''}` : 'yol bulunamadı'; b.append(n, s); b.disabled = !l; b.onclick = () => { bus.used = true; start(d); }; return b; }));
+  $('#lines').replaceChildren(...LINES.slice().sort((a, b) => !getLine(a) - !getLine(b)).map(d => { const l = getLine(d), b = document.createElement('button'), n = document.createElement('strong'), s = document.createElement('span'); n.textContent = d.name; s.textContent = l ? `${km(l.length)}, ${l.stops.length} durak${d.time ? `, ${Math.round(d.time / 60)} dk süre` : ''}` : 'Geliştiriliyor'; b.append(n, s); b.disabled = !l; b.onclick = () => { bus.used = true; start(d); }; return b; }));
   sheet('menu');
 }
 const press = k => {
@@ -112,7 +112,7 @@ function step(dt) {
   if (v.hand && inp.gas > .5 && v.gear && !v.warned) { hud.say('El freni çekili'); v.warned = true; } if (!v.hand) v.warned = false;
   if (v.doorOpen && inp.gas > .5 && !v.dw) { hud.say('Önce kapıyı kapat'); v.dw = true; } if (!v.doorOpen) v.dw = false;
   v.step(dt, inp); if (trip) trip.step(dt, v); else if (v.hit) { sound.crash(v.hit); v.hit = 0; } traffic.step(dt, v);
-  wetT = v.wet ? wetT + dt : 0; if (wetT > .8) { wetT = 0; rescue(); } if (v.edge && !v.ew) hud.say('Haritanın sınırı'); v.ew = v.edge; return inp;
+  wetT = v.wet ? wetT + dt : 0; if (wetT > .8) { wetT = 0; rescue(); } if (v.edge && !v.ew) hud.say('Bu bölge geliştiriliyor'); v.ew = v.edge; return inp;
 }
 let blinkWas = false, inp = { gas: 0, brake: 0 };
 export function frame(now) {
@@ -136,7 +136,7 @@ async function boot() {
   const bar = $('#bar'); await document.fonts?.load?.('700 20px "Barlow Semi Condensed"').catch(() => 0); await load(p => bar.style.width = p * 80 + '%'); $('#loadText').textContent = 'Ceyhan kuruluyor'; await new Promise(r => setTimeout(r, 30));
   const s = sky(); scene.background = s; city = new City(scene, { ...QUALITY[save.quality] || QUALITY.orta, order: W.meta.areas }); bar.style.width = '92%'; await new Promise(r => setTimeout(r, 10));
   prepareTraffic(LINES.flatMap(d => [getLine(d), getLine(d, true)]).flatMap(l => l ? l.stops : [])); city.parked(W.parked); traffic = new Traffic(event, touch); traffic.level = save.traffic in LEVELS ? save.traffic : 'normal'; cars = new TrafficView(scene); bus = new Bus(); scene.add(bus.g); stops = new StopView(scene); map = new CityMap($('#map'), { go: p => { bus.used = true; free(p.x, p.z); } });
-  ctl = new Controls({ press, gear, horn: on => v.horn = on && running, touch: () => sound.start() }); quality(save.quality); putOnRoad(-12, 60);
+  ctl = new Controls({ press, gear, horn: on => v.horn = on && running, touch: () => sound.start() }); quality(save.quality); putOnRoad(190, 240);
   for (const b of document.querySelectorAll('[data-k]')) b.onclick = () => { press(b.dataset.k); b.blur(); };
   const h = $('#bHorn'); h.onpointerdown = e => { h.setPointerCapture(e.pointerId); sound.start(); v.horn = running; h.classList.add('on'); }; h.onpointerup = h.onpointercancel = () => { v.horn = false; h.classList.remove('on'); };
   $('#resume').onclick = play; $('#freeBtn').onclick = () => { bus.used = true; free(); }; $('#rMenu').onclick = menu; $('#mapx').onclick = () => bus.used ? play() : menu(); $('#mapOpen').onclick = () => { sheet('map'); map.open(v, null); };

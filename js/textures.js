@@ -87,3 +87,5 @@ export function sky() {
   t.mapping = T.EquirectangularReflectionMapping;
   return t;
 }
+
+export const soon = () => canvas(512, 134, (g, w, h) => { g.fillStyle = '#f6b81f'; g.fillRect(0, 0, w, h); g.strokeStyle = '#20262b'; g.lineWidth = 8; g.strokeRect(8, 8, w - 16, h - 16); g.fillStyle = '#20262b'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = '700 66px "Barlow Semi Condensed",Arial,sans-serif'; g.fillText('GELİŞTİRİLİYOR', w / 2, h / 2 + 4, w - 60); }, false);

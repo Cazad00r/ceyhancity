@@ -1,7 +1,7 @@
 // Builds everything you see of the map. Flat ground is painted in layers (no depth test, fixed order),
 // so streets, squares and water never flicker against each other. Houses and trees load around the camera.
 import * as T from '../vendor/three.module.min.js';
-import { W, hillAt, inCity } from './world.js';
+import { W, hillAt, inCity, nearAt, buildingAt } from './world.js';
 import { Buf, rgb, shade } from './buf.js';
 import * as X from './textures.js';
 import { CAR_GEO, carMat } from './trafficview.js';
@@ -24,7 +24,7 @@ export class City {
       house: lam({ map: X.house() }), flat: lam({ map: X.flat() }), shop: lam({ map: X.shops() }), stone: lam({ map: X.stone() }), metal: lam({ map: X.metal() }), tile: lam({ map: X.tiles() }), plain: lam({}),
       tree: lam({ side: T.DoubleSide }), wire: new T.LineBasicMaterial({ color: '#3c4145', transparent: true, opacity: .55 }),
     };
-    this.ground(); this.roads(); this.hills(); this.lines(); this.treeKinds(); this.sort();
+    this.ground(); this.roads(); this.hills(); this.lines(); this.border(); this.treeKinds(); this.sort();
   }
   add(buf, mat, order, shadow = true, parent = this.scene) {
     if (!buf.size) return null;
@@ -208,6 +208,23 @@ export class City {
     for (const [list, geo] of [[big, tower(30, 3.4)], [small, tower(10, .5)]]) { const m = new T.InstancedMesh(geo, this.mat.tree, list.length); list.forEach((p, i) => m.setMatrixAt(i, M(p[0], hillAt(p[0], p[1]), p[1], 1, 1, 1, p[2]))); m.computeBoundingSphere(); this.scene.add(m); }
   }
 
+  // ---------- site fence around the open neighbourhoods ----------
+  border() {
+    const f = new Buf(), p = new Buf(), s = new Buf(), blue = rgb('#5f8299'), rim = rgb('#e4e2da'), red = rgb('#c23a2e'), white = rgb('#f2f0ea'), grey = rgb('#8d9297');
+    for (const [ax, az, bx, bz] of W.border) {
+      const x = (ax + bx) / 2, z = (az + bz) / 2; if (buildingAt(x, z)) continue; const L = Math.hypot(bx - ax, bz - az), a = Math.atan2(az - bz, bx - ax), n = L / 2;
+      for (const g of [1, -1]) { const u = g > 0 ? [ax, az, bx, bz] : [bx, bz, ax, az]; f.quad([u[0], .1, u[1]], [u[2], .1, u[3]], [u[2], 2.1, u[3]], [u[0], 2.1, u[1]], blue, [0, 0, n, 0, n, 1, 0, 1]); }
+      p.box(x, 2.1, 2.2, z, L / 2, .05, a, rim); p.box(ax, 0, 2.3, az, .05, .05, a, grey);
+    }
+    const used = []; for (const g of W.gates) {
+      if (used.some(q => Math.hypot(q.x - g.x, q.z - g.z) < 9)) continue; used.push(g); const a = Math.atan2(-g.dz, g.dx) + Math.PI / 2, rx = -g.dz, rz = g.dx, w = Math.min(g.w / 2, 6), px = g.x - g.dx * 1.5, pz = g.z - g.dz * 1.5;
+      for (let o = -w + 1; o <= w - .9; o += 2) { for (let k = 0; k < 4; k++) p.box(px + rx * (o - .68 + k * .45), .62, .92, pz + rz * (o - .68 + k * .45), .225, .05, a, k % 2 ? white : red); for (const e of [-.8, .8]) p.box(px + rx * (o + e), 0, .95, pz + rz * (o + e), .05, .2, a, grey); }
+      const at = (o, y, d) => [g.x - g.dx * d + rx * o, y, g.z - g.dz * d + rz * o]; s.quad(at(-2.3, 2.3, .25), at(2.3, 2.3, .25), at(2.3, 3.5, .25), at(-2.3, 3.5, .25), white); p.quad(at(2.3, 2.3, .2), at(-2.3, 2.3, .2), at(-2.3, 3.5, .2), at(2.3, 3.5, .2), grey);
+      for (const o of [-2, 2]) { const q = at(o, 0, .1); p.box(q[0], 0, 3.5, q[2], .06, .06, a, grey); }
+    }
+    this.mat.sign = new T.MeshLambertMaterial({ vertexColors: true, map: X.soon() }); this.add(f, 'metal', 32); this.add(p, 'plain', 32); this.add(s, 'sign', 32);
+  }
+
   // ---------- trees ----------
   treeKinds() {
     const ico = new T.IcosahedronGeometry(1, 1), P = ico.attributes.position;
@@ -230,7 +247,7 @@ export class City {
   sort() {
     const S = 400, C = 200; this.S = S; this.C = C; this.cells = new Map(); this.tcells = new Map();
     for (const b of W.buildings) { const k = Math.floor(b.x / S) + ',' + Math.floor(b.z / S); let l = this.cells.get(k); if (!l) this.cells.set(k, l = []); l.push(b); }
-    W.trees.forEach((t, kind) => t.forEach(p => { const k = Math.floor(p[0] / C) + ',' + Math.floor(p[1] / C); let l = this.tcells.get(k); if (!l) this.tcells.set(k, l = []); l.push([kind, p[0], p[1]]); }));
+    W.trees.forEach((t, kind) => t.forEach(p => { if (!nearAt(p[0], p[1])) return; const k = Math.floor(p[0] / C) + ',' + Math.floor(p[1] / C); let l = this.tcells.get(k); if (!l) this.tcells.set(k, l = []); l.push([kind, p[0], p[1]]); }));
   }
 
   // ---------- buildings ----------
@@ -246,6 +263,7 @@ export class City {
       const r = hash(b.id, 1), r2 = hash(b.id, 2), c = rgb(TINT[Math.floor(r * TINT.length)]), y = hillAt(b.x, b.z), top = y + b.h;
       const roof = (k = roofC) => this.poly(P, [b.p], top, k, 4);
       const e = b.p[0], f = b.p[1], ang = b.rect ? b.rect.a : Math.atan2(-(f[1] - e[1]), f[0] - e[0]);
+      if (!nearAt(b.x, b.z)) { const g = rgb(r < .5 ? '#c6c3bb' : '#bcbab4'); this.wall(P, b, y, top, 9, g, 1); this.poly(P, [b.p], top, shade(g, .93), 4); continue; } // closed neighbourhood: a plain mass
       if (b.k === 'roof') { P.box(b.x, 4.6, 5.2, b.z, 1, 1, ang, W2); this.poly(P, [b.p], 5.2, W2, 4); this.poly(P, [b.p.slice().reverse()], 5.2, W2, 4); this.wall(P, b, 4.6, 5.2, 9, rgb('#b5433a'), 1); P.box(b.x, 0, 4.6, b.z, .25, .25, ang, W2); continue; }
       if (b.k === 'shed' || b.k === 'industrial') {
         const k = rgb(['#d9dcdb', '#b9c7cf', '#d8cdb8', '#c6cfc4'][Math.floor(r * 4)]); this.wall(B.metal, b, y, top, 4, k, 1);

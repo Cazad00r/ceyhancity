@@ -1,6 +1,6 @@
 // Map data in game coordinates: 1 unit = 1 meter, x = east, z = SOUTH (so north is -z), y = up.
 // The origin is the roundabout where Orhan Ekinci and İnönü Bulvarı meet.
-const FILES = ['meta', 'nodes', 'roads', 'areas', 'buildings', 'fills', 'streams', 'rails', 'walls', 'wires', 'places', 'hoods', 'trees'];
+const FILES = ['meta', 'nodes', 'roads', 'areas', 'buildings', 'fills', 'streams', 'rails', 'walls', 'wires', 'places', 'hoods', 'trees', 'zones'];
 const APPROX = 1.95e6; // total bytes, only for the progress bar
 
 export const W = {};
@@ -79,12 +79,18 @@ function prepare(raw) {
   }
   for (const t of W.trees) for (const p of t) W.trunk.add(p[0] - 2, p[1] - 2, p[0] + 2, p[1] + 2, p);
 
+  // Neighbourhoods are opened one by one (tools/zones.json). A site fence stands around the open part.
+  const zn = raw.zones[0]; W.open = box([ring(zn.ground)]); W.near = box([ring(zn.near)]); W.zones = zn.open.map((name, i) => ({ name, ...box([ring(zn.rings[i])]) }));
+  W.gates = zn.gates.map(g => ({ x: g[0] / 10, z: -g[1] / 10, dx: Math.cos(g[2] / 1000), dz: -Math.sin(g[2] / 1000), w: g[3] / 10 }));
+  W.border = []; { const r = W.open.rings[0]; r.forEach((p, i) => { const q = r[(i + 1) % r.length], n = Math.max(1, Math.ceil(Math.hypot(p[0] - q[0], p[1] - q[1]) / 6)); for (let k = 0; k < n; k++) { const at = t => [p[0] + (q[0] - p[0]) * t, p[1] + (q[1] - p[1]) * t], s = [...at(k / n), ...at((k + 1) / n)]; W.border.push(s); W.fence.add(Math.min(s[0], s[2]) - 3, Math.min(s[1], s[3]) - 3, Math.max(s[0], s[2]) + 3, Math.max(s[1], s[3]) + 3, s); } }); }
+  W.nodeOpen = new Uint8Array(n); for (let i = 0; i < n; i++) W.nodeOpen[i] = openAt(W.nx[i], W.nz[i]) ? 1 : 0;
+
   // street pieces, and the network used for directions
   W.seg = new Grid(30); W.adj = new Map();
   for (const r of W.roads) for (let i = 1; i < r.n.length; i++) {
     const p = r.n[i - 1], q = r.n[i], h = r.w / 2 + 1;
     W.seg.add(Math.min(W.nx[p], W.nx[q]) - h, Math.min(W.nz[p], W.nz[q]) - h, Math.max(W.nx[p], W.nx[q]) + h, Math.max(W.nz[p], W.nz[q]) + h, { a: p, b: q, r });
-    if (['footway', 'path', 'steps', 'pedestrian'].includes(r.c)) continue;
+    if (['footway', 'path', 'steps', 'pedestrian'].includes(r.c) || !W.nodeOpen[p] || !W.nodeOpen[q]) continue;
     const L = Math.hypot(W.nx[p] - W.nx[q], W.nz[p] - W.nz[q]);
     link(p, q, L, r); if (!r.one) link(q, p, L, r);
   }
@@ -108,6 +114,8 @@ export function inRing(r, x, z) {
   }
   return c;
 }
+export const openAt = (x, z) => inBoxes([W.open], x, z);   // can be driven
+export const nearAt = (x, z) => inBoxes([W.near], x, z);   // gets full detail
 const inBoxes = (l, x, z) => l.some(p => x > p.x0 && x < p.x1 && z > p.z0 && z < p.z1 && inRing(p.rings[0], x, z) && !p.rings.slice(1).some(h => inRing(h, x, z)));
 export const inWater = (x, z) => inBoxes(W.water, x, z);
 export const inCity = (x, z) => inBoxes(W.cityPolys, x, z);
@@ -212,8 +220,9 @@ export function route(x0, z0, x1, z1) {
   return null;
 }
 export function hoodAt(x, z) {
-  let b = null, bd = 1e18;
-  for (const h of W.hoods) { const d = (h.x - x) ** 2 + (h.z - z) ** 2; if (d < bd) { bd = d; b = h; } }
+  const own = W.zones.find(q => inBoxes([q], x, z)); if (own) return own.name;
+  let b = null, bd = 1e18; const open = openAt(x, z);
+  for (const h of W.hoods) { if (W.zones.some(q => q.name === h.name) !== open) continue; const d = (h.x - x) ** 2 + (h.z - z) ** 2; if (d < bd) { bd = d; b = h; } }
   return bd < 1600 ** 2 ? b.name : 'Çukurova';
 }
 // meters -> latitude / longitude (inverse of the projection used in map-meters/osm_to_meters.py)

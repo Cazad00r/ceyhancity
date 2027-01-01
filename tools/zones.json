@@ -1,0 +1,9 @@
+{
+  "_": "Mahalle mahalle geliştirme. Yeni mahalle açmak: adını 'open' listesine ekle, python3 tools/zones.py çalıştır. Sınırı OSM'de eksik olan mahalle için 'hand' altına sınır çiz (x doğu, y kuzey, metre).",
+  "open": ["Cumhuriyet", "Namık Kemal"],
+  "hand": {
+    "Namık Kemal": {"note": "OSM'de sınırın yalnız kuzeydoğu kenarı var. Kuzey kenar demiryolu, batı kenar Uğur Mumcu Bulvarı, güney kenar sulama kanalı olarak alındı.",
+      "ring": [[38,-55],[-570,-215],[-668,-243],[-640,-330],[-585,-500],[-535,-700],[-527,-900],[-521,-1280],[-505,-1450],[-490,-1600],[-220,-1555],[920,-965],[952,-928],[919,-969],[744,-918],[666,-898],[601,-868],[572,-850],[523,-799],[468,-737],[443,-706],[434,-693],[373,-584],[295,-440],[234,-319],[210,-267],[174,-221]]}
+  },
+  "extra": [{"note": "Ceyhan Devlet Hastanesi: adresi Cumhuriyet Mahallesi, OSM sınır çizgisinin dışında kalıyor", "ring": [[1085,-235],[1085,-120],[1215,-120],[1300,-30],[1585,-120],[1572,-290],[1480,-300],[1200,-190]]}]
+}

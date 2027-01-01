@@ -1,6 +1,6 @@
 // Cars and walkers around the player. Rules only; trafficview.js draws them.
 // Everybody follows a polyline built from the real street network, one street piece at a time.
-import { W, hillAt, groundAt, collide, push, buildingAt } from './world.js';
+import { W, hillAt, groundAt, collide, push, buildingAt, nearAt } from './world.js';
 
 export const LEVELS = { yok: [0, 0], az: [12, 10], normal: [26, 24], yogun: [44, 40] };
 const SPEED = { motorway: 27, motorway_link: 14, trunk: 20, trunk_link: 12, primary: 14, primary_link: 10, secondary: 13, secondary_link: 9, tertiary: 11.5, residential: 8, living_street: 6.5, unclassified: 11 };
@@ -16,7 +16,7 @@ const hash = (a, b) => { let h = Math.imul(a | 0, 374761393) + Math.imul(b | 0, 
 export function prepareTraffic(stops) {
   const drive = new Map(), walk = new Map(), nb = new Map(), add = (m, a, e) => { let l = m.get(a); if (!l) m.set(a, l = []); l.push(e); };
   for (const r of W.roads) for (let i = 1; i < r.n.length; i++) {
-    const a = r.n[i - 1], b = r.n[i], L = Math.hypot(W.nx[a] - W.nx[b], W.nz[a] - W.nz[b]); if (L < .05) continue;
+    const a = r.n[i - 1], b = r.n[i], L = Math.hypot(W.nx[a] - W.nx[b], W.nz[a] - W.nz[b]); if (L < .05 || !W.nodeOpen[a] || !W.nodeOpen[b]) continue;   // only open neighbourhoods
     if (!NOCAR.has(r.c)) { add(drive, a, { to: b, r, L }); if (!r.one) add(drive, b, { to: a, r, L }); for (const [p, q] of [[a, b], [b, a]]) { let s = nb.get(p); if (!s) nb.set(p, s = new Set()); s.add(q); } }
     if (r.city && /^(primary|secondary|tertiary|residential|living_street|unclassified)$/.test(r.c) && W.nh[a] + W.nh[b] < .1) { add(walk, a, { to: b, r, L }); add(walk, b, { to: a, r, L }); }
   }
@@ -29,7 +29,7 @@ export function prepareTraffic(stops) {
   // Zebra crossings are not in OSM. They are placed on long straight pieces of the main city streets.
   W.zebras = [];
   for (const r of W.roads) if (r.city && !r.bridge && /^(primary|secondary|tertiary)$/.test(r.c)) for (let i = 1; i < r.n.length; i++) {
-    const a = r.n[i - 1], b = r.n[i], dx = W.nx[b] - W.nx[a], dz = W.nz[b] - W.nz[a], L = Math.hypot(dx, dz); if (L < 34 || W.nh[a] + W.nh[b] > .05 || hash(a, b) > Math.min(.75, L / 160)) continue;
+    const a = r.n[i - 1], b = r.n[i], dx = W.nx[b] - W.nx[a], dz = W.nz[b] - W.nz[a], L = Math.hypot(dx, dz); if (L < 34 || !W.nodeOpen[a] || !W.nodeOpen[b] || W.nh[a] + W.nh[b] > .05 || hash(a, b) > Math.min(.75, L / 160)) continue;
     const x = (W.nx[a] + W.nx[b]) / 2, z = (W.nz[a] + W.nz[b]) / 2; if (stops.some(s => Math.hypot(s.px - x, s.pz - z) < 22) || W.zebras.some(q => Math.hypot(q.x - x, q.z - z) < 90)) continue;
     const q = { x, z, dx: dx / L, dz: dz / L, w: r.w, a, b }; W.zebras.push(q); (r.zebra ||= new Map()).set(Math.min(a, b) + ',' + Math.max(a, b), q);
   }
@@ -37,7 +37,7 @@ export function prepareTraffic(stops) {
   W.parked = []; const junction = [...W.cross].map(n => [W.nx[n], W.nz[n]]), jg = new Map(); for (const p of junction) add(jg, Math.floor(p[0] / 20) + ',' + Math.floor(p[1] / 20), p);
   const nearJ = (x, z) => { for (let i = -1; i < 2; i++) for (let j = -1; j < 2; j++) for (const p of jg.get(Math.floor(x / 20 + i) + ',' + Math.floor(z / 20 + j)) || []) if (Math.hypot(p[0] - x, p[1] - z) < 13) return true; return false; };
   for (const r of W.roads) if (r.city && !r.one && /^(residential|living_street|tertiary)$/.test(r.c) && r.w > 5) for (let i = 1; i < r.n.length; i++) {
-    const a = r.n[i - 1], b = r.n[i], dx0 = W.nx[b] - W.nx[a], dz0 = W.nz[b] - W.nz[a], L = Math.hypot(dx0, dz0); if (L < 9 || W.nh[a] + W.nh[b] > .05) continue;
+    const a = r.n[i - 1], b = r.n[i], dx0 = W.nx[b] - W.nx[a], dz0 = W.nz[b] - W.nz[a], L = Math.hypot(dx0, dz0); if (L < 9 || !nearAt(W.nx[a], W.nz[a]) || W.nh[a] + W.nh[b] > .05) continue;
     for (let s = 4, k = 0; s < L - 3; s += 6.2, k++) for (const g of [1, -1]) {
       const h = hash(a * 31 + k, b * 7 + g); if (h > .24) continue; const dx = dx0 / L * g, dz = dz0 / L * g, o = r.w / 2 + .9, x = W.nx[a] + dx0 * s / L - dz * o, z = W.nz[a] + dz0 * s / L + dx * o;
       if (nearJ(x, z) || stops.some(q => Math.hypot(q.px - x, q.pz - z) < 17) || W.zebras.some(q => Math.hypot(q.x - x, q.z - z) < 11)) continue;
@@ -133,10 +133,12 @@ export class Traffic {
     // pass something that is standing still, if nobody is coming the other way
     if (who && !c.passing && gap < 13 && Math.abs(who.v ?? 9) < .4 && !(who.len && (who.yield || who.v > 0 && !who.halt)) && (who === v || who.halt > 0) && !J && who.fx * c.fx + who.fz * c.fz > .2) {
       const side = -(who.x - c.x) * c.fz + (who.z - c.z) * c.fx + c.lat, need = side - (who === v ? 1.15 : .95) - .98 - .35, r = c.road, lane = r.one ? 0 : r.w / 4;
-      const clear = !this.cars.some(o => { const f = (o.x - c.x) * c.fx + (o.z - c.z) * c.fz; return o !== c && f > 0 && f < 62 && o.fx * c.fx + o.fz * c.fz < -.3 && Math.hypot(o.x - c.x, o.z - c.z) < 64; });
+      const clear = ![...this.cars, v].some(o => { const f = (o.x - c.x) * c.fx + (o.z - c.z) * c.fz; return o !== c && o !== who && f > 0 && f < 62 && o.fx * c.fx + o.fz * c.fz < -.3 && Math.hypot(o.x - c.x, o.z - c.z) < 64; });
       if (clear && need + lane > -(r.w / 2 - .7)) { c.passing = who; c.latT = Math.min(0, need); }
     }
     if (c.passing) { const f = (c.passing.x - c.x) * c.fx + (c.passing.z - c.z) * c.fz; if (f < -(half + 4.5) || Math.abs(f) > 40) { c.passing = null; c.latT = 0; } else if (who === c.passing && f > half + 4 && gap < 3 && Math.abs(c.lat - c.latT) > .3) { gap = Math.max(gap, 1.2); goal = Math.min(goal, 2); lead = 1.5; } }
+    // met the bus head-on while passing: give up, back off and return to the lane
+    if (c.passing && c.passing !== v && c.still > 2 && !c.back && v.fx * c.fx + v.fz * c.fz < -.3) { const f = (v.x - c.x) * c.fx + (v.z - c.z) * c.fz; if (f > 0 && f < 16) { c.passing = null; c.latT = 0; c.back = 3; c.hold = 8; } }
     if (c.halt > 0 || c.hold > 0) goal = 0;
     c.hold = Math.max(0, (c.hold || 0) - dt);
     // nose to nose with the bus: back up a little and let it through

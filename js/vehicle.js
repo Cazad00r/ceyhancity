@@ -1,5 +1,5 @@
 // The minibus: engine, gearbox, steering, brakes, doors, body contact. No drawing here (see busmodel.js).
-import { groundAt, collide, push, inWater, W } from './world.js';
+import { groundAt, collide, push, inWater, W, openAt } from './world.js';
 
 // top speed (m/s) and pull (m/s²) of each gear; index 0 is neutral, 'R' is reverse
 const GEAR = { R: [5, 2.3], 1: [6.5, 2.9], 2: [11.5, 2.1], 3: [17.5, 1.5], 4: [24, 1.1], 5: [31, .8] };
@@ -54,6 +54,9 @@ export class Vehicle {
 
     const b = W.bounds; this.edge = false;
     if (this.x < b.x0 + 15 || this.x > b.x1 - 15 || this.z < b.z0 + 15 || this.z > b.z1 - 15) { this.x = clamp(this.x, b.x0 + 15, b.x1 - 15); this.z = clamp(this.z, b.z0 + 15, b.z1 - 15); this.v *= .9; this.edge = true; }
+    // the site fence stops the bus; should it ever slip through, it goes back to where it last stood
+    if (openAt(this.x, this.z)) { this.okx = this.x; this.okz = this.z; } else if (this.okx !== undefined) { this.x = this.okx; this.z = this.okz; this.v = 0; }
+    const d = this.v < 0 ? -4.4 : 4.4; if (!openAt(this.x + this.fx * d, this.z + this.fz * d)) this.edge = true;
     this.wet = off && this.y < 1 && inWater(this.x, this.z);
 
     // height and slope from the ground under both axles
