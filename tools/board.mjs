@@ -2,7 +2,7 @@
 // Run: PORT=8123 node tools/board.mjs [vehicle id] [number of the line]
 import { createRequire } from 'module'; const { chromium } = createRequire(process.env.NODE_MODULES || import.meta.url)('playwright');
 const b = await chromium.launch(); const only = process.argv[2];
-await Promise.all([['dolmus', 0], ['midibus', 1], ['servis', 3], ['servis', 0]].filter(q => !only || q[0] === only).map(async ([car, nr]) => {
+await Promise.all([['dolmus', 0], ['dolmus', 1], ['dolmus', 2], ['dolmus', 3]].filter(q => !only || q[0] === only).map(async ([car, nr]) => {
   const p = await b.newPage(); p.on('pageerror', e => console.log('ERR', e.stack.slice(0, 600))); await p.route('**/blank', r => r.fulfill({ contentType: 'text/html', body: '<canvas id=c></canvas>' })); await p.goto(`http://localhost:${process.env.PORT || 8123}/blank`);
   console.log(car, nr, await p.evaluate(async ([car, nr]) => {
     const W = await import('/js/world.js'), L = await import('/js/line.js'), F = await import('/js/fleet.js'), B = await import('/js/busbody.js'); await W.load(() => 0, '/'); const spec = F.carOf(car), seats = B.MODELS[car].seats, out = [], bad = {}, count = (k, t) => { const q = bad[k] ||= [0, t]; q[0]++; };

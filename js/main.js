@@ -151,9 +151,13 @@ function garage() {
     row('Tamir et', `Araç durumu %${Math.floor(save.health)}`, r.need < 1 ? 'Bakımlı' : r.cost ? tl(r.cost) : 'Para yetmiyor', r.need >= 1 && r.cost > 0, () => eco.repair()),
     row('Yakıt al', `${Math.round(save.fuel)}/${eco.tank} litre`, f.need < .5 ? 'Depo dolu' : f.cost ? tl(f.cost) : 'Para yetmiyor', f.need >= .5 && f.cost > 0, () => eco.refuel()),
     ...['depo', 'motor', 'susp'].map(id => UPGRADES.find(u => u.id === id)).map(u => { const c = eco.upgradeCost(u); return row(u.name, u.text, c === null ? 'En üst' : tl(c), c !== null && c <= save.total, () => eco.upgrade(u), save.up[u.id]); }));
-  $('#carName').textContent = v.spec.name; $('#carText').textContent = v.spec.text; if ($('#garage').hidden) sheet('garage'); parts();
+  $('#carName').textContent = v.spec.name; $('#carText').textContent = v.spec.text; $('#soon').hidden = true; $('#garage').classList.remove('locked'); at = FLEET.indexOf(v.spec); if ($('#garage').hidden) sheet('garage'); parts();
 }
-function change(d) { const i = FLEET.indexOf(v.spec); $('#gNote').textContent = choose(FLEET[(i + d + FLEET.length) % FLEET.length].id) ? '' : 'Araçta yolcu var. Önce seferi bitir.'; garage(); }
+// the other vehicles are only a picture with a lock for now (fleet.js, soon)
+let at = 0; function change(d) {
+  at = (at + d + FLEET.length) % FLEET.length; const c = FLEET[at]; if (!c.soon) { $('#gNote').textContent = choose(c.id) ? '' : 'Araçta yolcu var. Önce seferi bitir.'; return garage(); }
+  $('#gNote').textContent = ''; $('#soon img').src = `icons/${c.id}.webp`; $('#soon').hidden = false; $('#garage').classList.add('locked'); $('#carName').textContent = c.name; $('#carText').textContent = c.text;
+}
 const press = k => {
   if (k === 'menu') return running ? menu() : bus.used && play(); if (k === 'map') return running ? (sheet('map'), map.open(v, trip)) : !$('#map').hidden && play(); if (!running) return;
   if (k === 'door') { if (!v.doorOpen && v.kmh > 4) return hud.say('Kapı hareket halindeyken açılmaz'); if (v.doorOpen && trip?.flow.doorway) return hud.say('Kapıda yolcu var, biraz bekle'); v.doorOpen = !v.doorOpen; sound.door(v.doorOpen); if (!v.doorOpen && innerHeight > innerWidth) till.away = true; }
