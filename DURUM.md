@@ -2,7 +2,7 @@
 
 Yeni bir oturum önce bu dosyayı, sonra [BELLEK.md](BELLEK.md) dosyasını okur. Her adımda ikisi de güncellenir ve kaydedilir.
 
-**Son güncelleme:** 1 Ocak 2027. **Sürüm:** Prototip 2. **Sıradaki iş:** Cumhuriyet ve Namık Kemal mahallelerinin ayrıntıları, sonra aşama 5.
+**Son güncelleme:** 1 Ocak 2027. **Sürüm:** Prototip 3. **Sıradaki iş:** Cumhuriyet ve Namık Kemal mahallelerinin ayrıntıları (fotoğraf veya Mapillary örneği bekleniyor), sonra aşama 6.
 
 **Açık mahalleler:** Cumhuriyet, Namık Kemal (2,4 km²). Diğerleri kapalı, "Geliştiriliyor".
 
@@ -15,7 +15,7 @@ Yeni bir oturum önce bu dosyayı, sonra [BELLEK.md](BELLEK.md) dosyasını okur
 | 3 | Dolmuş döngüsü | Bitti, ince ayar bekliyor | 4 hat, duraklar, binen ve inen yolcu, kasa, konfor puanı, sefer sonu özeti, süreli öğrenci servisi |
 | 4 | Trafik ve yayalar | Bitti, ince ayar bekliyor | Yolları izleyen araçlar, kavşakta öncelik, park etmiş araçlar, kaldırımda yürüyen insanlar, trafik yoğunluğu ayarı |
 | 4b | Mahalle sistemi | Bitti | Açık alan, çevresinde şantiye çiti, yollarda tabela, haritada gri kapalı bölge, mahalleye göre hatlar |
-| 5 | Ekonomi ve ilerleme | Bekliyor | Yakıt, bakım, yeni araç ve hat açma, para üstü, günlük görev |
+| 5 | Ekonomi ve ilerleme | Bitti, fiyatlar ince ayar bekliyor | Yakıt, aşınma, tamir, garajda 3 geliştirme, günün görevi. Yakıt bitince araç 18 km/sa ile gider, yolda kalmaz. Para üstü ve yeni araç henüz yok, yeni hatlar mahalle açıldıkça gelir |
 | 6 | Hava ve saat | Bekliyor | Gece, farların yolu aydınlatması, yağmur ve çalışan silecek, aynalarda görüntü |
 | 7 | Modeller ve grafik | En son | Gerçek minibüs modeli, kabin, insanlar, bina cepheleri |
 
@@ -43,6 +43,7 @@ Derleme adımı yok. `index.html` bir web sunucusundan açılır: `npx http-serv
 | `js/city.js`, `js/textures.js`, `js/buf.js` | Şehrin çizimi |
 | `tools/zones.json`, `tools/zones.py` | Hangi mahalle açık: `data/zones.json` dosyasını üretir |
 | `js/traffic.js`, `js/trafficview.js` | Araç ve yaya kuralları, çizimleri |
+| `js/economy.js` | Yakıt, tamir, geliştirme, günün görevi kuralları, çizim içermez |
 | `js/vehicle.js` | Araç fiziği, çizim içermez. Ayar değerleri dosyanın başında |
 | `js/line.js` | Hatlar, duraklar, yolcu ve ücret kuralları, çizim içermez |
 | `js/busmodel.js` | Minibüs, insan ve durakların geçici görünümü |

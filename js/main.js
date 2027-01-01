@@ -10,6 +10,7 @@ import { LINES, buildLine, Trip, pointAt } from './line.js';
 import { Controls } from './controls.js';
 import { Hud, km } from './hud.js';
 import { CityMap } from './map.js';
+import { Economy, UPGRADES, PRICE } from './economy.js';
 import { Sound } from './sound.js';
 import { Traffic, prepareTraffic, LEVELS } from './traffic.js';
 import { TrafficView } from './trafficview.js';
@@ -17,6 +18,7 @@ import { TrafficView } from './trafficview.js';
 const $ = s => document.querySelector(s), touch = matchMedia('(pointer:coarse)').matches;
 const KEY = 'ceyhan-dolmus', save = { total: 0, trips: 0, auto: true, sound: true, traffic: 'normal', quality: touch ? 'orta' : 'yuksek' };
 try { Object.assign(save, JSON.parse(localStorage.getItem(KEY) || '{}')); } catch { /* private mode */ }
+const eco = new Economy(save);
 const store = () => { try { localStorage.setItem(KEY, JSON.stringify(save)); } catch { /* private mode */ } };
 document.body.classList.toggle('touch', touch);
 const QUALITY = { dusuk: { view: 480, trees: 200, dpr: 1, shadow: 0 }, orta: { view: 800, trees: 340, dpr: touch ? 2.2 : 1.5, shadow: 1024 }, yuksek: { view: 1400, trees: 650, dpr: 2, shadow: 2048 } };
@@ -50,22 +52,22 @@ function getLine(def, back) { const k = def.id + (back ? 'b' : ''); return lines
 function start(def, back = false) {
   delete lines[def.id + (back ? 'b' : '')]; const line = getLine(def, back); if (!line) return hud.say('Bu hat geliştiriliyor');
   const s = line.stops[0], p = pointAt(line, Math.max(1, s.s - 24)), o = Math.max(0, (groundAt(p.x, p.z, 1).road?.w || 5) / 2 - 1.5); v.reset(p.x - p.dz * o, p.z + p.dx * o, Math.atan2(-p.dx, -p.dz));
-  trip = new Trip(line, event); trip.s = Math.max(0, s.s - 24); stops.show(line); stops.target(s); bus.board(def.name.split(' – ').at(back ? 0 : -1).toLocaleUpperCase('tr')); snap(); play(); hud.say(`${s.name} durağına yanaş, dur ve kapıyı aç`, 6);
+  trip = new Trip(line, event); trip.soft = eco.softness; trip.s = Math.max(0, s.s - 24); stops.show(line); stops.target(s); bus.board(def.name.split(' – ').at(back ? 0 : -1).toLocaleUpperCase('tr')); snap(); play(); hud.say(`${s.name} durağına yanaş, dur ve kapıyı aç`, 6);
 }
 function free(x = 190, z = 240) { trip = null; stops.show(null); bus.board('SERBEST'); putOnRoad(x, z); play(); }
 function event(k, a) {
   if (k === 'on') { stops.board(a, trip.at, v); if (trip.line.def.kind !== 'servis') sound.cash(); }
   else if (k === 'off') stops.alight(a, v);
-  else if (k === 'crash') { sound.crash(a); hud.say('Dikkat, çarptın!'); }
+  else if (k === 'crash') { eco.crash(a); sound.crash(a); hud.say('Dikkat, çarptın!'); }
   else if (k === 'honk') sound.honk(a);
   else if (k === 'scare') { hud.say('Yayaya dikkat!'); trip?.scare(); }
   else if (k === 'missed') hud.say(`${a.name} durağını kaçırdın`);
   else if (k === 'next') { stops.target(a); hud.say(`Sıradaki durak: ${a.name}`); }
-  else if (k === 'done') { save.total += a.cash + a.bonus; save.trips++; store(); stops.target(null); setTimeout(() => result(a), 900); }
+  else if (k === 'done') { a.prize = eco.trip(a); store(); stops.target(null); setTimeout(() => result(a), 900); }
 }
 function result(t) {
   $('#rTitle').textContent = t.line.def.name; $('#rStars').textContent = '★'.repeat(t.stars) + '☆'.repeat(5 - t.stars);
-  $('#rRows').replaceChildren(...[['Taşınan yolcu', t.carried], ['Kaçan yolcu', t.missed], ['Konfor', `%${Math.round(t.comfort)}`], ['Süre', `${Math.floor(t.t / 60)} dk ${Math.floor(t.t % 60)} sn`], ['Kazanç', `${t.cash} TL`], ['Konfor primi', `${t.bonus} TL`], ['Toplam para', `${save.total} TL`]].flatMap(([a, b]) => { const d = document.createElement('dt'), e = document.createElement('dd'); d.textContent = a; e.textContent = b; return [d, e]; }));
+  $('#rRows').replaceChildren(...[['Taşınan yolcu', t.carried], ['Kaçan yolcu', t.missed], ['Konfor', `%${Math.round(t.comfort)}`], ['Süre', `${Math.floor(t.t / 60)} dk ${Math.floor(t.t % 60)} sn`], ['Kazanç', `${t.cash} TL`], ['Konfor primi', `${t.bonus} TL`], ...(t.prize ? [['Günün görevi tamam', `${t.prize} TL`]] : []), ['Toplam para', `${save.total} TL`]].flatMap(([a, b]) => { const d = document.createElement('dt'), e = document.createElement('dd'); d.textContent = a; e.textContent = b; return [d, e]; }));
   const back = $('#rBack'), serv = t.line.def.kind === 'servis'; back.textContent = serv ? 'Tekrar sür' : 'Dönüş seferine çık'; back.onclick = () => start(t.line.def, serv ? false : !t.line.back); sheet('result');
 }
 
@@ -75,7 +77,15 @@ function play() { sheet(null); sound.start(); last = performance.now(); }
 function menu() {
   $('#resume').hidden = !bus.used; $('#money').textContent = `Toplam para ${save.total} TL, ${save.trips} sefer`;
   $('#lines').replaceChildren(...LINES.slice().sort((a, b) => !getLine(a) - !getLine(b)).map(d => { const l = getLine(d), b = document.createElement('button'), n = document.createElement('strong'), s = document.createElement('span'); n.textContent = d.name; s.textContent = l ? `${km(l.length)}, ${l.stops.length} durak${d.time ? `, ${Math.round(d.time / 60)} dk süre` : ''}` : 'Geliştiriliyor'; b.append(n, s); b.disabled = !l; b.onclick = () => { bus.used = true; start(d); }; return b; }));
-  sheet('menu');
+  const t = eco.today(); $('#task').textContent = `Günün görevi: ${t.text}. ${t.paid ? 'Tamamlandı' : `${t.done} / ${t.goal}, ödül ${t.prize} TL`}`; store(); sheet('menu');
+}
+function garage() {
+  const f = eco.fuelOffer(), r = eco.repairOffer(), row = (name, text, price, ok, act) => { const b = document.createElement('button'), n = document.createElement('strong'), i = document.createElement('small'), s = document.createElement('span'); n.textContent = name; i.textContent = text; n.append(i); s.textContent = price; b.append(n, s); b.disabled = !ok; b.onclick = () => { act(); store(); if (trip) trip.soft = eco.softness; garage(); }; return b; };
+  $('#gMoney').textContent = `Toplam para ${save.total} TL`; $('#gList').replaceChildren(
+    row('Yakıt al', `Depoda ${Math.round(save.fuel)} / ${eco.tank} litre, litresi ${PRICE.litre} TL`, f.need < .5 ? 'Depo dolu' : f.cost ? `${f.cost} TL` : 'Para yetmiyor', f.need >= .5 && f.cost > 0, () => eco.refuel()),
+    row('Tamir et', `Araç durumu %${Math.floor(save.health)}`, r.need < 1 ? 'Bakımlı' : r.cost ? `${r.cost} TL` : 'Para yetmiyor', r.need >= 1 && r.cost > 0, () => eco.repair()),
+    ...UPGRADES.map(u => { const c = eco.upgradeCost(u); return row(`${u.name} ${save.up[u.id]} / 3`, u.text, c === null ? 'En üst seviye' : `${c} TL`, c !== null && c <= save.total, () => eco.upgrade(u)); }));
+  sheet('garage');
 }
 const press = k => {
   if (k === 'menu') return running ? menu() : bus.used && play(); if (k === 'map') return running ? (sheet('map'), map.open(v, trip?.line)) : !$('#map').hidden && play(); if (!running) return;
@@ -111,7 +121,8 @@ function step(dt) {
   const o = v.signal, was = v.turned || 0; v.turned = Math.abs(v.steer) > .25 ? Math.sign(v.steer) : v.turned || 0; if (o && v.turned === o && Math.abs(v.steer) < .06) { v.signal = 0; v.turned = 0; } else if (!o) v.turned = 0;
   if (v.hand && inp.gas > .5 && v.gear && !v.warned) { hud.say('El freni çekili'); v.warned = true; } if (!v.hand) v.warned = false;
   if (v.doorOpen && inp.gas > .5 && !v.dw) { hud.say('Önce kapıyı kapat'); v.dw = true; } if (!v.doorOpen) v.dw = false;
-  v.step(dt, inp); if (trip) trip.step(dt, v); else if (v.hit) { sound.crash(v.hit); v.hit = 0; } traffic.step(dt, v);
+  eco.step(dt, v, inp.gas); if (v.limp && !v.lw) hud.say('Yakıt bitti, yavaş gidebilirsin. Menüden garaja gir', 6); v.lw = v.limp;
+  v.step(dt, inp); if (trip) trip.step(dt, v); else if (v.hit) { eco.crash(v.hit); sound.crash(v.hit); v.hit = 0; } traffic.step(dt, v);
   wetT = v.wet ? wetT + dt : 0; if (wetT > .8) { wetT = 0; rescue(); } if (v.edge && !v.ew) hud.say('Bu bölge geliştiriliyor'); v.ew = v.edge; return inp;
 }
 let blinkWas = false, inp = { gas: 0, brake: 0 };
@@ -120,7 +131,7 @@ export function frame(now) {
   if (running) { const n = Math.max(1, Math.ceil(dt * 60 - .1)); if (dt > .0005) for (let i = 0; i < n; i++) inp = step(dt / n); }
   const blink = clock % .8 < .4, sig = v.signal || v.hazard; if (running && sig && blink !== blinkWas) sound.tick(blink); blinkWas = blink;
   bus.update(v, blink, trip ? trip.aboard.length : 0, inp.brake > .05); stops.update(dt); cars.update(traffic, blink); camera(dt); city.update(cam.position.x, cam.position.z); sound.engine(v.rpm, running ? inp.gas : 0, v.horn, running);
-  if (running) hud.update(dt, v, trip, blink, `Toplam ${save.total} TL`); renderer.render(scene, cam);
+  if (running) hud.update(dt, v, trip, blink, `Toplam ${save.total} TL`, `Yakıt %${Math.ceil(save.fuel / eco.tank * 100)}${save.health < 40 ? `, araç %${Math.ceil(save.health)}` : ''}`); if (running) { const low = save.fuel < eco.tank * .15 || save.health < 30; if (low !== frame.low) $('#fuel').classList.toggle('low', frame.low = low); } renderer.render(scene, cam);
   if (running) pace(dt);
 }
 
@@ -139,11 +150,11 @@ async function boot() {
   ctl = new Controls({ press, gear, horn: on => v.horn = on && running, touch: () => sound.start() }); quality(save.quality); putOnRoad(190, 240);
   for (const b of document.querySelectorAll('[data-k]')) b.onclick = () => { press(b.dataset.k); b.blur(); };
   const h = $('#bHorn'); h.onpointerdown = e => { h.setPointerCapture(e.pointerId); sound.start(); v.horn = running; h.classList.add('on'); }; h.onpointerup = h.onpointercancel = () => { v.horn = false; h.classList.remove('on'); };
-  $('#resume').onclick = play; $('#freeBtn').onclick = () => { bus.used = true; free(); }; $('#rMenu').onclick = menu; $('#mapx').onclick = () => bus.used ? play() : menu(); $('#mapOpen').onclick = () => { sheet('map'); map.open(v, null); };
+  $('#resume').onclick = play; $('#freeBtn').onclick = () => { bus.used = true; free(); }; $('#rMenu').onclick = menu; $('#garOpen').onclick = garage; $('#gBack').onclick = menu; $('#mapx').onclick = () => bus.used ? play() : menu(); $('#mapOpen').onclick = () => { sheet('map'); map.open(v, null); };
   const A = $('#sGear'), Q = $('#sQual'), S = $('#sSound'); A.value = save.auto ? 'oto' : 'duz'; Q.value = save.quality; S.value = save.sound ? 'acik' : 'kapali'; const F = $('#sTraf'); F.value = traffic.level; F.onchange = () => { save.traffic = traffic.level = F.value; traffic.fill(v); store(); };
   A.onchange = () => { v.auto = save.auto = A.value === 'oto'; store(); }; Q.onchange = () => { quality(Q.value); store(); }; S.onchange = () => { save.sound = S.value === 'acik'; sound.mute(save.sound); store(); };
   const fs = $('#full'); if (!document.fullscreenEnabled) fs.hidden = true; fs.onclick = () => (document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen()).catch(() => { fs.hidden = true; });
   document.addEventListener('visibilitychange', () => { if (document.hidden && running) menu(); });
-  $('#load').remove(); menu(); window.game = { v, traffic, W, scene, renderer, cam, city, ctl, start, free, LINES, getLine, get trip() { return trip; }, set mode(m) { if (m !== mode) press('camera'); }, step, frame }; renderer.setAnimationLoop(frame);
+  $('#load').remove(); menu(); window.game = { v, eco, save, garage, menu, traffic, W, scene, renderer, cam, city, ctl, start, free, LINES, getLine, get trip() { return trip; }, set mode(m) { if (m !== mode) press('camera'); }, step, frame }; renderer.setAnimationLoop(frame);
 }
 boot().catch(e => { console.error(e); const t = $('#loadText'); if (t) t.textContent = 'Harita yüklenemedi. Sayfayı yenileyip tekrar dene.'; });

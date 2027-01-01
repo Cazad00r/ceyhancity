@@ -25,12 +25,12 @@ export class Vehicle {
     const gr = groundAt(this.x, this.z, this.y); this.road = gr.road;
     const off = !gr.road, g = GEAR[this.gear], dir = this.gear === 'R' ? -1 : 1;
     let a = 0;
-    const gas = this.doorOpen ? 0 : input.gas;                    // the doors block the throttle
+    const gas = this.doorOpen || this.limp && this.kmh > 18 ? 0 : input.gas;                    // the doors block the throttle
     if (g) {
       const r = Math.max(0, this.v * dir) / g[0]; this.rpm += ((this.shiftT ? .2 : clamp(.14 + r * .86 + (r < .1 ? gas * .2 : 0), .14, 1.05)) - this.rpm) * Math.min(1, dt * 9);
       const low = this.gear === 1 || this.gear === 'R' ? 1 : clamp(.12 + r * 2.4, .12, 1);   // high gear at low speed pulls badly
       const torque = r > 1 ? 0 : low * (1 - Math.max(0, r - .75) * 3.2);
-      if (!this.shiftT) a += dir * g[1] * gas * torque;
+      if (!this.shiftT) a += dir * g[1] * gas * torque * (this.pull || 1);
       if (gas < .05 || r > 1) a -= Math.sign(this.v) * (.25 + .9 * r) * (Math.abs(this.v) > .3 ? 1 : 0);
       if (this.auto && !this.shiftT && this.gear !== 'R') {
         if (r > .88 && this.gear < 5 && gas > .1) this.setGear(this.gear + 1);

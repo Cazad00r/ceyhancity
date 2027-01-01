@@ -78,8 +78,8 @@ export class Trip {
     const here = Math.abs(along) < 11 && side < 3.6 && Math.abs(this.along(v, s)) > .7;
     this.at = here ? s : null;
     // comfort: hard braking, hard turns and crashes
-    const rough = Math.min(5, Math.max(0, Math.abs(v.acc) - 4.4)) + Math.max(0, Math.abs(v.lat) - 3.4); if (this.aboard.length) this.comfort = Math.max(0, this.comfort - rough * dt * 2.2);
-    if (v.hit) { if (this.aboard.length) this.comfort = Math.max(0, this.comfort - v.hit * 2); this.emit('crash', v.hit); v.hit = 0; }
+    const rough = Math.min(5, Math.max(0, Math.abs(v.acc) - 4.4)) + Math.max(0, Math.abs(v.lat) - 3.4); if (this.aboard.length) this.comfort = Math.max(0, this.comfort - rough * dt * 2.2 * (this.soft ?? 1));
+    if (v.hit) { this.crashes = (this.crashes || 0) + 1; if (this.aboard.length) this.comfort = Math.max(0, this.comfort - v.hit * 2); this.emit('crash', v.hit); v.hit = 0; }
     if (here && v.door > .95 && v.kmh < 1) {
       this.served = s; this.clock -= dt;
       if (this.clock <= 0) {

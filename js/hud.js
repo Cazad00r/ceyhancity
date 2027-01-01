@@ -8,7 +8,8 @@ export class Hud {
   lamp(id, on) { const k = 'l' + id; if (this.last[k] !== on) { this.last[k] = on; const e = $('#' + id); e.classList.toggle('on', !!on); e.setAttribute('aria-pressed', !!on); } }
   say(s, t = 3.2) { const m = $('#msg'); m.textContent = s; m.classList.add('show'); this.t = t; }
   fit(c) { const d = Math.min(2, devicePixelRatio || 1), w = Math.round(c.clientWidth * d), h = Math.round(c.clientHeight * d); if (c.width !== w || c.height !== h) { c.width = w; c.height = h; } const g = c.getContext('2d'); g.setTransform(d, 0, 0, d, 0, 0); return [g, c.clientWidth, c.clientHeight]; }
-  update(dt, v, trip, blink, free) {
+  update(dt, v, trip, blink, free, fuel) {
+    this.text('#fuel', fuel);
     if (this.t > 0 && (this.t -= dt) <= 0) $('#msg').classList.remove('show');
     this.lamp('bLight', v.lights); this.lamp('bWipe', v.wipers); this.lamp('bHaz', v.hazard && blink); this.lamp('bHand', v.hand); this.lamp('bDoor', v.doorOpen); this.lamp('bLeft', blink && (v.hazard || v.signal < 0)); this.lamp('bRight', blink && (v.hazard || v.signal > 0));
     this.text('#knob', v.gear === 'R' ? 'G' : v.gear === 0 ? 'B' : String(v.gear)); this.text('#street', v.road?.name || (v.road ? 'İsimsiz yol' : 'Yol dışı'));
