@@ -3,7 +3,7 @@
 // costs one draw call per kind. Every vertex knows its body part and which of the four colours of that person it takes.
 import * as T from '../vendor/three.module.min.js';
 import './look.js';
-import { Herd } from './herd.js'; import { model, MODELS, OF } from './bodies.js';
+import { Herd } from './herd.js'; import { model, MODELS, OF, KID } from './bodies.js';
 
 const S = T.ShaderChunk;
 S.uv_pars_vertex += `
@@ -48,6 +48,9 @@ export function look(r) {
   const f = k => (r * (k * 37.13 + 11.7) + k * .31) % 1, p = (l, k) => l[Math.floor(f(k) * l.length)], q = f(1), kind = q < .2 ? 0 : q < .38 ? 1 : q < .52 ? 2 : q < .7 ? 3 : q < .86 ? 4 : 5, model = OF[kind][f(7) < (kind === 0 ? .72 : kind === 1 ? .7 : .55) ? 0 : 1], w = WEAR[model], legs = Math.floor(f(4) * w[1].length);
   return { kind, model, seed: r, skin: p(SK, 2), top: w[0][model === 1 ? Math.min(legs, w[0].length - 1) : Math.floor(f(3) * w[0].length)], leg: w[1][legs], hair: p(w[2], 5), h: (kind > 2 && kind < 5 ? .93 : kind === 2 ? .955 : kind === 5 ? .94 : .975) + f(6) * .07 };
 }
+// a small child, who goes with a grown-up or plays: boy or girl
+const TOY = ['#e2503f', '#f4b92f', '#3f9f8c', '#3b82c4', '#e8607f', '#8d5bb0', '#f08a3c'];
+export function kid(r) { const f = k => (r * (k * 53.7 + 7.3) + k * .37) % 1, p = (l, k) => l[Math.floor(f(k) * l.length)], girl = f(1) < .5 ? 1 : 0; return { kind: 5, model: KID + girl, seed: r, skin: p(SK, 2), top: p(TOY, 3), leg: girl ? '#f2ead8' : p(['#41597a', '#33465f', '#8a6a48'], 4), hair: p(HAIRS, 5), h: .58 + f(6) * .1 }; }
 const tint = new T.Color(), colors = l => l.rgb ||= Float32Array.from(['top', 'leg', 'hair', 'skin'].flatMap(k => { tint.set(l[k]); return [tint.r, tint.g, tint.b]; }));
 
 // One person as an object of its own, for the stops, the seats and the playgrounds: it has a place among the other objects, but the crowd draws it.
@@ -62,12 +65,15 @@ export function give(m) { m.removeFromParent(); figures.delete(m); }
 
 // everybody, drawn with one order: n walkers and the figures
 export class Crowd {
-  constructor(scene, n) { this.scene = scene; const K = Array.from({ length: MODELS }, (q, k) => k); this.K = MODELS; this.herd = new Herd(scene, { models: [K.map(k => model(k, 0)), K.map(k => model(k, 1)), K.map(k => model(k, 2))], shade: 2, mat, cells: 7, size: 1.1, room: n + 120, casts: () => true }); this.herd.least = 1; /* in the mirrors the simpler one is enough */ this.who = new WeakMap(); this.eye = { x: 0, z: 0 }; }
+  constructor(scene, n) { this.scene = scene; const K = Array.from({ length: MODELS }, (q, k) => k); this.K = MODELS; this.herd = new Herd(scene, { models: [K.map(k => model(k, 0)), K.map(k => model(k, 1)), K.map(k => model(k, 2))], shade: 2, mat, cells: 7, size: 1.1, room: n + 120, casts: () => true }); this.herd.least = 1; /* in the mirrors the simpler one is enough */ this.who = new WeakMap(); this.small = new WeakMap(); this.eye = { x: 0, z: 0 }; }
   begin() { this.herd.begin(); }
   look(w) { let l = this.who.get(w); if (!l) this.who.set(w, l = look(w.seed)); return l; }
   one(l, big, e, cast, phase, swing, sit) { const h = this.herd, id = h.put(big * this.K + (l.model ??= OF[l.kind][0]), e, cast); if (id < 0) return; const c = colors(l); h.extra(id, 3, phase, swing, sit, l.seed); for (let k = 0; k < 3; k++) h.extra(id, 4 + k, c[k * 4], c[k * 4 + 1], c[k * 4 + 2], c[k * 4 + 3]); }
   // the model for this distance: every detail up to 9 m, the far one from 36 m on
   far(x, z) { const d = (x - this.eye.x) ** 2 + (z - this.eye.z) ** 2; return d < 90 ? 0 : d < 1300 ? 1 : 2; }
   add(w, mat4, phase, swing) { this.one(this.look(w), this.far(w.x, w.z), mat4.elements, 1, phase, swing, 0); }
+  // some women have a child at their side, away from the road
+  child(w) { let l = this.small.get(w); if (l === undefined) { const k = this.look(w).kind; this.small.set(w, l = (k === 3 || k === 4) && w.seed * 977 % 1 < .42 ? kid(w.seed * 31 % 1) : null); } return l; }
+  lead(w, l, mat4) { this.one(l, Math.max(0, this.far(w.x, w.z)), mat4.elements, 1, w.phase * 1.32 + 1, w.swing, 0); }
   end() { for (const f of figures) { let q = f, on = true, top; while (q) { on &&= q.visible; top = q; q = q.parent; } if (!on || top !== this.scene) continue; f.updateWorldMatrix(true, false); const E = f.matrixWorld.elements; this.one(f.l, Math.max(f.big ? 0 : 1, this.far(E[12], E[14])), f.matrixWorld.elements, f.only ? 2 : f.castShadow ? 1 : 0, f.phase, f.swing, f.sit); } this.herd.finish(); }
 }

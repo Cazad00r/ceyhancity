@@ -3,7 +3,7 @@
 import * as T from '../vendor/three.module.min.js';
 import { W } from './world.js';
 import { Buf, rgb, shade } from './buf.js';
-import { person } from './people.js';
+import { person, wear, kid as child } from './people.js';
 
 const FONT = '"Barlow Semi Condensed",Arial,sans-serif', GAY = ['#e2503f', '#f4b92f', '#3f9f5c', '#3b82c4', '#8d5bb0', '#f08a3c'].map(rgb), WHITE = rgb('#f4f2ec'), STEEL = rgb('#9aa3a6');
 const paint = (w, h, f) => { const c = document.createElement('canvas'); c.width = w; c.height = h; f(c.getContext('2d'), w, h); const t = new T.CanvasTexture(c); t.colorSpace = T.SRGBColorSpace; t.anisotropy = 8; return t; };
@@ -85,7 +85,7 @@ export function addSites(city, scene, solid, sign, fine) {
     }
     // ---------- children at play and a teacher; only drawn nearby ----------
     if (play.length) {
-      const g = new T.Group(), R = k => { const v = Math.sin(k * 91.7 + s.p[0][0]) * 43758.5; return v - Math.floor(v); }; let n = 0; for (const t of play) for (let k = 0; k < (t.k === 'sand' ? 2 : 4); k++) { const A = R(n) * 6.28, r = t.r * (t.k === 'sand' ? .5 : .72 + R(n + 9) * .2), m = person([.93, .9, .965, .88][n % 4] + R(n + 3) * .01, false); m.scale.setScalar(.6 + R(n + 5) * .08); m.position.set(t.x + Math.cos(A) * r, .03, t.z - Math.sin(A) * r); m.rotation.y = A - Math.PI / 2 + (R(n + 7) - .5); g.add(m); n++; }
+      const g = new T.Group(), R = k => { const v = Math.sin(k * 91.7 + s.p[0][0]) * 43758.5; return v - Math.floor(v); }; let n = 0; for (const t of play) for (let k = 0; k < (t.k === 'sand' ? 2 : 4); k++) { const A = R(n) * 6.28, r = t.r * (t.k === 'sand' ? .5 : .72 + R(n + 9) * .2), m = wear(child(R(n + 3)), false); m.position.set(t.x + Math.cos(A) * r, .03, t.z - Math.sin(A) * r); m.rotation.y = A - Math.PI / 2 + (R(n + 7) - .5); g.add(m); n++; }
       if (kid) { const t = play[0], m = person(.6, false); m.position.set(t.x + (s.gate.x - t.x) * .25, 0, t.z + (s.gate.z - t.z) * .25); g.add(m); } scene.add(g); city.far.push({ g, x: s.gate.x, z: s.gate.z, r: 30, near: 90 });
     }
   }

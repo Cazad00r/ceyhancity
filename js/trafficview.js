@@ -34,6 +34,7 @@ export class TrafficView {
     for (const w of tr.walkers) {
       const h = this.crowd.look(w).h, k = w.swing; e.set(0, w.yaw, 0); m.compose(p.set(w.x, .02, w.z), q.setFromEuler(e), big.setScalar(h));
       spots.put(0, m3.multiplyMatrices(m, m2.makeScale(.42, 1, .42)).elements); this.crowd.add(w, m, w.phase, k);
+      const small = this.crowd.child(w); if (small) { const o = .46 * w.side, a = -Math.sin(w.yaw), b = -Math.cos(w.yaw); m.compose(p.set(w.x - b * o - a * .12, .02, w.z + a * o - b * .12), q, big.setScalar(small.h)); this.crowd.lead(w, small, m); }
     }
     this.wild.update(cars, spots, eye, this.bus); this.crowd.end(); cars.finish(); spots.finish(); pools.finish(); bulbs.finish(); l.visible = l.count > 0; if (l.visible) for (const [a, n] of [[l.instanceMatrix, 16], [l.instanceColor, 3]]) { a.clearUpdateRanges(); a.addUpdateRange(0, l.count * n); a.needsUpdate = true; }
   }
