@@ -23,7 +23,7 @@
 - **Odak:** Cumhuriyet ve Namık Kemal. Teknikler burada olgunlaşır, sonra diğer mahallelere uygulanır. Şehir merkezi proje sahibinin kararıyla şimdilik kapalı.
 - **Ses:** Yalnız ticari kullanıma izin veren kayıtlar (CC0, CC BY). NonCommercial kullanılmaz. Liste `sound/KAYNAKLAR.md`.
 
-## Grafik ve sürüş notları (Prototip 6)
+## Grafik ve sürüş notları (Sürüm 0.6)
 - Ortak gölgelendirici ekleri `js/look.js` içinde `T.ShaderChunk` üzerinden yapılır; malzeme `defines` ile seçer (GLASS, GLOSS, WIND, LEAF, GROUNDED, PEOPLE). Lambert kurucusu `defines` almaz, sonradan atanır.
 - Duvar resimlerinde alfa anlam taşır: 1 = duvar rengine boyanır, .8 = kendi rengi kalır, .5 = cam.
 - İnsan geometrileri ortaktır ve `give()` ile yeniden kullanılır; `dispose()` edilmez.

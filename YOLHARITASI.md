@@ -32,16 +32,16 @@ Bir iş bu dört maddeden birine hizmet etmiyorsa sıraya girmez.
 | 13 | Oyuncu gerçek Ceyhan'da sürüyormuş gibi hissetsin, yabancılık çekmesin, keyif alsın, oyun sorunsuz olsun (misyon) | Kalıcı hedef |
 | 14 | En yüksek öncelik Cumhuriyet ve Namık Kemal: her şey gerçek görüntünün oyuna yansıması gibi olsun, teknikler burada denensin, sonra diğer mahallelere aynısı uygulansın. Merkez şimdilik kapalı kalsın | Sürüyor |
 | 15 | Her aşama, istek ve hedef bu depoda güncel tutulsun, başka yapay zekâ da kolayca devam edebilsin | Kalıcı kural, her aşama anında yazılır |
-| 16 | Grafikler üst seviyeye çıksın, oyunun temasında kalsın: insanlar, ağaçlar, ışık, yol, kaldırım, ambiyans, alan derinliği | Yapıldı (Prototip 6), Patron deneyecek |
-| 17 | Sürüş fiziği gerçekçi olsun: direksiyon, vites ve kalanı | Yapıldı (Prototip 6), Patron deneyecek |
-| 18 | Dolmuş şoförü dışarıdan görünsün, iç kamerada elleri ve kolları direksiyonla birlikte dönsün | Yapıldı (Prototip 6), Patron deneyecek |
+| 16 | Grafikler üst seviyeye çıksın, oyunun temasında kalsın: insanlar, ağaçlar, ışık, yol, kaldırım, ambiyans, alan derinliği | Yapıldı (Sürüm 0.6), Patron deneyecek |
+| 17 | Sürüş fiziği gerçekçi olsun: direksiyon, vites ve kalanı | Yapıldı (Sürüm 0.6), Patron deneyecek |
+| 18 | Dolmuş şoförü dışarıdan görünsün, iç kamerada elleri ve kolları direksiyonla birlikte dönsün | Yapıldı (Sürüm 0.6), Patron deneyecek |
 | 19 | Her kalem bitince ayrı ayrı GitHub'a kaydedilsin, agent dosyaları her kalemde güncellensin | Kalıcı kural |
 | 20 | 75. Yıl Cumhuriyet Anaokulu yazan yere gerçek bir anaokulu yapılsın; her yer olması gerektiği gibi olsun | Anaokulları, 8 okul ve 5 park yapıldı; fotoğrafı olmayan binaların görünüşü tahmin. Yeri belirsiz okul ve daireler bekliyor |
 | 21 | Oyuna isim bulunsun; telefonda ana ekrana uygulama olarak eklensin, tam ekran açılsın, saat ve pil görünmesin | Ad "Müsait Bir Yerde" (Patron seçti). Uygulama dosyaları hazır; GitHub Pages açıldı, Patron telefona kurup deneyecek |
-| 22 | Telefonda bulanıklık, siyah ekran ve takılma giderilsin; iPhone 13 ve 18 Pro Max öncelikli, hedef her zaman 60 kare; Ayarlar'a kalite ve akıcılık seçenekleri gelsin; ışık, alan derinliği ve ayrıntılar çok güzel görünsün | Yapıldı (Prototip 8), iPhone'da denenecek |
-| 23 | Yatay ekranda düğmeler iç içe girmesin, ekranı kapatmasın; iç ve dış kameranın kendi düzeni olsun | Yapıldı (Prototip 9) |
+| 22 | Telefonda bulanıklık, siyah ekran ve takılma giderilsin; iPhone 13 ve 18 Pro Max öncelikli, hedef her zaman 60 kare; Ayarlar'a kalite ve akıcılık seçenekleri gelsin; ışık, alan derinliği ve ayrıntılar çok güzel görünsün | Yapıldı (Sürüm 0.8), iPhone'da denenecek |
+| 23 | Yatay ekranda düğmeler iç içe girmesin, ekranı kapatmasın; iç ve dış kameranın kendi düzeni olsun | Yapıldı (Sürüm 0.9) |
 | 24 | Her güncelleme oyunda duyuru paneliyle güncelleme notu olarak gösterilsin | Yapıldı, kalıcı kural |
-| 25 | iPhone 13'te yüksek grafikte kare sayısı 60'ın altına inmesin, telefona gereksiz yük binmesin, takılma ve bulanıklık olmasın (ölçüm: 40-45) | Yapıldı (Prototip 10), iPhone'da yeniden ölçülecek |
+| 25 | iPhone 13'te yüksek grafikte kare sayısı 60'ın altına inmesin, telefona gereksiz yük binmesin, takılma ve bulanıklık olmasın (ölçüm: 40-45) | Yapıldı (Sürüm 0.10), iPhone'da yeniden ölçülecek |
 | 26 | Dokunma hassasiyeti, direksiyon açısı ve hassasiyeti, oynanışı etkileyen temel şeyler iyileşsin | Sırada |
 | 27 | Grafikler her zaman çok güzel dursun (ışık, gölge, kaplama), en az 60 kare; motorla ilgili yeni fikirler eklensin, her konuda Patron'a sorulmasın | Kalıcı hedef |
 | 28 | Navigasyon gerçek GPS gibi çalışsın: sıradaki duraklar yol boyunca işaretli, yön ve kalan metre doğru, panel şık | Sırada |
@@ -50,10 +50,14 @@ Bir iş bu dört maddeden birine hizmet etmiyorsa sıraya girmez.
 | 31 | Araç modellerinin kaplama ve biçim hataları gerçek araçlara bakılarak onarılsın, daha ayrıntılı ve estetik olsun | Sırada |
 | 32 | Sürüş, yaya, yolcu, adım, kol, iskelet ve çarpışma yeni yöntemlerle gerçekçi ve göze hoş hâle gelsin | Sırada |
 | 33 | Yolcular araç gövdesinden geçmeden, sırayla, iç içe durmadan, gerçek hayattaki gibi binip insin | Sırada |
+| 34 | Yüksek kalitede ışık, yansıma, gölge, kaplama, yol, toprak, çimen, tabela ve alan derinliği çok daha profesyonel olsun, hız hiç düşmesin; iyi gelecekse WebGPU motoru eklensin, fikirler paylaşılıp birlikte karar verilsin | Sırada, WebGPU araştırıldı |
+| 35 | Sürümler "Prototip" yerine 0.1, 0.2 diye sırayla adlansın, eskiler de değişsin | Yapıldı, kalıcı kural |
+| 36 | Söylenen, yapılan ve yapılacak her şey GitHub'daki dosyalarda güncel dursun | Kalıcı kural |
 
 ## Sıradaki aşamalar
 
-0. **Telefon denemesi (bekliyor):** Prototip 8 görüntüsü, kare sayısı ve sürüş hakkında Patron'un görüşü.
+0. **Telefon denemesi (bekliyor):** Sürüm 0.10'un iPhone 13'te Yüksek kalitede kare sayısı.
+0a. **Şimdi yapılan paketler, sırayla:** (1) direksiyon, dokunma, sürüş ve çarpışma fiziği, kollar ve eller, yolcuların inip binmesi, yürüyüş (istek 26, 30, 32, 33); (2) GPS navigasyon ve yeni bilgi alanları (28, 29); (3) araç modelleri (31); (4) ışık, yansıma, kaplama, çimen ve tabelalar (27, 34); (5) para üstü; (6) bulvar binalarını fotoğrafla eşleştirmek.
 1. **Gerçek sokaklar (şimdi):** Mapillary'nin konumlu nesneleri (tabela, lamba, direk, trafik levhası, ışık) ve fotoğraflar bütün şehir için işlenir. Önce açık iki mahalle, ardından komşu sokaklar.
 2. **Gerçek araç sesleri:** bağlandı, ayarı proje sahibinin kulağına göre yapılacak.
 3. **Parklar, bahçeler, müstakil evler, kaldırımlar:** fotoğrafta görülen düzen ve ölçü.

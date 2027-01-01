@@ -16,7 +16,8 @@ Hangi yapay zekâ olursan ol buradan başla. Proje, gerçek Ceyhan haritasında 
 - Proje sahibiyle Türkçe ve sade konuş. Aşama sırası ve kod mimarisi sana bırakıldı, temel konuları sorma.
 - Her adımdan sonra DURUM.md, YOLHARITASI.md ve gerekiyorsa BELLEK.md güncellenir, kaydedilir ve `main` dalına gönderilir. Yarım iş de ara kayıtla gönderilir.
 - Oyun dosyası değişen her kayıttan önce `python3 tools/app.py` çalıştırılır (telefon uygulamasının sürümünü yeniler). `sw.js`, `manifest.json` ve `data/` elle düzenlenmez, araçlar üretir.
-- Oyuncunun fark edeceği her yayında `js/news.js` başına kısa bir not yazılır, sürüm adı oradan gelir.
+- Oyuncunun fark edeceği her yayında `js/news.js` başına kısa bir not yazılır, sürüm adı oradan gelir. Adlar sırayla gider: Sürüm 0.10, Sürüm 0.11, Sürüm 0.12 (Patron'un kararı; eski "Prototip 9" = Sürüm 0.9).
+- Teknik, kod ve hız kararlarını kendin ver, Patron'a sorma. Görünüşü veya oyunun gidişini değiştiren büyük fikirleri (ör. motor değişimi) önerinle birlikte ona götür.
 - `main` dalına gönderilen her şey GitHub Pages ile birkaç dakikada oyunculara gider. Bozuk iş gönderme.
 - Her kalem (ör. ağaçlar, insanlar, fizik) bitince ayrı kayıt yapılır, kalemler biriktirilmez.
 - Proje sahibi yeni bir şey isteyince önce YOLHARITASI.md içindeki istek listesine yazılır.
