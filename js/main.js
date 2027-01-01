@@ -130,7 +130,7 @@ function gear(g) { if (!running) return; if (v.auto) g = g === 'R' ? 'R' : g ===
 
 // ---------- camera ----------
 const CHASE = [4.5, 130, 620, 1], CABIN = [.25, 110, 560, 1];   // depth of field: sharp from, blur starts, full blur (metres)
-let nightWas = false, eye = null; const tgt = new T.Vector3(), want = new T.Vector3();
+let nightWas = false, eye = null; const tgt = new T.Vector3(), want = new T.Vector3(), aim = new T.Vector3();
 function camera(dt) {
   const L = ctl.look; if (mode === 'chase' && L.t > 2.5 && v.kmh > 4) { L.x *= Math.exp(-dt * 2); L.y *= Math.exp(-dt * 2); }
   if (mode === 'cabin') {
@@ -139,7 +139,8 @@ function camera(dt) {
   } else {
     const a = v.yaw - L.x + (v.gear === 'R' ? 0 : 0), h = 4 + L.y * 7 + 0, p = cam.aspect > 1 ? 11.5 : 14; tgt.set(v.x + v.fx * 2.5, v.y + (cam.aspect > 1 ? .7 : 1.2), v.z + v.fz * 2.5); let d = p;
     for (let k = 3.5; k <= p; k += .8) { const b = buildingAt(v.x + Math.sin(a) * k, v.z + Math.cos(a) * k); if (b && b.h + hillAt(b.x, b.z) > v.y + 1.5 + h * k / p) { d = Math.max(4, k - 1.2); break; } }
-    want.set(v.x + Math.sin(a) * d, v.y + Math.max(1, h * (d / p) ** .5), v.z + Math.cos(a) * d); want.y = Math.max(want.y, hillAt(want.x, want.z) + 1); if (!eye) eye = want.clone(); else eye.lerp(want, 1 - Math.exp(-dt * (d < p ? 14 : 7))); cam.position.copy(eye); cam.lookAt(tgt); cam.near = .6; cam.fov = cam.aspect > 1 ? 56 : 70;
+    want.set(v.x + Math.sin(a) * d, v.y + Math.max(1, h * (d / p) ** .5), v.z + Math.cos(a) * d); want.y = Math.max(want.y, hillAt(want.x, want.z) + 1); if (!eye) { eye = want.clone(); aim.copy(want); } else if (dt > 0) { const k = d < p ? 14 : 7, q = Math.exp(-dt * k), m = (1 - q) / (k * dt); eye.sub(aim).multiplyScalar(q).addScaledVector(aim, m).addScaledVector(want, 1 - m); aim.copy(want); }   // exact for a moving aim, so that uneven frames do not make the vehicle jump in the picture
+    cam.position.copy(eye); cam.lookAt(tgt); cam.near = .6; cam.fov = cam.aspect > 1 ? 56 : 70;
   }
   // a blow shakes the picture for a moment
   if (v.shock > .02) { const k = v.shock * v.shock * (mode === 'cabin' ? .05 : .22), t = clock * 61; cam.position.x += Math.sin(t) * k; cam.position.y += Math.sin(t * 1.37 + 2) * k * .8; cam.rotateZ(Math.sin(t * .83 + 1) * k * .12); }
