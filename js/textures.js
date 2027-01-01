@@ -48,6 +48,8 @@ const SHOP = {
   'BÜFE': ['#f0c52b', '#b3211b', 1, 'boxes'], 'KLİNİK': ['#e9f1f4', '#1b6f93', 0, 'white'], 'YIKAMA': ['#2a8fc4', '#fff', 0, 'garage'], 'SPOR': ['#1d1f22', '#f4c52a', 0, 'mirror'], 'ELEKTRONİK': ['#3c5670', '#fff', 0, 'screens'], 'DÖNER': ['#c8501b', '#fff', 1, 'tables'],
   'PİZZA': ['#1f4f8f', '#fff', 0, 'tables'], 'KEPENK': ['#a7a9a6', '', 0, 'shutter'], 'GARAJ': ['#8c9297', '', 0, 'shutter'], 'DÜĞÜN': ['#a07a2c', '#fff', 0, 'dummy'],
 };
+// what the sign says: invented names
+const SIGN = { 'MARKET': 'ÇINAR MARKET', 'FIRIN': 'HARMAN FIRIN', 'KUAFÖR': 'KUAFÖR NİL', 'BERBER': 'BERBER CEMAL', 'KEBAP': 'OCAKBAŞI', 'CAFE': 'AVLU CAFE', 'PASTANE': 'FISTIK PASTANE', 'KIRTASİYE': 'KALEM KIRTASİYE', 'GİYİM': 'İPEK GİYİM', 'OPTİK': 'BERRAK OPTİK', 'TELEFON': 'CEP DURAĞI', 'EMLAK': 'ANAHTAR EMLAK', 'MOBİLYA': 'CEVİZ MOBİLYA', 'YAPI': 'TUĞLA YAPI', 'OTO': 'USTA OTO', 'BANKA': 'BANKAMATİK', 'KURS': 'BAŞAK KURS', 'ÇEYİZ': 'DANTEL ÇEYİZ', 'KASAP': 'KASAP HALİL', 'MANAV': 'BAHÇE MANAV', 'ÇİĞKÖFTE': 'ACILI ÇİĞKÖFTE', 'BÜFE': 'KÖŞE BÜFE', 'KLİNİK': 'DİŞ KLİNİĞİ', 'YIKAMA': 'KÖPÜK YIKAMA', 'SPOR': 'PAZU SPOR', 'ELEKTRONİK': 'KABLO ELEKTRONİK', 'DÖNER': 'KÖZ DÖNER', 'PİZZA': 'PİZZA FIRINI', 'DÜĞÜN': 'GELİN EVİ' };
 export const shops = kinds => canvas(2048, 1024, (g, w, h) => {
   kinds.forEach((name, i) => {
     const [c, ink, awn, show] = SHOP[name] || SHOP.EMLAK, x = i % 8 * 256, y = (i >> 3) * 256, box = (X, Y, W, H, col) => { g.fillStyle = col; g.fillRect(x + X, y + Y, W, H); }, dot = (X, Y, r, col) => { g.fillStyle = col; g.beginPath(); g.arc(x + X, y + Y, r, 0, 7); g.fill(); }, pal = ['#b9604a', '#d3a13f', '#6f8f5a', '#e5dcc6', '#4f6d86'];
@@ -74,7 +76,7 @@ export const shops = kinds => canvas(2048, 1024, (g, w, h) => {
     }
     if (show !== 'shutter') {
       box(0, 8, 256, 50, c); box(0, 8, 256, 4, 'rgba(255,255,255,.28)'); box(0, 54, 256, 4, 'rgba(0,0,0,.25)');
-      g.fillStyle = ink; g.textAlign = 'center'; let f = 40; do g.font = `700 ${f}px "Barlow Semi Condensed",Arial,sans-serif`; while (g.measureText(name).width > 226 && (f -= 2) > 18); g.fillText(name, x + 128, y + 33 + f * .36);
+      g.fillStyle = ink; g.textAlign = 'center'; let f = 40; do g.font = `700 ${f}px "Barlow Semi Condensed",Arial,sans-serif`; while (g.measureText(SIGN[name] || name).width > 232 && (f -= 2) > 18); g.fillText(SIGN[name] || name, x + 128, y + 33 + f * .36);
       if (awn) for (let k = 0; k < 12; k++) { g.fillStyle = k % 2 ? '#f6f2e8' : c === '#4a3528' ? '#8a5a3a' : c; const q = 256 / 12; g.fillRect(x + k * q, y + 58, q + .5, 16); g.beginPath(); g.arc(x + (k + .5) * q, y + 74, q / 2, 0, Math.PI); g.fill(); }
       glassy(g, x + 18, y + 84, 220, 152); glassy(g, x, y + 12, 256, 42);
     } else box(0, 8, 256, 40, '#cfc8ba');

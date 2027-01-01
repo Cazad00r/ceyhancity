@@ -13,11 +13,15 @@ import { Sheet } from './rig.js';
 
 const FOOT = new Set(['footway', 'path', 'steps', 'pedestrian']);
 const MARKED = new Set(['motorway', 'trunk', 'primary', 'secondary', 'tertiary']);
-const AREA = { city: '#b9ad97', farm: '#a9a35c', orchard: '#8a9455', scrub: '#94935f', forest: '#6f8050', industry: '#a9a59b', quarry: '#c2b28f', yard: '#bdb3a0', grass: '#7f9558', park: '#748f50', cemetery: '#8a9a66', paved: '#8b8a87', pitch: '#4f8a46', water: '#5f8f93', pool: '#58b4cf' };
+const AREA = { city: '#b9ad97', farm: '#a9a35c', orchard: '#8a9455', scrub: '#94935f', forest: '#6f8050', industry: '#a9a59b', quarry: '#c2b28f', yard: '#bdb3a0', grass: '#7f9558', park: '#748f50', cemetery: '#8a9a66', paved: '#8b8a87', pitch: '#4f8a46', water: '#3f6d68', pool: '#58b4cf' };
 const TINT = ['#f0e3c8', '#f5f0e6', '#eed9a8', '#e6c3a6', '#dcdcd6', '#cfd9dc', '#e9cfc0', '#d9d2b4', '#f2e9d2', '#c9b79b'];
 // wall and balcony colours of apartment buildings, as seen on the boulevards
 const PAIR = ['#efe4c8/#c98a72', '#f0ece2/#b5543f', '#8f9183/#d08a6c', '#e9a98c/#b5332f', '#f0df9c/#e08a5a', '#ddd3bd/#a9805f', '#f1ede4/#5f86a3', '#e3b9a4/#f4eee2', '#d9dccf/#7f9a7a', '#f3e6cf/#d9a441', '#e7e3da/#8a5a4a', '#d9c3a5/#f2ead9'].map(q => q.split('/'));
 const N = 3, SOLID = ['house', 'flat', 'stone', 'metal', 'tile', 'plain'];   // a square of buildings has N x N parts; small things are only drawn in the parts near the camera
+const WHITE = new T.Color(1, 1, 1);
+const AWNING = ['#c8553f', '#3f7f6a', '#d79a3a', '#4a739c', '#b9a24a', '#8c4a5e'], LINEN = ['#f4efe4', '#c8473b', '#3f6fa5', '#e7c75a', '#7fa58a'].map(rgb), STEEL = rgb('#868d90'), CAP = rgb('#efebe2');
+const BLOOM = ['#ffffff', '#ffd08a', '#ffb4a0', '#f2e2ff'];
+const TILE = ['#c9704c', '#b85c40', '#d08358', '#a9573f', '#c27a5a'];
 const hash = (a, b = 0) => { let h = Math.imul(a | 0, 374761393) + Math.imul(b | 0, 668265263); h = Math.imul(h ^ (h >>> 13), 1274126177); return ((h ^ (h >>> 16)) >>> 0) / 4294967296; };
 const M = (x, y, z, sx = 1, sy = sx, sz = sx, ry = 0) => new T.Matrix4().compose(new T.Vector3(x, y, z), new T.Quaternion().setFromAxisAngle(new T.Vector3(0, 1, 0), ry), new T.Vector3(sx, sy, sz));
 
@@ -29,7 +33,7 @@ export class City {
   constructor(scene, opt) {
     this.scene = scene; this.opt = opt; this.chunks = new Map(); this.far = [];
     const lam = ({ defines, ...o }) => { const m = new T.MeshLambertMaterial({ vertexColors: true, ...o }); if (defines) m.defines = defines; return m; };
-    const GROUND = ['earth', 'field', 'walk', 'road', 'lawn', 'rail', 'line', 'cover'], grain = X.grain(), tiles = stack([X.soil(), X.furrow(), X.paving(), X.asphalt(), X.lawn(), X.furrow(), X.paint(), X.covers()]);
+    const GROUND = ['earth', 'field', 'walk', 'road', 'lawn', 'rail', 'line', 'cover', 'water'], grain = X.grain(), tiles = stack([X.soil(), X.furrow(), X.paving(), X.asphalt(), X.lawn(), X.furrow(), X.paint(), X.covers()]);
     // all painted ground is one material: LAYERS picks the picture, how blotchy it is and how much the rain shows
     const PACKED = '1.'; this.mat = {
       ground: lam({ map: tiles.map, depthTest: false, depthWrite: false, defines: { PACKED, LAYERS: '', MACRO: 'gMac', WETS: 'gWet' } }),
@@ -37,7 +41,7 @@ export class City {
       house: lam({ map: half(X.house()), defines: { PACKED, GLASS: '1.', GROUNDED: '', CELL: 'vec2(2.,2.)' } }), flat: lam({ map: half(X.flat()), defines: { PACKED, GLASS: '1.', GROUNDED: '', CELL: 'vec2(4.,2.)' } }), shop: lam({ map: X.shops(W.shopKinds), defines: { PACKED, GLASS: '.55', SHOP: '' } }), stone: lam({ map: X.stone(), defines: { PACKED, GROUNDED: '' } }), metal: lam({ map: X.metal(), defines: { PACKED, GROUNDED: '' } }), tile: lam({ map: X.tiles(), defines: { PACKED } }), plain: lam({ defines: { PACKED } }), kerb: lam({ side: T.DoubleSide, defines: { PACKED } }),
       tree: lam({ side: T.DoubleSide, map: X.leaves(), alphaTest: .42, alphaToCoverage: true, defines: { WIND: '.055', LEAF: '' } }), ao: SOFT.clone(), poster: lam({ alphaTest: .5, defines: { PACKED } }), wire: new T.LineBasicMaterial({ color: '#3c4145', transparent: true, opacity: .55 }),
     };
-    const m = this.mat, kinds = { ground: { mat: m.ground }, ao: { mat: m.ao, shadow: false } }; m.ao.defines = { PACKED }; GROUND.forEach((k, i) => kinds[k] = { into: 'ground', mat: m.ground, layer: i, uv: tiles.uv[i] * (k === 'walk' ? .5 : 1) }); for (const k of ['deck', 'mark', 'house', 'flat', 'shop', 'stone', 'metal', 'tile', 'plain', 'kerb', 'sign', 'board', 'poster']) kinds[k] = { get mat() { return m[k]; }, solid: k !== 'mark' };
+    const m = this.mat, kinds = { ground: { mat: m.ground }, ao: { mat: m.ao, shadow: false } }; m.ao.defines = { PACKED }; GROUND.forEach((k, i) => kinds[k] = { into: 'ground', mat: m.ground, layer: i, uv: (tiles.uv[i] || 1) * (k === 'walk' ? .5 : 1) }); for (const k of ['deck', 'mark', 'house', 'flat', 'shop', 'stone', 'metal', 'tile', 'plain', 'kerb', 'sign', 'board', 'poster']) kinds[k] = { get mat() { return m[k]; }, solid: k !== 'mark' };
     this.pack = new Pack(scene, kinds); (scene.userData.sets ||= []).push(this.pack); this.pack.proxies({ one: new T.MeshLambertMaterial(), two: new T.MeshLambertMaterial({ side: T.DoubleSide }), deep: scene.userData.solid });
     this.ground(); this.roads(); this.hills(); this.lines(); this.kerbs(); this.border(); this.treeKinds(); this.sort(); this.details = addDetails(this, scene);
   }
@@ -71,10 +75,12 @@ export class City {
     const lb = new Buf(), gb = new Buf(), pb = new Buf(), G = ['#8a9c63', '#95a46c', '#7f955a', '#a2a56b'], D = ['#b3a47a', '#a99d70', '#bbab84'];
     W.blocks.forEach((q, i) => { const h = hash(i, 7); if (q.k === 2) this.poly(pb, q.rings, 0, rgb(['#bdb6a8', '#b3ada1', '#c4baa6'][Math.floor(h * 3)]), 3.2, .8); else this.poly(q.k ? gb : lb, q.rings, 0, rgb(q.k ? D[Math.floor(h * 3)] : G[Math.floor(h * 4)]), q.k ? 9 : 5, .5); });
     this.add(gb, 'earth', 6.3); this.add(lb, 'lawn', 6.3); this.add(pb, 'walk', 6.5);
-    const s = new Buf(); for (const r of W.streams) this.ribbon(s, r.p.map(p => [p[0], 0, p[1]]), r.w / 2 + 1.2, rgb('#9a9478'), 12);
+    const s = new Buf(); for (const r of W.streams) this.ribbon(s, r.p.map(p => [p[0], 0, p[1]]), r.w / 2 + 1.5, rgb('#b7b1a2'), 12);
     this.add(s, 'earth', 5);
+    const e5 = new Buf(); for (const r of W.streams) this.ribbon(e5, r.p.map(p => [p[0], 0, p[1]]), r.w / 2 + .28, rgb('#5d5c4e'), 12);
+    this.add(e5, 'line', 5.5);   // wet edge of the concrete bank
     const w = new Buf(); for (const r of W.streams) this.ribbon(w, r.p.map(p => [p[0], 0, p[1]]), r.w / 2, rgb(AREA.water), 12);
-    this.add(w, 'earth', 6);
+    this.add(w, 'water', 6);
     const rb = new Buf(), rs = new Buf();
     for (const r of W.rails) {
       const p = r.p.map(q => [q[0], 0, q[1]]); this.ribbon(rb, p, 2.4, rgb(r.building ? '#a08f74' : '#857b6d'), 1.2, true);
@@ -94,7 +100,7 @@ export class City {
   }
   // rounded street corners and raised kerb stones of the open neighbourhoods
   kerbs() {
-    const f = new Buf(); const big = new Set(['primary', 'secondary', 'tertiary', 'primary_link', 'secondary_link', 'trunk']); for (const p of W.fillets) this.poly(f, [p], 0, rgb([...W.seg.at(p[0][0], p[0][1])].some(q => big.has(q.r.c)) ? '#737274' : '#807d79'), 9); this.add(f, 'road', 10.5);
+    const f = new Buf(); const big = new Set(['primary', 'secondary', 'tertiary', 'primary_link', 'secondary_link', 'trunk']); for (const p of W.fillets) this.poly(f, [p], 0, rgb([...W.seg.at(p[0][0], p[0][1])].some(q => big.has(q.r.c)) ? '#66666b' : '#75736f'), 9); this.add(f, 'road', 10.5);
     const c = { b: new Buf(), a: new Buf() }, a1 = rgb('#d3cec2'), a2 = rgb('#c2bcb0'), W1 = .24, H = .14;
     for (const q of W.kerbs) {
       const p = q.map(k => [k[0], 0, k[1]]), s = this.sides(p); let run = 0;
@@ -138,7 +144,7 @@ export class City {
   roads() {
     const deg = new Map(), all = { rural: new Buf(), walk: new Buf(), kerb: new Buf(), side: new Buf(), road: new Buf(), line: new Buf(), deck: new Buf(), mark: new Buf(), cover: new Buf(), edge: new Buf() }, cell = () => all;
     for (const r of W.roads) if (!FOOT.has(r.c) && r.c !== 'service' && r.c !== 'track') r.n.forEach((n, i) => deg.set(n, (deg.get(n) || 0) + (i && i < r.n.length - 1 ? 2 : 1)));
-    const asphalt = rgb('#737274'), old = rgb('#807d79'), dirt = rgb('#a8926b'), pave = rgb('#c3b8a6'), dust = rgb('#a69a7c'), white = rgb('#eceae2'), earth = rgb('#8f8a5c'), curb = rgb('#dcd7cb'), edge = rgb('#a8a296'), concrete = rgb('#b5b1a8');
+    const asphalt = rgb('#66666b'), old = rgb('#75736f'), dirt = rgb('#a8926b'), pave = rgb('#c3b8a6'), dust = rgb('#a69a7c'), white = rgb('#eceae2'), earth = rgb('#8f8a5c'), curb = rgb('#dcd7cb'), edge = rgb('#a8a296'), concrete = rgb('#b5b1a8');
     for (const r of W.roads) {
       const foot = FOOT.has(r.c), pts = [];
       r.n.forEach((n, i) => {                        // cut long pieces that climb a hill
@@ -307,13 +313,14 @@ export class City {
       mk(b => { stem(b, .14, 1.3); crown(b, [[0, 2.2, 0, 1.45, 1.3], [.3, 2.9, .2, .9, .7]], '#3f7a2c', Lf.fruit, { n: 34, s: .6, warm: '#86a83c' }); }),
       mk(b => { stem(b, .2, 7.4); for (const [y, r, n] of [[2.3, 2.1, 16], [3.5, 1.8, 14], [4.7, 1.45, 12], [5.9, 1.05, 9], [7, .6, 6]]) { const uv = pic(Lf.needle); b.geo(new T.ConeGeometry(r * .7, 1.5, 7, 1, true), M(0, y + .35, 0), rgb('#2b4a2a')); for (let i = 0; i < n * (thin < 1 ? .6 : 1); i++) { const a = i / n * 6.283 / (thin < 1 ? .6 : 1) + y, ca = Math.cos(a), sa = Math.sin(a), w = r * .48, c = shade(rgb('#47733a'), .75 + y * .05 + hash(i, y * 10) * .15); b.quad([sa * w * .5, y + .95, -ca * w * .5], [ca * r - -sa * w, y - .25, sa * r - ca * w], [ca * r - sa * w, y - .25, sa * r + ca * w], [-sa * w * .5, y + .95, ca * w * .5], c, uv); } } }),
       mk(b => { stem(b, .15, 1); crown(b, [[0, 1.7, 0, .72, 1.1], [0, 3.4, 0, .82, 1.3], [0, 5.2, 0, .68, 1.3], [0, 6.9, 0, .4, 1.1]], '#3f6a38', Lf.needle, { n: 24, s: .8, warm: '#7c9a4a' }); }),
-      mk(b => { const c = rgb('#70787c'); b.box(0, 0, 7.5, 0, .07, .07, 0, c); b.box(0, 7.4, 7.55, 0, 1.3, .06, 0, c); for (const s of [-1.2, 1.2]) b.box(s, 7.3, 7.42, 0, .35, .13, 0, rgb('#e8e6da'), true); }),
+      mk(b => { const c = rgb('#70787c'), bar = (x, y, w, h, d, k) => b.geo(new T.BoxGeometry(w, h, d), M(x, y, 0), k); b.geo(new T.CylinderGeometry(.055, .1, 7.5, 7, 1, true), M(0, 3.75, 0), c); bar(0, 7.48, 2.6, .1, .1, c); for (const s of [-1.2, 1.2]) bar(s, 7.36, .7, .12, .26, rgb('#e8e6da')); }),
       mk(b => { stem(b, .2, 4); crown(b, [[0, 3.6, 0, 1, 1.5], [.1, 5.8, 0, 1.25, 1.7], [0, 8.2, .1, 1.1, 1.7], [0, 10.4, 0, .75, 1.5]], '#7a9a3e', Lf.broad, { n: 24, s: .72 }); }),
       ...streetKinds(mk, stem, crown, limb, Lf, M),
     ];
     this.kinds = all(); thin = .36; this.low = all(); thin = .13; this.mini = all();   // fewer and larger leaves far away
     // grass around the camera on everything green
-    this.tuft = mk(b => { const uv = pic(Lf.grass), N = [0, 1, 0]; for (let i = 0; i < 3; i++) { const a = i * 1.047, x = Math.cos(a) * .42, z = Math.sin(a) * .42, k = b.p.length / 3, d = [.62, .62, .62], t = [1.12, 1.12, 1.12]; [[-x, 0, -z, d], [x, 0, z, d], [x, .5, z, t], [-x, .5, -z, t]].forEach((p, m) => b.v(p[0], p[1], p[2], ...N, uv[m * 2], uv[m * 2 + 1], p[3])); b.i.push(k, k + 1, k + 2, k, k + 2, k + 3); } });
+    this.tuft = mk(b => { const uv = pic(Lf.grass), N = [0, 1, 0]; for (let i = 0; i < 3; i++) { const a = i * 1.047, x = Math.cos(a) * .42, z = Math.sin(a) * .42, k = b.p.length / 3, d = [.62, .62, .62], t = [1.1, 1.1, 1.0]; [[-x, 0, -z, d], [x, 0, z, d], [x, .5, z, t], [-x, .5, -z, t]].forEach((p, m) => b.v(p[0], p[1], p[2], ...N, uv[m * 2], uv[m * 2 + 1], p[3])); b.i.push(k, k + 1, k + 2, k, k + 2, k + 3); } });
+    this.bloom = mk(b => { const uv = pic(Lf.flower), N = [0, 1, 0]; for (let i = 0; i < 3; i++) { const a = i * 1.047 + .5, x = Math.cos(a) * .5, z = Math.sin(a) * .5, k = b.p.length / 3, d = [1.05, 1.05, 1.05], t = [1.3, 1.3, 1.3]; [[-x, 0, -z, d], [x, 0, z, d], [x, .62, z, t], [-x, .62, -z, t]].forEach((p, m) => b.v(p[0], p[1], p[2], ...N, uv[m * 2], uv[m * 2 + 1], p[3])); b.i.push(k, k + 1, k + 2, k, k + 2, k + 3); } });
     const G = 40; this.gcells = new Map(); const add = (rings, dense, color) => { let x0 = 1e9, z0 = 1e9, x1 = -1e9, z1 = -1e9; for (const p of rings[0]) { x0 = Math.min(x0, p[0]); x1 = Math.max(x1, p[0]); z0 = Math.min(z0, p[1]); z1 = Math.max(z1, p[1]); } for (let i = Math.floor(x0 / G); i <= x1 / G; i++) for (let j = Math.floor(z0 / G); j <= z1 / G; j++) { const k = i + ',' + j; let l = this.gcells.get(k); if (!l) this.gcells.set(k, l = []); l.i = i; l.j = j; l.push({ rings, dense, color, b: [x0, z0, x1, z1] }); } };
     for (const m of W.medians) add([m.p], .75, '#7fa645'); for (const y of W.yards) add([y.p], .95, '#83a24c'); W.blocks.forEach(q => { if (q.k !== 2) add(q.rings, q.k ? 2.4 : 1.25, q.k ? '#a9a25c' : '#88a550'); });
   }
@@ -322,8 +329,8 @@ export class City {
     let end = performance.now() + 1.2;
     const G = 40, X0 = l.i * G, Z0 = l.j * G, pts = [], c = new T.Color(), inside = (r, x, z) => { let o = false; for (let i = 0, j = r.length - 1; i < r.length; j = i++) { const a = r[i], b = r[j]; if (a[1] > z !== b[1] > z && x < (b[0] - a[0]) * (z - a[1]) / (b[1] - a[1]) + a[0]) o = !o; } return o; };
     const stone = W.blocks.filter(q => q.k === 2).map(q => q.rings[0]).filter(r => { let x0 = 1e9, z0 = 1e9, x1 = -1e9, z1 = -1e9; for (const p of r) { x0 = Math.min(x0, p[0]); x1 = Math.max(x1, p[0]); z0 = Math.min(z0, p[1]); z1 = Math.max(z1, p[1]); } return x1 > X0 - 1 && x0 < X0 + G + 1 && z1 > Z0 - 1 && z0 < Z0 + G + 1; }), paved = (x, z) => stone.some(r => inside(r, x, z) || inside(r, x + .8, z) || inside(r, x - .8, z) || inside(r, x, z + .8) || inside(r, x, z - .8));   // the paving is painted a little over the lawn, see ground()
-    for (const q of l) { const x1 = Math.min(X0 + G, q.b[2]), z1 = Math.min(Z0 + G, q.b[3]), s = q.dense; for (let x = Math.max(X0, Math.ceil(q.b[0] / s) * s); x < x1; x += s) { if (performance.now() > end) { yield; end = performance.now() + 1.2; } for (let z = Math.max(Z0, Math.ceil(q.b[1] / s) * s); z < z1; z += s) { const h = hash(x * 20, z * 20), px = x + (h - .5) * s, pz = z + (hash(z * 20, x * 20) - .5) * s; if (h > .8 || !inside(q.rings[0], px, pz) || q.rings.slice(1).some(r => inside(r, px, pz)) || buildingAt(px, pz) || s !== .75 && (paved(px, pz) || [[2.1, 0], [-2.1, 0], [0, 2.1], [0, -2.1], [0, 0]].some(o => groundAt(px + o[0], pz + o[1], 1).road))) continue; pts.push([px, pz, h, q.color]); } } }
-    return pts.map(p => { const s = .55 + p[2] * .55; return { x: p[0], z: p[1], m: M(p[0], 0, p[1], s, s * (.7 + p[2] * .5), s, p[2] * 40), c: c.set(p[3]).multiplyScalar(1.02 + p[2] * .5).clone() }; });
+    for (const q of l) { const x1 = Math.min(X0 + G, q.b[2]), z1 = Math.min(Z0 + G, q.b[3]), s = q.dense; for (let x = Math.max(X0, Math.ceil(q.b[0] / s) * s); x < x1; x += s) { if (performance.now() > end) { yield; end = performance.now() + 1.2; } for (let z = Math.max(Z0, Math.ceil(q.b[1] / s) * s); z < z1; z += s) { const h = hash(x * 20, z * 20), px = x + (h - .5) * s, pz = z + (hash(z * 20, x * 20) - .5) * s; if (h > .8 || !inside(q.rings[0], px, pz) || q.rings.slice(1).some(r => inside(r, px, pz)) || buildingAt(px, pz) || s !== .75 && (paved(px, pz) || [[2.1, 0], [-2.1, 0], [0, 2.1], [0, -2.1], [0, 0]].some(o => groundAt(px + o[0], pz + o[1], 1).road))) continue; pts.push([px, pz, h, q.color, s === .75 && hash(Math.floor(px / 22), Math.floor(pz / 22)) < .42 && hash(Math.floor(px / 3.2), Math.floor(pz / 3.2)) < .6]); } } }
+    return pts.map(p => { const s = .55 + p[2] * .55; if (p[4]) return { k: 1, x: p[0], z: p[1], m: M(p[0], -.03, p[1], s, s * .95, s, p[2] * 40), c: c.set(BLOOM[Math.floor(hash(Math.floor(p[0] / 22), Math.floor(p[1] / 22) + 5) * 4)]).clone() }; return { x: p[0], z: p[1], m: M(p[0], 0, p[1], s, s * (.7 + p[2] * .5), s, p[2] * 40), c: c.set(p[3]).multiplyScalar(.8 + p[2] * .42).clone() }; });
   }
   sort() {
     const S = 400, C = 200; this.S = S; this.C = C; this.cells = new Map(); 
@@ -331,11 +338,11 @@ export class City {
     for (const l of this.cells.values()) l.sort((a, b) => a.sub - b.sub);
     const all = [], lamps = [], R = [2.2, 1.5, 1.5, 1.7, 1.1, 1, 1.5, 2.4, 1, 1.2, 1];
     W.trees.forEach((t, k) => t.forEach(p => {
-      if (!nearAt(p[0], p[1])) return; const h = hash(p[0] * 10, p[1] * 10), post = k === 5 || k > 10, s = post ? 1 : .8 + h * .45, y = hillAt(p[0], p[1]), turn = p[2] !== undefined && post ? p[2] : k === 5 ? 0 : h * 6.28;
-      all.push({ k, x: p[0], z: p[1], m: M(p[0], y, p[1], s, s * (post ? 1 : .9 + h * .2), s, turn), b: !post && y < .1 ? M(p[0], .035, p[1], R[k], 1, R[k]) : null }); if (k === 5 || k === 11) lamps.push([k, p[0], p[1], p[2]]);
+      if (!nearAt(p[0], p[1])) return; const h = hash(p[0] * 10, p[1] * 10), post = k === 5 || k > 10, s = post ? 1 : .76 + h * .5, h2 = hash(p[1] * 10, p[0] * 10 + 3), y = hillAt(p[0], p[1]), turn = p[2] !== undefined && post ? p[2] : k === 5 ? 0 : h * 6.28;
+      all.push({ k, x: p[0], z: p[1], m: M(p[0], y, p[1], s, s * (post ? 1 : .84 + h2 * .42), s * (post ? 1 : 1.1 - h2 * .2), turn), c: post ? WHITE : new T.Color().setRGB(.84 + hash(h * 1e4, 1) * .5, .88 + hash(h * 1e4, 2) * .26, .62 + hash(h * 1e4, 3) * .5), b: !post && y < .1 ? M(p[0], .035, p[1], R[k], 1, R[k]) : null }); if (k === 5 || k === 11) lamps.push([k, p[0], p[1], p[2]]);
     }));
-    this.trees = new Herd(this.scene, { models: [this.kinds, this.low, this.mini], items: all, mat: this.mat.tree, steps: [55, 150], casts: k => k !== 5 && k < 11, size: 6, order: 1, deepTo: 2, deep: Object.assign(new T.MeshDepthMaterial({ side: T.DoubleSide, map: this.mat.tree.map, alphaTest: .42 }), { colorWrite: false }) }); this.dots = all.filter(t => t.b).map(t => ({ k: 0, x: t.x, z: t.z, m: t.b }));
-    this.grass = new Herd(this.scene, { models: [[this.tuft]], mat: this.mat.tree, cells: 4, defines: { HERD_TINT: '' }, size: .6, plants: 16384, cell: 40, mirror: false, receive: true, order: 1 });
+    this.trees = new Herd(this.scene, { models: [this.kinds, this.low, this.mini], items: all, mat: this.mat.tree, cells: 4, defines: { HERD_TINT: '' }, steps: [55, 150], casts: k => k !== 5 && k < 11, size: 6, order: 1, deepTo: 2, deep: Object.assign(new T.MeshDepthMaterial({ side: T.DoubleSide, map: this.mat.tree.map, alphaTest: .42 }), { colorWrite: false }) }); this.dots = all.filter(t => t.b).map(t => ({ k: 0, x: t.x, z: t.z, m: t.b }));
+    this.grass = new Herd(this.scene, { models: [[this.tuft, this.bloom]], mat: this.mat.tree, cells: 4, defines: { HERD_TINT: '' }, size: .6, plants: 16384, cell: 40, mirror: false, receive: true, order: 1 });
     this.lampLight(lamps);
   }
 
@@ -356,8 +363,8 @@ export class City {
     const B = into || { sub: [] }, P = B.plain ||= new Buf(); let F = null, A = null; if (!into) for (const k of SOLID) B[k] ||= new Buf();
     const roofC = rgb('#b9b4aa'), W2 = rgb('#f3f1ec');
     for (const b of list) {
-      const q = B.sub[b.sub] ||= { fine: new Buf(), ao: new Buf(), from: SOLID.map(k => B[k].size) }; F = q.fine; A = q.ao; B.last = b.sub;
-      const r = hash(b.id, 1), r2 = hash(b.id, 2), pair = b.look || (b.h > 9.5 ? PAIR[Math.floor(r * PAIR.length)] : null), c = rgb(pair?.[0] || TINT[Math.floor(r * TINT.length)]), bal = rgb(pair?.[1] || '#f3f1ec'), y = hillAt(b.x, b.z), top = y + b.h;
+      const q = B.sub[b.sub] ||= { fine: new Buf(), doors: new Buf(), ao: new Buf(), from: SOLID.map(k => B[k].size) }; F = q.fine; A = q.ao; B.last = b.sub;
+      const rich = !this.route || this.route.has(Math.floor(b.x / 60) * 4096 + Math.floor(b.z / 60)), r = hash(b.id, 1), r2 = hash(b.id, 2), pair = b.look || (b.h > 9.5 ? PAIR[Math.floor(r * PAIR.length)] : null), c = rgb(pair?.[0] || TINT[Math.floor(r * TINT.length)]), bal = rgb(pair?.[1] || '#f3f1ec'), y = hillAt(b.x, b.z), top = y + b.h;
       if (nearAt(b.x, b.z) && y < 1) this.corner(A, b.p, 1.7, b.k === 'roof' ? .8 : .5);
       const roof = (k = roofC) => this.poly(P, [b.p], top, k, 4);
       const e = b.p[0], f = b.p[1], ang = b.rect ? b.rect.a : Math.atan2(-(f[1] - e[1]), f[0] - e[0]);
@@ -370,11 +377,15 @@ export class City {
       if (b.k === 'greenhouse') { this.wall(P, b, y, top, 4, rgb('#dfe9e6'), 1); roof(rgb('#e9f1ee')); continue; }
       if (b.k === 'mosque') { this.mosque(B, b, y); continue; }
       const fl = Math.max(1, b.fl || Math.round((b.h - .5) / 3.1)), big = fl > 2;
-      this.wall(big ? B.flat : B.house, b, y, top, big ? 6.6 : 3.3, !b.site && (b.k === 'school' || b.k === 'hospital') ? rgb(r < .5 ? '#f0dcb0' : '#f4f1ea') : c, fl);
+      const wc = !b.site && (b.k === 'school' || b.k === 'hospital') ? rgb(r < .5 ? '#f0dcb0' : '#f4f1ea') : c, r3 = hash(b.id, 31), two = big && r3 < .7, y1 = y + b.h / fl;
+      if (two) this.wall(B.flat, b, y, y1, 6.6, wc.map((v, i) => (v * .6 + bal[i] * .4) * (r3 < .35 ? .8 : .95)), 1);
+      this.wall(big ? B.flat : B.house, b, two ? y1 : y, top, big ? 6.6 : 3.3, wc, two ? fl - 1 : fl);
       if (!b.site && b.k !== 'station') this.entrance(P, F, b, y, fl, bal, c);
       if (b.rect && fl < 3 && r2 < .42 && !b.look) { this.hip(B.tile, P, b.rect, top); continue; }
-      roof(r2 > .8 ? rgb('#a9776a') : roofC);
-      if (fl > 2 && b.k !== 'school' && b.k !== 'hospital' && b.k !== 'station') this.balconies(P, F, b, y, fl, bal, c);
+      const tiled = b.rect && fl > 2 && r2 < .38 && !b.site && b.k !== 'school' && b.k !== 'hospital' && b.k !== 'station';
+      if (tiled) this.hip(B.tile, P, b.rect, top, .3, TILE[Math.floor(r3 * TILE.length)]); else roof(r2 > .8 ? rgb('#a9776a') : roofC);
+      if (fl > 2 && b.k !== 'school' && b.k !== 'hospital' && b.k !== 'station') this.balconies(P, F, b, y, fl, bal, c, rich && B.flat, q.doors);
+      if (tiled) continue;
       // parapet, and the solar water heater found on almost every roof in Çukurova
       const cx = b.x, cz = b.z;
       if (b.rect) {
@@ -383,6 +394,7 @@ export class City {
         { const e = [[-w, -d], [w, -d], [w, d], [-w, d]].map(([u, v]) => at(u, v)); for (let i = 0; i < 4; i++) { const m = e[i], n = e[(i + 1) % 4]; P.quad([m[0], top, m[1]], [n[0], top, n[1]], [n[0], top + .55, n[1]], [m[0], top + .55, m[1]], shade(c, .97)); } }
         if (fl > 2) { const q = at(w * .3, -d * .2); P.box(q[0], top, top + 2.3, q[1], 1.5, 1.8, a, shade(c, .92)); }
         if (r2 > .5) this.solar(P, F, ...at(-w * .35, 0), top);
+        if (big && rich) this.roofing(F, b, at, w, d, a, top);
       } else if (r2 > .5 && b.k !== 'station') this.solar(P, F, cx, cz, top);
     }
     return B;
@@ -400,9 +412,13 @@ export class City {
   // free: nothing built in front of this place on the wall, and no shop there
   free(e, s, w) {
     const x = e.p[0] + e.ux * s, z = e.p[1] + e.uz * s; if (buildingAt(x + e.nx * 1.3, z + e.nz * 1.3)) return false;
+    return !this.shopBy(x, z, w);
+  }
+  // is there a shop front at this place on a wall?
+  shopBy(x, z, w) {
     this.shopAt ||= W.shops.reduce((m, q) => { const k = Math.floor((q.a[0] + q.b[0]) / 80) + ',' + Math.floor((q.a[1] + q.b[1]) / 80); (m.get(k) || m.set(k, []).get(k)).push(q); return m; }, new Map());
-    for (let i = -1; i < 2; i++) for (let j = -1; j < 2; j++) for (const q of this.shopAt.get((Math.floor(x / 40) + i) + ',' + (Math.floor(z / 40) + j)) || []) { const dx = q.b[0] - q.a[0], dz = q.b[1] - q.a[1], l = Math.hypot(dx, dz), t = ((x - q.a[0]) * dx + (z - q.a[1]) * dz) / l; if (t > -w && t < l + w && Math.abs((x - q.a[0]) * dz - (z - q.a[1]) * dx) / l < .8) return false; }
-    return true;
+    for (let i = -1; i < 2; i++) for (let j = -1; j < 2; j++) for (const q of this.shopAt.get((Math.floor(x / 40) + i) + ',' + (Math.floor(z / 40) + j)) || []) { const dx = q.b[0] - q.a[0], dz = q.b[1] - q.a[1], l = Math.hypot(dx, dz), t = ((x - q.a[0]) * dx + (z - q.a[1]) * dz) / l; if (t > -w && t < l + w && Math.abs((x - q.a[0]) * dz - (z - q.a[1]) * dx) / l < .8) return true; }
+    return false;
   }
   // a flat picture on a wall: from s - w to s + w along it, o in front of it
   plate(buf, e, s, w, y0, y1, o, col) { const P = (u, y) => [e.p[0] + e.ux * u + e.nx * o, y, e.p[1] + e.uz * u + e.nz * o], a = s - w * e.g, c = s + w * e.g; buf.quad(P(a, y0), P(c, y0), P(c, y1), P(a, y1), col); }
@@ -435,17 +451,28 @@ export class City {
     }
   }
   // stacks of balconies on the two long walls
-  balconies(P, F, b, y, fl, bal, c) {
+  balconies(P, F, b, y, fl, bal, c, win, doors) {
+    const kind = hash(b.id, 33), cloth = rgb(AWNING[Math.floor(hash(b.id, 34) * AWNING.length)]);
     const E = b.p.map((p, i) => { const q = b.p[(i + 1) % b.p.length]; return { p, q, L: Math.hypot(q[0] - p[0], q[1] - p[1]) }; }), pick = b.rect ? [E[2], E[0]] : E.slice().sort((m, n) => n.L - m.L).slice(0, 2);
     for (const e of pick) {
       if (e.L < 7) continue; const ux = (e.q[0] - e.p[0]) / e.L, uz = (e.q[1] - e.p[1]) / e.L, n = Math.max(1, Math.round(e.L / 6.6)), a = Math.atan2(-uz, ux), t = e.L / n, dark = shade(c, .8);
-      for (let i = n > 2 ? hash(b.id, 9) < .5 ? 0 : 1 : 0; i < n; i += n > 3 ? 2 : 1) { const s = (i + .5) * t, x = e.p[0] + ux * s - uz * .6, z = e.p[1] + uz * s + ux * .6, w = Math.min(1.75, t * .42); for (let k = 1; k < fl; k++) { const h = y + k * 3.1; this.tray(P, F, x, h - .12, h + .92, z, w, a, bal, k < 4); } this.tray(P, F, x, y + fl * 3.1 - .05, y + fl * 3.1 + .12, z, w, a, dark, true); }
+      for (let i = n > 2 ? hash(b.id, 9) < .5 ? 0 : 1 : 0; i < n; i += n > 3 ? 2 : 1) { const s = (i + .5) * t, x = e.p[0] + ux * s - uz * .6, z = e.p[1] + uz * s + ux * .6, w = Math.min(1.75, t * .42); for (let k = this.shopBy(e.p[0] + ux * s, e.p[1] + uz * s, w) ? 2 : 1; k < fl; k++) { const h = y + k * 3.1; const q = hash(b.id + k * 7, 35 + i); this.tray(P, F, x, h - .12, h + .92, z, w, a, bal, k < 4, kind < .34, win, q < (kind > .66 ? .5 : .12), q > .84 ? cloth : null, k, q > .7 && q < .84, doors); } this.tray(P, F, x, y + fl * 3.1 - .05, y + fl * 3.1 + .12, z, w, a, dark, true); }
     }
   }
-  // one balcony: the front can be seen from far away, sides, top and bottom only from near. Nobody sees the back.
-  tray(P, F, x, y0, y1, z, w, a, col, under) {
-    const c = Math.cos(a), s = Math.sin(a), q = [[-w, -.6], [w, -.6], [w, .6], [-w, .6]].map(([u, v]) => (y => [x + c * u - s * v, y, z - (s * u + c * v)])), d = (i, j) => P.quad(q[i](y0), q[j](y0), q[j](y1), q[i](y1), col);
-    d(0, 1); const e = (i, j) => F.quad(q[i](y0), q[j](y0), q[j](y1), q[i](y1), col); e(1, 2); e(3, 0); F.quad(q[0](y1), q[1](y1), q[2](y1), q[3](y1), col); if (under) F.quad(q[3](y0), q[2](y0), q[1](y0), q[0](y0), shade(col, .7));
+  // One balcony. Front, door and glazing can be seen from far away; sides, floor and inside only from near.
+  // rails: a low wall with a handrail. win: the pictures of windows, for the door and for a glazed balcony (closed). cloth: an awning above it. wash: washing on the line
+  tray(P, F, x, y0, y1, z, w, a, col, under, rails, win, closed, cloth, n = 0, wash, doors) {
+    const c = Math.cos(a), s = Math.sin(a), at = (u, v, y) => [x + c * u - s * v, y, z - (s * u + c * v)], up = (b, u0, u1, v, p, q, k, t) => b.quad(at(u0, v, p), at(u1, v, p), at(u1, v, q), at(u0, v, q), k, t), side = (b, g, p, q, k, t) => b.quad(at(g * w, -.6 * g, p), at(g * w, .6 * g, p), at(g * w, .6 * g, q), at(g * w, -.6 * g, q), k, t);
+    if (under) F.quad(at(-w, .6, y0), at(w, .6, y0), at(w, -.6, y0), at(-w, -.6, y0), shade(col, .7));
+    if (!win) { up(P, -w, w, -.6, y0, y1, col); side(F, 1, y0, y1, col); side(F, -1, y0, y1, col); F.quad(at(-w, -.6, y1), at(w, -.6, y1), at(w, .6, y1), at(-w, .6, y1), col); return; }
+    const m = rails ? y0 + .5 : y1, k = n % 2 + (n * 3 % 4 > 1 ? 1 : 0), U0 = k % 2 + 2 * Math.floor(hash(x * 9, z * 9 + n) * 30), T4 = [.105 + U0, .315, .355 + U0, .315, .355 + U0, .76, .105 + U0, .76], T5 = T4.map((v, i) => i % 2 ? v : v + 1);
+    up(P, -w, w, -.6, y0, m, col); side(F, 1, y0, m, col); side(F, -1, y0, m, shade(col, .94));
+    if (closed) { up(win, -w, 0, -.56, m, y0 + 3.1, col, T4); up(win, 0, w, -.56, m, y0 + 3.1, col, T5); side(win, 1, m, y0 + 3.1, col, T4); side(win, -1, m, y0 + 3.1, col, T4); return; }
+    up(doors, -.95, .75, .54, y0 + .12, y0 + 2.45, col, T4); F.quad(at(-w, -.6, y0 + .14), at(w, -.6, y0 + .14), at(w, .6, y0 + .14), at(-w, .6, y0 + .14), shade(col, .62));
+    F.quad(at(-w, -.66, m + .01), at(w, -.66, m + .01), at(w, -.46, m + .01), at(-w, -.46, m + .01), CAP);
+    if (rails) { up(P, -w, w, -.6, y1 - .07, y1, STEEL); for (const u of [-.5, .5]) up(F, u * w - .03, u * w + .03, -.6, m, y1, STEEL); }
+    if (cloth) { const p = [at(-w, -.95, y0 + 2.2), at(w, -.95, y0 + 2.2), at(w, .58, y0 + 2.85), at(-w, .58, y0 + 2.85)]; F.quad(...p, cloth); F.quad(p[3], p[2], p[1], p[0], shade(cloth, .7)); up(F, -w, w, -.96, y0 + 1.98, y0 + 2.2, CAP); }
+    if (wash) for (let i = 0; i < 4; i++) { const u = -w * .8 + i * w * .42, l = .45 + (i * 7 + n) % 3 * .12; up(F, u, u + w * .32, -.72, y1 - l, y1 - .02, LINEN[(i * 2 + n) % 5]); }
   }
   solar(P, F, x, z, y) { P.box(x, y + 1.25, y + 1.7, z - .8, .75, .24, 0, rgb('#eef0f0')); P.quad([x - .95, y + .15, z + .7], [x + .95, y + .15, z + .7], [x + .95, y + 1.2, z - .5], [x - .95, y + 1.2, z - .5], rgb('#26384d')); F.box(x, y, y + 1.25, z - .8, .6, .05, 0, rgb('#8a8f92')); }
   gable(buf, r, y, h, c) {
@@ -453,8 +480,18 @@ export class City {
     buf.quad(P(-w, -d, 0), P(w, -d, 0), P(w, 0, h), P(-w, 0, h), c, [0, 0, w / 2, 0, w / 2, 1, 0, 1]); buf.quad(P(w, d, 0), P(-w, d, 0), P(-w, 0, h), P(w, 0, h), c, [0, 0, w / 2, 0, w / 2, 1, 0, 1]);
     for (const g of [1, -1]) buf.quad(P(g * w, -g * d, 0), P(g * w, g * d, 0), P(g * w, 0, h), P(g * w, 0, h), c);
   }
-  hip(buf, plain, r, y) {
-    const o = .5, { x, z, a } = r, w = r.w + o, d = r.d + o, co = Math.cos(a), s = Math.sin(a), h = Math.min(w, d) * .5, P = (u, v, e) => [x + co * u - s * v, y + e, z - (s * u + co * v)], c = rgb('#c9704c');
+  // the places our lines pass: only houses near them get the small things, the others would only fill the memory
+  along(points) { const R = this.route = new Set(); for (const q of points) for (let i = -1; i < 2; i++) for (let j = -1; j < 2; j++) R.add((Math.floor(q.x / 60) + i) * 4096 + Math.floor(q.z / 60) + j); }
+  // what stands on a flat roof: more heaters, a water tank, chimneys, dishes. Only drawn near.
+  roofing(F, b, at, w, d, a, y) {
+    const H = k => hash(b.id, 40 + k), n = Math.min(3, 1 + Math.floor(w * d / 60)), W2 = rgb('#eceae4');
+    for (let k = 0; k < n; k++) this.solar(F, F, ...at(-w * .75 + 1.5 * (k % 2 ? 1 : 0) + k * w * .32, d * (k % 2 ? .5 : -.5)), y);
+    { const q = at(w * .62, d * .35), c = rgb(['#3f78a8', '#d8d8d2', '#aab4ba'][Math.floor(H(1) * 3)]); F.box(q[0], y, y + 1.4, q[1], .6, .6, a, c); }
+    for (let k = 0; k < 2; k++) { const q = at(w * (k ? .1 : -.1) + (H(2 + k) - .5) * w, (k ? 1 : -1) * d * .55); F.box(q[0], y, y + 1.3, q[1], .28, .42, a, rgb('#c5a58c')); }
+    for (let k = 0; k < 2; k++) { const q = at((H(5 + k) - .5) * 1.7 * w, (H(8 + k) - .5) * 1.5 * d), s = .42, P = (u, v) => [q[0] + u * s, y + 1.05 + v * s, q[1] + .12 - v * .28]; F.box(q[0], y, y + 1, q[1], .03, .03, a, rgb('#8f9496')); F.quad(P(-.9, -.9), P(.9, -.9), P(.9, .9), P(-.9, .9), W2); }
+  }
+  hip(buf, plain, r, y, steep = .5, tone = '#c9704c') {
+    const o = .5, { x, z, a } = r, w = r.w + o, d = r.d + o, co = Math.cos(a), s = Math.sin(a), h = Math.min(w, d) * steep, P = (u, v, e) => [x + co * u - s * v, y + e, z - (s * u + co * v)], c = rgb(tone);
     const k = w > d ? [w - d, 0] : [0, d - w], A = P(-k[0], -k[1], h), B = P(k[0], k[1], h), q = [P(-w, -d, 0), P(w, -d, 0), P(w, d, 0), P(-w, d, 0)], f = (m, n, t, v) => { const L = Math.hypot(m[0] - n[0], m[2] - n[2]) / 2.5; buf.quad(m, n, t, v, c, [0, 0, L, 0, L * .7, 2, L * .3, 2]); };
     if (w > d) { f(q[0], q[1], B, A); f(q[2], q[3], A, B); f(q[1], q[2], B, B); f(q[3], q[0], A, A); } else { f(q[0], q[1], A, A); f(q[1], q[2], B, A); f(q[2], q[3], B, B); f(q[3], q[0], A, B); }
     plain.quad(q[3], q[2], q[1], q[0], rgb('#8e7f6f'));
@@ -494,7 +531,7 @@ export class City {
   *square(B, [i, j]) {
     const S = this.S, subs = B.sub.filter(Boolean), want = [], take = (buf, from, to, kind, near, cast) => { if (to <= from) return; const P = buf.p, H = near < 1e4 ? 50 : 100, by = new Map(); faces(buf, from, to, (a, b, c, d) => { const k = kind === 'ao' ? 0 : (Math.floor((P[a * 3] + P[c * 3]) / 2 / H) * 1000 + Math.floor((P[a * 3 + 2] + P[c * 3 + 2]) / 2 / H)) * 8 + facing(buf, a); let q = by.get(k); if (!q) by.set(k, q = []); q.push(a, b, c, d); }); for (const k of [...by.keys()].sort((a, b) => a - b)) want.push({ buf, q: by.get(k), kind, near, cast }); };   // small parts that look one way: what is out of sight or turned away is left out
     for (const k of SOLID) { const n = SOLID.indexOf(k); for (let e = 0; e < subs.length; e++) { take(B[k], subs[e].from[n], e + 1 < subs.length ? subs[e + 1].from[n] : B[k].size, k, 1e5, true); yield; } }
-    for (const q of subs) { take(q.fine, 0, q.fine.size, 'plain', 215, true); take(q.ao, 0, q.ao.size, 'ao', 215, false); yield; }
+    for (const q of subs) { take(q.fine, 0, q.fine.size, 'plain', 150, true); take(q.doors, 0, q.doors.size, 'flat', 150, false); take(q.ao, 0, q.ao.size, 'ao', 215, false); yield; }
     let n = 0; for (const w of want) n += w.q.length / 4; const F = new Faces(n), parts = []; n = 0;
     for (const w of want) { const a = n; for (let t = 0; t < w.q.length; t += 4, n++) { for (let v = 0; v < 4; v++) F.put(n, v, w.buf, w.q[t + v], 255, 1); if (n % 400 === 399) yield; } parts.push(this.pack.part(F, a, n - a, w.kind, 0, w.near, w.cast)); }
     const p = this.pack.parcel(F, parts, 1e5); p.keep = false; return p;
