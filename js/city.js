@@ -20,6 +20,7 @@ const PAIR = ['#efe4c8/#c98a72', '#f0ece2/#b5543f', '#8f9183/#d08a6c', '#e9a98c/
 const N = 3, SOLID = ['house', 'flat', 'stone', 'metal', 'tile', 'plain'];   // a square of buildings has N x N parts; small things are only drawn in the parts near the camera
 const WHITE = new T.Color(1, 1, 1);
 const AWNING = ['#c8553f', '#3f7f6a', '#d79a3a', '#4a739c', '#b9a24a', '#8c4a5e'], LINEN = ['#f4efe4', '#c8473b', '#3f6fa5', '#e7c75a', '#7fa58a'].map(rgb), STEEL = rgb('#4b5154'), CAP = rgb('#efebe2');
+const BLOOM = ['#ffffff', '#ffd08a', '#ffb4a0', '#f2e2ff'];
 const TILE = ['#c9704c', '#b85c40', '#d08358', '#a9573f', '#c27a5a'];
 const hash = (a, b = 0) => { let h = Math.imul(a | 0, 374761393) + Math.imul(b | 0, 668265263); h = Math.imul(h ^ (h >>> 13), 1274126177); return ((h ^ (h >>> 16)) >>> 0) / 4294967296; };
 const M = (x, y, z, sx = 1, sy = sx, sz = sx, ry = 0) => new T.Matrix4().compose(new T.Vector3(x, y, z), new T.Quaternion().setFromAxisAngle(new T.Vector3(0, 1, 0), ry), new T.Vector3(sx, sy, sz));
@@ -72,8 +73,10 @@ export class City {
     const lb = new Buf(), gb = new Buf(), pb = new Buf(), G = ['#8a9c63', '#95a46c', '#7f955a', '#a2a56b'], D = ['#b3a47a', '#a99d70', '#bbab84'];
     W.blocks.forEach((q, i) => { const h = hash(i, 7); if (q.k === 2) this.poly(pb, q.rings, 0, rgb(['#bdb6a8', '#b3ada1', '#c4baa6'][Math.floor(h * 3)]), 3.2, .8); else this.poly(q.k ? gb : lb, q.rings, 0, rgb(q.k ? D[Math.floor(h * 3)] : G[Math.floor(h * 4)]), q.k ? 9 : 5, .5); });
     this.add(gb, 'earth', 6.3); this.add(lb, 'lawn', 6.3); this.add(pb, 'walk', 6.5);
-    const s = new Buf(); for (const r of W.streams) this.ribbon(s, r.p.map(p => [p[0], 0, p[1]]), r.w / 2 + 1.2, rgb('#9a9478'), 12);
+    const s = new Buf(); for (const r of W.streams) this.ribbon(s, r.p.map(p => [p[0], 0, p[1]]), r.w / 2 + 1.5, rgb('#b7b1a2'), 12);
     this.add(s, 'earth', 5);
+    const e5 = new Buf(); for (const r of W.streams) this.ribbon(e5, r.p.map(p => [p[0], 0, p[1]]), r.w / 2 + .28, rgb('#5d5c4e'), 12);
+    this.add(e5, 'line', 5.5);   // wet edge of the concrete bank
     const w = new Buf(); for (const r of W.streams) this.ribbon(w, r.p.map(p => [p[0], 0, p[1]]), r.w / 2, rgb(AREA.water), 12);
     this.add(w, 'water', 6);
     const rb = new Buf(), rs = new Buf();
@@ -307,13 +310,14 @@ export class City {
       mk(b => { stem(b, .14, 1.3); crown(b, [[0, 2.2, 0, 1.45, 1.3], [.3, 2.9, .2, .9, .7]], '#3f7a2c', Lf.fruit, { n: 34, s: .6, warm: '#86a83c' }); }),
       mk(b => { stem(b, .2, 7.4); for (const [y, r, n] of [[2.3, 2.1, 16], [3.5, 1.8, 14], [4.7, 1.45, 12], [5.9, 1.05, 9], [7, .6, 6]]) { const uv = pic(Lf.needle); b.geo(new T.ConeGeometry(r * .7, 1.5, 7, 1, true), M(0, y + .35, 0), rgb('#2b4a2a')); for (let i = 0; i < n * (thin < 1 ? .6 : 1); i++) { const a = i / n * 6.283 / (thin < 1 ? .6 : 1) + y, ca = Math.cos(a), sa = Math.sin(a), w = r * .48, c = shade(rgb('#47733a'), .75 + y * .05 + hash(i, y * 10) * .15); b.quad([sa * w * .5, y + .95, -ca * w * .5], [ca * r - -sa * w, y - .25, sa * r - ca * w], [ca * r - sa * w, y - .25, sa * r + ca * w], [-sa * w * .5, y + .95, ca * w * .5], c, uv); } } }),
       mk(b => { stem(b, .15, 1); crown(b, [[0, 1.7, 0, .72, 1.1], [0, 3.4, 0, .82, 1.3], [0, 5.2, 0, .68, 1.3], [0, 6.9, 0, .4, 1.1]], '#3f6a38', Lf.needle, { n: 24, s: .8, warm: '#7c9a4a' }); }),
-      mk(b => { const c = rgb('#70787c'); b.box(0, 0, 7.5, 0, .07, .07, 0, c); b.box(0, 7.4, 7.55, 0, 1.3, .06, 0, c); for (const s of [-1.2, 1.2]) b.box(s, 7.3, 7.42, 0, .35, .13, 0, rgb('#e8e6da'), true); }),
+      mk(b => { const c = rgb('#70787c'), bar = (x, y, w, h, d, k) => b.geo(new T.BoxGeometry(w, h, d), M(x, y, 0), k); b.geo(new T.CylinderGeometry(.055, .1, 7.5, 7, 1, true), M(0, 3.75, 0), c); bar(0, 7.48, 2.6, .1, .1, c); for (const s of [-1.2, 1.2]) bar(s, 7.36, .7, .12, .26, rgb('#e8e6da')); }),
       mk(b => { stem(b, .2, 4); crown(b, [[0, 3.6, 0, 1, 1.5], [.1, 5.8, 0, 1.25, 1.7], [0, 8.2, .1, 1.1, 1.7], [0, 10.4, 0, .75, 1.5]], '#7a9a3e', Lf.broad, { n: 24, s: .72 }); }),
       ...streetKinds(mk, stem, crown, limb, Lf, M),
     ];
     this.kinds = all(); thin = .36; this.low = all(); thin = .13; this.mini = all();   // fewer and larger leaves far away
     // grass around the camera on everything green
     this.tuft = mk(b => { const uv = pic(Lf.grass), N = [0, 1, 0]; for (let i = 0; i < 3; i++) { const a = i * 1.047, x = Math.cos(a) * .42, z = Math.sin(a) * .42, k = b.p.length / 3, d = [.62, .62, .62], t = [1.1, 1.1, 1.0]; [[-x, 0, -z, d], [x, 0, z, d], [x, .5, z, t], [-x, .5, -z, t]].forEach((p, m) => b.v(p[0], p[1], p[2], ...N, uv[m * 2], uv[m * 2 + 1], p[3])); b.i.push(k, k + 1, k + 2, k, k + 2, k + 3); } });
+    this.bloom = mk(b => { const uv = pic(Lf.flower), N = [0, 1, 0]; for (let i = 0; i < 3; i++) { const a = i * 1.047 + .5, x = Math.cos(a) * .5, z = Math.sin(a) * .5, k = b.p.length / 3, d = [.8, .8, .8], t = [1.25, 1.25, 1.25]; [[-x, 0, -z, d], [x, 0, z, d], [x, .62, z, t], [-x, .62, -z, t]].forEach((p, m) => b.v(p[0], p[1], p[2], ...N, uv[m * 2], uv[m * 2 + 1], p[3])); b.i.push(k, k + 1, k + 2, k, k + 2, k + 3); } });
     const G = 40; this.gcells = new Map(); const add = (rings, dense, color) => { let x0 = 1e9, z0 = 1e9, x1 = -1e9, z1 = -1e9; for (const p of rings[0]) { x0 = Math.min(x0, p[0]); x1 = Math.max(x1, p[0]); z0 = Math.min(z0, p[1]); z1 = Math.max(z1, p[1]); } for (let i = Math.floor(x0 / G); i <= x1 / G; i++) for (let j = Math.floor(z0 / G); j <= z1 / G; j++) { const k = i + ',' + j; let l = this.gcells.get(k); if (!l) this.gcells.set(k, l = []); l.i = i; l.j = j; l.push({ rings, dense, color, b: [x0, z0, x1, z1] }); } };
     for (const m of W.medians) add([m.p], .75, '#7fa645'); for (const y of W.yards) add([y.p], .95, '#83a24c'); W.blocks.forEach(q => { if (q.k !== 2) add(q.rings, q.k ? 2.4 : 1.25, q.k ? '#a9a25c' : '#88a550'); });
   }
@@ -322,8 +326,8 @@ export class City {
     let end = performance.now() + 1.2;
     const G = 40, X0 = l.i * G, Z0 = l.j * G, pts = [], c = new T.Color(), inside = (r, x, z) => { let o = false; for (let i = 0, j = r.length - 1; i < r.length; j = i++) { const a = r[i], b = r[j]; if (a[1] > z !== b[1] > z && x < (b[0] - a[0]) * (z - a[1]) / (b[1] - a[1]) + a[0]) o = !o; } return o; };
     const stone = W.blocks.filter(q => q.k === 2).map(q => q.rings[0]).filter(r => { let x0 = 1e9, z0 = 1e9, x1 = -1e9, z1 = -1e9; for (const p of r) { x0 = Math.min(x0, p[0]); x1 = Math.max(x1, p[0]); z0 = Math.min(z0, p[1]); z1 = Math.max(z1, p[1]); } return x1 > X0 - 1 && x0 < X0 + G + 1 && z1 > Z0 - 1 && z0 < Z0 + G + 1; }), paved = (x, z) => stone.some(r => inside(r, x, z) || inside(r, x + .8, z) || inside(r, x - .8, z) || inside(r, x, z + .8) || inside(r, x, z - .8));   // the paving is painted a little over the lawn, see ground()
-    for (const q of l) { const x1 = Math.min(X0 + G, q.b[2]), z1 = Math.min(Z0 + G, q.b[3]), s = q.dense; for (let x = Math.max(X0, Math.ceil(q.b[0] / s) * s); x < x1; x += s) { if (performance.now() > end) { yield; end = performance.now() + 1.2; } for (let z = Math.max(Z0, Math.ceil(q.b[1] / s) * s); z < z1; z += s) { const h = hash(x * 20, z * 20), px = x + (h - .5) * s, pz = z + (hash(z * 20, x * 20) - .5) * s; if (h > .8 || !inside(q.rings[0], px, pz) || q.rings.slice(1).some(r => inside(r, px, pz)) || buildingAt(px, pz) || s !== .75 && (paved(px, pz) || [[2.1, 0], [-2.1, 0], [0, 2.1], [0, -2.1], [0, 0]].some(o => groundAt(px + o[0], pz + o[1], 1).road))) continue; pts.push([px, pz, h, q.color]); } } }
-    return pts.map(p => { const s = .55 + p[2] * .55; return { x: p[0], z: p[1], m: M(p[0], 0, p[1], s, s * (.7 + p[2] * .5), s, p[2] * 40), c: c.set(p[3]).multiplyScalar(.8 + p[2] * .42).clone() }; });
+    for (const q of l) { const x1 = Math.min(X0 + G, q.b[2]), z1 = Math.min(Z0 + G, q.b[3]), s = q.dense; for (let x = Math.max(X0, Math.ceil(q.b[0] / s) * s); x < x1; x += s) { if (performance.now() > end) { yield; end = performance.now() + 1.2; } for (let z = Math.max(Z0, Math.ceil(q.b[1] / s) * s); z < z1; z += s) { const h = hash(x * 20, z * 20), px = x + (h - .5) * s, pz = z + (hash(z * 20, x * 20) - .5) * s; if (h > .8 || !inside(q.rings[0], px, pz) || q.rings.slice(1).some(r => inside(r, px, pz)) || buildingAt(px, pz) || s !== .75 && (paved(px, pz) || [[2.1, 0], [-2.1, 0], [0, 2.1], [0, -2.1], [0, 0]].some(o => groundAt(px + o[0], pz + o[1], 1).road))) continue; pts.push([px, pz, h, q.color, s === .75 && hash(Math.floor(px / 22), Math.floor(pz / 22)) < .42 && hash(Math.floor(px / 3.2), Math.floor(pz / 3.2)) < .6]); } } }
+    return pts.map(p => { const s = .55 + p[2] * .55; if (p[4]) return { k: 1, x: p[0], z: p[1], m: M(p[0], -.03, p[1], s, s * .95, s, p[2] * 40), c: c.set(BLOOM[Math.floor(hash(Math.floor(p[0] / 22), Math.floor(p[1] / 22) + 5) * 4)]).clone() }; return { x: p[0], z: p[1], m: M(p[0], 0, p[1], s, s * (.7 + p[2] * .5), s, p[2] * 40), c: c.set(p[3]).multiplyScalar(.8 + p[2] * .42).clone() }; });
   }
   sort() {
     const S = 400, C = 200; this.S = S; this.C = C; this.cells = new Map(); 
@@ -335,7 +339,7 @@ export class City {
       all.push({ k, x: p[0], z: p[1], m: M(p[0], y, p[1], s, s * (post ? 1 : .84 + h2 * .42), s * (post ? 1 : 1.1 - h2 * .2), turn), c: post ? WHITE : new T.Color().setRGB(.84 + hash(h * 1e4, 1) * .5, .88 + hash(h * 1e4, 2) * .26, .62 + hash(h * 1e4, 3) * .5), b: !post && y < .1 ? M(p[0], .035, p[1], R[k], 1, R[k]) : null }); if (k === 5 || k === 11) lamps.push([k, p[0], p[1], p[2]]);
     }));
     this.trees = new Herd(this.scene, { models: [this.kinds, this.low, this.mini], items: all, mat: this.mat.tree, cells: 4, defines: { HERD_TINT: '' }, steps: [55, 150], casts: k => k !== 5 && k < 11, size: 6, order: 1, deepTo: 2, deep: Object.assign(new T.MeshDepthMaterial({ side: T.DoubleSide, map: this.mat.tree.map, alphaTest: .42 }), { colorWrite: false }) }); this.dots = all.filter(t => t.b).map(t => ({ k: 0, x: t.x, z: t.z, m: t.b }));
-    this.grass = new Herd(this.scene, { models: [[this.tuft]], mat: this.mat.tree, cells: 4, defines: { HERD_TINT: '' }, size: .6, plants: 16384, cell: 40, mirror: false, receive: true, order: 1 });
+    this.grass = new Herd(this.scene, { models: [[this.tuft, this.bloom]], mat: this.mat.tree, cells: 4, defines: { HERD_TINT: '' }, size: .6, plants: 16384, cell: 40, mirror: false, receive: true, order: 1 });
     this.lampLight(lamps);
   }
 
@@ -405,9 +409,13 @@ export class City {
   // free: nothing built in front of this place on the wall, and no shop there
   free(e, s, w) {
     const x = e.p[0] + e.ux * s, z = e.p[1] + e.uz * s; if (buildingAt(x + e.nx * 1.3, z + e.nz * 1.3)) return false;
+    return !this.shopBy(x, z, w);
+  }
+  // is there a shop front at this place on a wall?
+  shopBy(x, z, w) {
     this.shopAt ||= W.shops.reduce((m, q) => { const k = Math.floor((q.a[0] + q.b[0]) / 80) + ',' + Math.floor((q.a[1] + q.b[1]) / 80); (m.get(k) || m.set(k, []).get(k)).push(q); return m; }, new Map());
-    for (let i = -1; i < 2; i++) for (let j = -1; j < 2; j++) for (const q of this.shopAt.get((Math.floor(x / 40) + i) + ',' + (Math.floor(z / 40) + j)) || []) { const dx = q.b[0] - q.a[0], dz = q.b[1] - q.a[1], l = Math.hypot(dx, dz), t = ((x - q.a[0]) * dx + (z - q.a[1]) * dz) / l; if (t > -w && t < l + w && Math.abs((x - q.a[0]) * dz - (z - q.a[1]) * dx) / l < .8) return false; }
-    return true;
+    for (let i = -1; i < 2; i++) for (let j = -1; j < 2; j++) for (const q of this.shopAt.get((Math.floor(x / 40) + i) + ',' + (Math.floor(z / 40) + j)) || []) { const dx = q.b[0] - q.a[0], dz = q.b[1] - q.a[1], l = Math.hypot(dx, dz), t = ((x - q.a[0]) * dx + (z - q.a[1]) * dz) / l; if (t > -w && t < l + w && Math.abs((x - q.a[0]) * dz - (z - q.a[1]) * dx) / l < .8) return true; }
+    return false;
   }
   // a flat picture on a wall: from s - w to s + w along it, o in front of it
   plate(buf, e, s, w, y0, y1, o, col) { const P = (u, y) => [e.p[0] + e.ux * u + e.nx * o, y, e.p[1] + e.uz * u + e.nz * o], a = s - w * e.g, c = s + w * e.g; buf.quad(P(a, y0), P(c, y0), P(c, y1), P(a, y1), col); }
@@ -445,7 +453,7 @@ export class City {
     const E = b.p.map((p, i) => { const q = b.p[(i + 1) % b.p.length]; return { p, q, L: Math.hypot(q[0] - p[0], q[1] - p[1]) }; }), pick = b.rect ? [E[2], E[0]] : E.slice().sort((m, n) => n.L - m.L).slice(0, 2);
     for (const e of pick) {
       if (e.L < 7) continue; const ux = (e.q[0] - e.p[0]) / e.L, uz = (e.q[1] - e.p[1]) / e.L, n = Math.max(1, Math.round(e.L / 6.6)), a = Math.atan2(-uz, ux), t = e.L / n, dark = shade(c, .8);
-      for (let i = n > 2 ? hash(b.id, 9) < .5 ? 0 : 1 : 0; i < n; i += n > 3 ? 2 : 1) { const s = (i + .5) * t, x = e.p[0] + ux * s - uz * .6, z = e.p[1] + uz * s + ux * .6, w = Math.min(1.75, t * .42); for (let k = 1; k < fl; k++) { const h = y + k * 3.1; const q = hash(b.id + k * 7, 35 + i); this.tray(P, F, x, h - .12, h + .92, z, w, a, bal, k < 4, kind < .34, win, q < (kind > .66 ? .5 : .12), q > .84 ? cloth : null, k, q > .7 && q < .84); } this.tray(P, F, x, y + fl * 3.1 - .05, y + fl * 3.1 + .12, z, w, a, dark, true); }
+      for (let i = n > 2 ? hash(b.id, 9) < .5 ? 0 : 1 : 0; i < n; i += n > 3 ? 2 : 1) { const s = (i + .5) * t, x = e.p[0] + ux * s - uz * .6, z = e.p[1] + uz * s + ux * .6, w = Math.min(1.75, t * .42); for (let k = this.shopBy(e.p[0] + ux * s, e.p[1] + uz * s, w) ? 2 : 1; k < fl; k++) { const h = y + k * 3.1; const q = hash(b.id + k * 7, 35 + i); this.tray(P, F, x, h - .12, h + .92, z, w, a, bal, k < 4, kind < .34, win, q < (kind > .66 ? .5 : .12), q > .84 ? cloth : null, k, q > .7 && q < .84); } this.tray(P, F, x, y + fl * 3.1 - .05, y + fl * 3.1 + .12, z, w, a, dark, true); }
     }
   }
   // One balcony. Front, door and glazing can be seen from far away; sides, floor and inside only from near.
@@ -454,9 +462,9 @@ export class City {
     const c = Math.cos(a), s = Math.sin(a), at = (u, v, y) => [x + c * u - s * v, y, z - (s * u + c * v)], up = (b, u0, u1, v, p, q, k, t) => b.quad(at(u0, v, p), at(u1, v, p), at(u1, v, q), at(u0, v, q), k, t), side = (b, g, p, q, k, t) => b.quad(at(g * w, -.6 * g, p), at(g * w, .6 * g, p), at(g * w, .6 * g, q), at(g * w, -.6 * g, q), k, t);
     if (under) F.quad(at(-w, .6, y0), at(w, .6, y0), at(w, -.6, y0), at(-w, -.6, y0), shade(col, .7));
     if (!win) { up(P, -w, w, -.6, y0, y1, col); side(F, 1, y0, y1, col); side(F, -1, y0, y1, col); F.quad(at(-w, -.6, y1), at(w, -.6, y1), at(w, .6, y1), at(-w, .6, y1), col); return; }
-    const m = rails ? y0 + .5 : y1, k = n % 2 + (n * 3 % 4 > 1 ? 1 : 0), T4 = [.105 + k % 2, .315, .355 + k % 2, .315, .355 + k % 2, .76, .105 + k % 2, .76];
+    const m = rails ? y0 + .5 : y1, k = n % 2 + (n * 3 % 4 > 1 ? 1 : 0), U0 = k % 2 + 2 * Math.floor(hash(x * 9, z * 9 + n) * 30), T4 = [.105 + U0, .315, .355 + U0, .315, .355 + U0, .76, .105 + U0, .76], T5 = T4.map((v, i) => i % 2 ? v : v + 1);
     up(P, -w, w, -.6, y0, m, col); side(F, 1, y0, m, col); side(F, -1, y0, m, shade(col, .94));
-    if (closed) { up(win, -w, 0, -.56, m, y0 + 3.1, col, T4); up(win, 0, w, -.56, m, y0 + 3.1, col, T4); side(win, 1, m, y0 + 3.1, col, T4); side(win, -1, m, y0 + 3.1, col, T4); return; }
+    if (closed) { up(win, -w, 0, -.56, m, y0 + 3.1, col, T4); up(win, 0, w, -.56, m, y0 + 3.1, col, T5); side(win, 1, m, y0 + 3.1, col, T4); side(win, -1, m, y0 + 3.1, col, T4); return; }
     up(win, -.95, .75, .54, y0 + .12, y0 + 2.45, col, T4); F.quad(at(-w, -.6, y0 + .14), at(w, -.6, y0 + .14), at(w, .6, y0 + .14), at(-w, .6, y0 + .14), shade(col, .62)); F.quad(at(w, -.48, y0 + .14), at(-w, -.48, y0 + .14), at(-w, -.48, m), at(w, -.48, m), shade(col, .74));
     F.quad(at(-w, -.66, m + .01), at(w, -.66, m + .01), at(w, -.46, m + .01), at(-w, -.46, m + .01), CAP); up(F, -w - .02, w + .02, -.66, m - .07, m + .01, CAP);
     if (rails) { up(P, -w, w, -.6, y1 - .07, y1, STEEL); up(F, -w, w, -.6, y1 - .27, y1 - .24, STEEL); for (const u of [-1, -.5, 0, .5, 1]) up(F, u * w - .025, u * w + .025, -.6, m, y1, STEEL); for (const g of [1, -1]) side(F, g, y1 - .07, y1, STEEL); }
