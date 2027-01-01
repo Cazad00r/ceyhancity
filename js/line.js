@@ -2,7 +2,7 @@
 import { Flow } from './boarding.js';
 import { W, route, groundAt, buildingAt, hoodAt, openAt } from './world.js';
 
-const FARE = 25;
+const FARE = 25, PUPIL = 17.5;   // TL
 // Each line is a list of real places; the way between them is found on the real streets.
 // A line with a place in a closed neighbourhood shows up as "Geliştiriliyor" until that neighbourhood opens.
 export const LINES = [
@@ -63,11 +63,11 @@ function nameFor(s, used) {
 export class Trip {
   constructor(line, emit, spec, places) {
     const seats = this.seats = spec.seats; for (const s of line.stops) s.wait = []; let sum = 0;
-    Object.assign(this, { line, emit, next: 0, aboard: [], cash: 0, carried: 0, missed: 0, comfort: 100, t: 0, at: null, done: false, s: 0, off: 0, near: 1e9 });
+    Object.assign(this, { line, emit, next: 0, aboard: [], cash: 0, tips: 0, carried: 0, missed: 0, comfort: 100, t: 0, at: null, done: false, s: 0, off: 0, near: 1e9 });
     const last = line.stops.length - 1;
     for (const s of line.stops) {
       const n = s.i === last ? 0 : line.def.kind === 'servis' ? Math.min(2, seats - sum) : s.i === 0 ? 4 : Math.floor(rnd(0, 4.6));
-      sum += n; for (let k = 0; k < n; k++) s.wait.push({ id: Math.random(), to: line.def.kind === 'servis' ? last : Math.min(last, s.i + 1 + Math.floor(rnd(1, Math.max(2, last - s.i)))), look: Math.random() });
+      sum += n; for (let k = 0; k < n; k++) s.wait.push({ id: Math.random(), to: line.def.kind === 'servis' ? last : Math.min(last, s.i + 1 + Math.floor(rnd(1, Math.max(2, last - s.i)))), look: Math.random(), pupil: line.def.kind !== 'servis' && Math.random() < .28 });
     }
     this.flow = new Flow(line, spec, places);
   }
@@ -90,7 +90,7 @@ export class Trip {
         const p = off.length && F.calm && F.nextOff(off);
         if (p) { this.aboard.splice(this.aboard.indexOf(p), 1); this.carried++; F.leave(p); this.emit('off', p); }
         else if (off.length || !F.still) { /* somebody is still on the way to the door */ }
-        else if (s.wait.length && F.roomy && this.aboard.length < this.seats) { const q = F.head(s, v); if (q) { s.wait.splice(s.wait.indexOf(q), 1); this.aboard.push(q); if (this.line.def.kind !== 'servis') this.cash += FARE; F.enter(q, v); this.emit('on', q); } }
+        else if (s.wait.length && F.roomy && this.aboard.length < this.seats) { const q = F.head(s, v); if (q) { s.wait.splice(s.wait.indexOf(q), 1); this.aboard.push(q); if (this.line.def.kind !== 'servis') this.cash += q.pupil ? PUPIL : FARE; F.enter(q, v); this.emit('on', q); } }
         else this.ready = true;
       }
     } else this.ready = false;
@@ -115,6 +115,6 @@ export class Trip {
   finish() {
     this.done = true; const k = this.comfort / 100;
     if (this.line.def.kind === 'servis') this.cash += Math.round((this.left >= 0 ? 900 : 450) * (this.carried / Math.max(1, this.carried + this.missed)) / 10) * 10;
-    this.bonus = Math.round(this.cash * .25 * k * k / 5) * 5; this.stars = Math.max(1, Math.round(k * 5 - Math.min(2, this.missed * .25))); this.emit('done', this);
+    this.cash = Math.ceil(this.cash); this.bonus = Math.round(this.cash * .25 * k * k / 5) * 5; this.stars = Math.max(1, Math.round(k * 5 - Math.min(2, this.missed * .25))); this.emit('done', this);
   }
 }

@@ -1,6 +1,14 @@
 // What changed in each version, newest first, in the player's words. Shown once after an update and from the menu.
 // Every published version gets an entry here (rule in AGENTS.md).
 export const NEWS = [
+  { name: 'Sürüm 0.18', date: '1 Ocak 2027', items: [
+    'Bozukluk Kasası: binen yolcunun para üstünü sen veriyorsun. Doğru ve hızlı verdikçe seri uzar, bahşiş gelir. İstersen Ayarlar > Oyun\'dan kendiliğinden yapabilirsin.',
+    'Direksiyon her yana 180 derece döner, parmağını birebir izler. Ortası yumuşak, hız arttıkça tekerler daha az döner, bırakınca toparlanır.',
+    'Kamera düğmesi beş görünüm arasında geçer: takip, geniş, üstten, yandan ve kabin. Çevirdiğin açı bıraktığın yerde kalır, iki parmakla yaklaşır, iki kez dokununca ortalanır.',
+    'Otomatik viteste küçük bir R N D kolu var.',
+    'Telefon yetişemediğinde önce uzaktaki ayrıntılar azalır, görüntü en son yumuşar.',
+    'Yoldaki koyu çatlaklar inceldi.',
+  ] },
   { name: 'Sürüm 0.17', date: '1 Ocak 2027', items: [
     'Oyun dikey ekranda da oynanır: kabin açısı genişler, göstergeler küçülür, düğmeler başparmağın altına gelir. Telefonu sürerken çevirebilirsin.',
     'Yol, kaldırım, toprak ve çimen yeniden çizildi: rögar kapakları, yama izleri, aşınmış şeritler.',

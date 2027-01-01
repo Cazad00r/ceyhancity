@@ -106,9 +106,9 @@ const crack = (g, x, y, a, n, step, bend) => { g.beginPath(); g.moveTo(x, y); fo
 export const asphalt = () => canvas(512, 512, (g, w, h) => {
   g.fillStyle = '#e6e5e4'; g.fillRect(0, 0, w, h); cloud(g, w, h, 30, 30, 110, ['20,20,26,.085', '255,252,244,.10', '60,44,26,.05']); cloud(g, w, h, 6, 9, 18, ['18,16,20,.12']); gravel(g, 0, 0, w, h, 30000, .72);
   g.lineCap = g.lineJoin = 'round'; const at = () => 90 + R() * 330;
-  for (const [x, y, a] of [[at(), at(), .3], [at(), at(), 1.9]]) { g.strokeStyle = 'rgba(22,21,25,.42)'; g.lineWidth = 1.2; crack(g, x, y, a, 15, 8, .9); }
-  // cracks that were sealed with bitumen: wide, dark and smooth
-  let x = 70, y = 150, a = .2; for (const [lw, c] of [[5, 'rgba(38,37,41,.34)']]) { g.strokeStyle = c; g.lineWidth = lw; g.beginPath(); g.moveTo(x, y); for (let i = 0; i < 20; i++) { a += (R() - .5) * .8; a *= .9; x += Math.cos(a) * 11; y += Math.sin(a) * 11; g.lineTo(x, y); } g.stroke(); g.lineWidth = 3.5; crack(g, x - 60, y - 6, 1.5, 12, 10, .7); }
+  for (const [x, y, a] of [[at(), at(), .3], [at(), at(), 1.9]]) { g.strokeStyle = 'rgba(22,21,25,.30)'; g.lineWidth = 1; crack(g, x, y, a, 10, 7, .9); }
+  // cracks that were sealed with bitumen: short, pale and smooth, otherwise they look like drawing faults far away
+  let x = 70, y = 150, a = .2; for (const [lw, c] of [[2.2, 'rgba(38,37,41,.17)']]) { g.strokeStyle = c; g.lineWidth = lw; g.beginPath(); g.moveTo(x, y); for (let i = 0; i < 20; i++) { a += (R() - .5) * .8; a *= .9; if (i > 8) continue; x += Math.cos(a) * 9; y += Math.sin(a) * 9; g.lineTo(x, y); } g.stroke(); g.lineWidth = 1.6; crack(g, x - 60, y - 6, 1.5, 6, 9, .7); }
 });
 // things let into a road, 2 x 2 pictures: lid of a sewer, fresh patch, grating at the kerb, old patch with a net of cracks. Order in COVER.
 export const COVER = { old: [0, 0], lid: [0, 1], patch: [1, 1], grate: [1, 0] };
