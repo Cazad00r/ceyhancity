@@ -1,6 +1,13 @@
 // What changed in each version, newest first, in the player's words. Shown once after an update and from the menu.
 // Every published version gets an entry here (rule in AGENTS.md).
 export const NEWS = [
+  { name: 'Sürüm 0.16', date: '1 Ocak 2027', items: [
+    '60 kare artık her ayardan önce gelir: telefon yetişemezse oyun netliği kendisi ayarlar, "En yüksek" ayarında da.',
+    'Direksiyon görünümlü direksiyon geri geldi, kabinde de döndürerek çevrilir.',
+    'Gaz ve fren ilk hâlindeki gibi düz: basınca çalışır, bırakınca durur. İstersen Ayarlar\'dan kademeli yapabilirsin.',
+    'Gölge, yol, gökyüzü ve ışık efektlerinin telefona yükü azaldı.',
+    'İç içe geçen binalar ayrıldı, yola taşan bina kalmadı.',
+  ] },
   { name: 'Sürüm 0.15', date: '1 Ocak 2027', items: [
     'Oyun geç kalan telefonu yavaş ekran sanıp 30 karede bırakıyordu, düzeltildi. Artık 60 kareye çıkana kadar yükü kendisi ayarlar.',
     'İç dikiz aynası içeriyi ve yolcuları gösteriyor, yan aynalar da çalışıyor.',

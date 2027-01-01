@@ -50,7 +50,7 @@ function size() {
   const w = $('#view').clientWidth, h = $('#view').clientHeight, q = values(gfx, pace.level), { screen } = pixels(gfx, q, 1); asked = false; if (!w || !h) return;
   if (box[0] !== w || box[1] !== h || box[2] !== screen) { box = [w, h, screen]; renderer.setPixelRatio(screen); renderer.setSize(w, h, false); cam.aspect = w / h; cam.updateProjectionMatrix(); pace.rest(); hud.refit(); } fit(); still = 12; if (!$('#garage').hidden) parts();
 }
-function graphics(fresh) { pace.target = gfx.fps; pace.detail = gfx.preset === 'oto' && !gfx.own.view; { const q = values(gfx); pace.top = pixels(gfx, q, 1).part > .97 ? 1 : 0; } if (fresh) pace.reset(1); const q = values(gfx, pace.level); look.quality(q); size(); }
+function graphics(fresh) { pace.target = gfx.fps; pace.detail = !gfx.own.view; if (fresh) gfx.bad = pace.bad = -1; gfx.full = gfx.preset === 'ultra' && !(gfx.bad > 0) && gfx.step === 0; { const q = values(gfx); pace.top = pixels(gfx, q, 1).part > .97 ? 1 : 0; } if (fresh) pace.reset(1); const q = values(gfx, pace.level); look.quality(q); size(); }
 for (const e of ['resize', 'orientationchange', 'pageshow']) addEventListener(e, () => { asked = true; setTimeout(() => asked = true, 350); }); new ResizeObserver(() => asked = true).observe($('#view'));   // iOS tells half-turned sizes while the phone rotates, so the canvas itself is measured
 // The phone may take the graphics memory away (another app, a long pause). three.js rebuilds everything when it comes back; if it does not, start again.
 let gone = 0; const view = $('#view');
