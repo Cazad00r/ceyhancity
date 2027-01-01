@@ -6,7 +6,7 @@ import { City } from './city.js';
 import { Look, U } from './look.js';
 import { Vehicle } from './vehicle.js';
 import { StopView } from './busmodel.js';
-import { Bus, MIRROR } from './busbody.js';
+import { Bus, RADIO, MIRROR } from './busbody.js';
 import { Weather } from './weather.js';
 import { FLEET, carOf } from './fleet.js';
 import { bindSpeed } from './speed.js';
@@ -264,7 +264,8 @@ async function boot() {
     live: sec => new Promise(done => { const gaps = []; let t0 = 0, was = 0; running = true; last = performance.now(); renderer.setAnimationLoop(now => { if (!pace.due(now, gfx.fps)) return; frame(now); if (!t0) t0 = now; else if (now - t0 > 300) { if (was) gaps.push(now - was); was = now; } if (now - t0 > 300 + sec * 1000) { running = false; renderer.setAnimationLoop(null); done(gaps); } }); }) });
   const fs = $('#full'); if (!document.fullscreenEnabled) fs.hidden = true; fs.onclick = () => (document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen()).catch(() => { fs.hidden = true; });
   document.addEventListener('visibilitychange', () => { if (document.hidden) { if (running) menu(); sound.rest(true, true); } else if (!running) sound.rest(true); still = 12; wake(); });
-  const R = $('#bRadio'), radio = sound.radio; let hold = 0, long = false; const song = () => { R.classList.toggle('on', radio.on); R.setAttribute('aria-pressed', radio.on); if (radio.on) hud.say(`${radio.title}. Basılı tut, sonraki parça`, 3, 'info'); }; radio.changed = song; R.hidden = !radio.ready;
+  const R = $('#bRadio'), radio = sound.radio; let hold = 0, long = false; const song = () => { R.classList.toggle('on', radio.on); R.setAttribute('aria-pressed', radio.on); if (radio.on) hud.say(`${radio.title}. Basılı tut, sonraki parça`, 3, 'info'); }; radio.changed = song; RADIO.set = radio; R.hidden = !radio.ready;
+  { const c = $('#view'); let x = 0, y = 0; c.addEventListener('pointerdown', e => { x = e.clientX; y = e.clientY; }); c.addEventListener('click', e => { const r = c.getBoundingClientRect(); if (running && mode === 'cabin' && radio.ready && Math.hypot(e.clientX - x, e.clientY - y) < 12 && bus.onRadio(cam, (e.clientX - r.left) / r.width * 2 - 1, 1 - (e.clientY - r.top) / r.height * 2, r.width / r.height)) radio.toggle(); }); }   // a tap on the radio in the cabin
   R.onpointerdown = () => { long = false; hold = setTimeout(() => long = true, 450); }; R.onpointerup = R.onpointercancel = () => clearTimeout(hold); R.onclick = () => { if (long && radio.on) radio.next(); else radio.toggle(); long = false; R.blur(); };
   $('#rescueMenu').onclick = () => { rescue(); play(); }; $('#newsOpen').onclick = () => news(() => sheet('menu'), sheet); $('#ver').textContent = NEWS[0].name; $('#load').remove(); setTimeout(() => sound.radio.ahead(), 1500); if (save.seen !== NEWS[0].name && known) news(() => menu(), sheet); else menu(); save.seen = NEWS[0].name; store(); window.game = { v, eco, sound, choose, get bus() { return bus; }, save, garage, menu, traffic, W, scene, renderer, cam, city, look, ctl, start, free, LINES, getLine, get trip() { return trip; }, till, set mode(m) { if (m !== mode) setView(m === 'cabin' ? 4 : 0); }, view: i => setView(i), step, frame, pace, gfx, weather, speed }; renderer.setAnimationLoop(tick);
 }
