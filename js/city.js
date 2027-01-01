@@ -311,7 +311,7 @@ export class City {
       if (!nearAt(p[0], p[1])) return; const h = hash(p[0] * 10, p[1] * 10), post = k === 5 || k > 10, s = post ? 1 : .8 + h * .45, y = hillAt(p[0], p[1]), turn = p[2] !== undefined && post ? p[2] : k === 5 ? 0 : h * 6.28;
       all.push({ k, x: p[0], z: p[1], m: M(p[0], y, p[1], s, s * (post ? 1 : .9 + h * .2), s, turn), b: !post && y < .1 ? M(p[0], .035, p[1], R[k], 1, R[k]) : null }); if (k === 5 || k === 11) lamps.push([k, p[0], p[1], p[2]]);
     }));
-    this.trees = new Herd(this.scene, { models: [this.kinds, this.low, this.mini], items: all, mat: this.mat.tree, steps: [55, 150], casts: k => k !== 5 && k < 11, size: 6, order: 1, deep: Object.assign(new T.MeshDepthMaterial({ side: T.DoubleSide, map: this.mat.tree.map, alphaTest: .42 }), { colorWrite: false }) }); this.dots = all.filter(t => t.b).map(t => ({ k: 0, x: t.x, z: t.z, m: t.b }));
+    this.trees = new Herd(this.scene, { models: [this.kinds, this.low, this.mini], items: all, mat: this.mat.tree, steps: [55, 150], casts: k => k !== 5 && k < 11, size: 6, order: 1, deepTo: 2, deep: Object.assign(new T.MeshDepthMaterial({ side: T.DoubleSide, map: this.mat.tree.map, alphaTest: .42 }), { colorWrite: false }) }); this.dots = all.filter(t => t.b).map(t => ({ k: 0, x: t.x, z: t.z, m: t.b }));
     this.grass = new Herd(this.scene, { models: [[this.tuft]], mat: this.mat.tree, cells: 4, defines: { HERD_TINT: '' }, size: .6, plants: 16384, cell: 40, mirror: false, receive: true, order: 1 });
     this.lampLight(lamps);
   }

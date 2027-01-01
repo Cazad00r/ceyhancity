@@ -120,7 +120,7 @@ export class Pack {
       if (p.sent < p.F.n) continue; const d = hyp(p.x - X, p.y - Y, p.z - Z) - p.r; if (d > far + more && p.near < Infinity || d > p.near) continue; let all = true, out = false; for (let i = 0; i < 16; i += 4) { const s = L[i] * p.x + L[i + 1] * p.y + L[i + 2] * p.z + L[i + 3]; if (s < -p.r) { out = true; break; } if (s < p.r) all = false; } if (out) continue;
       for (const q of p.parts) {
         if (d + 2 * p.r > far || q.near < 1e5) { const w = hyp(q.x - X, q.y - Y, q.z - Z) - q.r; if (w > q.near || q.near < Infinity && w > (q.list.k.solid ? far + more : far)) continue; } if (!all) { const r = -q.r; if (L[0] * q.x + L[1] * q.y + L[2] * q.z + L[3] < r || L[4] * q.x + L[5] * q.y + L[6] * q.z + L[7] < r || L[8] * q.x + L[9] * q.y + L[10] * q.z + L[11] < r || L[12] * q.x + L[13] * q.y + L[14] * q.z + L[15] < r) continue; }
-        q.list.add(q.first, q.n * 6); if (q.list.k.solid && (q.near >= 1e5 || hyp(q.x - X, q.y - Y, q.z - Z) - q.r < 95)) D.add(q.first, q.n * 6);   // small things far away do not matter for the picture of distances
+        q.list.add(q.first, q.n * 6); if (q.list.k.solid && hyp(q.x - X, q.y - Y, q.z - Z) - q.r < (q.near >= 1e5 ? 620 : 95)) D.add(q.first, q.n * 6);   // small things far away do not matter for the picture of distances
       }
     }
     for (const k of this.kinds.values()) { let l = k.lists[0]; if (k.lists.length > 1) { l = k.all ||= new List(); l.n = 0; for (const q of k.lists) for (let i = 0; i < q.n; i++) l.add(q.s[i], q.c[i]); } k.mesh.userData.list = l; k.mesh.visible = l.n > 0; }
@@ -138,5 +138,5 @@ export class Pack {
 export function stack(list, size = 512) {
   const data = new Uint8Array(size * size * 4 * list.length), c = document.createElement('canvas'), uv = []; c.width = c.height = size; const g = c.getContext('2d', { willReadFrequently: true });
   list.forEach((t, i) => { const q = t.image, n = size / q.width; uv.push(1 / n); for (let x = 0; x < n; x++) for (let y = 0; y < n; y++) g.drawImage(q, x * q.width, y * q.height); const d = g.getImageData(0, 0, size, size).data, o = size * size * 4 * i, w = size * 4; for (let y = 0; y < size; y++) data.set(d.subarray((size - 1 - y) * w, (size - y) * w), o + y * w); t.dispose(); });
-  const t = new T.DataArrayTexture(data, size, size, list.length); t.colorSpace = T.SRGBColorSpace; t.wrapS = t.wrapT = T.RepeatWrapping; t.magFilter = T.LinearFilter; t.minFilter = T.LinearMipmapLinearFilter; t.generateMipmaps = true; t.anisotropy = 8; t.needsUpdate = true; return { map: t, uv };
+  const t = new T.DataArrayTexture(data, size, size, list.length); t.colorSpace = T.SRGBColorSpace; t.wrapS = t.wrapT = T.RepeatWrapping; t.magFilter = T.LinearFilter; t.minFilter = T.LinearMipmapLinearFilter; t.generateMipmaps = true; t.anisotropy = 4; t.needsUpdate = true; return { map: t, uv };
 }
