@@ -37,10 +37,25 @@ node tools/load.mjs chase               # yükün dökümü (chase veya cabin); 
 node tools/ui.mjs                       # sürüş ekranı: resimler ve üst üste binen düğmeler
 node tools/speed.mjs                    # oyun içi hız testini çalıştırır
 node tools/screen.mjs                   # siyah kare, ayarlar ve otomatik kalite
+node tools/fuzz.mjs 1 3                 # karmaşa testi: rastgele dokunuş ve menü (ilk tohum, kaç tohum)
+node tools/specks.mjs                   # koyu nokta ve titreme sayısı, 12 yer
+node tools/roads.mjs                    # açık alandaki bütün kavşakların üstten resmi ve hataları
+node tools/{steer,crash,board,walk,wish,change,talk,views,back}.mjs   # direksiyon, çarpışma, biniş, yaya, iniş isteği, para üstü, konuşma, kamera, ekran kartı kaybı
 python3 tools/app.py                    # her kayıttan önce
 python3 tools/build_world.py map-meters/ceyhan_meters.json data   # haritayı yeniden üret (shapely gerekir)
-python3 tools/zones.py && python3 tools/details.py                # mahalleler ve sokak ayrıntıları
+# haritanın sırası, her veri değişikliğinden sonra tamamı:
+python3 tools/zones.py && python3 tools/details.py && python3 tools/apart.py && python3 tools/tidy.py && python3 tools/streets.py && python3 tools/open.py
 ```
+
+## Bilmeden dokunma (0.18-0.23 gecesi)
+- Telefon yalnız `data/open.json` dosyasını yükler: açık mahalleler. Öbür veri dosyaları üretim içindir, uygulama paketine girmez.
+- Tek oynanır araç klasik dolmuş. `js/fleet.js` içinde `soon` işaretli araçlar yalnız kilitli resimdir.
+- Yol, kaldırım, bordür ve çizgi tek plandan gelir (`tools/streets.py`), elle şerit çizilmez.
+- Uzaklık resmi ve ekran köşe gölgesi geçişleri yoktur, yerini açılışta hesaplanan `js/field.js` aldı. Yeni geçiş eklenmez.
+- Kayıtlı ses yoksa o ses çalınmaz, yapay ses üretilmez (`js/sound.js`, BELLEK "Ses düzeni").
+- Yeni modüller: `change` ve `till` para üstü, `wish` durak dışı iniş, `tea` çay molası, `lost` unutulan eşya, `photo` fotoğraf modu, `first` ilk ipuçları, `bodies` insanlar, `cars` trafik araçları, `life` hayvanlar ve gece ışıkları, `busart` dolmuş süsleri, `radio` ve `talk` müzik ve konuşma.
+- İki dal birleşirken çakışmada bir taraf silinip gidebilir (0.20'de `city.along` böyle düştü). Birleştirmeden sonra iki tarafın farkı da okunur.
+- Patron'un seçtiği fikirler fikir havuzu sayfasında `picked` olur; yapılınca sürüm adıyla `added` yazılır (adres YOLHARITASI istek 48).
 
 ## Ekip (Patron'un kararı, 1 Ocak 2027)
 Patron yalnız koordinatörle konuşur. İki ajan aynı anda, ayrı dallarda ve ayrı klasörlerde (git worktree) çalışır; birleştirmeyi, son testi ve yayını koordinatör yapar.

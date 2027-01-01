@@ -6,9 +6,9 @@ Yeni bir oturum veya başka bir yapay zekâ [AGENTS.md](AGENTS.md) ile başlar. 
 
 ### Devralan için: tam olarak nerede kaldık
 
-- **Son biten işler:** Sürüm 0.10 (çizim yükü yarıdan aza indi), 0.9 (ekran düzeni, yağmur, güncelleme notları), 0.8 (net görüntü, siyah ekran düzeltmesi, Ayarlar ekranı). Ondan önce anaokulları, 8 okul ve 5 park; oyunun adı (Müsait Bir Yerde); ana ekran uygulaması.
+- **Son biten işler:** 1-2 Ocak gecesi 0.11'den 0.23'e: navigasyon, Kaptan Köşkü arayüzü, dikey ekran, 27'den 56 kareye (iPhone 13, 0.16), Bozukluk Kasası, 270 derece direksiyon, yeni kavşaklar, yalnız iki mahalle ve tek araç, radyo ve gerçek sesler, "müsait bir yerde" inişleri, pişirilmiş ışık, yeni kabin, ıslak yol ve gece, yeni insanlar ve araçlar, fotoğraf modu. Ayrıntı aşağıdaki günlükte.
 - **Yayın:** GitHub Pages açıldı ve kuruldu: https://cazad00r.github.io/ceyhancity/ . `main` dalına her gönderimde kendiliğinden yenilenir. Ayrı bir Claude önizleme sayfası da var, onu yalnız Claude günceller, geride kalabilir.
-- **Patron'dan beklenenler:** 1) Uygulamayı iPhone'a kurup yatay ekran görüntüsü atması (saat ve pil kayboluyor mu). 2) Bilgisayarındaki tarayıcıda Ayarlar > Hız testi sonucu (Kopyala). 3) Şehit Tuncay Ateş İmam Hatip'in gerçek yeri (şu an tahmin). 4) İsterse okul ve sokakların kendi çektiği fotoğrafları.
+- **Patron'dan beklenenler:** 1) iPhone 13'te Ayarlar > Hız testi (0.17'den beri telefonda ölçülmedi). 2) Yolcu seslerini dinleyip onaylaması (ses işi ayrı yürüyor). 3) Şehit Tuncay Ateş İmam Hatip'in gerçek yeri (şu an tahmin). 4) Bulvarlar için Mapillary anahtarı, istek gelirse ortamın gizli ayarına.
 - **Patron yeni bir şey demezse** aşağıdaki "Sıradaki iş" listesinin başından devam et.
 
 ### Yapılan işin günlüğü (en yenisi üstte)
@@ -54,9 +54,9 @@ Yeni bir oturum veya başka bir yapay zekâ [AGENTS.md](AGENTS.md) ile başlar. 
 - **Gerçek bina verisi:** Uydurma evler yerine Microsoft'un uydu görüntüsünden çıkardığı gerçek tabanlar (`map-meters/footprints.json`). Yer, yön ve ölçü gerçek, kat sayısı tabana göre tahmin. Uzun sıralar tek tek binalara bölünür.
 - **Mapillary taraması:** Bütün Ceyhan'da 40.647 fotoğraf ve 14.975 konumlu nesne listelendi (`map-meters/objects.json`). İki açık mahallede fotoğraf yalnız Uğur Mumcu, Orhan Ekinci bulvarları ve ana yolda var.
 
-**Sıradaki iş (küçük paketler, her biten iş beklemeden yayınlanır):** 1) Kodun baştan sona taranması, telefonu ısıtan işler (`derinlik resmi`, geçiş sayısı, menüde boş çizim). 2) Kaplama, yola taşma ve model hataları. 3) Aynalar: yan aynalar küçük ve hafif bulanık, iç ayna yolcuları gösterir. 4) Para üstü: önce üç oynanabilir tasarım Patron'a gösterilecek. 5) Robotun 8 çarpmasının sebebi. 6) Oyun dünyası: yol, toprak, çimen, tabela, ışık, yansıma. 7) Fizik, trafik, yayalar, far, sinyal, kapı. 8) Uğur Mumcu ve Orhan Ekinci bulvarlarındaki binaları fotoğrafla eşleştirmek (Mapillary anahtarı ve ağ izni gerekir). 9) Adı olmayan ara sokaklar, yalnız tabelası olan yerlerin binaları (BELLEK.md).
+**Sıradaki iş (küçük paketler, her biten iş beklemeden yayınlanır):** 1) iPhone 13'te 60 kareyi ve netliği doğrulamak, kalan uzun kareler (4-7 ms). 2) Dükkân camları, ufuk, uzun mavi çit, çocuk modeli, kaldırım dibinde su birikintisi. 3) Çarpma ve konfor: cumhuriyet dönüşünde ara sıra 1 hafif çarpma. 4) Yolcu sesleri (ses işi, Patron onayı). 5) Uğur Mumcu ve Orhan Ekinci bulvarlarındaki binaları fotoğrafla eşleştirmek (Mapillary anahtarı ve ağ izni gerekir). 6) Fikir havuzunda Patron'un seçtikleri. 7) Adı olmayan ara sokaklar, yalnız tabelası olan yerlerin binaları (BELLEK.md).
 
-**Patron'un istekleri:** YOLHARITASI.md istek 26-45.
+**Patron'un istekleri:** YOLHARITASI.md istek 26-67.
 
 **Açık mahalleler:** Cumhuriyet, Namık Kemal (2,4 km²). Diğerleri kapalı, "Geliştiriliyor".
 
