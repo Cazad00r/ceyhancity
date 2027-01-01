@@ -1,0 +1,9 @@
+# Ceyhan Dolmuş
+
+Gerçek Ceyhan haritasında dolmuş ve servis sürme oyunu. Telefonda ve bilgisayarda tarayıcıdan oynanır.
+
+Çalıştırmak için: `npx http-server -p 8123 .` ve ardından `http://localhost:8123`
+
+Projenin aşamaları ve mimarisi [DURUM.md](DURUM.md), kalıcı kararlar [BELLEK.md](BELLEK.md) dosyasında.
+
+Harita verisi © [OpenStreetMap katkıda bulunanları](https://www.openstreetmap.org/copyright), ODbL 1.0. Three.js MIT lisanslıdır.
