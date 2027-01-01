@@ -3,7 +3,6 @@
 // so a redraw costs a handful of image copies and one line.
 import { W, route, groundAt } from './world.js';
 import { pointAt } from './line.js';
-import { U } from './look.js';
 
 export const PAL = {
   day: { land: '#e9e6dc', city: '#e6e1d5', green: '#c9dfae', water: '#9fcfe2', build: '#d6d0c3', edge: '#c3bcad', road: '#ffffff', mid: '#fdeeb4', big: '#f9cf74', text: '#3c4650', halo: 'rgba(255,255,255,.92)', way: '#0a8fa3', wayEdge: '#ffffff', past: '#a3abb0', pin: '#ffffff', pinText: '#0a6f80' },
@@ -12,7 +11,7 @@ export const PAL = {
 export const NEXT = '#ffb01f', INK = '#241a05';
 const GREEN = new Set(['park', 'grass', 'forest', 'pitch', 'orchard', 'cemetery', 'scrub']), SKIP = new Set(['footway', 'path', 'steps', 'pedestrian', 'track']);
 const rank = c => /^(motorway|trunk|primary)/.test(c) ? 3 : /^(secondary|tertiary)/.test(c) ? 2 : 1;
-const TAU = Math.PI * 2, FONT = '"Barlow Semi Condensed",Arial,sans-serif', clamp = (v, a, b) => Math.max(a, Math.min(b, v)), turnOf = a => a - TAU * Math.round(a / TAU);
+const TAU = Math.PI * 2, FONT = '"Saira Extra Condensed","Arial Narrow",Arial,sans-serif', clamp = (v, a, b) => Math.max(a, Math.min(b, v)), turnOf = a => a - TAU * Math.round(a / TAU);
 // metres as a navigation speaks them: coarse far away, fine nearby
 export const metres = m => m >= 950 ? `${(m / 1000).toFixed(1).replace('.', ',')} km` : `${m > 250 ? Math.round(m / 50) * 50 : Math.round(m / 10) * 10} m`;
 
@@ -88,7 +87,7 @@ export class Nav {
   }
   // g: canvas context, size in points, d: pixels per point, mini: fewer things for a small screen
   draw(g, w, h, d, v, mini) {
-    this.ready(); const night = U.uNight.value > .45, P = PAL[night ? 'night' : 'day'], trip = this.trip, near = this.info;
+    this.ready(); const night = true, P = PAL.night, trip = this.trip, near = this.info;
     if (!mini) { const now = performance.now(), dt = Math.min(.2, (now - (this.time || now)) / 1000); this.time = now; if (this.yaw === null || Math.hypot(v.x - this.vx, v.z - this.vz) > 60) { this.yaw = v.yaw; } else this.yaw += turnOf(v.yaw - this.yaw) * (1 - Math.exp(-dt * 5)); this.vx = v.x; this.vz = v.z;
       let want = clamp(95 + v.kmh * 3.6, 105, 300); if (trip) { const t = Math.min(near.stop || 1e9, this.turn ? Math.max(0, this.turn.s - this.s) : 1e9); if (t < 340) want = Math.max(want * .8, t * 1.25, 95); } this.ahead += (want - this.ahead) * (1 - Math.exp(-dt * 1.4)); }
     const T = .84, cx = w / 2, cy = mini || h < 80 ? h * .74 : Math.min(h * .8, h - 34), k = cy / this.ahead / T, fx = -Math.sin(this.yaw), fz = -Math.cos(this.yaw), a = -k * fz, b = -k * T * fx, c = k * fx, e = -k * T * fz, X = (x, z) => cx + a * (x - v.x) + c * (z - v.z), Y = (x, z) => cy + b * (x - v.x) + e * (z - v.z);
@@ -114,10 +113,10 @@ export class Nav {
   streets(g, w, h, d, P, X, Y, x0, z0, x1, z1) {
     const box = this.taken ||= []; box.length = 0; let n = 0; box.push({ x: w / 2, y: this.cy, w: 13, h: 20 }, { x: w - 45, y: 12, w: 46, h: 20 }); if (this.trip) { const s = this.trip.stop; box.push({ x: X(s.x, s.z), y: Y(s.x, s.z) - 14, w: 13, h: 25 }); } for (let k = 3; k > 0 && n < 4; k--) for (let i = Math.floor(x0 / SIDE); i <= Math.floor(x1 / SIDE); i++) for (let j = Math.floor(z0 / SIDE); j <= Math.floor(z1 / SIDE); j++) { const c = this.tiles.cell(i, j); if (c) for (const q of c.names) { if (q.k !== k || n > 3 || q.n === this.info.road) continue; const x = X(q.x, q.z), y = Y(q.x, q.z); if (y < 8 || y > h * .68) continue; const t = this.label(q.n, d, P), W2 = t.w / 2; if (x < W2 + 3 || x > w - W2 - 3 || box.some(b => b.n === q.n || Math.abs(b.x - x) < b.w + W2 && Math.abs(b.y - y) < b.h)) continue; box.push({ n: q.n, x, y, w: W2, h: 14 }); g.drawImage(t.c, x - W2, y - 7.5, t.w, 15); n++; } }
   }
-  label(s, d, P) { let t = this.labels.get(s); if (t && t.P === P && t.d === d) return t; if (this.labels.size > 60) this.labels.clear(); const c = document.createElement('canvas'); let g = c.getContext('2d'); const f = `600 10.5px ${FONT}`, text = s.replace(/ (Caddesi|Cd\.?)$/, ' Cd.').replace(/ Bulvarı$/, ' Blv.').replace(/ (Sokak|Sokağı)$/, ' Sk.'); g.font = f; const w = Math.ceil(g.measureText(text).width) + 6; c.width = Math.round(w * d); c.height = Math.round(15 * d); g = c.getContext('2d'); g.scale(d, d); g.font = f; g.textAlign = 'center'; g.textBaseline = 'middle'; g.lineJoin = 'round'; g.lineWidth = 3; g.strokeStyle = P.halo; g.strokeText(text, w / 2, 8); g.fillStyle = P.text; g.fillText(text, w / 2, 8); t = { c, w, P, d }; this.labels.set(s, t); return t; }
+  label(s, d, P) { let t = this.labels.get(s); if (t && t.P === P && t.d === d) return t; if (this.labels.size > 60) this.labels.clear(); const c = document.createElement('canvas'); let g = c.getContext('2d'); const f = `600 13.5px ${FONT}`, text = s.replace(/ (Caddesi|Cd\.?)$/, ' Cd.').replace(/ Bulvarı$/, ' Blv.').replace(/ (Sokak|Sokağı)$/, ' Sk.'); g.font = f; const w = Math.ceil(g.measureText(text).width) + 6; c.width = Math.round(w * d); c.height = Math.round(15 * d); g = c.getContext('2d'); g.scale(d, d); g.font = f; g.textAlign = 'center'; g.textBaseline = 'middle'; g.lineJoin = 'round'; g.lineWidth = 3; g.strokeStyle = P.halo; g.strokeText(text, w / 2, 8); g.fillStyle = P.text; g.fillText(text, w / 2, 8); t = { c, w, P, d }; this.labels.set(s, t); return t; }
 }
 // numbered stop: 2 the next one, 1 still to come, 0 done
 export function pin(g, x, y, n, state, P, m = 1) {
-  g.textAlign = 'center'; g.textBaseline = 'middle'; if (state < 2) { const r = (state ? 7.5 : 5) * m; g.beginPath(); g.arc(x, y, r, 0, TAU); g.fillStyle = state ? P.pin : P.past; g.fill(); g.lineWidth = 2 * m; g.strokeStyle = state ? P.way : P.wayEdge; g.stroke(); if (state) { g.fillStyle = P.pinText; g.font = `700 ${10 * m}px ${FONT}`; g.fillText(n, x, y + .5); } return; }
-  const r = 10.5 * m, c = y - r * 1.75; g.beginPath(); g.moveTo(x, y); g.quadraticCurveTo(x - r * .3, c + r * 1.15, x - r * .8, c + r * .6); g.arc(x, c, r, Math.PI * .8, Math.PI * .2); g.quadraticCurveTo(x + r * .3, c + r * 1.15, x, y); g.closePath(); g.fillStyle = NEXT; g.fill(); g.lineWidth = 2 * m; g.strokeStyle = '#fff'; g.stroke(); g.fillStyle = INK; g.font = `700 ${13 * m}px ${FONT}`; g.fillText(n, x, c + .5);
+  g.textAlign = 'center'; g.textBaseline = 'middle'; if (state < 2) { const r = (state ? 7.5 : 5) * m; g.beginPath(); g.arc(x, y, r, 0, TAU); g.fillStyle = state ? P.pin : P.past; g.fill(); g.lineWidth = 2 * m; g.strokeStyle = state ? P.way : P.wayEdge; g.stroke(); if (state) { g.fillStyle = P.pinText; g.font = `600 ${13 * m}px ${FONT}`; g.fillText(n, x, y + .5); } return; }
+  const r = 10.5 * m, c = y - r * 1.75; g.beginPath(); g.moveTo(x, y); g.quadraticCurveTo(x - r * .3, c + r * 1.15, x - r * .8, c + r * .6); g.arc(x, c, r, Math.PI * .8, Math.PI * .2); g.quadraticCurveTo(x + r * .3, c + r * 1.15, x, y); g.closePath(); g.fillStyle = NEXT; g.fill(); g.lineWidth = 2 * m; g.strokeStyle = '#fff'; g.stroke(); g.fillStyle = INK; g.font = `600 ${17 * m}px ${FONT}`; g.fillText(n, x, c + .5);
 }

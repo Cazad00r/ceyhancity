@@ -1,6 +1,14 @@
 // What changed in each version, newest first, in the player's words. Shown once after an update and from the menu.
 // Every published version gets an entry here (rule in AGENTS.md).
 export const NEWS = [
+  { name: 'Sürüm 0.14', date: '1 Ocak 2027', items: [
+    'Yeni arayüz: Kaptan Köşkü. Işıklı tabela, DURACAK lambası, kontağı çevirerek başlama, garajda parçaların üstünde fiyatlar.',
+    'Oyun çok daha hafif: şehir, araçlar ve insanlar 300 yerine yaklaşık 50 çizim komutuyla çiziliyor.',
+    'Duvarlarda ve araçların yanında görünen dikey koyu çizgiler giderildi.',
+    'Telefon döndürülünce görüntünün yanlış boyutta kalıp yana doğru esnemesi düzeltildi.',
+    'Takip kamerası, kareler düzensiz gelse de sıçramıyor.',
+    'Hız testi artık gerçek sürüşü de ölçüyor ve daha güvenilir sonuç veriyor.',
+  ] },
   { name: 'Sürüm 0.13', date: '1 Ocak 2027', items: [
     'Gölgelerin kenarındaki siyah noktalar gitti, gölgeler artık düzgün ve yumuşak.',
     'Telefonda siyah leke veya üçgen olarak görünebilen hatalı yüzeyler onarıldı.',

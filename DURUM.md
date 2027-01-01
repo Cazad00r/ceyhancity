@@ -2,7 +2,7 @@
 
 Yeni bir oturum veya başka bir yapay zekâ [AGENTS.md](AGENTS.md) ile başlar. İstekler ve hedefler [YOLHARITASI.md](YOLHARITASI.md), kalıcı kararlar [BELLEK.md](BELLEK.md) dosyasında. Her adımda hepsi güncellenir ve kaydedilir.
 
-**Son güncelleme:** 1 Ocak 2027, 21:45. **Sürüm:** 0.13. `main` dalı çalışan son sürümdür.
+**Son güncelleme:** 1 Ocak 2027, 22:10. **Sürüm:** 0.14. `main` dalı çalışan son sürümdür.
 
 ### Devralan için: tam olarak nerede kaldık
 
@@ -13,6 +13,8 @@ Yeni bir oturum veya başka bir yapay zekâ [AGENTS.md](AGENTS.md) ile başlar. 
 
 ### Yapılan işin günlüğü (en yenisi üstte)
 
+- **Gece çalışması (1-2 Ocak, 07.00'ye kadar, Patron'un isteği):** Oyun telefonda 60 kareyle akıcı ve güzel olacak. Teknik ve hız işleri sorulmadan yapılır. Oyunun yapısını büyük oranda değiştirecek fikirler eklenmez, "fikir havuzu" yapıtına yazılır. Bütün kod baştan sona taranacak.
+- **Sürüm 0.14 (istek 37, 38, 46):** Çizim komutu 300'den 50'ye indi: `js/pack.js` şehir parçalarını tek büyük modelde toplayıp `WEBGL_multi_draw` ile çizer (yoksa yedeği var), `js/herd.js` sürüleri (ağaç, araç, insan), `js/rig.js` aracın parçalarını birleştirir; `js/scatter.js` kalktı. Çizim kodu 6,2 ms yerine 1,2 ms. Arayüz Kaptan Köşkü oldu (`css/`, yazı tipleri OFL). Dikey çizgiler: güneşin yalayıp geçtiği duvarda gölge basamakları, `look.js` içinde giderildi. iPhone'da resmin 1170×1170 (kare) çizilmesi: telefon dönerken eski ölçü kalıyordu, artık tuvalin kendi ölçüsü izlenir. Robot 4 hat, 7 sefer bitti, 5 hafif çarpma.
 - **Sürüm 0.13, siyah noktalar (istek 39):** Gölge kenarı dönen nokta deseni yerine düzgün dört örnekli süzgeçle çizilir; şehir modellerindeki sıfır boylu normaller, kenardan görünen yapraklar ve kaldırımla bahçe arasındaki ince boşluklar onarıldı. `tools/specks.mjs` 12 yerde ince nokta sayar: 94.963'ten 59.858'e indi, kalan gerçek ayrıntı. iPhone'da henüz görülmedi.
 - **Sürüm 0.12:** `js/nav.js` seninle dönen GPS, `js/panels.js` yeni paneller, `js/boarding.js` (`Flow`) yolcuların sıraya girip yalnız kapı boşluğundan inip binmesi, `js/driver.js` direksiyonu kavrayan eller ve ayrı vites kolu, `js/controls.js` "Sürüş ve dokunma" ayarları, `js/vehicle.js` yeni çarpışma, `js/bodyparts.js` ile yenilenen üç araç. Testler: `tools/board.mjs`, `walk.mjs`, `crash.mjs`. Birleştirme sonrası robot 4 hat, 7 sefer hepsi bitti, 8 çarpma (önce 2 idi, sebebi aranacak).
 - **iPhone 13 hız testi (0.11, Yüksek):** bir kare 14,9 ms (sınır 16,6), çizim komutları 5,2, derinlik resmi 3,0, yarım çözünürlük yalnız 3,4 kazandırıyor, çizilen resim 1899×878, sayaç 30 kare. Yani asıl yük çizim komutu ve geçiş sayısı. Eksi çıkan satırlar telefonun hızını değiştirmesinden, test bunu ayıklayacak şekilde düzeltilecek.
@@ -43,7 +45,7 @@ Yeni bir oturum veya başka bir yapay zekâ [AGENTS.md](AGENTS.md) ile başlar. 
 - **Gerçek bina verisi:** Uydurma evler yerine Microsoft'un uydu görüntüsünden çıkardığı gerçek tabanlar (`map-meters/footprints.json`). Yer, yön ve ölçü gerçek, kat sayısı tabana göre tahmin. Uzun sıralar tek tek binalara bölünür.
 - **Mapillary taraması:** Bütün Ceyhan'da 40.647 fotoğraf ve 14.975 konumlu nesne listelendi (`map-meters/objects.json`). İki açık mahallede fotoğraf yalnız Uğur Mumcu, Orhan Ekinci bulvarları ve ana yolda var.
 
-**Sıradaki iş (küçük paketler, her biten iş beklemeden yayınlanır):** 1) Teknik Şef: akıcılık, şehir ve sürüler tek komutla çizilir (`teknik` dalında yarım). 2) Görünüm Şefi: Kaptan Köşkü arayüzü oyuna. 3) Aynalar: yan aynalar küçük ve hafif bulanık, iç ayna yolcuları gösterir. 4) Para üstü: önce üç oynanabilir tasarım Patron'a gösterilecek. 5) Robotun 8 çarpmasının sebebi. 6) Oyun dünyası: yol, toprak, çimen, tabela, ışık, yansıma. 7) Fizik, trafik, yayalar, far, sinyal, kapı. 8) Uğur Mumcu ve Orhan Ekinci bulvarlarındaki binaları fotoğrafla eşleştirmek (Mapillary anahtarı ve ağ izni gerekir). 9) Adı olmayan ara sokaklar, yalnız tabelası olan yerlerin binaları (BELLEK.md).
+**Sıradaki iş (küçük paketler, her biten iş beklemeden yayınlanır):** 1) Kodun baştan sona taranması, telefonu ısıtan işler (`derinlik resmi`, geçiş sayısı, menüde boş çizim). 2) Kaplama, yola taşma ve model hataları. 3) Aynalar: yan aynalar küçük ve hafif bulanık, iç ayna yolcuları gösterir. 4) Para üstü: önce üç oynanabilir tasarım Patron'a gösterilecek. 5) Robotun 8 çarpmasının sebebi. 6) Oyun dünyası: yol, toprak, çimen, tabela, ışık, yansıma. 7) Fizik, trafik, yayalar, far, sinyal, kapı. 8) Uğur Mumcu ve Orhan Ekinci bulvarlarındaki binaları fotoğrafla eşleştirmek (Mapillary anahtarı ve ağ izni gerekir). 9) Adı olmayan ara sokaklar, yalnız tabelası olan yerlerin binaları (BELLEK.md).
 
 **Patron'un istekleri:** YOLHARITASI.md istek 26-45.
 
@@ -90,7 +92,7 @@ Derleme adımı yok. `index.html` bir web sunucusundan açılır: `npx http-serv
 | `js/city.js`, `js/textures.js`, `js/buf.js` | Şehrin çizimi |
 | `tools/zones.json`, `tools/zones.py` | Hangi mahalle açık: `data/zones.json` dosyasını üretir |
 | `js/traffic.js`, `js/trafficview.js` | Araç ve yaya kuralları, çizimleri |
-| `js/scatter.js` | Çok sayıda aynı model (ağaç, direk, park etmiş araç): görünenleri ve ayrıntı düzeyini seçer |
+| `js/pack.js`, `js/herd.js`, `js/rig.js` | Şehir, sürüler ve araç parçaları: az çizim komutuyla çizim, görünenleri ve ayrıntı düzeyini seçme |
 | `tools/load.mjs`, `tools/who.mjs`, `tools/spike.mjs` | Çizim yükünün dökümü, en ağır nesneler, en uzun kod parçaları |
 | `js/look.js` | Işık ve ambiyans: ortak gölgelendirici ekleri (pus, bulut gölgesi, cam yansıması, rüzgâr, gece pencereleri, far), gökyüzü, günün saatleri (`TIMES`), alan derinliği, parlama, renk ayarı |
 | `js/pace.js`, `js/settings.js` | Kareleri hedefte tutan basamaklar; kalite seviyeleri ve Ayarlar ekranı |

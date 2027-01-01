@@ -21,5 +21,11 @@ export function bind(g, { change, back }) {
   const show = () => { const q = values(g); $('#gPreset').value = g.preset; $('#gRes').value = g.res; $('#gFps').value = g.fps; $('#gShow').checked = g.show; $('#fps').hidden = !g.show; for (const k in own) $(k).value = q[own[k]]; $('#gOwn').hidden = !Object.keys(g.own).length; };
   const on = (id, f) => $(id).addEventListener('change', e => { f(e.target); show(); change(); });
   on('#gPreset', e => { g.preset = e.value; g.own = {}; }); on('#gRes', e => g.res = e.value === 'oto' ? 'oto' : +e.value); on('#gFps', e => g.fps = +e.value); on('#gShow', e => g.show = e.checked); for (const k in own) on(k, e => g.own[own[k]] = +e.value);
-  $('#gReset').onclick = () => { Object.assign(g, FRESH(), { show: g.show }); show(); change(); }; $('#setBack').onclick = back; show();
+  $('#gReset').onclick = () => { Object.assign(g, FRESH(), { show: g.show }); show(); change(); }; $('#setBack').onclick = back; show(); steppers();
+}
+// every list gets an arrow on each side; the list itself still opens on a tap
+const GO = d => `<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="${d < 0 ? 'M15 5l-7 7 7 7' : 'M9 5l7 7-7 7'}"/></svg>`;
+function steppers() {
+  for (const s of document.querySelectorAll('.set select')) for (const d of [-1, 1]) { const b = document.createElement('button'); b.type = 'button'; b.innerHTML = GO(d); b.setAttribute('aria-label', `${s.parentNode.firstChild.textContent.trim()}, ${d < 0 ? 'önceki' : 'sonraki'}`); b.onclick = e => { e.preventDefault(); const n = s.options.length; s.selectedIndex = (s.selectedIndex + d + n) % n; s.dispatchEvent(new Event('change', { bubbles: true })); }; d < 0 ? s.before(b) : s.after(b); }
+  const T = [...document.querySelectorAll('#tabs button')], P = [...document.querySelectorAll('#settings .set')]; T.forEach((t, i) => t.onclick = () => { T.forEach((q, j) => q.setAttribute('aria-pressed', j === i)); P.forEach((q, j) => q.hidden = j !== i); });
 }

@@ -1,7 +1,6 @@
 // Full city map: drag, zoom, search places, pick where to start driving.
 import { W, latLon, hoodAt, openAt } from './world.js';
 import { PAL, NEXT, metres, pin } from './nav.js';
-import { U } from './look.js';
 const COL = { city: ['#e6e1d5', '#17242f'], farm: ['#e6e6c6', '#1a2a2a'], orchard: ['#d6e2b4', '#182d28'], scrub: ['#dde1bd', '#1a2b2a'], forest: ['#bfd6a4', '#153026'], industry: ['#dcd9d4', '#1c2831'], quarry: ['#dfd5bb', '#22292c'], yard: ['#e4dccb', '#1c2a35'], grass: ['#c9dfae', '#173229'], park: ['#bddb9b', '#18382c'], cemetery: ['#c5d6ad', '#18302a'], paved: ['#d9d9d6', '#1f2c36'], pitch: ['#a5d29a', '#1b3d2e'], water: ['#9fcfe2', '#123a50'], pool: ['#7ccbe4', '#14475f'] };
 const RD = [['track', 0, 2.5], ['path', 0, 1.5], ['footway', 0, 1.5], ['service', 1, 3.5], ['residential', 1, 6], ['living_street', 1, 5.5], ['unclassified', 1, 6], ['tertiary', 2, 9], ['secondary', 2, 11], ['primary', 3, 13], ['trunk', 3, 14], ['motorway', 3, 15]];
 const norm = s => s.toLocaleLowerCase('tr').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/ı/g, 'i');
@@ -42,7 +41,7 @@ export class CityMap {
     this.ps = path(W.streams.map(s => s.p)); this.pl = path(W.rails.map(s => s.p)); this.pb = path(W.buildings.map(b => [...b.p, b.p[0]]));
   }
   draw() {
-    if (!this.pa) this.paths(); const night = U.uNight.value > .45, P = PAL[night ? 'night' : 'day'], N = +night, R = [P.past, P.road, P.mid, P.big], { w, h } = this.size(), d = Math.min(2, devicePixelRatio || 1), g = this.g, k = this.k;
+    if (!this.pa) this.paths(); const night = true, P = PAL.night, N = 1, R = [P.past, P.road, P.mid, P.big], { w, h } = this.size(), d = Math.min(2, devicePixelRatio || 1), g = this.g, k = this.k;
     if (this.cv.width !== w * d || this.cv.height !== h * d) { this.cv.width = w * d; this.cv.height = h * d; }
     g.setTransform(d, 0, 0, d, 0, 0); g.fillStyle = night ? '#16242c' : '#e6e6c6'; g.fillRect(0, 0, w, h); g.setTransform(d * k, 0, 0, d * k, d * (w / 2 - this.x * k), d * (h / 2 - this.z * k)); g.lineJoin = g.lineCap = 'round';
     for (const [c, p] of this.pa) { g.fillStyle = c[N]; g.fill(p, 'evenodd'); }
@@ -55,10 +54,10 @@ export class CityMap {
     if (this.line) { const way = (from, to, c, m) => { g.strokeStyle = c; g.lineWidth = m / k; g.beginPath(); let on = false; for (let i = 0; i < this.line.path.length; i++) if (this.line.at[i] >= from && this.line.at[i] <= to) { on ? g.lineTo(...this.line.path[i]) : g.moveTo(...this.line.path[i]); on = true; } g.stroke(); }, L = this.line.length, s = this.trip.s; way(0, L, P.wayEdge, 8); way(0, L, P.way, 5); let i = this.line.at.findIndex(a => a > s); if (i > 0) way(0, this.line.at[i], P.past, 5); }
     g.setTransform(d, 0, 0, d, 0, 0); const S = (x, z) => [(x - this.x) * k + w / 2, (z - this.z) * k + h / 2], taken = [];
     const label = (t, x, y, f, c) => { g.font = f; const m = g.measureText(t).width / 2 + 4; if (x < -m || x > w + m || y < 0 || y > h || taken.some(q => Math.abs(q[0] - x) < q[2] + m && Math.abs(q[1] - y) < 17)) return; taken.push([x, y, m]); g.textAlign = 'center'; g.lineWidth = 4; g.strokeStyle = P.halo; g.strokeText(t, x, y); g.fillStyle = c; g.fillText(t, x, y); };
-    const F = '"Barlow Semi Condensed",Arial,sans-serif';
-    if (this.line) this.line.stops.map((q, i) => [q, i, i === this.trip.next ? 2 : i > this.trip.next ? 1 : 0]).sort((a, b) => a[2] - b[2]).forEach(([q, i, on]) => { const [x, y] = S(q.px, q.pz); taken.push([x, y - 8, 12]); pin(g, x, y, i + 1, on, P, on === 2 ? 1.25 : 1.2); g.textBaseline = 'alphabetic'; if (k > .1 && on) label(q.name, x, y + (on === 2 ? 17 : 24), `600 14px ${F}`, P.text); });
-    for (const q of W.hoods) { const [x, y] = S(q.x, q.z), ok = openAt(q.x, q.z); if (!ok && k > .1) label('Geliştiriliyor', x, y + 17, `500 12px ${F}`, night ? '#8397a5' : '#5f6a72'); label(q.name, x, y, `600 ${k > .2 ? 16 : 13}px ${F}`, P.text); }
-    if (k > .45) for (const q of W.places) { if (!openAt(q.x, q.z)) continue; const [x, y] = S(q.x, q.z); label(q.name, x, y, `500 13px ${F}`, night ? '#93b2c4' : '#36566b'); }
+    const F = '"Saira Extra Condensed","Arial Narrow",Arial,sans-serif';
+    if (this.line) this.line.stops.map((q, i) => [q, i, i === this.trip.next ? 2 : i > this.trip.next ? 1 : 0]).sort((a, b) => a[2] - b[2]).forEach(([q, i, on]) => { const [x, y] = S(q.px, q.pz); taken.push([x, y - 8, 12]); pin(g, x, y, i + 1, on, P, on === 2 ? 1.25 : 1.2); g.textBaseline = 'alphabetic'; if (k > .1 && on) label(q.name, x, y + (on === 2 ? 17 : 24), `600 18px ${F}`, P.text); });
+    for (const q of W.hoods) { const [x, y] = S(q.x, q.z), ok = openAt(q.x, q.z); if (!ok && k > .1) label('Geliştiriliyor', x, y + 17, `400 15px ${F}`, night ? '#8397a5' : '#5f6a72'); label(q.name, x, y, `600 ${k > .2 ? 21 : 17}px ${F}`, P.text); }
+    if (k > .45) for (const q of W.places) { if (!openAt(q.x, q.z)) continue; const [x, y] = S(q.x, q.z); label(q.name, x, y, `400 16px ${F}`, night ? '#93b2c4' : '#36566b'); }
     if (this.pick) { const [x, y] = S(this.pick.x, this.pick.z); g.fillStyle = '#e2493b'; g.strokeStyle = '#fff'; g.lineWidth = 2; g.beginPath(); g.moveTo(x, y); g.bezierCurveTo(x - 16, y - 18, x - 10, y - 32, x, y - 32); g.bezierCurveTo(x + 10, y - 32, x + 16, y - 18, x, y); g.fill(); g.stroke(); }
     const [x, y] = S(this.v.x, this.v.z); g.save(); g.translate(x, y); g.rotate(-this.v.yaw); g.fillStyle = NEXT; g.strokeStyle = '#fff'; g.lineWidth = 2.5; g.lineJoin = 'round'; g.beginPath(); g.moveTo(0, -12); g.lineTo(9, 10); g.lineTo(0, 5); g.lineTo(-9, 10); g.closePath(); g.fill(); g.stroke(); g.restore();
   }

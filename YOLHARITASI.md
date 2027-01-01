@@ -53,7 +53,7 @@ Bir iş bu dört maddeden birine hizmet etmiyorsa sıraya girmez.
 | 34 | Yüksek kalitede ışık, yansıma, gölge, kaplama, yol, toprak, çimen, tabela ve alan derinliği çok daha profesyonel olsun, hız hiç düşmesin; iyi gelecekse WebGPU motoru eklensin, fikirler paylaşılıp birlikte karar verilsin | Sırada. WebGPU: araştırıldı, Patron bugünkü motorla devam dedi |
 | 35 | Sürümler "Prototip" yerine 0.1, 0.2 diye sırayla adlansın, eskiler de değişsin | Yapıldı, kalıcı kural |
 | 37 | Yüksek ayarda hâlâ 40 kare; her zaman en az 60 olsun, görünmeyen yerler çizilmesin, geride kalanlar bellekten silinsin | Sürüyor: 0.11 hız testi telefonda asıl ağır parçayı ölçecek |
-| 38 | Üç farklı menü ve arayüz tasarımı yapılsın, bir yapıtta gösterilsin, seçilen oyuna eklensin | Seçildi: Kaptan Köşkü, ekleniyor |
+| 38 | Üç farklı menü ve arayüz tasarımı yapılsın, bir yapıtta gösterilsin, seçilen oyuna eklensin | Yapıldı: Kaptan Köşkü (0.14) |
 | 39 | Görüntüdeki siyah noktalar ve üçgenler gitsin | Yapıldı (0.13), iPhone'da bakılacak |
 | 40 | Teknik Şef: sürüş hissi, direksiyon, vites, çarpma, diğer araçlar, yayalar, yol tepkisi, yükseklik, aynalar, kapılar, sinyaller, farlar baştan aşağı gözden geçirilsin | Sırada, akıcılıktan sonra |
 | 41 | Görünüm Şefi: oyun dünyası, kaplama, ayrıntı, ışık baştan incelenip güzelleştirilsin | Sırada |
@@ -61,6 +61,9 @@ Bir iş bu dört maddeden birine hizmet etmiyorsa sıraya girmez.
 | 43 | Para üstü verme: kasa gibi yuvalara dokunarak; daha bizden fikirler de tasarımıyla gösterilsin; tatlı, heyecanlı ve keyifli olsun | Tasarım hazırlanacak |
 | 44 | Telefonda ve tarayıcıda akıcı oyun her şeyin önünde, kasma ve donma olmasın | Sürüyor |
 | 45 | İki şef ve koordinatör; biten her iş beklemeden yayınlansın; her ilerlemede kim ne yaptı, ne fark etti raporu; internetten araştırma ve ücretsiz kaynak serbest | Kalıcı kural |
+| 46 | Ekranda beliren dikey siyah çizgiler yok edilsin | Yapıldı (0.14), iPhone'da bakılacak |
+| 47 | Sabah 07.00'ye kadar geliştirmeye devam; bütün kod taransın, yanlış kaplama, yola taşma, model hatası kalmasın; telefon ısınmasın, pil boşa gitmesin | Sürüyor |
+| 48 | Oyunun yapısını büyük oranda değiştirecek fikirler fikir havuzu yapıtına eklensin, Patron seçsin; hız ve deneyim işleri sorulmadan yapılsın | Yapıt hazırlanacak, kalıcı kural |
 | 36 | Söylenen, yapılan ve yapılacak her şey GitHub'daki dosyalarda güncel dursun | Kalıcı kural |
 
 ## Sıradaki aşamalar

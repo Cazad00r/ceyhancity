@@ -1,7 +1,7 @@
 // Looks for black dots and flicker: 12 places at the pixel density of a phone. node tools/specks.mjs [folder for pictures]
 // dark: pixels much darker than all around them (3x3 ring and 5x5 ring); dots: fine pattern on smooth surfaces; flicker: dark pixels that come and go when the camera moves 2 mm.
 import { createRequire } from 'module'; import { mkdirSync } from 'fs'; const { chromium } = createRequire(import.meta.url)('playwright');
-const OUT = process.argv[2] || '', PORT = process.env.PORT || 8080, only = process.env.ONLY?.split(',').map(Number); if (OUT) mkdirSync(OUT, { recursive: true });
+const OUT = process.argv[2] || '', PORT = process.env.PORT || 8123, only = process.env.ONLY?.split(',').map(Number); if (OUT) mkdirSync(OUT, { recursive: true });
 // line, metres, vehicle, time, camera in the vehicle's own metres (or null for the chase camera)
 const V = [[0, 842, 'midibus', 'gunduz', [3.6, 1.5, -4.6, 0, .9, -1.2]], [0, 842, 'dolmus', 'gunduz', null], [0, 1200, 'servis', 'gunduz', [5, 1.5, 2.5, 0, 1.1, -1]], [1, 300, 'dolmus', 'gunduz', null], [0, 415, 'dolmus', 'aksam', null], [0, 2000, 'dolmus', 'aksam', [5.6, 1.4, -6.6, .9, 1, -.2]],
   [1, 1950, 'midibus', 'aksam', [-4.5, 1.4, -5.5, 0, 1, -1]], [0, 842, 'dolmus', 'gece', null], [3, 1900, 'servis', 'gece', [4.5, 1.5, -5.5, 0, 1, -1]], [3, 800, 'midibus', 'gunduz', null], [2, 1100, 'dolmus', 'gunduz', [0, 9, 14, 0, 0, -30]], [0, 838, 'dolmus', 'gunduz', 'cabin']];
