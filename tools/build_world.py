@@ -269,6 +269,17 @@ if real.exists():
     hit = [q[1] for q in drv] + [p.buffer(.5) for p in solid] + by["water"] + [LineString([(a / 10, c / 10) for a, c in zip(r[1][::2], r[1][1::2])]).buffer(3.2) for r in rails]
     ht = STRtree(hit); line = [(r, g) for r, g in rl if cls_name[r[0]] not in FOOT and cls_name[r[0]] not in ("service", "track")]; lt = STRtree([g for _, g in line]); drop = 0
     industry = prep(unary_union(by["industry"])) if by["industry"] else None
+    def pieces(g):       # the satellite data joins houses that touch: cut long rows into single buildings
+        m = list(g.minimum_rotated_rectangle.exterior.coords); e0, e1 = math.dist(m[0], m[1]), math.dist(m[1], m[2])
+        if e0 < e1: m = m[1:4] + [m[1]]; e0, e1 = e1, e0
+        n = round(e0 / 21) if e0 > 31 and e1 < 30 and g.area > 260 else 1
+        if n < 2: return [g]
+        u = ((m[1][0] - m[0][0]) / e0, (m[1][1] - m[0][1]) / e0); v = ((m[2][0] - m[1][0]), (m[2][1] - m[1][1])); cut = []
+        for k in range(n):
+            s, t = e0 * k / n, e0 * (k + 1) / n; q = [(m[0][0] + u[0] * d, m[0][1] + u[1] * d) for d in (s, t)]
+            c = g.intersection(Polygon([q[0], q[1], (q[1][0] + v[0], q[1][1] + v[1]), (q[0][0] + v[0], q[0][1] + v[1])]))
+            cut += [x for x in polys(c) if x.area > 30]
+        return cut
     for f in json.loads(real.read_text()):
         g = Polygon([(f[i] / 10, f[i + 1] / 10) for i in range(0, len(f), 2)]).buffer(0); full = g.area
         for k in ht.query(g, "intersects"): g = g.difference(hit[k])
@@ -276,26 +287,27 @@ if real.exists():
         if g.is_empty or g.area < 14 or g.area < full * .45: drop += 1; continue
         g = g.simplify(.4); c = g.centroid
         if not (B[0] < c.x < B[2] and B[1] < c.y < B[3]): continue
-        m = list(g.minimum_rotated_rectangle.exterior.coords); e0, e1 = math.dist(m[0], m[1]), math.dist(m[1], m[2])
-        if min(e0, e1) < 2.6: drop += 1; continue
-        # the front (+v side) looks at the nearest street
-        near = lt.nearest(c); rr, rg = line[near]; q = rg.interpolate(rg.project(c)); a = math.atan2(m[1][1] - m[0][1], m[1][0] - m[0][0]); w, dd = e0, e1
-        best = max(range(4), key=lambda k: math.cos(a + k * math.pi / 2 + math.pi / 2 - math.atan2(q.y - c.y, q.x - c.x))); a += best * math.pi / 2
-        if best % 2: w, dd = dd, w
-        a = math.atan2(math.sin(a), math.cos(a)); mr = g.minimum_rotated_rectangle; o = mr.centroid; A = g.area; lo, hi = sorted((w, dd)); far = math.dist((c.x, c.y), CENTER); town = far < 4200; h = rnd.random()
-        ind = industry and industry.contains(c)
-        if A < 32 or lo < 4: fl = 1
-        elif ind: fl = 2
-        elif A < 95: fl = 1 + (h < .25 and town)
-        elif A < 170: fl = 1 + (h < .7) + (h < .22 and town)
-        elif not town: fl = 1 + (h < .4)
-        elif hi > 30 and lo < 22: fl = 5 + int(h * 3)          # long apartment blocks
-        elif lo > 26: fl = 2 + int(h * 2)                      # big halls, markets, schools
-        else: fl = 3 + int(h * 3)
-        style = 2 if (ind and A > 60) or (not town and A > 260) or lo > 32 else 0
-        row = [dm(o.x), dm(o.y), dm(w), dm(dd), round(a * 1000), int(fl), style]
-        if g.area < mr.area * .86: row.append(flat(list(orient(g).exterior.coords)[:-1]))
-        fills.append(row)
+        ind = industry and industry.contains(c); town = math.dist((c.x, c.y), CENTER) < 4200; row_h = rnd.random()
+        for g in (pieces(g) if town and not ind else [g]):
+            c = g.centroid; mr = g.minimum_rotated_rectangle; m = list(mr.exterior.coords); e0, e1 = math.dist(m[0], m[1]), math.dist(m[1], m[2])
+            if min(e0, e1) < 2.6: drop += 1; continue
+            # the front (+v side) looks at the nearest street
+            near = lt.nearest(c); rr, rg = line[near]; q = rg.interpolate(rg.project(c)); a = math.atan2(m[1][1] - m[0][1], m[1][0] - m[0][0]); w, dd = e0, e1
+            best = max(range(4), key=lambda k: math.cos(a + k * math.pi / 2 + math.pi / 2 - math.atan2(q.y - c.y, q.x - c.x))); a += best * math.pi / 2
+            if best % 2: w, dd = dd, w
+            a = math.atan2(math.sin(a), math.cos(a)); o = mr.centroid; A = g.area; lo, hi = sorted((w, dd)); h = rnd.random()
+            if A < 32 or lo < 4: fl = 1
+            elif ind: fl = 2
+            elif A < 95: fl = 1 + (h < .25 and town)
+            elif A < 170: fl = 1 + (h < .75) + (h < .25 and town)
+            elif not town: fl = 1 + (h < .4)
+            elif full > 420 and lo < 22 and A > 200: fl = 5 + int(row_h * 2.99) - (h < .2)     # apartment rows keep one height
+            elif lo > 26: fl = 2 + int(h * 2)                                     # big halls, markets, schools
+            else: fl = 3 + int(h * 3)
+            style = 2 if (ind and A > 60) or (not town and A > 260) or lo > 32 else 0
+            row = [dm(o.x), dm(o.y), dm(w), dm(dd), round(a * 1000), int(fl), style]
+            if g.area < mr.area * .86: row.append(flat(list(orient(g).exterior.coords)[:-1]))
+            fills.append(row)
     print("real footprints", len(fills), "left out", drop)
 else:
     order = sorted(rl, key=lambda q: q[0][0])

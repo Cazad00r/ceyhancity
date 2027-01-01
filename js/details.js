@@ -63,6 +63,48 @@ export function addDetails(city, scene) {
       for (const g of [-1, 1]) B(g * 8.4, 0, 0, 3.4, .05, .05, steel); const f = ['#d9483b', '#f2c33c', '#3e9a63', '#3c78b8', '#f4f1ea'].map(rgb); for (let k = 0; k < 24; k++) { const u = -8.2 + k * .7, y = 3.35 - .7 * (1 - ((u - .1) / 8.4) ** 2), p = P(u, 0), q = P(u + .42, 0), m = P(u + .21, 0); solid.quad([p[0], y, p[1]], [m[0], y - .42, m[1]], [q[0], y, q[1]], [q[0], y, q[1]], f[k % 5]); solid.quad([q[0], y, q[1]], [m[0], y - .42, m[1]], [p[0], y, p[1]], [p[0], y, p[1]], f[k % 5]); }
     }
   }
+  // ---------- shop fronts: a picture per shop in front of the wall, with a sign box that stands out ----------
+  const shop = new Buf(), D = .14;
+  for (const q of W.shops) {
+    const L = Math.hypot(q.b[0] - q.a[0], q.b[1] - q.a[1]), ux = (q.b[0] - q.a[0]) / L, uz = (q.b[1] - q.a[1]) / L, nx = -uz, nz = ux, n = q.k.length, w = L / n, H = 3.55, ang = Math.atan2(-uz, ux);
+    q.k.forEach((k, i) => {
+      const P = (t, y, o) => [q.a[0] + ux * w * t + nx * o, y, q.a[1] + uz * w * t + nz * o], u = (k % 8) / 8 + .002, v = 1 - ((k >> 3) + 1) / 4 + .002, du = .121, dv = .246, c = [1, 1, 1], sg = v + dv * .775, top = H * .775, kind = W.shopKinds[k], flat = kind === 'KEPENK' || kind === 'GARAJ';
+      shop.quad(P(i, 0, D), P(i + 1, 0, D), P(i + 1, flat ? H : top, D), P(i, flat ? H : top, D), c, [u, v, u + du, v, u + du, flat ? v + dv : sg, u, flat ? v + dv : sg]);
+      if (!flat) { const a = i + .03, b = i + .97, o = D + .28; shop.quad(P(a, top, o), P(b, top, o), P(b, H, o), P(a, H, o), c, [u, sg, u + du, sg, u + du, v + dv, u, v + dv]); const m = P(i + .5, 0, D + .13); solid.box(m[0], top, H, m[2], w * .47, .14, ang, rgb('#d9d4c8'), true); }
+    });
+  }
+  // ---------- garden walls ----------
+  const wallC = ['#e6dcc6', '#d9d0c0', '#efe7d6', '#cfc6b6', '#e2cdb2'].map(rgb), cap = rgb('#b9b1a2'), green = ['#7f9d52', '#8aa65c', '#94a564'].map(rgb), bushes = [];
+  W.yards.forEach((y, i) => {
+    const p = y.p, c = wallC[i * 7 % 5], low = y.big ? .45 : .95; city.poly(grass, [p], 0, green[i % 3], 5);
+    for (let k = 1; k < 4; k++) {
+      const a = p[k - 1], b = p[k], L = Math.hypot(b[0] - a[0], b[1] - a[1]); if (L < .6) continue; const ang = Math.atan2(a[1] - b[1], b[0] - a[0]), part = (s, e) => { const m = (s + e) / 2 / L, x = a[0] + (b[0] - a[0]) * m, z = a[1] + (b[1] - a[1]) * m, h = (e - s) / 2; if (h < .15) return; solid.box(x, 0, low, z, h, .1, ang, c); solid.box(x, low, low + .07, z, h + .03, .14, ang, cap); if (y.big || i % 3 === 0) { solid.box(x, low + .55, low + .6, z, h, .025, ang, steel); solid.box(x, low + .3, low + .34, z, h, .02, ang, steel); } };
+      if (k === 2 && L > 4) { const g = L * (i % 2 ? .3 : .7); part(0, g - .7); part(g + .7, L); for (const e of [-.78, .78]) { const m = (g + e) / L; solid.box(a[0] + (b[0] - a[0]) * m, 0, 1.55, a[1] + (b[1] - a[1]) * m, .16, .16, ang, c); } const m = g / L; solid.box(a[0] + (b[0] - a[0]) * m, .08, 1.35, a[1] + (b[1] - a[1]) * m, .66, .03, ang, rgb(['#4a6a58', '#5b4a3c', '#3f5a75'][i % 3])); } else part(0, L);
+    }
+  });
+  // ---------- street objects at their real places ----------
+  const plates = [];
+  for (const q of W.posts) {
+    const c = Math.cos(q.a), s = Math.sin(q.a), P = (u, v) => [q.x + c * u + s * v, q.z - s * u + c * v];   // u along the street, v to the right
+    if (q.k === 'bin') { solid.geo(new T.CylinderGeometry(.2, .16, .6, 8), at(q.x, .75, q.z), rgb('#3f7d4f')); solid.box(q.x, 0, 1.15, q.z, .03, .03, q.a, steel); }
+    else if (q.k === 'bench') { for (const v of [-.18, 0, .18]) { const p = P(0, v); solid.box(p[0], .42, .47, p[1], .8, .07, q.a, rgb('#a4703f'), true); } for (const u of [-.6, .6]) { const p = P(u, 0); solid.box(p[0], 0, .42, p[1], .04, .2, q.a, rgb('#3f4549')); } const b = P(0, .28); solid.box(b[0], .55, .85, b[1], .8, .03, q.a, rgb('#a4703f'), true); }
+    else if (q.k === 'box') { solid.box(q.x, 0, 1.25, q.z, .42, .2, q.a, rgb('#b9bdb8')); solid.box(q.x, 1.25, 1.31, q.z, .47, .25, q.a, rgb('#8f9592')); }
+    else if (q.k === 'pole') { solid.geo(new T.CylinderGeometry(.09, .15, 8.4, 7), at(q.x, 4.2, q.z), rgb('#9b9a94')); solid.box(q.x, 7.7, 7.82, q.z, .05, .8, q.a, rgb('#7f858a'), true); }
+    else { const big = q.k === 'direction', y = big ? 4.2 : 2.35; for (const u of big ? [-1.1, 1.1] : [0]) { const p = P(0, u); solid.geo(new T.CylinderGeometry(.04, .04, y, 6, 1, true), at(p[0], y / 2, p[1]), steel); } plates.push({ k: q.k, x: q.x - c * .06, z: q.z + s * .06, y, ry: Math.atan2(-c, s), big }); }
+  }
+  for (const q of plates) { const w = q.big ? 2.9 : .68; sign(plate(q.k), w, q.big ? 1.45 : .68, q.x, q.y - (q.big ? .4 : 0), q.z, q.ry, q.big ? {} : { alphaTest: .5 }); }
+  // ---------- name boards ----------
+  const board = new Buf(), rows = Math.max(1, W.boards.length);
+  W.boards.forEach((q, i) => {
+    const c = Math.cos(q.a), s = Math.sin(q.a), P = (u, y, o) => [q.x + c * o - s * u, y, q.z - s * o - c * u], w = 1.9, y0 = 1.9, y1 = 2.65, v = 1 - (i + 1) / rows, e = 1 / rows;
+    board.quad(P(-w, y0, .06), P(w, y0, .06), P(w, y1, .06), P(-w, y1, .06), [1, 1, 1], [0, v + e * .03, 1, v + e * .03, 1, v + e * .97, 0, v + e * .97]);
+    solid.quad(P(w, y0, -.02), P(-w, y0, -.02), P(-w, y1, -.02), P(w, y1, -.02), steel); for (const u of [-1.6, 1.6]) { const p = P(u, 0, .02); solid.box(p[0], 0, y1 + .05, p[2], .05, .05, q.a, steel); }
+  });
+  city.mat.board = new T.MeshLambertMaterial({ vertexColors: true, map: paint(512, rows * 100, (g) => W.boards.forEach((q, i) => {
+    const y = i * 100, c = { school: '#1d4f91', park: '#2f7a45', mosque: '#1f6f66', office: '#9c2a2a' }[q.k] || '#1d4f91'; g.fillStyle = c; g.fillRect(0, y, 512, 100); g.strokeStyle = '#fff'; g.lineWidth = 4; g.strokeRect(6, y + 6, 500, 88);
+    g.fillStyle = '#fff'; g.textAlign = 'center'; let f = 50; do g.font = `700 ${f}px ${FONT}`; while (g.measureText(q.name).width > 470 && (f -= 2) > 20); g.fillText(q.name, 256, y + 50 + f * .36);
+  })) });
+  { const m = city.add(shop, 'shop', 40); if (m) m.castShadow = true; city.add(board, 'board', 40); }
   city.add(grass, 'earth', 11); city.add(line, 'line', 12.5); for (const b of [kerb, solid]) { const m = city.add(b, 'plain', 40); if (m && b === solid) m.castShadow = true; }
 
   const OFF = ['#3d1412', '#3d3110', '#123a1d'], ON = ['#ff3b2c', '#ffc22e', '#3dff6e']; let last = '';
@@ -75,3 +117,15 @@ export function addDetails(city, scene) {
 const signs = [];
 let stopTex; const stop = () => stopTex ||= paint(128, 128, (g, w) => { const o = (r, c) => { g.fillStyle = c; g.beginPath(); for (let i = 0; i < 8; i++) { const a = (i + .5) * Math.PI / 4; g.lineTo(64 + Math.cos(a) * r, 64 + Math.sin(a) * r); } g.fill(); }; o(64, '#fff'); o(58, '#c8201f'); g.fillStyle = '#fff'; g.font = `700 50px ${FONT}`; g.textAlign = 'center'; g.fillText('DUR', 64, 82); });
 const walker = () => paint(128, 128, (g, w) => { g.fillStyle = '#1f62b3'; g.fillRect(0, 0, w, w); g.fillStyle = '#fff'; g.beginPath(); g.moveTo(64, 8); g.lineTo(122, 116); g.lineTo(6, 116); g.fill(); g.fillStyle = '#15181b'; g.beginPath(); g.arc(66, 45, 7, 0, 7); g.fill(); g.strokeStyle = '#15181b'; g.lineWidth = 7; g.lineCap = 'round'; g.beginPath(); g.moveTo(65, 56); g.lineTo(62, 78); g.lineTo(74, 104); g.moveTo(62, 78); g.lineTo(50, 104); g.moveTo(48, 72); g.lineTo(64, 60); g.lineTo(80, 74); g.stroke(); });
+// traffic signs, painted once per kind
+const plateTex = {}; const plate = k => plateTex[k] ||= k === 'stop' ? stop() : k === 'direction' ? paint(512, 256, (g, w, h) => {
+  g.fillStyle = '#1c56a0'; g.fillRect(0, 0, w, h); g.strokeStyle = '#fff'; g.lineWidth = 6; g.strokeRect(8, 8, w - 16, h - 16); g.fillStyle = '#fff'; g.font = `700 60px ${FONT}`; g.textAlign = 'left'; g.fillText('Şehir Merkezi', 120, 96); g.fillText('Adana', 120, 196);
+  for (const [y, r] of [[76, -Math.PI / 2], [176, Math.PI]]) { g.save(); g.translate(64, y); g.rotate(r); g.fillRect(-28, -6, 36, 12); g.beginPath(); g.moveTo(32, 0); g.lineTo(4, -20); g.lineTo(4, 20); g.fill(); g.restore(); }
+}) : paint(128, 128, g => {
+  const tri = ['children', 'signals', 'rail', 'wround'].includes(k), round = (r, c) => { g.fillStyle = c; g.beginPath(); g.arc(64, 64, r, 0, 7); g.fill(); }, T3 = (m, c, up = 1) => { g.fillStyle = c; g.beginPath(); for (const [x, y] of [[64, 8 + m * 1.6], [124 - m * 1.5, 114 - m], [4 + m * 1.5, 114 - m]]) g.lineTo(x, up > 0 ? y : 122 - y); g.fill(); };
+  if (tri) { T3(0, '#cf2a24'); T3(11, '#fff'); g.fillStyle = '#17191b'; if (k === 'signals') [['#cf2a24', 56], ['#e9a91d', 74], ['#2f9c4c', 92]].forEach(([c, y]) => { g.fillStyle = c; g.beginPath(); g.arc(64, y, 7.5, 0, 7); g.fill(); }); else if (k === 'children') for (const x of [52, 76]) { g.beginPath(); g.arc(x, 58, 6, 0, 7); g.fill(); g.fillRect(x - 5, 66, 10, 20); g.fillRect(x - 6, 86, 4, 14); g.fillRect(x + 2, 86, 4, 14); } else if (k === 'rail') { g.fillRect(38, 76, 52, 6); g.fillRect(38, 92, 52, 6); for (let q = 0; q < 5; q++) g.fillRect(40 + q * 11, 68, 5, 36); } else { g.strokeStyle = '#17191b'; g.lineWidth = 7; g.beginPath(); g.arc(64, 82, 15, .4, 5.6); g.stroke(); } }
+  else if (k === 'yield') { T3(0, '#cf2a24', -1); T3(13, '#fff', -1); }
+  else if (k === 'nopark' || k === 'nostop') { round(62, '#cf2a24'); round(51, '#1f57a8'); g.strokeStyle = '#cf2a24'; g.lineWidth = 11; for (const q of k === 'nostop' ? [1, -1] : [1]) { g.beginPath(); g.moveTo(64 - 38 * q, 26); g.lineTo(64 + 38 * q, 102); g.stroke(); } }
+  else if (k === 'noentry') { round(62, '#cf2a24'); g.fillStyle = '#fff'; g.fillRect(22, 52, 84, 24); }
+  else { round(62, '#cf2a24'); round(48, '#fff'); g.fillStyle = '#17191b'; if (/^\d/.test(k)) { g.font = `700 62px ${FONT}`; g.textAlign = 'center'; g.fillText(k, 64, 86); } else { g.strokeStyle = '#17191b'; g.lineWidth = 10; g.beginPath(); g.moveTo(80, 98); g.lineTo(80, 56); g.lineTo(44, 56); g.stroke(); g.beginPath(); g.moveTo(26, 56); g.lineTo(48, 40); g.lineTo(48, 72); g.fill(); g.strokeStyle = '#cf2a24'; g.lineWidth = 9; g.beginPath(); g.moveTo(28, 30); g.lineTo(100, 98); g.stroke(); } }
+});

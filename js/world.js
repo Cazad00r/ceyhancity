@@ -65,19 +65,25 @@ function prepare(raw) {
   W.trees = raw.trees.map(t => { const o = []; for (let i = 1; i < t.length; i += 2) o.push([t[i] / 10, -t[i + 1] / 10]); return o; });
   for (let i = dt.noTrees.length - 2; i >= 0; i -= 2) W.trees[dt.noTrees[i]].splice(dt.noTrees[i + 1], 1);
   PLANTS.forEach(([k, kind]) => { const l = W.trees[kind] ||= []; for (const p of dt.plants[k]) l.push([p[0] / 10, -p[1] / 10, p[2] / 100]); });
+  for (const [k, kind] of [['plane', 7], ['small', 8], ['flower', 9], ['cypress', 4], ['orange', 2], ['broad', 0]]) for (const p of dt.trees[k]) (W.trees[kind] ||= []).push([p[0] / 10, -p[1] / 10, p[2] / 100]);
+  W.blocks = dt.ground.map(q => ({ k: q[0], rings: q.slice(1).map(ring) }));
   W.medians = dt.medians.map(m => ({ red: m[0] === 1, p: ring(m.slice(1)) }));
   W.lights = dt.lights.map(l => ({ x: l[0] / 10, z: -l[1] / 10, r: l[2] / 10, ins: l[4].map(q => { const a = q[4] / 1000, dx = Math.cos(a), dz = -Math.sin(a); return { x: q[0] / 10, z: -q[1] / 10, px: q[2] / 10, pz: -q[3] / 10, dx, dz, w: q[5] / 10, g: Math.abs(Math.cos(a - l[3] / 1000)) > .7 ? 0 : 1 }; }) }));
   W.things = dt.things.map(t => ({ k: t[0], x: t[1] / 10, z: -t[2] / 10, a: t[3] / 1000, w: t[4] / 10, d: t[5] / 10 }));
 
   W.buildings = raw.buildings.map(q => ({ k: meta.kinds[q[0]], h: q[1] / 10, name: q[2] < 0 ? '' : meta.names[q[2]], p: ring(q[3]) }));
   const gone = new Set(dt.gone), colors = dt.colors.map(c => c.split('/'));
+  for (const i in dt.realLook) { const [fl, c, shed] = dt.realLook[i], b = W.buildings[i]; if (fl) { b.fl = fl; b.h = fl * 3.1 + .5; } if (c >= 0) b.look = colors[c]; if (shed) { b.k = 'shed'; b.h = 5.5; } }
   raw.fills.forEach((f, i) => {
     if (gone.has(i)) return; const k = dt.look[i], n = k ? k[0] : f[5];
     const x = f[0] / 10, z = -f[1] / 10, w = f[2] / 20, dd = f[3] / 20, ang = f[4] / 1000, co = Math.cos(ang), s = Math.sin(ang);
     const pt = (u, v) => [x + co * u - s * v, z - (s * u + co * v)], shed = f[6] === 2;
-    W.buildings.push({ k: shed ? 'shed' : 'fill', h: shed ? 6.5 : n * 3.1 + (f[6] ? .7 : .4), fl: n, look: k && colors[k[1]], shop: f[6] === 1, p: [pt(-w, -dd), pt(w, -dd), pt(w, dd), pt(-w, dd)], rect: { x, z, w, d: dd, a: ang } });
+    W.buildings.push({ k: shed ? 'shed' : 'fill', h: shed ? 6.5 : n * 3.1 + (f[6] ? .7 : .4), fl: n, look: k && colors[k[1]], p: f[7] ? ring(f[7]) : [pt(-w, -dd), pt(w, -dd), pt(w, dd), pt(-w, dd)], rect: f[7] ? null : { x, z, w, d: dd, a: ang } });
   });
-  for (const t of W.things) if (t.w) { const co = Math.cos(t.a), s = Math.sin(t.a), pt = (u, v) => [t.x + co * u - s * v, t.z - (s * u + co * v)], dep = t.k === 'depot'; W.buildings.push({ k: dep ? 'shed' : 'fill', h: dep ? 5.5 : 4, fl: 1, look: dep ? ['#e3a6a2'] : ['#35a9a4'], shop: !dep, p: [pt(-t.w, -t.d), pt(t.w, -t.d), pt(t.w, t.d), pt(-t.w, t.d)], rect: { x: t.x, z: t.z, w: t.w, d: t.d, a: t.a } }); }
+  // shop fronts: a strip along a wall, with one kind of shop per slot; garden walls; street objects; name boards
+  W.shopKinds = dt.shopKinds; W.shops = dt.shops.map(q => ({ a: [q[0] / 10, -q[1] / 10], b: [q[2] / 10, -q[3] / 10], k: q.slice(4) }));
+  W.yards = dt.yards.map(q => ({ p: ring(q.slice(0, 8)), big: q[8] === 2 })); W.boards = dt.boards.map(q => ({ x: q[0] / 10, z: -q[1] / 10, a: q[2] / 1000, name: q[3], k: q[4] }));
+  W.posts = dt.posts.map(q => ({ k: dt.postKinds[q[0]], x: q[1] / 10, z: -q[2] / 10, a: q[3] / 1000 }));
 
   // solid things for collisions
   W.solid = new Grid(25); W.fence = new Grid(25); W.trunk = new Grid(25); W.post = new Grid(25);   // post: parked cars, filled by traffic.js
@@ -90,8 +96,10 @@ function prepare(raw) {
     W.fence.add(Math.min(ax, bx) - 3, Math.min(az, bz) - 3, Math.max(ax, bx) + 3, Math.max(az, bz) + 3, [ax, az, bx, bz]);
   }
   const post = (x, z, r) => W.post.add(x - 3, z - 3, x + 3, z + 3, [x, z, r]);
-  for (const t of W.things) { if (t.w) continue; const co = Math.cos(t.a), s = -Math.sin(t.a), row = t.k === 'ceyhan' ? [-4, -2, 0, 2, 4] : t.k === 'cafe' ? [-6, -2, 2, 6] : [0]; for (const u of row) post(t.x + co * u, t.z + s * u, t.k === 'cabin' ? 1.3 : t.k === 'cafe' ? 1.5 : t.k === 'ceyhan' ? .8 : .3); }
+  for (const t of W.things) { const co = Math.cos(t.a), s = -Math.sin(t.a), row = t.k === 'ceyhan' ? [-4, -2, 0, 2, 4] : t.k === 'cafe' ? [-6, -2, 2, 6] : [0]; for (const u of row) post(t.x + co * u, t.z + s * u, t.k === 'cabin' ? 1.3 : t.k === 'cafe' ? 1.5 : t.k === 'ceyhan' ? .8 : .3); }
   for (const l of W.lights) for (const q of l.ins) post(q.px, q.pz, .15);
+  for (const q of W.posts) post(q.x, q.z, q.k === 'box' ? .4 : .15); for (const q of W.boards) post(q.x, q.z, .3);
+  for (const y of W.yards) for (let i = 1; i < 4; i++) { const [ax, az] = y.p[i - 1], [bx, bz] = y.p[i]; W.fence.add(Math.min(ax, bx) - 3, Math.min(az, bz) - 3, Math.max(ax, bx) + 3, Math.max(az, bz) + 3, [ax, az, bx, bz]); }
   for (const t of W.trees) for (const p of t) W.trunk.add(p[0] - 2, p[1] - 2, p[0] + 2, p[1] + 2, p);
 
   // Neighbourhoods are opened one by one (tools/zones.json). A site fence stands around the open part.

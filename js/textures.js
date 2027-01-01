@@ -28,20 +28,47 @@ export const flat = () => canvas(256, 128, (g, w, h) => {
   g.fillStyle = '#c9c4ba'; g.fillRect(24, 24, 70, 7);
   g.fillStyle = '#e8e8e6'; g.fillRect(106, 78, 30, 20); g.fillStyle = '#8f9596'; g.beginPath(); g.arc(118, 88, 7, 0, 7); g.fill();
 });
-// ground floors: one tile = 36 m with eight generic shops, no real brand names
-export const shops = () => canvas(2048, 192, (g, w, h) => {
-  plaster(g, w, h);
-  [['#a8362c', 'FIRIN', 1], ['#245f86', 'ECZANE', 0], ['#2f7350', 'MARKET', 1], ['#b97c1c', 'KEBAP', 1], ['#7b3f78', 'KUAFÖR', 0], ['#2b2f35', 'MOBİLYA', 0], ['#c2571d', 'KAFE', 1], ['#1f8a86', 'EMLAK', 0]].forEach(([c, s, awn], i) => {
-    const x = i * 256 + 10, W = 236;
-    g.fillStyle = '#4a4a48'; g.fillRect(x, 54, W, 138); g.fillStyle = '#33424a'; g.fillRect(x + 8, 62, W - 16, 120);
-    g.fillStyle = 'rgba(255,226,170,.3)'; g.fillRect(x + 8, 62, W - 16, 46);
-    for (let k = 0; k < 14; k++) { g.fillStyle = ['#b9604a', '#c49a4c', '#6f8f5a', '#cfc6b4', '#4f6d86'][(k + i) % 5]; g.fillRect(x + 14 + (k % 7) * 22, 120 + (k > 6 ? 26 : 0), 16, 18); }
-    g.fillStyle = '#d8d6d0'; g.fillRect(x + W - 62, 62, 4, 122); g.fillRect(x + W - 12, 62, 4, 122);
-    g.fillStyle = c; g.fillRect(x - 4, 14, W + 8, 42);
-    if (awn) { for (let k = 0; k < 15; k++) { g.fillStyle = k % 2 ? '#f6f2e8' : c; g.beginPath(); g.moveTo(x + k * W / 15, 56); g.lineTo(x + (k + 1) * W / 15, 56); g.lineTo(x + (k + 1) * W / 15, 80); g.arc(x + (k + .5) * W / 15, 80, W / 30, 0, Math.PI); g.fill(); } }
-    g.fillStyle = '#fff'; g.font = '700 30px "Barlow Semi Condensed",Arial,sans-serif'; g.textAlign = 'center'; g.fillText(s, x + W / 2, 46);
+// shop fronts: 8 x 4 pictures, one for every kind of shop in tools/details.json (shopKinds). No real brand names.
+// kind: [sign colour, letters, awning, what stands behind the glass]
+const SHOP = {
+  'MARKET': ['#2f7350', '#fff', 1, 'crates'], 'FIRIN': ['#a8562c', '#fff3d6', 1, 'bread'], 'ECZANE': ['#f4f4f1', '#d3232f', 0, 'white'], 'KUAFÖR': ['#7b3f78', '#fff', 0, 'mirror'], 'BERBER': ['#22344f', '#fff', 0, 'mirror'],
+  'KEBAP': ['#b3261e', '#ffd34d', 1, 'tables'], 'CAFE': ['#4a3528', '#f6e3c2', 1, 'tables'], 'PASTANE': ['#c9517c', '#fff', 1, 'cakes'], 'KIRTASİYE': ['#e0a51d', '#1d2b45', 0, 'books'], 'GİYİM': ['#23272b', '#fff', 0, 'dummy'],
+  'OPTİK': ['#1f6f9c', '#fff', 0, 'white'], 'TELEFON': ['#d8402f', '#fff', 0, 'screens'], 'EMLAK': ['#1f8a86', '#fff', 0, 'papers'], 'MOBİLYA': ['#6b4a2f', '#fff', 0, 'sofa'], 'YAPI': ['#e2761b', '#fff', 0, 'boxes'], 'OTO': ['#2b5fa3', '#fff', 0, 'garage'],
+  'BANKA': ['#15407a', '#fff', 0, 'atm'], 'KURS': ['#f2b21c', '#23324a', 0, 'papers'], 'ÇEYİZ': ['#b8738f', '#fff', 1, 'cloth'], 'KASAP': ['#9c1f27', '#fff', 1, 'meat'], 'MANAV': ['#5b9a36', '#fff', 1, 'crates'], 'ÇİĞKÖFTE': ['#d4281e', '#fff', 0, 'tables'],
+  'BÜFE': ['#f0c52b', '#b3211b', 1, 'boxes'], 'KLİNİK': ['#e9f1f4', '#1b6f93', 0, 'white'], 'YIKAMA': ['#2a8fc4', '#fff', 0, 'garage'], 'SPOR': ['#1d1f22', '#f4c52a', 0, 'mirror'], 'ELEKTRONİK': ['#3c5670', '#fff', 0, 'screens'], 'DÖNER': ['#c8501b', '#fff', 1, 'tables'],
+  'PİZZA': ['#1f4f8f', '#fff', 0, 'tables'], 'KEPENK': ['#a7a9a6', '', 0, 'shutter'], 'GARAJ': ['#8c9297', '', 0, 'shutter'], 'DÜĞÜN': ['#a07a2c', '#fff', 0, 'dummy'],
+};
+export const shops = kinds => canvas(2048, 1024, (g, w, h) => {
+  kinds.forEach((name, i) => {
+    const [c, ink, awn, show] = SHOP[name] || SHOP.EMLAK, x = i % 8 * 256, y = (i >> 3) * 256, box = (X, Y, W, H, col) => { g.fillStyle = col; g.fillRect(x + X, y + Y, W, H); }, dot = (X, Y, r, col) => { g.fillStyle = col; g.beginPath(); g.arc(x + X, y + Y, r, 0, 7); g.fill(); }, pal = ['#b9604a', '#d3a13f', '#6f8f5a', '#e5dcc6', '#4f6d86'];
+    box(0, 0, 256, 256, '#e4ded2'); box(0, 240, 256, 16, '#a39b8c');
+    if (show === 'shutter') { box(14, 52, 228, 190, '#8d9396'); for (let k = 0; k < 19; k++) { box(14, 52 + k * 10, 228, 6, k % 2 ? '#b9bdbd' : '#b1b5b5'); } box(14, 234, 228, 8, '#6e7477'); box(120, 222, 16, 8, '#5b6063'); }
+    else if (show === 'garage') { box(12, 60, 232, 184, '#3a4247'); box(20, 68, 216, 176, '#5b6670'); box(20, 68, 216, 40, '#788591'); box(120, 68, 4, 176, '#3a4247'); box(34, 176, 70, 68, '#c8473b'); box(40, 184, 58, 20, '#23292d'); for (let k = 0; k < 3; k++) { dot(160 + k * 26, 226, 13, '#1f2326'); dot(160 + k * 26, 226, 6, '#9aa0a3'); } }
+    else {
+      box(10, 62, 236, 182, '#3b4145'); const l = g.createLinearGradient(0, y + 70, 0, y + 236); l.addColorStop(0, '#8fb0bd'); l.addColorStop(.35, '#4f6873'); l.addColorStop(1, '#31424b'); g.fillStyle = l; g.fillRect(x + 18, y + 70, 150, 166); g.fillRect(x + 178, y + 70, 60, 166);
+      box(18, 70, 150, 34, 'rgba(255,232,180,.45)'); box(178, 70, 60, 34, 'rgba(255,232,180,.35)'); box(226, 150, 5, 34, '#e3e6e6');
+      if (show === 'crates' || show === 'boxes' || show === 'books') for (let r = 0; r < 4; r++) { for (let k = 0; k < 7; k++) box(24 + k * 20, 112 + r * 31, 17, 23, pal[(k * 3 + r + i) % 5]); box(18, 136 + r * 31, 150, 4, '#d9d2c2'); }
+      if (show === 'crates') for (let k = 0; k < 4; k++) { box(16 + k * 40, 206, 36, 36, '#a9793f'); for (let d = 0; d < 6; d++) dot(23 + k * 40 + d % 3 * 11, 206 + (d > 2 ? 9 : 0), 6.5, ['#d8432f', '#f0a321', '#6fa03a', '#e9d24a'][k]); }
+      if (show === 'bread' || show === 'cakes') for (let r = 0; r < 3; r++) { box(22, 146 + r * 30, 142, 4, '#e7d9bd'); for (let k = 0; k < 6; k++) { g.fillStyle = show === 'bread' ? '#d99a4a' : ['#f6dfe6', '#8a5a3c', '#f4efe4'][(k + r) % 3]; g.beginPath(); g.ellipse(x + 36 + k * 23, y + 138 + r * 30, 10, 7, 0, 0, 7); g.fill(); } }
+      if (show === 'tables') for (const k of [40, 92, 142]) { box(k - 18, 186, 36, 5, '#e9dcc0'); box(k - 2, 191, 4, 42, '#a98a5f'); dot(k - 6, 180, 5, '#c8473b'); dot(k + 7, 180, 5, '#f2f0ea'); }
+      if (show === 'mirror') for (const k of [26, 74, 122]) { box(k, 112, 38, 60, '#d9eef5'); box(k, 178, 38, 8, '#e8e2d6'); box(k + 8, 194, 22, 34, '#23272a'); }
+      if (show === 'white') { box(18, 190, 150, 46, '#f0f2f1'); for (let k = 0; k < 9; k++) box(24 + k * 16, 120, 12, 50, k % 2 ? '#f6f6f4' : '#cfe3e6'); }
+      if (show === 'dummy') for (const [k, q] of [[44, '#c8473b'], [92, '#f0eadb'], [140, '#3f6fa5']]) { dot(k, 124, 8, '#e8d9c4'); g.fillStyle = q; g.beginPath(); g.moveTo(x + k - 11, y + 136); g.lineTo(x + k + 11, y + 136); g.lineTo(x + k + 18, y + 214); g.lineTo(x + k - 18, y + 214); g.fill(); }
+      if (show === 'screens') for (let k = 0; k < 6; k++) { box(26 + k % 3 * 47, 116 + (k > 2 ? 58 : 0), 40, 42, '#15191c'); box(29 + k % 3 * 47, 119 + (k > 2 ? 58 : 0), 34, 32, ['#6fb7d6', '#9fd0a0', '#e0b46a'][k % 3]); }
+      if (show === 'papers') for (let k = 0; k < 12; k++) { box(26 + k % 4 * 35, 112 + Math.floor(k / 4) * 40, 28, 33, '#f5f2e8'); box(29 + k % 4 * 35, 115 + Math.floor(k / 4) * 40, 22, 14, pal[k % 5]); }
+      if (show === 'sofa') { box(30, 184, 126, 34, '#b9604a'); box(30, 160, 126, 30, '#a9523e'); box(24, 176, 16, 46, '#964735'); box(146, 176, 16, 46, '#964735'); }
+      if (show === 'cloth') for (let k = 0; k < 7; k++) { box(24 + k * 20, 108, 17, 110 - k % 3 * 16, ['#f4efe4', '#d9a3b4', '#9db7c9', '#e7cf9a'][k % 4]); }
+      if (show === 'meat') { for (let k = 0; k < 6; k++) { box(34 + k * 22, 106, 3, 14, '#d8dcdd'); g.fillStyle = k % 2 ? '#b8433f' : '#cf6a5f'; g.beginPath(); g.ellipse(x + 35 + k * 22, y + 142, 8, 24, 0, 0, 7); g.fill(); } box(18, 196, 150, 40, '#f0f0ec'); }
+      if (show === 'atm') { box(30, 118, 52, 112, '#d9dfe3'); box(37, 128, 38, 28, '#4aa3d8'); box(37, 164, 38, 16, '#40474c'); box(96, 118, 64, 90, '#e8eef1'); }
+      g.fillStyle = 'rgba(255,255,255,.10)'; g.beginPath(); g.moveTo(x + 60, y + 70); g.lineTo(x + 105, y + 70); g.lineTo(x + 55, y + 236); g.lineTo(x + 18, y + 236); g.lineTo(x + 18, y + 220); g.fill();
+    }
+    if (show !== 'shutter') {
+      box(0, 8, 256, 50, c); box(0, 8, 256, 4, 'rgba(255,255,255,.28)'); box(0, 54, 256, 4, 'rgba(0,0,0,.25)');
+      g.fillStyle = ink; g.textAlign = 'center'; let f = 40; do g.font = `700 ${f}px "Barlow Semi Condensed",Arial,sans-serif`; while (g.measureText(name).width > 226 && (f -= 2) > 18); g.fillText(name, x + 128, y + 33 + f * .36);
+      if (awn) for (let k = 0; k < 12; k++) { g.fillStyle = k % 2 ? '#f6f2e8' : c === '#4a3528' ? '#8a5a3a' : c; const q = 256 / 12; g.fillRect(x + k * q, y + 58, q + .5, 16); g.beginPath(); g.arc(x + (k + .5) * q, y + 74, q / 2, 0, Math.PI); g.fill(); }
+    } else box(0, 8, 256, 40, '#cfc8ba');
   });
-});
+}, false);
 export const stone = () => canvas(128, 128, (g, w, h) => {
   g.fillStyle = '#eee6d6'; g.fillRect(0, 0, w, h); speck(g, w, h, 400, .06); g.strokeStyle = 'rgba(120,100,70,.18)';
   const line = (a, b, c, d) => { g.beginPath(); g.moveTo(a, b); g.lineTo(c, d); g.stroke(); };
