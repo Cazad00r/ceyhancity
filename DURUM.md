@@ -2,17 +2,18 @@
 
 Yeni bir oturum veya başka bir yapay zekâ [AGENTS.md](AGENTS.md) ile başlar. İstekler ve hedefler [YOLHARITASI.md](YOLHARITASI.md), kalıcı kararlar [BELLEK.md](BELLEK.md) dosyasında. Her adımda hepsi güncellenir ve kaydedilir.
 
-**Son güncelleme:** 1 Ocak 2027, 19:20. **Sürüm:** Prototip 7. Yarım kalan kod yok, `main` dalı çalışan son sürümdür.
+**Son güncelleme:** 1 Ocak 2027, 19:45. **Sürüm:** Prototip 8. `main` dalı çalışan son sürümdür.
 
 ### Devralan için: tam olarak nerede kaldık
 
-- **Son biten işler:** anaokulları, 8 okul ve 5 park; oyunun adı (Müsait Bir Yerde); ana ekran uygulaması.
+- **Son biten işler:** Prototip 8 (net görüntü, siyah ekran düzeltmesi, Ayarlar ekranı). Ondan önce anaokulları, 8 okul ve 5 park; oyunun adı (Müsait Bir Yerde); ana ekran uygulaması.
 - **Yayın:** GitHub Pages açıldı ve kuruldu: https://cazad00r.github.io/ceyhancity/ . `main` dalına her gönderimde kendiliğinden yenilenir. Ayrı bir Claude önizleme sayfası da var, onu yalnız Claude günceller, geride kalabilir.
-- **Patron'dan beklenenler:** 1) Uygulamayı iPhone'a kurup yatay ekran görüntüsü atması (saat ve pil kayboluyor mu). 2) Yeni grafik ve sürüşü telefonda denemesi, hız ve his hakkında görüşü. 3) Şehit Tuncay Ateş İmam Hatip'in gerçek yeri (şu an tahmin). 4) İsterse okul ve sokakların kendi çektiği fotoğrafları.
+- **Patron'dan beklenenler:** 1) Uygulamayı iPhone'a kurup yatay ekran görüntüsü atması (saat ve pil kayboluyor mu). 2) Prototip 8'i iPhone'da denemesi: Ayarlar > Kare sayısını göster açıkken okunan sayı, bulanıklık veya kararma kaldı mı. 3) Şehit Tuncay Ateş İmam Hatip'in gerçek yeri (şu an tahmin). 4) İsterse okul ve sokakların kendi çektiği fotoğrafları.
 - **Patron yeni bir şey demezse** aşağıdaki "Sıradaki iş" listesinin başından devam et.
 
 ### Yapılan işin günlüğü (en yenisi üstte)
 
+- **Prototip 8, görüntü ve akıcılık (istek 22):** Eski sürümde iki hata bulundu ve ölçüldü. 1) Kalite her değiştiğinde tuval yeniden boyutlanıyor ve o kare simsiyah gidiyordu (5 değişimin 5'i siyah). 2) Hız 50 karenin altına inince çözünürlük ekranın üçte birine kadar düşüyor, telefon düşük güç modunda (30 kare) ise hep orada kalıyordu. Artık tuval hep ekranın tam çözünürlüğünde, yalnız arkadaki çizim küçülür (`js/pace.js`), en alt basamak iPhone'da ekranın yaklaşık yarısı, sonuç yumuşak büyütülüp keskinleştirilir (`pOut`). Küçülmek işe yaramazsa (düşük güç modu) net görüntü geri gelir. Gölgelendiriciler yükleme ekranında hazırlanır, karede en çok bir şehir karesi kurulur, gölge kenarları titremez, köşe gölgesi (`pAo`) eklendi. Grafik belleği geri alınırsa "Görüntü yenileniyor" çıkar ve oyun toparlanır. Ayarlar ayrı ekran: kalite, akıcılık (30/60/120), netlik, gölge, görüş uzaklığı, alan derinliği, ışık efektleri, kare sayısı (`js/settings.js`).
 - Devir için bütün dosyalar gözden geçirildi, ekran görüntüsü ve hız ölçüm araçları depoya eklendi.
 - Prototip 7: oyunun adı Müsait Bir Yerde oldu, ana ekrana eklenen uygulama dosyaları eklendi (simge, tam ekran, internetsiz çalışma). GitHub Pages açılması bekleniyor.
 - 75. Yıl Cumhuriyet Anaokulu ve Kadir Sevil Aydar Anaokulu, 8 okul ve 5 park bina, bahçe, çit, kapı, oyun alanı ve saha ile yapıldı (js/sites.js). 3 hat robotla bitti, en çok 1,29 M üçgen / 500 çizim.
@@ -31,7 +32,7 @@ Yeni bir oturum veya başka bir yapay zekâ [AGENTS.md](AGENTS.md) ile başlar. 
 - **Gerçek bina verisi:** Uydurma evler yerine Microsoft'un uydu görüntüsünden çıkardığı gerçek tabanlar (`map-meters/footprints.json`). Yer, yön ve ölçü gerçek, kat sayısı tabana göre tahmin. Uzun sıralar tek tek binalara bölünür.
 - **Mapillary taraması:** Bütün Ceyhan'da 40.647 fotoğraf ve 14.975 konumlu nesne listelendi (`map-meters/objects.json`). İki açık mahallede fotoğraf yalnız Uğur Mumcu, Orhan Ekinci bulvarları ve ana yolda var.
 
-**Sıradaki iş:** 1) Uygulama ve telefon denemesinden gelen sorunlar. 2) Uğur Mumcu ve Orhan Ekinci bulvarlarındaki binaları fotoğrafla tek tek eşleştirip kat, renk ve dükkânı düzeltmek (`tools/details.json` içinde `houses`). 3) Kalan ara sokakların adları. 4) Yalnız tabelası olan yerlerin binaları (liste BELLEK.md içinde). 5) Yağmur ve çalışan silecek, aynalarda görüntü. 6) Para üstü.
+**Sıradaki iş:** 1) Prototip 8'in iPhone denemesinden gelen sonuçlar. 2) Uğur Mumcu ve Orhan Ekinci bulvarlarındaki binaları fotoğrafla tek tek eşleştirip kat, renk ve dükkânı düzeltmek (`tools/details.json` içinde `houses`). 3) Kalan ara sokakların adları. 4) Yalnız tabelası olan yerlerin binaları (liste BELLEK.md içinde). 5) Yağmur ve çalışan silecek, aynalarda görüntü. 6) Para üstü.
 
 **Açık mahalleler:** Cumhuriyet, Namık Kemal (2,4 km²). Diğerleri kapalı, "Geliştiriliyor".
 
@@ -71,12 +72,14 @@ Derleme adımı yok. `index.html` bir web sunucusundan açılır: `npx http-serv
 | `map-meters/` | OSM'den metreye çevrilmiş ham harita ve çeviri betiği |
 | `tools/build_world.py` | Ham haritadan `data/` dosyalarını üretir (shapely gerekir) |
 | `tools/robot.mjs` | Bütün hatları kendi kendine süren test |
+| `tools/screen.mjs` | Siyah kare, otomatik kalite, her ayar ve grafik belleği kaybı testi |
 | `tools/shot.mjs`, `tools/shotcar.mjs`, `tools/perf.mjs` | Bir yerin resmi, sürerken telefon ekranı resmi, çizim yükü ölçümü |
 | `js/world.js` | Veri yükleme, zemin yüksekliği, çarpışma, yol tarifi, enlem ve boylam |
 | `js/city.js`, `js/textures.js`, `js/buf.js` | Şehrin çizimi |
 | `tools/zones.json`, `tools/zones.py` | Hangi mahalle açık: `data/zones.json` dosyasını üretir |
 | `js/traffic.js`, `js/trafficview.js` | Araç ve yaya kuralları, çizimleri |
 | `js/look.js` | Işık ve ambiyans: ortak gölgelendirici ekleri (pus, bulut gölgesi, cam yansıması, rüzgâr, gece pencereleri, far), gökyüzü, günün saatleri (`TIMES`), alan derinliği, parlama, renk ayarı |
+| `js/pace.js`, `js/settings.js` | Kareleri hedefte tutan basamaklar; kalite seviyeleri ve Ayarlar ekranı |
 | `js/people.js` | İnsanlar: 6 tip yaya/yolcu, renkleri ve yürüyüşü gölgelendiricide; şoför (`Driver`): direksiyona ve vites koluna uzanan kollar |
 | `js/sites.js` | Okul, anaokulu ve parklar: cephe, giriş, çit, kapı, oyun alanı, basket sahası, bayrak, çocuklar |
 | `js/app.js`, `sw.js`, `manifest.json`, `icons/` | Ana ekran uygulaması: ekleme düğmesi, tam ekran, internetsiz çalışma. `tools/app.py` üretir |
@@ -91,7 +94,7 @@ Derleme adımı yok. `index.html` bir web sunucusundan açılır: `npx http-serv
 | `tools/footprints.py` | Overture Maps verisinden `map-meters/footprints.json` ve `places.json` üretir |
 | `sound/`, `js/sound.js` | Araçların gerçek ses kayıtları ve çalınması |
 | `js/controls.js`, `js/hud.js`, `js/map.js`, `js/sound.js` | Girdi, gösterge paneli, harita, ses |
-| `js/main.js` | Başlatma, kameralar, ekranlar, ana döngü (fizik adımı en çok 1/60 saniye, çözünürlük hıza göre ayarlanır) |
+| `js/main.js` | Başlatma, kameralar, ekranlar, ana döngü (fizik adımı en çok 1/60 saniye, çözünürlüğü `js/pace.js` ayarlar) |
 
 Veriyi yeniden üretmek: `python3 tools/build_world.py map-meters/ceyhan_meters.json data`
 
@@ -104,6 +107,8 @@ Ayrıntı eklemek: `tools/details.json` dosyasına yaz, `python3 tools/details.p
 Hat eklemek: `js/line.js` içindeki `LINES` listesine ad ve geçilecek noktaları yaz. Yol ve duraklar kendiliğinden bulunur.
 
 ## Son test
+
+Prototip 8: `node tools/screen.mjs` siyah kare 0, bütün ayarlar çiziyor, bellek kaybından dönüyor. Robot normal trafikte 4 hat, 7 sefer: hepsi bitti, toplam 1 çarpma. En yoğun görüntü 1,08 milyon üçgen, 384 çizim. Gerçek iPhone'da kare sayısı ölçülmedi.
 
 `node tools/robot.mjs normal`: açık 4 hat, dönüşlerle 7 sefer. Prototip 6: hepsi bitti, sefer başına en çok 2 çarpma. Okullar eklendikten sonra 3 hat yeniden sürüldü (5 sefer): hepsi bitti, sefer başına en çok 1 çarpma. Prototip 7 yalnız menü ve uygulama dosyalarını değiştirdi; menü telefon boyutunda, internetsiz açılış masaüstü Chromium ile denendi, gerçek telefonda denenmedi. Trafik seviyesi ve araç adı verilebilir: `node tools/robot.mjs yogun servis`.
 Trafik ışıkları (Prototip 4): iki kavşakta 4'er dakika, kırmızıda geçen araç 0.

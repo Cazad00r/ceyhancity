@@ -7,7 +7,7 @@ export class Hud {
   text(sel, s) { if (this.last[sel] !== s) { this.last[sel] = s; $(sel).textContent = s; } }
   lamp(id, on) { const k = 'l' + id; if (this.last[k] !== on) { this.last[k] = on; const e = $('#' + id); e.classList.toggle('on', !!on); e.setAttribute('aria-pressed', !!on); } }
   say(s, t = 3.2) { const m = $('#msg'); m.textContent = s; m.classList.add('show'); this.t = t; }
-  fit(c) { const d = Math.min(2, devicePixelRatio || 1), w = Math.round(c.clientWidth * d), h = Math.round(c.clientHeight * d); if (c.width !== w || c.height !== h) { c.width = w; c.height = h; } const g = c.getContext('2d'); g.setTransform(d, 0, 0, d, 0, 0); return [g, c.clientWidth, c.clientHeight]; }
+  fit(c) { const o = c.fit ||= { n: 0 }; if (o.n-- > 0) return o.r; o.n = 30; const d = Math.min(2, devicePixelRatio || 1), w = Math.round(c.clientWidth * d), h = Math.round(c.clientHeight * d); if (c.width !== w || c.height !== h) { c.width = w; c.height = h; } const g = c.getContext('2d'); g.setTransform(d, 0, 0, d, 0, 0); return o.r = [g, c.clientWidth, c.clientHeight]; }
   update(dt, v, trip, blink, free, fuel) {
     this.text('#fuel', fuel);
     if (this.t > 0 && (this.t -= dt) <= 0) $('#msg').classList.remove('show');
@@ -20,7 +20,7 @@ export class Hud {
       this.text('#cash', trip.line.def.kind === 'servis' ? `Süre ${Math.floor(Math.max(0, trip.left) / 60)}:${String(Math.floor(Math.max(0, trip.left) % 60)).padStart(2, '0')}` : `Kasa ${trip.cash} TL`);
       this.text('#comfort', `Konfor %${Math.round(trip.comfort)}`);
     } else { this.text('#navName', 'Serbest sürüş'); this.text('#navDist', ''); this.text('#navFoot', 'Hat seçmek için menüyü aç'); this.text('#cash', free); this.text('#comfort', ''); }
-    this.drawNav(v, trip); this.drawDial(v);
+    if (this.tick = !this.tick) this.drawNav(v, trip); const k = `${Math.round(v.kmh)} ${Math.round(v.rpm * 120)} ${v.gear} ${v.auto}`; if (k !== this.dk || !(this.age = (this.age || 0) + 1 & 31)) { this.dk = k; this.drawDial(v); }
     const b = $('#doorBtn'), show = v.doorOpen ? (!trip || trip.ready || !trip.at) : !!trip?.at && v.kmh < 2 && trip.served !== trip.at; if (b.hidden === show) b.hidden = !show; this.text('#doorBtn', v.doorOpen ? 'Kapıyı kapat' : 'Kapıyı aç');
   }
   drawNav(v, trip) {

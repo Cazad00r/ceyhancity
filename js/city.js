@@ -384,7 +384,7 @@ export class City {
 
   // ---------- loading around the camera ----------
   update(x, z, all) {
-    const V = this.opt.view;
+    const V = this.opt.view; this.busy = false;
     for (const c of this.far) c.g.visible = Math.hypot(c.x - x, c.z - z) < Math.min(V, c.near || V) + c.r;
     // a block of the city is built over several frames, so that driving never stutters
     const J = this.job; if (J) { if (all) this.job = null; else if (J.i < J.l.length) { J.B = this.block(J.l.slice(J.i, J.i + 45), J.B); J.i += 45; } }
@@ -426,8 +426,8 @@ export class City {
       const key = i + ',' + j, l = cells.get(key); if (!l || this.chunks.has(tag + key)) continue;
       const cx = (i + .5) * S, cz = (j + .5) * S, d = Math.hypot(cx - x, cz - z); if (d > R + S * .7) continue;
       const go = () => { const g = make(l, key); if (!g) return; this.scene.add(g); this.chunks.set(tag + key, { g, x: cx, z: cz, tag }); };
-      if (all) go(); else if (d < bd) { bd = d; best = go; }
+      if (all) go(); else if (!this.busy && d < bd) { bd = d; best = go; }
     }
-    if (best) best();
+    if (best) { best(); this.busy = true; }      // at most one new square a frame, whatever its kind
   }
 }

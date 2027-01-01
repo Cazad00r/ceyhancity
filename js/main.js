@@ -12,32 +12,45 @@ import { LINES, buildLine, Trip, pointAt } from './line.js';
 import { Controls } from './controls.js';
 import { Hud, km } from './hud.js';
 import { CityMap } from './map.js';
+import { Pace } from './pace.js';
+import { values, pixels, bind, FRESH } from './settings.js';
 import { Economy, UPGRADES, PRICE } from './economy.js';
 import { Sound } from './sound.js';
 import { Traffic, prepareTraffic, LEVELS } from './traffic.js';
 import { TrafficView } from './trafficview.js';
 
 const $ = s => document.querySelector(s), touch = matchMedia('(pointer:coarse)').matches;
-const KEY = 'ceyhan-dolmus', save = { total: 0, trips: 0, auto: true, sound: true, car: 'dolmus', traffic: 'normal', time: 'gunduz', quality: touch ? 'orta' : 'yuksek' };
+const KEY = 'ceyhan-dolmus', save = { total: 0, trips: 0, auto: true, sound: true, car: 'dolmus', traffic: 'normal', time: 'gunduz' };
 try { Object.assign(save, JSON.parse(localStorage.getItem(KEY) || '{}')); } catch { /* private mode */ }
+save.gfx = { ...FRESH(), ...save.gfx }; delete save.quality; const gfx = save.gfx;
 const eco = new Economy(save);
 const store = () => { try { localStorage.setItem(KEY, JSON.stringify(save)); } catch { /* private mode */ } };
 document.body.classList.toggle('touch', touch);
-const QUALITY = { dusuk: { view: 480, trees: 200, dpr: 1, shadow: 0, fx: false, grass: 0 }, orta: { view: 800, trees: 280, dpr: touch ? 2.2 : 1.5, shadow: 1024, fx: true, grass: 34 }, yuksek: { view: 1400, trees: 650, dpr: 2, shadow: 2048, fx: true, grass: 60 } };
 
-const renderer = new T.WebGLRenderer({ canvas: $('#view'), antialias: true, powerPreference: 'high-performance' });
+const renderer = new T.WebGLRenderer({ canvas: $('#view'), antialias: false, powerPreference: 'high-performance' });
 renderer.shadowMap.type = T.PCFShadowMap;
 const scene = new T.Scene(), cam = new T.PerspectiveCamera(60, 1, .12, 6000);
 const look = new Look(renderer, scene);
 
-const v = new Vehicle(), hud = new Hud(), sound = new Sound(); let city, traffic, cars, bus, stops, map, ctl, trip = null, lines = {}, mode = 'chase', running = false, last = 0, clock = 0, wetT = 0, revArm = true, dpr = 1;
+const v = new Vehicle(), hud = new Hud(), sound = new Sound(); let city, traffic, cars, bus, stops, map, ctl, trip = null, lines = {}, mode = 'chase', running = false, last = 0, clock = 0, wetT = 0, revArm = true;
 sound.on = save.sound; let gearWas = 0, spWas = 0; sound.id = carOf(save.car).id; v.auto = save.auto; v.spec = carOf(save.car); save.car = v.spec.id;
 
-function quality(k) {
-  const q = QUALITY[k] || QUALITY.orta; save.quality = k; city && Object.assign(city.opt, q); dpr = Math.min(devicePixelRatio || 1, q.dpr, touch ? 1.8 : 9); look.quality(q); size();
+// The canvas always has the full resolution of the screen and is only touched when the window changes, because resizing it
+// empties it. How much is really drawn (pace.js) changes behind it, so the player never sees a black frame.
+const pace = new Pace(() => { gfx.rung = pace.rung; fit(); if (pace.low) hud.say('Telefon düşük güç modunda görünüyor. 60 kare için kapatabilirsin', 7); });
+let box = [0, 0, 0], asked = false;
+function fit() { const q = values(gfx, pace.level); if (city) Object.assign(city.opt, { view: q.view, trees: q.trees, grass: q.grass }); if (look.view !== q.view) look.range(q.view); const p = pixels(gfx, q, pace.scale); look.size(box[0] * p.screen * p.part, box[1] * p.screen * p.part, p.part); }
+function size() {
+  const w = innerWidth, h = Math.max(innerHeight, $('#view').clientHeight), q = values(gfx, pace.level), { screen } = pixels(gfx, q, 1); asked = false; if (!w || !h) return;
+  if (box[0] !== w || box[1] !== h || box[2] !== screen) { box = [w, h, screen]; renderer.setPixelRatio(screen); renderer.setSize(w, h, false); cam.aspect = w / h; cam.updateProjectionMatrix(); pace.rest(); } fit();
 }
-function size() { const w = innerWidth, h = Math.max(innerHeight, $('#view').clientHeight); renderer.setPixelRatio(dpr); renderer.setSize(w, h, false); look.size(Math.floor(w * dpr), Math.floor(h * dpr)); cam.aspect = w / h; cam.updateProjectionMatrix(); }
-addEventListener('resize', size);
+function graphics(fresh) { pace.target = gfx.fps; pace.detail = gfx.preset === 'oto' && !gfx.own.view; if (fresh) pace.reset(0); look.quality(values(gfx, pace.level)); size(); }
+addEventListener('resize', () => asked = true);
+// The phone may take the graphics memory away (another app, a long pause). three.js rebuilds everything when it comes back; if it does not, start again.
+let gone = 0; const view = $('#view');
+view.addEventListener('webglcontextlost', e => { e.preventDefault(); if (gone === 0) { gone = 1; $('#lost').hidden = false; v.horn = false; store(); wait(); } });
+view.addEventListener('webglcontextrestored', () => { gone = 0; $('#lost').hidden = true; look.size(0, 0); pace.reset(Math.min(pace.rung + 1, 2)); look.quality(values(gfx, pace.level)); renderer.shadowMap.needsUpdate = true; fit(); last = performance.now(); });
+function wait(t = 0) { setTimeout(() => { if (!gone) return; if (document.hidden) return wait(t); if (t >= 5) location.reload(); else wait(t + 1); }, 1000); }
 
 // ---------- placing the bus ----------
 function putOnRoad(x, z) {
@@ -89,7 +102,7 @@ function result(t) {
 
 // ---------- screens ----------
 function sheet(id) { for (const s of document.querySelectorAll('.sheet')) s.hidden = s.id !== id; running = !id; document.body.classList.toggle('playing', running); if (!running) v.horn = false; }
-function play() { sheet(null); sound.start(); last = performance.now(); }
+function play() { sheet(null); sound.start(); last = performance.now(); pace.rest(); }
 function menu() {
   $('#resume').hidden = !bus.used; $('#money').textContent = `Toplam para ${save.total} TL, ${save.trips} sefer`;
   $('#lines').replaceChildren(...LINES.slice().sort((a, b) => !getLine(a) - !getLine(b)).map(d => { const l = getLine(d), b = document.createElement('button'), n = document.createElement('strong'), s = document.createElement('span'); n.textContent = d.name; s.textContent = l ? `${km(l.length)}, ${l.stops.length} durak${d.time ? `, ${Math.round(d.time / 60)} dk süre` : ''}` : 'Geliştiriliyor'; b.append(n, s); b.disabled = !l; b.onclick = () => { bus.used = true; start(d); }; return b; }));
@@ -145,38 +158,34 @@ function step(dt) {
 }
 let blinkWas = false, inp = { gas: 0, brake: 0 };
 export function frame(now) {
-  const dt = Math.min(.1, (now - last) / 1000 || 0); last = now; clock += dt;
+  if (gone) return; if (asked) size();
+  const real = (now - last) / 1000 || 0, dt = Math.min(.1, real); last = now; clock += dt;
   if (running) { const n = Math.max(1, Math.ceil(dt * 60 - .1)); if (dt > .0005) for (let i = 0; i < n; i++) inp = step(dt / n); }
   const blink = clock % .8 < .4, sig = v.signal || v.hazard; if (running && sig && blink !== blinkWas) sound.tick(blink); blinkWas = blink;
   v.load = trip ? trip.aboard.length : 0; bus.update(v, blink, trip ? trip.aboard.length : 0, inp.brake > .05, mode === 'cabin', dt); stops.update(dt); cars.update(traffic, blink); city.details.update(traffic.clock); camera(dt); city.update(cam.position.x, cam.position.z); sound.engine(v.rpm, running ? inp.gas : 0, v.horn, running, v.v);
   if (running) { if (v.gear !== gearWas) sound.gear(); const sp = Math.abs(v.v); if (sp < 2.2 && spWas >= 2.2 && inp.brake > .25) sound.brake(Math.min(1, .4 + inp.brake * .6)); spWas = sp; } gearWas = v.gear;
   if (running) hud.update(dt, v, trip, blink, `Toplam ${save.total} TL`, `Yakıt %${Math.ceil(save.fuel / eco.tank * 100)}${save.health < 40 ? `, araç %${Math.ceil(save.health)}` : ''}`); if (running) { const low = save.fuel < eco.tank * .15 || save.health < 30; if (low !== frame.low) $('#fuel').classList.toggle('low', frame.low = low); } look.render(cam, dt, mode === 'cabin' ? CABIN : CHASE);
-  if (running) pace(dt);
+  if (running && gfx.res === 'oto') pace.tick(real); if (gfx.show) count(real);
 }
 
-// Resolution follows the measured speed: down quickly when frames are late, up slowly when there is room.
-// An iPhone has 3 pixels per point; drawing all of them costs far more than it shows, so the range is 1 to 2.2.
-let late = 0, sum = 0, count = 0, best = 1 / 60, good = 0;
-function pace(dt) {
-  if (dt > .09) return; sum += dt; if (++count < 45) return; const avg = sum / count, top = QUALITY[save.quality]?.dpr || 1.5; sum = count = 0; best = Math.min(best, avg);
-  // still late at the lowest resolution: give up blur and glow, the game itself matters more
-  if (avg > 1 / 38 && dpr <= 1.01 && look.fx && ++late > 3) { look.fx = false; late = 0; size(); return; }
-  if (avg > 1 / 50 && dpr > 1) { dpr = Math.max(1, dpr * .87); good = -6; size(); } else if (avg < 1 / 57 && dpr < Math.min(top, devicePixelRatio || 1) && ++good > 5) { dpr = Math.min(top, devicePixelRatio || 1, dpr * 1.1); good = 0; size(); }
-}
+// Called on every refresh of the screen. Behind a menu 30 frames are enough and keep the phone cool; the map covers everything.
+function tick(now) { if (!$('#map').hidden && !running) { last = now; return; } if (pace.due(now, running ? gfx.fps : 30)) frame(now); }
+let cn = 0, ct = 0, cw = 0; function count(dt) { cn++; ct += dt; cw = Math.max(cw, dt); if (ct < .5) return; $('#fps').textContent = `${Math.round(cn / ct)} kare/sn, en uzun ${Math.round(cw * 1000)} ms, ${look.w}×${look.h}`; cn = ct = cw = 0; }
 
 async function boot() {
   const bar = $('#bar'); await document.fonts?.load?.('700 20px "Barlow Semi Condensed"').catch(() => 0); await load(p => bar.style.width = p * 80 + '%'); $('#loadText').textContent = 'Ceyhan kuruluyor'; await new Promise(r => setTimeout(r, 30));
-  city = new City(scene, { ...QUALITY[save.quality] || QUALITY.orta, order: W.meta.areas }); bar.style.width = '92%'; await new Promise(r => setTimeout(r, 10));
+  city = new City(scene, { ...values(gfx), order: W.meta.areas }); bar.style.width = '92%'; await new Promise(r => setTimeout(r, 10));
   prepareTraffic(LINES.flatMap(d => [getLine(d), getLine(d, true)]).flatMap(l => l ? l.stops : [])); city.parked(W.parked); city.details.zebras(); traffic = new Traffic(event, touch); traffic.level = save.traffic in LEVELS ? save.traffic : 'normal'; cars = new TrafficView(scene); bus = new Bus(v.spec); scene.add(bus.g); stops = new StopView(scene); map = new CityMap($('#map'), { go: p => { bus.used = true; free(p.x, p.z); } });
-  ctl = new Controls({ press, gear, horn: on => v.horn = on && running, touch: () => sound.start() }); quality(save.quality); putOnRoad(190, 240);
+  ctl = new Controls({ press, gear, horn: on => v.horn = on && running, touch: () => sound.start() }); pace.reset(gfx.rung); graphics(); putOnRoad(190, 240); camera(.016); $('#loadText').textContent = 'Işıklar hazırlanıyor'; bar.style.width = '96%'; await look.warm(cam);
   for (const b of document.querySelectorAll('[data-k]')) b.onclick = () => { press(b.dataset.k); b.blur(); };
   const h = $('#bHorn'); h.onpointerdown = e => { h.setPointerCapture(e.pointerId); sound.start(); v.horn = running; h.classList.add('on'); }; h.onpointerup = h.onpointercancel = () => { v.horn = false; h.classList.remove('on'); };
   $('#resume').onclick = play; $('#freeBtn').onclick = () => { bus.used = true; free(); }; $('#rMenu').onclick = menu; $('#garOpen').onclick = () => { $('#gNote').textContent = ''; garage(); }; $('#gBack').onclick = menu; $('#mapx').onclick = () => bus.used ? play() : menu(); $('#mapOpen').onclick = () => { sheet('map'); map.open(v, null); };
-  const A = $('#sGear'), Q = $('#sQual'), S = $('#sSound'); A.value = save.auto ? 'oto' : 'duz'; Q.value = save.quality; S.value = save.sound ? 'acik' : 'kapali'; const F = $('#sTraf'); F.value = traffic.level; F.onchange = () => { save.traffic = traffic.level = F.value; traffic.fill(v); store(); };
-  A.onchange = () => { v.auto = save.auto = A.value === 'oto'; store(); }; Q.onchange = () => { quality(Q.value); store(); }; S.onchange = () => { save.sound = S.value === 'acik'; sound.mute(save.sound); store(); };
+  const A = $('#sGear'), S = $('#sSound'); A.value = save.auto ? 'oto' : 'duz'; S.value = save.sound ? 'acik' : 'kapali'; const F = $('#sTraf'); F.value = traffic.level; F.onchange = () => { save.traffic = traffic.level = F.value; traffic.fill(v); store(); };
+  A.onchange = () => { v.auto = save.auto = A.value === 'oto'; store(); }; S.onchange = () => { save.sound = S.value === 'acik'; sound.mute(save.sound); store(); };
   const H = $('#sTime'); H.value = save.time; look.set(save.time); H.onchange = () => { save.time = H.value; look.set(H.value); store(); };
+  bind(gfx, { change: () => { graphics(true); gfx.rung = 0; store(); }, back: () => menu() }); $('#setOpen').onclick = () => sheet('settings');
   const fs = $('#full'); if (!document.fullscreenEnabled) fs.hidden = true; fs.onclick = () => (document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen()).catch(() => { fs.hidden = true; });
   document.addEventListener('visibilitychange', () => { if (document.hidden && running) menu(); });
-  $('#load').remove(); menu(); window.game = { v, eco, sound, choose, get bus() { return bus; }, save, garage, menu, traffic, W, scene, renderer, cam, city, look, ctl, start, free, LINES, getLine, get trip() { return trip; }, set mode(m) { if (m !== mode) press('camera'); }, step, frame }; renderer.setAnimationLoop(frame);
+  $('#load').remove(); menu(); window.game = { v, eco, sound, choose, get bus() { return bus; }, save, garage, menu, traffic, W, scene, renderer, cam, city, look, ctl, start, free, LINES, getLine, get trip() { return trip; }, set mode(m) { if (m !== mode) press('camera'); }, step, frame, pace, gfx }; renderer.setAnimationLoop(tick);
 }
 boot().catch(e => { console.error(e); const t = $('#loadText'); if (t) t.textContent = 'Harita yüklenemedi. Sayfayı yenileyip tekrar dene.'; });

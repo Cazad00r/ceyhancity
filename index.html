@@ -18,6 +18,7 @@
 </head>
 <body>
 <canvas id="view"></canvas>
+<div id="fps" hidden></div><div id="lost" role="status" hidden>Görüntü yenileniyor</div>
 <div id="hud">
   <div id="info"><span id="street"></span><span id="cash"></span><span id="comfort"></span><span id="fuel"></span></div>
   <div id="tools"><button data-k="rescue">Yola koy</button><button data-k="map">Harita</button></div>
@@ -43,16 +44,33 @@
   <p id="turn" hidden>Tam ekran için telefonu yan çevir.</p>
   <button class="btn go" id="resume" style="margin-bottom:12px" hidden>Devam et</button>
   <div class="list" id="lines"></div>
-  <div class="row"><button class="btn" id="freeBtn">Serbest sür</button><button class="btn" id="garOpen">Garaj</button><button class="btn" id="mapOpen">Haritadan yer seç</button><button class="btn" id="full">Tam ekran</button><button class="btn go" id="update" hidden>Yeni sürüm hazır, yenile</button></div>
+  <div class="row"><button class="btn" id="freeBtn">Serbest sür</button><button class="btn" id="garOpen">Garaj</button><button class="btn" id="setOpen">Ayarlar</button><button class="btn" id="mapOpen">Haritadan yer seç</button><button class="btn" id="full">Tam ekran</button><button class="btn go" id="update" hidden>Yeni sürüm hazır, yenile</button></div>
+  <p class="small keys">W A S D veya oklar sürer, boşluk sert fren. F kapı, B el freni, E ve Q vites, C kamera, M harita, Z ve V sinyal, H korna, R yola koyar.</p>
+  <p class="small">Prototip 8. Harita verisi <a href="https://www.openstreetmap.org/copyright">© OpenStreetMap katkıda bulunanları</a>. Binalar Microsoft ML Buildings (ODbL), işletmeler <a href="https://overturemaps.org">Overture Maps</a>: Meta, Foursquare ve diğerleri. Kat sayıları tahminidir. Sokak ayrıntıları <a href="https://www.mapillary.com/app/user/asturksever">asturksever</a> kullanıcısının Mapillary fotoğraflarına (2019, CC BY-SA 4.0) bakılarak çizildi. Dolmuş motoru: <a href="https://freesound.org/s/505519/">Aldergrove_Studios</a> (CC BY 4.0), diğer sesler CC0.</p>
+</div></section>
+<section class="sheet" id="settings" hidden><div>
+  <h1>Ayarlar</h1>
+  <h2>Görüntü ve akıcılık</h2>
+  <div class="set">
+    <label>Kalite<select id="gPreset"><option value="oto">Otomatik (önerilen)</option><option value="dusuk">Düşük</option><option value="orta">Orta</option><option value="yuksek">Yüksek</option><option value="ultra">En yüksek</option></select></label>
+    <label>Akıcılık<select id="gFps"><option value="30">30 kare, pil tasarrufu</option><option value="60">60 kare (önerilen)</option><option value="120">120 kare, ekran destekliyorsa</option></select></label>
+    <label>Netlik<select id="gRes"><option value="oto">Otomatik (önerilen)</option><option value="60">Hızlı, %60</option><option value="80">Dengeli, %80</option><option value="100">Tam, %100</option></select></label>
+    <label>Gölgeler<select id="gShadow"><option value="0">Kapalı</option><option value="1024">Yumuşak</option><option value="2048">Keskin</option></select></label>
+    <label>Görüş uzaklığı<select id="gView"><option value="480">Yakın</option><option value="800">Orta</option><option value="1000">Uzak</option><option value="1400">Çok uzak</option></select></label>
+    <label>Alan derinliği<select id="gDof"><option value="0">Kapalı</option><option value="0.5">Hafif</option><option value="1">Belirgin</option></select></label>
+    <label>Işık efektleri<select id="gLight"><option value="0">Sade</option><option value="1">Parlama</option><option value="2">Parlama ve gölge</option></select></label>
+    <label class="tick"><input type="checkbox" id="gShow">Kare sayısını göster</label>
+  </div>
+  <p class="small">Otomatik kalitede oyun takılırsa netlik ve uzak ayrıntılar kendiliğinden azalır, rahatlayınca geri gelir.</p>
+  <p class="small" id="gOwn" hidden>Hazır kalite üzerinde kendi değişikliklerin var.</p>
+  <h2>Oyun</h2>
   <div class="set">
     <label>Vites<select id="sGear"><option value="oto">Otomatik</option><option value="duz">Düz</option></select></label>
     <label>Trafik<select id="sTraf"><option value="yok">Yok</option><option value="az">Az</option><option value="normal">Normal</option><option value="yogun">Yoğun</option></select></label>
-    <label>Görüntü<select id="sQual"><option value="dusuk">Hızlı</option><option value="orta">Orta</option><option value="yuksek">Yüksek</option></select></label>
     <label>Saat<select id="sTime"><option value="gunduz">Gündüz</option><option value="aksam">Akşamüstü</option><option value="gece">Gece</option><option value="akan">Akan zaman</option></select></label>
     <label>Ses<select id="sSound"><option value="acik">Açık</option><option value="kapali">Kapalı</option></select></label>
   </div>
-  <p class="small keys">W A S D veya oklar sürer, boşluk sert fren. F kapı, B el freni, E ve Q vites, C kamera, M harita, Z ve V sinyal, H korna, R yola koyar.</p>
-  <p class="small">Prototip 7. Harita verisi <a href="https://www.openstreetmap.org/copyright">© OpenStreetMap katkıda bulunanları</a>. Binalar Microsoft ML Buildings (ODbL), işletmeler <a href="https://overturemaps.org">Overture Maps</a>: Meta, Foursquare ve diğerleri. Kat sayıları tahminidir. Sokak ayrıntıları <a href="https://www.mapillary.com/app/user/asturksever">asturksever</a> kullanıcısının Mapillary fotoğraflarına (2019, CC BY-SA 4.0) bakılarak çizildi. Dolmuş motoru: <a href="https://freesound.org/s/505519/">Aldergrove_Studios</a> (CC BY 4.0), diğer sesler CC0.</p>
+  <div class="row"><button class="btn go" id="setBack">Menüye dön</button><button class="btn" id="gReset">Görüntüyü varsayılana al</button></div>
 </div></section>
 <section class="sheet" id="garage" hidden><div>
   <h1>Garaj</h1><p id="gMoney"></p><div id="gCars"></div><p id="gNote" role="status"></p><div class="list" id="gList"></div><button class="btn go" id="gBack">Menüye dön</button>

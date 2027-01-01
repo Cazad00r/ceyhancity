@@ -31,6 +31,7 @@ node tools/robot.mjs normal dolmus      # bütün hatları kendi süren test (su
 NODE_MODULES=/yol/node_modules/ node tools/robot.mjs normal   # Playwright başka yerde kuruluysa
 OUT=/tmp node tools/shot.mjs '[["anaokulu",527,-777,-15,4]]'  # bir yerin ekran görüntüsü
 node tools/perf.mjs                     # üçgen ve çizim sayısı
+node tools/screen.mjs                   # siyah kare, ayarlar ve otomatik kalite
 python3 tools/app.py                    # her kayıttan önce
 python3 tools/build_world.py map-meters/ceyhan_meters.json data   # haritayı yeniden üret (shapely gerekir)
 python3 tools/zones.py && python3 tools/details.py                # mahalleler ve sokak ayrıntıları

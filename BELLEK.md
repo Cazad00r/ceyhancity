@@ -28,7 +28,7 @@
 - Duvar resimlerinde alfa anlam taşır: 1 = duvar rengine boyanır, .8 = kendi rengi kalır, .5 = cam.
 - İnsan geometrileri ortaktır ve `give()` ile yeniden kullanılır; `dispose()` edilmez.
 - Uzaklık düzeyleri: ağaç 45 m ve 125 m'de, park etmiş araç 95 m'de basitleşir. Tek parça büyük çizimler `city.spread` ile karelere bölünür. Hedef: en çok 1,3 milyon üçgen, 500 çizim.
-- Kare hızı en düşük çözünürlükte bile 38'in altındaysa oyun bulanıklık ve parlamayı kendisi kapatır (`pace`).
+- Hedef 60 kare. Oyun sırasında tuval (`renderer.setSize`) yeniden boyutlandırılmaz, çünkü kareyi siyaha çevirir; yalnız `look.size` değişir. Sürerken gölgelendirici değiştiren ayar (gölgeyi aç/kapa, `toneMapping`) oynatılmaz, oyunu dondurur. Alan derinliği ve ışık kalır, hız için önce çizim çözünürlüğü, sonra uzak ayrıntı azalır.
 - Robot testinde çarpma görülebilir (sefer başına 0-2); eski sürümde de 713,-292 köşesinde aynıydı.
 
 ## Okullar, anaokulları, parklar

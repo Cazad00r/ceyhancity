@@ -6,7 +6,7 @@ import { Buf, rgb, shade } from './buf.js';
 import { person } from './people.js';
 
 const FONT = '"Barlow Semi Condensed",Arial,sans-serif', GAY = ['#e2503f', '#f4b92f', '#3f9f5c', '#3b82c4', '#8d5bb0', '#f08a3c'].map(rgb), WHITE = rgb('#f4f2ec'), STEEL = rgb('#9aa3a6');
-const paint = (w, h, f) => { const c = document.createElement('canvas'); c.width = w; c.height = h; f(c.getContext('2d'), w, h); const t = new T.CanvasTexture(c); t.colorSpace = T.SRGBColorSpace; t.anisotropy = 4; return t; };
+const paint = (w, h, f) => { const c = document.createElement('canvas'); c.width = w; c.height = h; f(c.getContext('2d'), w, h); const t = new T.CanvasTexture(c); t.colorSpace = T.SRGBColorSpace; t.anisotropy = 8; return t; };
 const E3 = new T.Euler(), Q = new T.Quaternion(), ONE = new T.Vector3(1, 1, 1), mat = (x, y, z, rx = 0, ry = 0, rz = 0) => new T.Matrix4().compose(new T.Vector3(x, y, z), Q.setFromEuler(E3.set(rx, ry, rz)).clone(), ONE);
 
 // painted wall of the kindergarten: sun, rainbow, hills, flowers and children holding hands

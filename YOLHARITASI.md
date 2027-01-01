@@ -38,10 +38,11 @@ Bir iş bu dört maddeden birine hizmet etmiyorsa sıraya girmez.
 | 19 | Her kalem bitince ayrı ayrı GitHub'a kaydedilsin, agent dosyaları her kalemde güncellensin | Kalıcı kural |
 | 20 | 75. Yıl Cumhuriyet Anaokulu yazan yere gerçek bir anaokulu yapılsın; her yer olması gerektiği gibi olsun | Anaokulları, 8 okul ve 5 park yapıldı; fotoğrafı olmayan binaların görünüşü tahmin. Yeri belirsiz okul ve daireler bekliyor |
 | 21 | Oyuna isim bulunsun; telefonda ana ekrana uygulama olarak eklensin, tam ekran açılsın, saat ve pil görünmesin | Ad "Müsait Bir Yerde" (Patron seçti). Uygulama dosyaları hazır; GitHub Pages açıldı, Patron telefona kurup deneyecek |
+| 22 | Telefonda bulanıklık, siyah ekran ve takılma giderilsin; iPhone 13 ve 18 Pro Max öncelikli, hedef her zaman 60 kare; Ayarlar'a kalite ve akıcılık seçenekleri gelsin; ışık, alan derinliği ve ayrıntılar çok güzel görünsün | Yapıldı (Prototip 8), iPhone'da denenecek |
 
 ## Sıradaki aşamalar
 
-0. **Telefon denemesi (bekliyor):** uygulama ve Prototip 6 grafik ve sürüşü hakkında Patron'un görüşü.
+0. **Telefon denemesi (bekliyor):** Prototip 8 görüntüsü, kare sayısı ve sürüş hakkında Patron'un görüşü.
 1. **Gerçek sokaklar (şimdi):** Mapillary'nin konumlu nesneleri (tabela, lamba, direk, trafik levhası, ışık) ve fotoğraflar bütün şehir için işlenir. Önce açık iki mahalle, ardından komşu sokaklar.
 2. **Gerçek araç sesleri:** bağlandı, ayarı proje sahibinin kulağına göre yapılacak.
 3. **Parklar, bahçeler, müstakil evler, kaldırımlar:** fotoğrafta görülen düzen ve ölçü.
