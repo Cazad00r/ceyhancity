@@ -24,7 +24,7 @@ Yeni bir oturum önce bu dosyayı, sonra [BELLEK.md](BELLEK.md) dosyasını okur
 - Silecek ve far düğmelerinin lambası yanıyor, yağmur ve gece henüz yok (aşama 6).
 - Trafik ışığı yok.
 - Yaya geçitleri, park etmiş araçlar ve trafik haritada yok, oyun için üretildi.
-- Namık Kemal sınırının yalnız kuzeydoğu kenarı OSM'de var. Kuzeyde demiryolu, batıda Uğur Mumcu Bulvarı, güneyde kanal kabul edildi, onay bekliyor.
+- Namık Kemal sınırının yalnız kuzeydoğu kenarı OSM'de var. Kuzeyde demiryolu, batıda Uğur Mumcu Bulvarı, güneyde kanal kabul edildi, 1 Ocak 2027'de onaylandı.
 - İki mahallede sokakların çoğunun adı OSM'de yok, bazı duraklar bu yüzden numaralı (Namık Kemal 2 gibi).
 - Ova düz kabul edildi. Yalnız Yılankale ve Ada Tepesi yükseltili, çünkü haritada yükseklik verisi yok.
 - OSM'de 531 bina var. Diğer 25.880 ev gerçek sokaklar boyunca üretilmiş tahmindir.

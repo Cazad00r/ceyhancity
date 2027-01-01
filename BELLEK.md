@@ -15,3 +15,4 @@
 - **Mahalle mahalle:** Şu an yalnız Cumhuriyet ve Namık Kemal açık, ikisinin tümü geliştirilir. Diğer yerler haritada gri ve "Geliştiriliyor" yazılı, yollar tabelayla kapalı. Sonraki mahalleler aynı yöntem, teknik ve modellerle açılır, bu yüzden mahalleye özel kod yazılmaz.
 - **Street View:** Google'ın kuralları görüntüyü almayı, kaydetmeyi ve ondan bilgi çıkarmayı yasaklıyor, oyunda kullanılmaz. İzinli kaynaklar: proje sahibinin kendi fotoğrafları ve açık lisanslı Mapillary görüntüleri (CC BY-SA, kaynak gösterilir). Fotoğraf oyuna yapıştırılmaz, çizim üslubunda yapılacak cepheler için örnek olur.
 - **Telefon önceliği:** iPhone 13 ve iPhone 18 Pro Max.
+- **Namık Kemal sınırı:** Kuzeyde demiryolu, batıda Uğur Mumcu Bulvarı, güneyde kanal, kuzeydoğuda Cumhuriyet sınırı. Onaylandı.
