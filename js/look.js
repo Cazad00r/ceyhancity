@@ -149,7 +149,7 @@ function noise(n = 256) {
 // sun height and direction (compass), then colours; the night is moonlight
 const TIMES = {
   gunduz: { alt: 44, az: 236, sun: '#ffe9c4', si: 4.1, sky: '#9cc8f4', soil: '#b79c72', hi: 1.62, top: '#1668bd', mid: '#62aee6', hor: '#d9ebf2', glow: '#fff0c8', ground: '#9a917c', night: 0, cloud: .6, exp: 1.36 },
-  aksam: { alt: 12, az: 262, sun: '#ff9f52', si: 4.1, sky: '#bdbccb', soil: '#cb9c70', hi: 1.55, top: '#3d5fa8', mid: '#d99a8e', hor: '#ffc083', glow: '#ffac58', ground: '#8f7a63', night: 0, cloud: .45, exp: 1.38 },
+  aksam: { alt: 12, az: 262, sun: '#ffaa64', si: 4, sky: '#bdbccb', soil: '#cb9c70', hi: 1.55, top: '#3d5fa8', mid: '#d99a8e', hor: '#ffc083', glow: '#ffac58', ground: '#8f7a63', night: 0, cloud: .45, exp: 1.38 },
   gece: { alt: 42, az: 150, sun: '#8fb0ff', si: .6, sky: '#6677a4', soil: '#4c4a50', hi: 1.05, top: '#060d22', mid: '#111f40', hor: '#2c3a5c', glow: '#9fb4e8', ground: '#20242e', night: 1, cloud: .2, exp: 1.7 },
 };
 
@@ -254,7 +254,7 @@ void main(){ vec3 c=sharp();
     this.args = [a, b, t];
     const n = k => b ? a[k] + (b[k] - a[k]) * t : a[k], c = (k, o) => { o.set(a[k]); if (b && t) o.lerp(new T.Color(b[k]), t); return o; }, D = Math.PI / 180, alt = n('alt') * D, az = n('az') * D;
     U.uSun.value.set(Math.sin(az) * Math.cos(alt), Math.sin(alt), -Math.cos(az) * Math.cos(alt)); c('sun', this.sun.color); this.sun.intensity = n('si'); c('sky', this.hemi.color); c('soil', this.hemi.groundColor); this.hemi.intensity = n('hi');
-    c('sun', U.uSunCol.value); c('top', U.uTop.value); c('mid', U.uMid.value); c('hor', U.uHor.value); c('glow', U.uGlow.value); c('ground', U.uGround.value); U.uNight.value = n('night'); U.uCloud.value = n('cloud'); this.exp = n('exp'); this.night = n('night'); const k = Math.max(0, this.night * 1.4 - .4); POOL.visible = BULB.visible = k > 0; POOL.color.setScalar(5 * k); BULB.color.setRGB(6 * k, 4.4 * k, 2.4 * k); for (const m of [POOL, BULB]) for (const t of m.twins) { t.visible = m.visible; t.color.copy(m.color); } this.cloudy(U.uRain.value);
+    c('sun', U.uSunCol.value); c('top', U.uTop.value); c('mid', U.uMid.value); c('hor', U.uHor.value); c('glow', U.uGlow.value); c('ground', U.uGround.value); U.uNight.value = n('night'); U.uCloud.value = n('cloud'); this.exp = n('exp'); this.night = n('night'); const k = Math.max(0, this.night * 1.4 - .4); POOL.visible = BULB.visible = k > 0; POOL.color.setScalar(4.2 * k); BULB.color.setRGB(6 * k, 4.4 * k, 2.4 * k); for (const m of [POOL, BULB]) for (const t of m.twins) { t.visible = m.visible; t.color.copy(m.color); } this.cloudy(U.uRain.value);
   }
   quality(q) {
     const x = this.r.extensions; this.hdr = x.has('EXT_color_buffer_half_float') || x.has('EXT_color_buffer_float'); this.small ??= thin(this.r); this.dof = q.dof || 0; this.glow = q.light > 0; this.ao = q.light > 1; if (this.view !== q.view) this.range(q.view); const on = q.shadow > 0, s = this.sun.shadow;

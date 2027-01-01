@@ -360,7 +360,7 @@ export class City {
     const B = into || { sub: [] }, P = B.plain ||= new Buf(); let F = null, A = null; if (!into) for (const k of SOLID) B[k] ||= new Buf();
     const roofC = rgb('#b9b4aa'), W2 = rgb('#f3f1ec');
     for (const b of list) {
-      const q = B.sub[b.sub] ||= { fine: new Buf(), ao: new Buf(), from: SOLID.map(k => B[k].size) }; F = q.fine; A = q.ao; B.last = b.sub;
+      const q = B.sub[b.sub] ||= { fine: new Buf(), doors: new Buf(), ao: new Buf(), from: SOLID.map(k => B[k].size) }; F = q.fine; A = q.ao; B.last = b.sub;
       const r = hash(b.id, 1), r2 = hash(b.id, 2), pair = b.look || (b.h > 9.5 ? PAIR[Math.floor(r * PAIR.length)] : null), c = rgb(pair?.[0] || TINT[Math.floor(r * TINT.length)]), bal = rgb(pair?.[1] || '#f3f1ec'), y = hillAt(b.x, b.z), top = y + b.h;
       if (nearAt(b.x, b.z) && y < 1) this.corner(A, b.p, 1.7, b.k === 'roof' ? .8 : .5);
       const roof = (k = roofC) => this.poly(P, [b.p], top, k, 4);
@@ -381,7 +381,7 @@ export class City {
       if (b.rect && fl < 3 && r2 < .42 && !b.look) { this.hip(B.tile, P, b.rect, top); continue; }
       const tiled = b.rect && fl > 2 && r2 < .38 && !b.site && b.k !== 'school' && b.k !== 'hospital' && b.k !== 'station';
       if (tiled) this.hip(B.tile, P, b.rect, top, .3, TILE[Math.floor(r3 * TILE.length)]); else roof(r2 > .8 ? rgb('#a9776a') : roofC);
-      if (fl > 2 && b.k !== 'school' && b.k !== 'hospital' && b.k !== 'station') this.balconies(P, F, b, y, fl, bal, c, B.flat);
+      if (fl > 2 && b.k !== 'school' && b.k !== 'hospital' && b.k !== 'station') this.balconies(P, F, b, y, fl, bal, c, B.flat, q.doors);
       if (tiled) continue;
       // parapet, and the solar water heater found on almost every roof in Çukurova
       const cx = b.x, cz = b.z;
@@ -390,7 +390,7 @@ export class City {
         for (const [u, v, hw, hd] of [[0, d - .1, w, .1], [0, -d + .1, w, .1], [w - .1, 0, .1, d], [-w + .1, 0, .1, d]]) { const q = at(u, v); F.box(q[0], top, top + .55, q[1], hw, hd, a, shade(c, .97)); }
         { const e = [[-w, -d], [w, -d], [w, d], [-w, d]].map(([u, v]) => at(u, v)); for (let i = 0; i < 4; i++) { const m = e[i], n = e[(i + 1) % 4]; P.quad([m[0], top, m[1]], [n[0], top, n[1]], [n[0], top + .55, n[1]], [m[0], top + .55, m[1]], shade(c, .97)); } }
         if (fl > 2) { const q = at(w * .3, -d * .2); P.box(q[0], top, top + 2.3, q[1], 1.5, 1.8, a, shade(c, .92)); }
-        if (r2 > .5 || big) this.solar(P, F, ...at(-w * .35, 0), top);
+        if (r2 > .5) this.solar(P, F, ...at(-w * .35, 0), top);
         if (big) this.roofing(F, b, at, w, d, a, top);
       } else if (r2 > .5 && b.k !== 'station') this.solar(P, F, cx, cz, top);
     }
@@ -448,24 +448,24 @@ export class City {
     }
   }
   // stacks of balconies on the two long walls
-  balconies(P, F, b, y, fl, bal, c, win) {
+  balconies(P, F, b, y, fl, bal, c, win, doors) {
     const kind = hash(b.id, 33), cloth = rgb(AWNING[Math.floor(hash(b.id, 34) * AWNING.length)]);
     const E = b.p.map((p, i) => { const q = b.p[(i + 1) % b.p.length]; return { p, q, L: Math.hypot(q[0] - p[0], q[1] - p[1]) }; }), pick = b.rect ? [E[2], E[0]] : E.slice().sort((m, n) => n.L - m.L).slice(0, 2);
     for (const e of pick) {
       if (e.L < 7) continue; const ux = (e.q[0] - e.p[0]) / e.L, uz = (e.q[1] - e.p[1]) / e.L, n = Math.max(1, Math.round(e.L / 6.6)), a = Math.atan2(-uz, ux), t = e.L / n, dark = shade(c, .8);
-      for (let i = n > 2 ? hash(b.id, 9) < .5 ? 0 : 1 : 0; i < n; i += n > 3 ? 2 : 1) { const s = (i + .5) * t, x = e.p[0] + ux * s - uz * .6, z = e.p[1] + uz * s + ux * .6, w = Math.min(1.75, t * .42); for (let k = this.shopBy(e.p[0] + ux * s, e.p[1] + uz * s, w) ? 2 : 1; k < fl; k++) { const h = y + k * 3.1; const q = hash(b.id + k * 7, 35 + i); this.tray(P, F, x, h - .12, h + .92, z, w, a, bal, k < 4, kind < .34, win, q < (kind > .66 ? .5 : .12), q > .84 ? cloth : null, k, q > .7 && q < .84); } this.tray(P, F, x, y + fl * 3.1 - .05, y + fl * 3.1 + .12, z, w, a, dark, true); }
+      for (let i = n > 2 ? hash(b.id, 9) < .5 ? 0 : 1 : 0; i < n; i += n > 3 ? 2 : 1) { const s = (i + .5) * t, x = e.p[0] + ux * s - uz * .6, z = e.p[1] + uz * s + ux * .6, w = Math.min(1.75, t * .42); for (let k = this.shopBy(e.p[0] + ux * s, e.p[1] + uz * s, w) ? 2 : 1; k < fl; k++) { const h = y + k * 3.1; const q = hash(b.id + k * 7, 35 + i); this.tray(P, F, x, h - .12, h + .92, z, w, a, bal, k < 4, kind < .34, win, q < (kind > .66 ? .5 : .12), q > .84 ? cloth : null, k, q > .7 && q < .84, doors); } this.tray(P, F, x, y + fl * 3.1 - .05, y + fl * 3.1 + .12, z, w, a, dark, true); }
     }
   }
   // One balcony. Front, door and glazing can be seen from far away; sides, floor and inside only from near.
   // rails: a low wall with a handrail. win: the pictures of windows, for the door and for a glazed balcony (closed). cloth: an awning above it. wash: washing on the line
-  tray(P, F, x, y0, y1, z, w, a, col, under, rails, win, closed, cloth, n = 0, wash) {
+  tray(P, F, x, y0, y1, z, w, a, col, under, rails, win, closed, cloth, n = 0, wash, doors) {
     const c = Math.cos(a), s = Math.sin(a), at = (u, v, y) => [x + c * u - s * v, y, z - (s * u + c * v)], up = (b, u0, u1, v, p, q, k, t) => b.quad(at(u0, v, p), at(u1, v, p), at(u1, v, q), at(u0, v, q), k, t), side = (b, g, p, q, k, t) => b.quad(at(g * w, -.6 * g, p), at(g * w, .6 * g, p), at(g * w, .6 * g, q), at(g * w, -.6 * g, q), k, t);
     if (under) F.quad(at(-w, .6, y0), at(w, .6, y0), at(w, -.6, y0), at(-w, -.6, y0), shade(col, .7));
     if (!win) { up(P, -w, w, -.6, y0, y1, col); side(F, 1, y0, y1, col); side(F, -1, y0, y1, col); F.quad(at(-w, -.6, y1), at(w, -.6, y1), at(w, .6, y1), at(-w, .6, y1), col); return; }
     const m = rails ? y0 + .5 : y1, k = n % 2 + (n * 3 % 4 > 1 ? 1 : 0), U0 = k % 2 + 2 * Math.floor(hash(x * 9, z * 9 + n) * 30), T4 = [.105 + U0, .315, .355 + U0, .315, .355 + U0, .76, .105 + U0, .76], T5 = T4.map((v, i) => i % 2 ? v : v + 1);
     up(P, -w, w, -.6, y0, m, col); side(F, 1, y0, m, col); side(F, -1, y0, m, shade(col, .94));
     if (closed) { up(win, -w, 0, -.56, m, y0 + 3.1, col, T4); up(win, 0, w, -.56, m, y0 + 3.1, col, T5); side(win, 1, m, y0 + 3.1, col, T4); side(win, -1, m, y0 + 3.1, col, T4); return; }
-    up(win, -.95, .75, .54, y0 + .12, y0 + 2.45, col, T4); F.quad(at(-w, -.6, y0 + .14), at(w, -.6, y0 + .14), at(w, .6, y0 + .14), at(-w, .6, y0 + .14), shade(col, .62)); F.quad(at(w, -.48, y0 + .14), at(-w, -.48, y0 + .14), at(-w, -.48, m), at(w, -.48, m), shade(col, .74));
+    up(doors, -.95, .75, .54, y0 + .12, y0 + 2.45, col, T4); F.quad(at(-w, -.6, y0 + .14), at(w, -.6, y0 + .14), at(w, .6, y0 + .14), at(-w, .6, y0 + .14), shade(col, .62)); F.quad(at(w, -.48, y0 + .14), at(-w, -.48, y0 + .14), at(-w, -.48, m), at(w, -.48, m), shade(col, .74));
     F.quad(at(-w, -.66, m + .01), at(w, -.66, m + .01), at(w, -.46, m + .01), at(-w, -.46, m + .01), CAP); up(F, -w - .02, w + .02, -.66, m - .07, m + .01, CAP);
     if (rails) { up(P, -w, w, -.6, y1 - .07, y1, STEEL); up(F, -w, w, -.6, y1 - .27, y1 - .24, STEEL); for (const u of [-1, -.5, 0, .5, 1]) up(F, u * w - .025, u * w + .025, -.6, m, y1, STEEL); for (const g of [1, -1]) side(F, g, y1 - .07, y1, STEEL); }
     if (cloth) { const p = [at(-w, -.95, y0 + 2.2), at(w, -.95, y0 + 2.2), at(w, .58, y0 + 2.85), at(-w, .58, y0 + 2.85)]; F.quad(...p, cloth); F.quad(p[3], p[2], p[1], p[0], shade(cloth, .7)); up(F, -w, w, -.96, y0 + 1.98, y0 + 2.2, CAP); }
@@ -526,7 +526,7 @@ export class City {
   *square(B, [i, j]) {
     const S = this.S, subs = B.sub.filter(Boolean), want = [], take = (buf, from, to, kind, near, cast) => { if (to <= from) return; const P = buf.p, H = near < 1e4 ? 50 : 100, by = new Map(); faces(buf, from, to, (a, b, c, d) => { const k = kind === 'ao' ? 0 : (Math.floor((P[a * 3] + P[c * 3]) / 2 / H) * 1000 + Math.floor((P[a * 3 + 2] + P[c * 3 + 2]) / 2 / H)) * 8 + facing(buf, a); let q = by.get(k); if (!q) by.set(k, q = []); q.push(a, b, c, d); }); for (const k of [...by.keys()].sort((a, b) => a - b)) want.push({ buf, q: by.get(k), kind, near, cast }); };   // small parts that look one way: what is out of sight or turned away is left out
     for (const k of SOLID) { const n = SOLID.indexOf(k); for (let e = 0; e < subs.length; e++) { take(B[k], subs[e].from[n], e + 1 < subs.length ? subs[e + 1].from[n] : B[k].size, k, 1e5, true); yield; } }
-    for (const q of subs) { take(q.fine, 0, q.fine.size, 'plain', 175, true); take(q.ao, 0, q.ao.size, 'ao', 215, false); yield; }
+    for (const q of subs) { take(q.fine, 0, q.fine.size, 'plain', 150, true); take(q.doors, 0, q.doors.size, 'flat', 150, false); take(q.ao, 0, q.ao.size, 'ao', 215, false); yield; }
     let n = 0; for (const w of want) n += w.q.length / 4; const F = new Faces(n), parts = []; n = 0;
     for (const w of want) { const a = n; for (let t = 0; t < w.q.length; t += 4, n++) { for (let v = 0; v < 4; v++) F.put(n, v, w.buf, w.q[t + v], 255, 1); if (n % 400 === 399) yield; } parts.push(this.pack.part(F, a, n - a, w.kind, 0, w.near, w.cast)); }
     const p = this.pack.parcel(F, parts, 1e5); p.keep = false; return p;
