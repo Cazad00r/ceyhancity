@@ -2,7 +2,7 @@
 
 Yeni bir oturum önce bu dosyayı, sonra [BELLEK.md](BELLEK.md) dosyasını okur. Her adımda ikisi de güncellenir ve kaydedilir.
 
-**Son güncelleme:** 1 Ocak 2027. **Sürüm:** Prototip 3. **Sıradaki iş:** Cumhuriyet ve Namık Kemal mahallelerinin ayrıntıları (fotoğraf veya Mapillary örneği bekleniyor), sonra aşama 6.
+**Son güncelleme:** 1 Ocak 2027. **Sürüm:** Prototip 4. **Sıradaki iş:** Aşama 6 (gece, yağmur, silecek, aynalar). Fotoğrafı olmayan sokakların ayrıntıları için yeni fotoğraf gelirse 4c sürer.
 
 **Açık mahalleler:** Cumhuriyet, Namık Kemal (2,4 km²). Diğerleri kapalı, "Geliştiriliyor".
 
@@ -15,14 +15,16 @@ Yeni bir oturum önce bu dosyayı, sonra [BELLEK.md](BELLEK.md) dosyasını okur
 | 3 | Dolmuş döngüsü | Bitti, ince ayar bekliyor | 4 hat, duraklar, binen ve inen yolcu, kasa, konfor puanı, sefer sonu özeti, süreli öğrenci servisi |
 | 4 | Trafik ve yayalar | Bitti, ince ayar bekliyor | Yolları izleyen araçlar, kavşakta öncelik, park etmiş araçlar, kaldırımda yürüyen insanlar, trafik yoğunluğu ayarı |
 | 4b | Mahalle sistemi | Bitti | Açık alan, çevresinde şantiye çiti, yollarda tabela, haritada gri kapalı bölge, mahalleye göre hatlar |
-| 5 | Ekonomi ve ilerleme | Bitti, fiyatlar ince ayar bekliyor | Yakıt, aşınma, tamir, garajda 3 geliştirme, günün görevi. Yakıt bitince araç 18 km/sa ile gider, yolda kalmaz. Para üstü ve yeni araç henüz yok, yeni hatlar mahalle açıldıkça gelir |
+| 4c | Fotoğraflardan ayrıntı | İki ana bulvar bitti | Mapillary fotoğraflarına bakılarak İnönü ve Uğur Mumcu bulvarları: orta refüj, boyalı bordür, zakkum, çınar, çift kollu lamba, bina boyu ve renkleri, balkon, 8 tür dükkân, 2 kavşakta çalışan trafik ışığı, levhalar, hemzemin geçit, CEYHAN yazısı, çay bahçeleri, pembe depolar, bayrak direği. Başka sokaklarda fotoğraf yok |
+| 5 | Ekonomi ve ilerleme | Bitti, fiyatlar ince ayar bekliyor | Yakıt, aşınma, tamir, garajda 3 geliştirme, günün görevi. Yakıt bitince araç 18 km/sa ile gider, yolda kalmaz. Garajda 3 araçtan biri ücretsiz seçilir. Para üstü henüz yok, yeni hatlar mahalle açıldıkça gelir |
 | 6 | Hava ve saat | Bekliyor | Gece, farların yolu aydınlatması, yağmur ve çalışan silecek, aynalarda görüntü |
-| 7 | Modeller ve grafik | En son | Gerçek minibüs modeli, kabin, insanlar, bina cepheleri |
+| 7 | Modeller ve grafik | Araçlar bitti, kalanı en son | 3 araç dışı ve kabiniyle hazır: klasik dolmuş, şehir midibüsü, servis minibüsü. Kalan: insanlar, trafikteki araçlar, kaplama ve ışık çeşitleri |
 
 ## Bilinen eksikler
 
 - Silecek ve far düğmelerinin lambası yanıyor, yağmur ve gece henüz yok (aşama 6).
-- Trafik ışığı yok.
+- Trafik ışığı yalnız fotoğraflarda görülen 2 kavşakta var. Yayalar ışığa uymaz, yaya geçidini kullanır.
+- Dikiz aynaları görüntü göstermez (aşama 6).
 - Yaya geçitleri, park etmiş araçlar ve trafik haritada yok, oyun için üretildi.
 - Namık Kemal sınırının yalnız kuzeydoğu kenarı OSM'de var. Kuzeyde demiryolu, batıda Uğur Mumcu Bulvarı, güneyde kanal kabul edildi, 1 Ocak 2027'de onaylandı.
 - İki mahallede sokakların çoğunun adı OSM'de yok, bazı duraklar bu yüzden numaralı (Namık Kemal 2 gibi).
@@ -46,7 +48,11 @@ Derleme adımı yok. `index.html` bir web sunucusundan açılır: `npx http-serv
 | `js/economy.js` | Yakıt, tamir, geliştirme, günün görevi kuralları, çizim içermez |
 | `js/vehicle.js` | Araç fiziği, çizim içermez. Ayar değerleri dosyanın başında |
 | `js/line.js` | Hatlar, duraklar, yolcu ve ücret kuralları, çizim içermez |
-| `js/busmodel.js` | Minibüs, insan ve durakların geçici görünümü |
+| `js/fleet.js` | Seçilebilen araçların boyu, kapısı, koltuk sayısı ve sürüş değerleri |
+| `js/busbody.js` | Üç aracın gövdesi, kabini, göstergeleri, kapıları ve lambaları |
+| `js/busmodel.js` | İnsanlar ve duraklar |
+| `tools/details.json`, `tools/details.py` | Fotoğraflarda görülen ayrıntılar: `data/details.json` dosyasını üretir |
+| `js/details.js` | Refüj, lamba, ışık, levha ve simge yapıların çizimi |
 | `js/controls.js`, `js/hud.js`, `js/map.js`, `js/sound.js` | Girdi, gösterge paneli, harita, ses |
 | `js/main.js` | Başlatma, kameralar, ekranlar, ana döngü (fizik adımı en çok 1/60 saniye, çözünürlük hıza göre ayarlanır) |
 
@@ -54,9 +60,14 @@ Veriyi yeniden üretmek: `python3 tools/build_world.py map-meters/ceyhan_meters.
 
 Mahalle açmak: adını `tools/zones.json` içindeki `open` listesine ekle, `python3 tools/zones.py` çalıştır, sonra `js/line.js` içine o mahalleden geçen hat yaz. Çit, tabela, harita, trafik ve ayrıntılar kendiliğinden genişler.
 
+Araç eklemek: `js/fleet.js` listesine sayıları, `js/busbody.js` içindeki `MODELS` listesine biçimi yaz. Garaj resmi kendiliğinden çizilir.
+
+Ayrıntı eklemek: `tools/details.json` dosyasına yaz, `python3 tools/details.py` çalıştır. Çift yollara refüj kendiliğinden konur.
+
 Hat eklemek: `js/line.js` içindeki `LINES` listesine ad ve geçilecek noktaları yaz. Yol ve duraklar kendiliğinden bulunur.
 
 ## Son test
 
-`tools/robot.mjs`: açık 4 hat, dönüşlerle 7 sefer. Yoğun trafikte iki kez koşuldu, 14 seferin hepsi bitti, sefer başına 0 veya 1 çarpma, kaçan durak 0. `yok`, `az`, `normal`, `yogun` seçeneği verilebilir.
+`tools/robot.mjs`: açık 4 hat, dönüşlerle 7 sefer. Prototip 4, üç araçla normal ve yoğun trafikte koşuldu, seferlerin hepsi bitti, normal trafikte sefer başına en çok 1, yoğun trafikte en çok 4 çarpma, kaçan durak 0. Trafik seviyesi ve araç adı verilebilir: `node tools/robot.mjs yogun servis`.
+Trafik ışıkları: iki kavşakta 4'er dakika, kırmızıda geçen araç 0.
 Koordinatlar: 25.366 nokta OSM'nin enlem ve boylamıyla karşılaştırıldı, en büyük fark 1,4 cm.

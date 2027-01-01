@@ -16,3 +16,5 @@
 - **Street View:** Google'ın kuralları görüntüyü almayı, kaydetmeyi ve ondan bilgi çıkarmayı yasaklıyor, oyunda kullanılmaz. İzinli kaynaklar: proje sahibinin kendi fotoğrafları ve açık lisanslı Mapillary görüntüleri (CC BY-SA, kaynak gösterilir). Fotoğraf oyuna yapıştırılmaz, çizim üslubunda yapılacak cepheler için örnek olur.
 - **Telefon önceliği:** iPhone 13 ve iPhone 18 Pro Max.
 - **Namık Kemal sınırı:** Kuzeyde demiryolu, batıda Uğur Mumcu Bulvarı, güneyde kanal, kuzeydoğuda Cumhuriyet sınırı. Onaylandı.
+- **Araçlar:** Örnek fotoğraflara göre üç araç: turkuaz ve beyaz klasik dolmuş, açık mavi alçak tabanlı midibüs, beyaz yüksek tavanlı servis. Dış biçim, renk, kapı düzeni ve kabin fotoğraflara mümkün olduğunca bağlı kalır. Üretici adı ve amblemi konmaz.
+- **Fotoğraf kaynağı:** Mapillary, asturksever, Haziran 2019, CC BY-SA 4.0. Menüde kaynak yazısı kalmalı. Fotoğraflar yalnız bakılarak çizildi, depoda fotoğraf yok.

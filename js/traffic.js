@@ -134,7 +134,7 @@ export class Traffic {
     const T = lightAhead(c.x, c.z, c.fx, c.fz, 55), lit = T ? lightOf(T.l, T.q, this.clock) : 2; c.lit = !!T;
     if (T && T.d > half - 1 && (lit === 0 || lit === 1 && T.d - half > c.v * c.v / 6)) { goal = Math.min(goal, Math.sqrt(2 * 2.2 * Math.max(0, T.d - half - 1.4))); c.still = 0; }
     // pass something that is standing still, if nobody is coming the other way
-    if (who && !c.passing && !T && gap < 13 && Math.abs(who.v ?? 9) < .4 && !(who.len && (who.yield || who.v > 0 && !who.halt)) && (who === v || who.halt > 0) && !J && who.fx * c.fx + who.fz * c.fz > .2) {
+    if (who && !c.passing && (!T || lit === 2 && c.still > 3) && gap < 13 && Math.abs(who.v ?? 9) < .4 && !(who.len && (who.yield || who.v > 0 && !who.halt)) && (who === v || who.halt > 0) && !J && who.fx * c.fx + who.fz * c.fz > .2) {
       const side = -(who.x - c.x) * c.fz + (who.z - c.z) * c.fx + c.lat, need = side - (who === v ? 1.15 : .95) - .98 - .35, r = c.road, lane = r.one ? 0 : r.w / 4;
       const clear = ![...this.cars, v].some(o => { const f = (o.x - c.x) * c.fx + (o.z - c.z) * c.fz; return o !== c && o !== who && f > 0 && f < 62 && o.fx * c.fx + o.fz * c.fz < -.3 && Math.hypot(o.x - c.x, o.z - c.z) < 64; });
       if (clear && need + lane > -(r.w / 2 - .7)) { c.passing = who; c.latT = Math.min(0, need); }
@@ -196,7 +196,7 @@ export class Traffic {
   contact(v) {
     for (const c of this.cars) {
       if (Math.abs(c.x - v.x) > 7 || Math.abs(c.z - v.z) > 7 || Math.abs(c.y - v.y) > 2) continue;
-      for (const o of [2.35, 0, -2.35]) for (const k of [-c.len * .28, c.len * .28]) {
+      const e = v.spec.length / 2 - 1.1; for (const o of [e, 0, -e]) for (const k of [-c.len * .28, c.len * .28]) {
         const dx = v.x + v.fx * o - c.x - c.fx * k, dz = v.z + v.fz * o - c.z - c.fz * k, d = Math.hypot(dx, dz) || .01, m = 2 - d; if (m <= 0) continue; const nx = dx / d, nz = dz / d;
         v.x += nx * m * .45; v.z += nz * m * .45; c.ox -= nx * m * .55; c.oz -= nz * m * .55; c.x -= nx * m * .55; c.z -= nz * m * .55;
         const into = (c.fx * c.v - v.fx * v.v) * nx + (c.fz * c.v - v.fz * v.v) * nz; if (into > .3) { const fwd = -(v.fx * nx + v.fz * nz) * Math.sign(v.v || 1); if (fwd > 0) v.v -= Math.sign(v.v) * Math.min(Math.abs(v.v), into * .6 * fwd); c.v *= .2; if (into > 1.2) { const again = c.halt > 0; c.halt = 3; if (!again && (Math.abs(v.v) > .8 || c.v > 2)) { v.hit = Math.max(v.hit || 0, into); v.bump = Math.min(1, into / 6); } } }

@@ -1,7 +1,7 @@
 // Lines, stops, passengers and the cash box. Pure rules; people and shelters are drawn by stopview.js.
 import { W, route, groundAt, buildingAt, hoodAt, openAt } from './world.js';
 
-const FARE = 25, MAX = 14;
+const FARE = 25;
 // Each line is a list of real places; the way between them is found on the real streets.
 // A line with a place in a closed neighbourhood shows up as "Geliştiriliyor" until that neighbourhood opens.
 export const LINES = [
@@ -60,12 +60,13 @@ function nameFor(s, used) {
 
 // One trip along a line.
 export class Trip {
-  constructor(line, emit) {
+  constructor(line, emit, seats = 14) {
+    this.seats = seats; let sum = 0;
     Object.assign(this, { line, emit, next: 0, aboard: [], cash: 0, carried: 0, missed: 0, comfort: 100, t: 0, clock: 0, at: null, done: false, s: 0, off: 0, near: 1e9 });
     const last = line.stops.length - 1;
     for (const s of line.stops) {
-      const n = s.i === last ? 0 : line.def.kind === 'servis' ? 2 : s.i === 0 ? 4 : Math.floor(rnd(0, 4.6));
-      for (let k = 0; k < n; k++) s.wait.push({ id: Math.random(), to: line.def.kind === 'servis' ? last : Math.min(last, s.i + 1 + Math.floor(rnd(1, Math.max(2, last - s.i)))), look: Math.random() });
+      const n = s.i === last ? 0 : line.def.kind === 'servis' ? Math.min(2, seats - sum) : s.i === 0 ? 4 : Math.floor(rnd(0, 4.6));
+      sum += n; for (let k = 0; k < n; k++) s.wait.push({ id: Math.random(), to: line.def.kind === 'servis' ? last : Math.min(last, s.i + 1 + Math.floor(rnd(1, Math.max(2, last - s.i)))), look: Math.random() });
     }
   }
   get stop() { return this.line.stops[this.next]; }
@@ -85,7 +86,7 @@ export class Trip {
       if (this.clock <= 0) {
         const off = this.aboard.findIndex(p => p.to === s.i);
         if (off >= 0) { const p = this.aboard.splice(off, 1)[0]; this.carried++; this.clock = .7; this.emit('off', p); }
-        else if (s.wait.length && this.aboard.length < MAX) { const p = s.wait.shift(); this.aboard.push(p); this.clock = .95; if (this.line.def.kind !== 'servis') this.cash += FARE; this.emit('on', p); }
+        else if (s.wait.length && this.aboard.length < this.seats) { const p = s.wait.shift(); this.aboard.push(p); this.clock = .95; if (this.line.def.kind !== 'servis') this.cash += FARE; this.emit('on', p); }
         else this.ready = true;
       }
     } else { this.ready = false; this.clock = .35; }

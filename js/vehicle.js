@@ -1,13 +1,13 @@
-// The minibus: engine, gearbox, steering, brakes, doors, body contact. No drawing here (see busmodel.js).
+// The minibus: engine, gearbox, steering, brakes, doors, body contact. No drawing here (see busbody.js).
+import { carOf } from './fleet.js';
 import { groundAt, collide, push, inWater, W, openAt } from './world.js';
 
 // top speed (m/s) and pull (m/s²) of each gear; index 0 is neutral, 'R' is reverse
 const GEAR = { R: [5, 2.3], 1: [6.5, 2.9], 2: [11.5, 2.1], 3: [17.5, 1.5], 4: [24, 1.1], 5: [31, .8] };
-export const SPEC = { length: 6.9, width: 2.2, base: 3.9, seats: 14, lock: .62 };
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 
 export class Vehicle {
-  constructor() { this.auto = true; this.gear = 1; this.v = 0; this.lights = false; this.wipers = false; this.hazard = false; this.signal = 0; this.horn = false; }
+  constructor() { this.spec = carOf(); this.auto = true; this.gear = 1; this.v = 0; this.lights = false; this.wipers = false; this.hazard = false; this.signal = 0; this.horn = false; }
   reset(x, z, yaw) {
     Object.assign(this, { x, z, yaw, v: 0, vy: 0, steer: 0, gear: 1, rpm: .15, hand: false, door: 0, doorOpen: false, pitch: 0, roll: 0, sway: 0, dive: 0, spin: 0, acc: 0, road: null, bump: 0, odo: 0, shiftT: 0 });
     const g = groundAt(x, z, 50); this.y = g.y; this.road = g.road;
@@ -30,7 +30,7 @@ export class Vehicle {
       const r = Math.max(0, this.v * dir) / g[0]; this.rpm += ((this.shiftT ? .2 : clamp(.14 + r * .86 + (r < .1 ? gas * .2 : 0), .14, 1.05)) - this.rpm) * Math.min(1, dt * 9);
       const low = this.gear === 1 || this.gear === 'R' ? 1 : clamp(.12 + r * 2.4, .12, 1);   // high gear at low speed pulls badly
       const torque = r > 1 ? 0 : low * (1 - Math.max(0, r - .75) * 3.2);
-      if (!this.shiftT) a += dir * g[1] * gas * torque * (this.pull || 1);
+      if (!this.shiftT) a += dir * g[1] * gas * torque * (this.pull || 1) * this.spec.pull;
       if (gas < .05 || r > 1) a -= Math.sign(this.v) * (.25 + .9 * r) * (Math.abs(this.v) > .3 ? 1 : 0);
       if (this.auto && !this.shiftT && this.gear !== 'R') {
         if (r > .88 && this.gear < 5 && gas > .1) this.setGear(this.gear + 1);
@@ -45,11 +45,11 @@ export class Vehicle {
 
     // steering: the wheel follows the hand, the turn is limited by grip so the bus does not spin
     this.steer += (input.steer - this.steer) * Math.min(1, dt * 9);
-    const ang = this.steer * SPEC.lock / (1 + Math.abs(this.v) * .045);
-    let w = -this.v * Math.tan(ang) / SPEC.base; const grip = 5.2 / Math.max(1, Math.abs(this.v)); w = clamp(w, -grip, grip);
+    const ang = this.steer * this.spec.lock / (1 + Math.abs(this.v) * .045);
+    let w = -this.v * Math.tan(ang) / this.spec.base; const grip = this.spec.grip / Math.max(1, Math.abs(this.v)); w = clamp(w, -grip, grip);
     this.yaw += w * dt;
     // the yaw point is the rear axle
-    const back = SPEC.base * .5; this.x += this.fx * this.v * dt - Math.cos(this.yaw) * w * back * dt; this.z += this.fz * this.v * dt + Math.sin(this.yaw) * w * back * dt;
+    const back = this.spec.base * .5; this.x += this.fx * this.v * dt - Math.cos(this.yaw) * w * back * dt; this.z += this.fz * this.v * dt + Math.sin(this.yaw) * w * back * dt;
     this.contact(dt);
 
     const b = W.bounds; this.edge = false;
@@ -60,9 +60,9 @@ export class Vehicle {
     this.wet = off && this.y < 1 && inWater(this.x, this.z);
 
     // height and slope from the ground under both axles
-    const h = SPEC.base * .5, yf = groundAt(this.x + this.fx * h, this.z + this.fz * h, this.y).y, yr = groundAt(this.x - this.fx * h, this.z - this.fz * h, this.y).y, t = (yf + yr) / 2;
+    const h = this.spec.base * .5, yf = groundAt(this.x + this.fx * h, this.z + this.fz * h, this.y).y, yr = groundAt(this.x - this.fx * h, this.z - this.fz * h, this.y).y, t = (yf + yr) / 2;
     if (this.y > t + .25) { this.vy -= 14 * dt; this.y = Math.max(t, this.y + this.vy * dt); if (this.y === t) { this.bump = Math.min(1, -this.vy / 8); this.vy = 0; } } else { this.y += (t - this.y) * Math.min(1, dt * 14); this.vy = 0; }
-    this.pitch += (Math.atan2(yf - yr, SPEC.base) - this.pitch) * Math.min(1, dt * 8);
+    this.pitch += (Math.atan2(yf - yr, this.spec.base) - this.pitch) * Math.min(1, dt * 8);
     this.acc = (this.v - v0) / dt; this.lat = w * this.v;
     this.sway += (clamp(this.lat * .014, -.07, .07) - this.sway) * Math.min(1, dt * 5);
     this.dive += (clamp(this.acc * .009, -.05, .03) - this.dive) * Math.min(1, dt * 6);
@@ -70,9 +70,9 @@ export class Vehicle {
     this.door += clamp((this.doorOpen ? 1 : 0) - this.door, -dt * 1.6, dt * 1.6);
   }
   contact() {
-    for (const o of [2.35, 0, -2.35]) {
+    const e = this.spec.length / 2 - 1.1; for (const o of [e, 0, -e]) {
       const x = this.x + this.fx * o, z = this.z + this.fz * o;
-      if (!collide(x, z, 1.12, this.y - 0)) continue;
+      if (!collide(x, z, 1.08, this.y - 0)) continue;
       const dx = push.x - x, dz = push.z - z; this.x += dx; this.z += dz;
       const side = -(this.fx * push.nz - this.fz * push.nx); this.yaw += side * o * .004 * Math.min(6, Math.abs(this.v));
       const into = -(this.fx * push.nx + this.fz * push.nz) * this.v;

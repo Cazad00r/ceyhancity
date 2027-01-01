@@ -16,7 +16,7 @@ export class Hud {
     if (trip) {
       const s = trip.stop, last = trip.next === trip.line.stops.length - 1;
       this.text('#navName', s.name); this.text('#navDist', trip.at ? 'durakta' : km(trip.distance));
-      this.text('#navFoot', `Yolcu ${trip.aboard.length} / 14   ${last ? 'Son durak' : `Bekleyen ${s.wait.length}`}`);
+      this.text('#navFoot', `Yolcu ${trip.aboard.length} / ${trip.seats}   ${last ? 'Son durak' : `Bekleyen ${s.wait.length}`}`);
       this.text('#cash', trip.line.def.kind === 'servis' ? `Süre ${Math.floor(Math.max(0, trip.left) / 60)}:${String(Math.floor(Math.max(0, trip.left) % 60)).padStart(2, '0')}` : `Kasa ${trip.cash} TL`);
       this.text('#comfort', `Konfor %${Math.round(trip.comfort)}`);
     } else { this.text('#navName', 'Serbest sürüş'); this.text('#navDist', ''); this.text('#navFoot', 'Hat seçmek için menüyü aç'); this.text('#cash', free); this.text('#comfort', ''); }

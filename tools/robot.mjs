@@ -3,15 +3,15 @@
 import { createRequire } from 'module';
 const { chromium } = createRequire(process.env.NODE_MODULES || import.meta.url)('playwright');
 const b = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] });
-// one page per line, at the same time; optional argument: traffic level (yok, az, normal, yogun)
+// one page per line, at the same time; optional arguments: traffic level (yok, az, normal, yogun), vehicle id
 const level = process.argv[2] || 'normal';
 await Promise.all([0, 1, 2, 3].map(async nr => {
 const p = await b.newPage({ viewport: { width: 320, height: 180 } }); p.on('pageerror', e => console.log('ERR', e.stack.slice(0, 600)));
 await p.goto('http://localhost:8123/index.html'); await p.waitForFunction(() => window.game, null, { timeout: 60000 });
 await p.evaluate(() => game.renderer.setAnimationLoop(null));
-console.log(JSON.stringify(await p.evaluate(async ([nr, level]) => {
+console.log(JSON.stringify(await p.evaluate(async ([nr, level, car]) => {
   const L = await import('./js/line.js'), L2 = await import('./js/world.js'), out = [];
-  game.traffic.level = level;
+  game.traffic.level = level; game.choose(car || ['dolmus', 'midibus', 'servis', 'midibus'][nr]);
   for (const d of [game.LINES[nr]]) for (const back of [false, true]) {
     if (d.kind === 'servis' && back) continue;
     game.start(d, back); const t = game.trip, v = game.v, c = game.ctl; let sim = 0, hits = 0, scares = 0, missed = [], stuck = 0, maxOff = 0; const upd = c.update; let inp = { s: 0, g: 0, b: 0 };
@@ -32,6 +32,6 @@ console.log(JSON.stringify(await p.evaluate(async ([nr, level]) => {
     c.update = upd; out.push([d.id, back ? 'back' : 'go', t.done ? 'done' : 'NO', Math.round(sim) + 's', t.carried + ' carried', t.cash + ' TL', 'comfort ' + Math.round(t.comfort), 'hits ' + hits, 'scares ' + scares, 'off ' + maxOff.toFixed(1), 'missed ' + missed.join('/'), t.line.stops.length]);
   }
   return out;
-}, [nr, level]), null, 0).replaceAll('],[', ']\n['));
+}, [nr, level, process.argv[3]]), null, 0).replaceAll('],[', ']\n['));
 }));
 await b.close();
