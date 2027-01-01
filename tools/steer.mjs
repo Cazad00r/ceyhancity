@@ -1,0 +1,20 @@
+// The steering wheel by simulated finger moves: no drawing, real controls and vehicle. Run: PORT=8123 node tools/steer.mjs
+import { createRequire } from 'module'; const { chromium } = createRequire(process.env.NODE_MODULES || import.meta.url)('playwright');
+const b = await chromium.launch(), p = await b.newPage({ viewport: { width: 844, height: 390 }, hasTouch: true }); p.on('pageerror', e => console.log('ERR', e.stack.slice(0, 600)));
+await p.route('**/main.js*', r => r.fulfill({ contentType: 'text/javascript', body: '' })); await p.goto(`http://localhost:${process.env.PORT || 8123}/`);
+console.log(await p.evaluate(async () => {
+  const W = await import('/js/world.js'), { Vehicle } = await import('/js/vehicle.js'), C = await import('/js/controls.js'); await W.load(() => 0); document.querySelectorAll('.screen,#load,#intro').forEach(e => e.hidden = true); document.body.className = 'playing wheel';
+  const save = { drive: { way: 'teker', lock: 450, sens: 2, step: 2, pedal: 'kay' } }; C.driveSettings(save, () => 0); const out = [`old save: lock ${C.DRIVE.lock}, sens ${C.DRIVE.sens}, pedal kept ${C.DRIVE.pedal}, step ${C.DRIVE.step}`];
+  const c = new C.Controls({ press: () => 0, touch: () => 0 }), el = document.querySelector('#wheel'); el.hidden = false; const box = () => ({ left: 20, top: 200, width: 170, height: 170, right: 190, bottom: 370, x: 20, y: 200 }); el.getBoundingClientRect = box; el.setPointerCapture = () => 0; const X = 105, Y = 285, R = 75;
+  const ev = (t, a) => el.dispatchEvent(new PointerEvent(t, { pointerId: 5, bubbles: true, clientX: X + R * Math.sin(a), clientY: Y - R * Math.cos(a) }));
+  // path(t): finger angle in degrees from where it touched, null is a released wheel
+  const run = (name, kmh, secs, path, from = 40) => {
+    const v = new Vehicle(); v.contact = () => 0; v.reset(0, 0, 0); v.v = kmh / 3.6; c.turn = 0; let held = false, jump = 0, err = 0, back = 0, top = 0, rough = 0, lw = 0; const D = Math.PI / 180, x0 = v.x, z0 = v.z, fx = v.fx, fz = v.fz, y0 = v.yaw; let side = 0;
+    for (let i = 0; i < secs * 60; i++) { const a = path(i / 60); if (a !== null) { if (!held) { const t = c.turn; ev('pointerdown', from * D); jump = Math.abs(c.turn - t); held = true; } ev('pointermove', (from + a) * D); err = Math.max(err, Math.abs(c.turn * C.DRIVE.lock - a)); } else if (held) { ev('pointerup', 0); held = false; back = i; }
+      c.update(1 / 60, v); v.v = kmh / 3.6; v.pitch = 0; v.step(1 / 60, c); if (back > 0 && Math.abs(c.turn) < .02) { out.push(`  ${name}: back in the middle ${((i - back) / 60).toFixed(2)} s after release`); back = -1; } top = Math.max(top, Math.abs(v.turn * v.v)); side = (v.x - x0) * fz - (v.z - z0) * fx; rough = Math.max(rough, Math.abs(v.turn - lw) * 60); lw = v.turn; }
+    if (held) ev('pointerup', 0); out.push(`${name}: jump on touch ${(jump * C.DRIVE.lock).toFixed(1)}°, wheel off the finger ${err.toFixed(1)}°, moved ${Math.abs(side).toFixed(1)} m to the side, heading ${((v.yaw - y0) * 57.3).toFixed(0)}°, side pull at most ${top.toFixed(1)} m/s², turning rate changes at most ${rough.toFixed(1)} rad/s²`);
+  };
+  run('lane change 40 km/h', 40, 6, t => t < 3.6 ? 58 * Math.sin(t / 3.6 * Math.PI * 2) : null); run('lane change 70 km/h', 70, 6, t => t < 3.6 ? 50 * Math.sin(t / 3.6 * Math.PI * 2) : null);
+  run('tight junction 15 km/h', 15, 5, t => t < .8 ? 165 * t / .8 : t < 3 ? 165 : null); run('parking 4 km/h', 4, 8, t => t < 3.5 ? 180 * Math.min(1, t / .9) : t < 7 ? 180 - 360 * Math.min(1, (t - 3.5) / 1.5) : null); run('small correction 50 km/h', 50, 2, t => t < .6 ? 15 * Math.sin(t / .6 * Math.PI) : null); run('standing', 0, 6, t => t < 1 ? 150 * t : null);
+  out.push('finger -> wheel angle, road wheels share: ' + [15, 30, 45, 90, 135, 180].map(a => `${a}° ${(C.bend(a / 180) * 100).toFixed(0)}%`).join(', ')); let worst = 0; for (let t = -1; t <= 1; t += .1) worst = Math.max(worst, Math.abs(C.wheelAngle(C.bend(t)) - t * C.full())); out.push(`cabin wheel against the wheel on the screen: ${(worst * 57.3).toFixed(3)}° at most`); return out.join('\n');
+})); await b.close();
