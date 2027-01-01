@@ -14,7 +14,7 @@ json.dump({'id': './', 'name': NAME + (f': {SUB}' if SUB else ''), 'short_name':
   'orientation': 'any', 'background_color': '#15283a', 'theme_color': '#15283a', 'categories': ['games'],
   'icons': [{'src': 'icons/icon-192.png', 'sizes': '192x192', 'type': 'image/png'}, {'src': 'icons/icon-512.png', 'sizes': '512x512', 'type': 'image/png'},
             {'src': 'icons/mask-512.png', 'sizes': '512x512', 'type': 'image/png', 'purpose': 'maskable'}]}, open('manifest.json', 'w'), ensure_ascii=False, indent=1)
-F = ['index.html', 'manifest.json'] + sorted(f for d in ('css', 'js', 'data', 'sound', 'vendor', 'icons') for f in glob.glob(d + '/*') if not f.endswith('.txt'))
+F = ['index.html', 'manifest.json'] + sorted(f for d in ('css', 'js', 'data', 'sound', 'konusma', 'vendor', 'icons') for f in glob.glob(d + '/*') if not f.endswith('.txt'))
 T = open('tools/sw.js').read(); d = hashlib.sha256(T.encode())
 for f in F: d.update(f.encode() + open(f, 'rb').read())
 open('sw.js', 'w').write(T.replace('__V__', 'oyun-' + d.hexdigest()[:10]).replace('__FILES__', json.dumps(['./'] + F[1:])))
