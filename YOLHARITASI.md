@@ -42,17 +42,25 @@ Bir iş bu dört maddeden birine hizmet etmiyorsa sıraya girmez.
 | 23 | Yatay ekranda düğmeler iç içe girmesin, ekranı kapatmasın; iç ve dış kameranın kendi düzeni olsun | Yapıldı (Sürüm 0.9) |
 | 24 | Her güncelleme oyunda duyuru paneliyle güncelleme notu olarak gösterilsin | Yapıldı, kalıcı kural |
 | 25 | iPhone 13'te yüksek grafikte kare sayısı 60'ın altına inmesin, telefona gereksiz yük binmesin, takılma ve bulanıklık olmasın (ölçüm: 40-45) | Yapıldı (Sürüm 0.10), iPhone'da yeniden ölçülecek |
-| 26 | Dokunma hassasiyeti, direksiyon açısı ve hassasiyeti, oynanışı etkileyen temel şeyler iyileşsin | Sırada |
+| 26 | Dokunma hassasiyeti, direksiyon açısı ve hassasiyeti, oynanışı etkileyen temel şeyler iyileşsin | Yapıldı (0.12) |
 | 27 | Grafikler her zaman çok güzel dursun (ışık, gölge, kaplama), en az 60 kare; motorla ilgili yeni fikirler eklensin, her konuda Patron'a sorulmasın | Kalıcı hedef |
-| 28 | Navigasyon gerçek GPS gibi çalışsın: sıradaki duraklar yol boyunca işaretli, yön ve kalan metre doğru, panel şık | Sırada |
-| 29 | Kasa, konfor, yolcu, durak adı ve uyarı alanlarının tasarımı baştan yenilensin | Sırada |
-| 30 | Kabinde eller direksiyonu düzgün kavrasın; sağ el vites topuna uzanıp atsın, direksiyona dönsün | Sırada |
-| 31 | Araç modellerinin kaplama ve biçim hataları gerçek araçlara bakılarak onarılsın, daha ayrıntılı ve estetik olsun | Sırada |
-| 32 | Sürüş, yaya, yolcu, adım, kol, iskelet ve çarpışma yeni yöntemlerle gerçekçi ve göze hoş hâle gelsin | Sırada |
-| 33 | Yolcular araç gövdesinden geçmeden, sırayla, iç içe durmadan, gerçek hayattaki gibi binip insin | Sırada |
+| 28 | Navigasyon gerçek GPS gibi çalışsın: sıradaki duraklar yol boyunca işaretli, yön ve kalan metre doğru, panel şık | Yapıldı (0.12) |
+| 29 | Kasa, konfor, yolcu, durak adı ve uyarı alanlarının tasarımı baştan yenilensin | Yapıldı (0.12), Kaptan Köşkü temasıyla yenilenecek |
+| 30 | Kabinde eller direksiyonu düzgün kavrasın; sağ el vites topuna uzanıp atsın, direksiyona dönsün | Yapıldı (0.12) |
+| 31 | Araç modellerinin kaplama ve biçim hataları gerçek araçlara bakılarak onarılsın, daha ayrıntılı ve estetik olsun | Yapıldı (0.12) |
+| 32 | Sürüş, yaya, yolcu, adım, kol, iskelet ve çarpışma yeni yöntemlerle gerçekçi ve göze hoş hâle gelsin | Bir bölümü 0.12 ile yapıldı, sürüyor (istek 40) |
+| 33 | Yolcular araç gövdesinden geçmeden, sırayla, iç içe durmadan, gerçek hayattaki gibi binip insin | Yapıldı (0.12) |
 | 34 | Yüksek kalitede ışık, yansıma, gölge, kaplama, yol, toprak, çimen, tabela ve alan derinliği çok daha profesyonel olsun, hız hiç düşmesin; iyi gelecekse WebGPU motoru eklensin, fikirler paylaşılıp birlikte karar verilsin | Sırada. WebGPU: araştırıldı, Patron bugünkü motorla devam dedi |
 | 35 | Sürümler "Prototip" yerine 0.1, 0.2 diye sırayla adlansın, eskiler de değişsin | Yapıldı, kalıcı kural |
 | 37 | Yüksek ayarda hâlâ 40 kare; her zaman en az 60 olsun, görünmeyen yerler çizilmesin, geride kalanlar bellekten silinsin | Sürüyor: 0.11 hız testi telefonda asıl ağır parçayı ölçecek |
+| 38 | Üç farklı menü ve arayüz tasarımı yapılsın, bir yapıtta gösterilsin, seçilen oyuna eklensin | Seçildi: Kaptan Köşkü, ekleniyor |
+| 39 | Görüntüdeki siyah noktalar ve üçgenler gitsin | Yapıldı (0.13), iPhone'da bakılacak |
+| 40 | Teknik Şef: sürüş hissi, direksiyon, vites, çarpma, diğer araçlar, yayalar, yol tepkisi, yükseklik, aynalar, kapılar, sinyaller, farlar baştan aşağı gözden geçirilsin | Sırada, akıcılıktan sonra |
+| 41 | Görünüm Şefi: oyun dünyası, kaplama, ayrıntı, ışık baştan incelenip güzelleştirilsin | Sırada |
+| 42 | Yan aynalar hafif bulanık olabilir (hız için), iç dikiz aynası içeriyi ve yolcuları göstersin | Sırada |
+| 43 | Para üstü verme: kasa gibi yuvalara dokunarak; daha bizden fikirler de tasarımıyla gösterilsin; tatlı, heyecanlı ve keyifli olsun | Tasarım hazırlanacak |
+| 44 | Telefonda ve tarayıcıda akıcı oyun her şeyin önünde, kasma ve donma olmasın | Sürüyor |
+| 45 | İki şef ve koordinatör; biten her iş beklemeden yayınlansın; her ilerlemede kim ne yaptı, ne fark etti raporu; internetten araştırma ve ücretsiz kaynak serbest | Kalıcı kural |
 | 36 | Söylenen, yapılan ve yapılacak her şey GitHub'daki dosyalarda güncel dursun | Kalıcı kural |
 
 ## Sıradaki aşamalar

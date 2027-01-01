@@ -1,6 +1,21 @@
 // What changed in each version, newest first, in the player's words. Shown once after an update and from the menu.
 // Every published version gets an entry here (rule in AGENTS.md).
 export const NEWS = [
+  { name: 'Sürüm 0.13', date: '1 Ocak 2027', items: [
+    'Gölgelerin kenarındaki siyah noktalar gitti, gölgeler artık düzgün ve yumuşak.',
+    'Telefonda siyah leke veya üçgen olarak görünebilen hatalı yüzeyler onarıldı.',
+    'Kaldırımların arasından görünen ince çim çizgileri kapatıldı.',
+    'Gece lambaları orta refüjü sarıya boyamıyor, çimen yeşil kalıyor.',
+  ] },
+  { name: 'Sürüm 0.12', date: '1 Ocak 2027', items: [
+    'Yeni navigasyon: harita seninle döner, yol çizgisini, sıradaki numaralı durakları, dönüş yönünü ve kalan metreyi gösterir. Hattan çıkarsan geri dönüş yolunu çizer.',
+    'Kasa, yolcu, konfor, yakıt, uyarılar, menü, garaj ve ayarlar baştan tasarlandı.',
+    'Yolcular durakta sıraya girer, yalnız kapı boşluğundan tek tek inip biner, koltuğuna yürüyüp oturur.',
+    'Eller direksiyonu kavrıyor. Sağ el vites topuna uzanıp vitesi atıyor, sonra direksiyona dönüyor.',
+    'Ayarlar\'a "Sürüş ve dokunma" geldi: direksiyonun açısı, hassasiyeti ve pedalların çalışması seçilebiliyor.',
+    'Çarpışmada araç duvara yapışmıyor, çarpma yönüne göre sekiyor veya sürtünüyor.',
+    'Üç aracın farı, ızgarası, tamponu, aynası, koltukları ve tekerlekleri yenilendi.',
+  ] },
   { name: 'Sürüm 0.11', date: '1 Ocak 2027', items: [
     'Ayarlar\'a Hız testi geldi: telefonunda gölge, ağaç, bina ve efektlerin kaçar milisaniye sürdüğünü gösterir. Sonucun ekran görüntüsünü gönderirsen oyunu telefonuna göre hızlandırabiliriz.',
     'Uzaklaştığın mahallelerin modelleri bellekten siliniyor.',

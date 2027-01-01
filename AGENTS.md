@@ -48,3 +48,6 @@ Patron yalnız koordinatörle konuşur. İki ajan aynı anda, ayrı dallarda ve 
 - **Görünüm Şefi** (`gorunum` dalı): navigasyon, paneller, menüler, araç modelleri, kaplamalar, ışık, gölge, yansıma, yol, çimen, tabelalar. Dosyaları: `hud`, `map`, `css`, `index.html`, `busbody`, `look`, `textures`, `city`, `details`, `sites`, `weather`.
 - **Koordinatör:** iş sırası, denetim, `js/news.js`, `*.md`, `sw.js`, sürüm ve yayın. Başka bir ajanın dosyasına dokunması gereken, bunu küçük tutar ve raporunda yazar.
 - Aynı anda birkaç sunucu: `PORT=8131 node tools/...` bütün araçlarda çalışır.
+- **Hız (Patron, 1 Ocak akşamı):** Paketler küçük tutulur, biten her iş beklemeden yayınlanır. Her ilerlemede Patron'a kısa rapor: hangi şef ne yaptı, ne ekledi, ne fark etti.
+- Ortak notlar depoda değil, çalışma makinesinde tutulur; kalıcı olan her şey DURUM.md ve BELLEK.md'ye yazılır.
+- Ücretsiz model, kaplama ve kütüphane kullanılabilir; lisansı herkese açık depoya uymalı (tercihen CC0) ve kaynağı yazılmalı.

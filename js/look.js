@@ -23,6 +23,7 @@ vec3 skyAt(vec3 d){ float h=max(d.y,0.); vec3 c=mix(uHor,uMid,smoothstep(0.,.22,
 S.fog_pars_vertex = '#ifdef USE_FOG\nvarying float vFogDepth; varying vec3 vRay;\n#endif\n#ifdef WIND\nuniform float uTime;\n#endif';
 S.fog_vertex = '#ifdef USE_FOG\nvFogDepth=-mvPosition.z; vRay=(vec4(mvPosition.xyz,0.)*viewMatrix).xyz;\n#endif';
 S.normal_fragment_begin = S.normal_fragment_begin.replace('float faceDirection = gl_FrontFacing ? 1.0 : - 1.0;', '#ifdef LEAF\nfloat faceDirection = 1.0;\n#else\nfloat faceDirection = gl_FrontFacing ? 1.0 : - 1.0;\n#endif');
+S.normal_fragment_begin = S.normal_fragment_begin.replace('vec3 normal = normalize( vNormal );', 'vec3 normal = normalize( vNormal + vec3(0.,0.,1e-6) );');   // never of length 0
 S.begin_vertex += `
 #ifdef WIND
 { float ph=0.; 
@@ -67,7 +68,9 @@ S.opaque_fragment = `#ifdef USE_FOG
 outgoingLight*=mix(.62,1.,smoothstep(-.2,3.6,wp.y))*mix(.94,1.05,smoothstep(2.,24.,wp.y));
 #endif
 #ifdef LEAF
-outgoingLight+=diffuseColor.rgb*uSunCol*pow(max(dot(rd,uSun),0.),3.)*.35*(1.-uNight);
+// a leaf picture seen from its edge is only a row of dark dots: leave it out. At night the town's glow keeps the crowns from being black holes
+if(abs(dot(normalize(cross(dFdx(vRay),dFdy(vRay))),rd))<.09) discard;
+outgoingLight+=diffuseColor.rgb*(uSunCol*pow(max(dot(rd,uSun),0.),3.)*.35*(1.-uNight)+vec3(.1,.085,.07)*uNight);
 #endif
 #ifndef BARE
 { float cl=texture2D(tNoise,wp.xz*.0019+uTime*vec2(.0026,.0011)).r; outgoingLight*=1.-uCloud*.3*smoothstep(.52,.66,cl); }
@@ -102,6 +105,11 @@ if(uHeadI>0.){ vec3 hv=wp-uHeadP; float hd=length(hv); hv/=hd; float cn=smoothst
 }
 #endif
 ` + S.opaque_fragment;
+// Shadow edges: four looks at the shadow picture, each already mixed from four by the chip, weighted as a smooth curve (cubic B-spline). No turning dot pattern,
+// and cheaper than the five turned looks of three.js. A surface that leans away from the sun gets more distance to its own shadow.
+S.shadowmap_pars_fragment = S.shadowmap_pars_fragment.replace(/vec2 texelSize = vec2\( 1\.0 \) \/ shadowMapSize;[\s\S]*?\) \* 0\.2;/, `vec2 q=shadowCoord.xy*shadowMapSize-.5, m=floor(q), f=q-m, e=1.-f, w0=e*e*e/6., w1=(4.-3.*f*f*(2.-f))/6., w3=f*f*f/6., w2=1.-w0-w1-w3, g0=w0+w1, g1=w2+w3, a=(m-.5+w1/g0)/shadowMapSize, b=(m+1.5+w3/g1)/shadowMapSize;
+				float z=shadowCoord.z; shadow=(texture(shadowMap,vec3(a,z))*g0.x+texture(shadowMap,vec3(b.x,a.y,z))*g1.x)*g0.y+(texture(shadowMap,vec3(a.x,b.y,z))*g0.x+texture(shadowMap,vec3(b,z))*g1.x)*g1.y;`);
+S.lights_fragment_begin = S.lights_fragment_begin.replaceAll('directionalLightShadow.shadowBias', 'directionalLightShadow.shadowBias-min(sqrt(max(1.-pow(dot(geometryNormal,directLight.direction),2.),0.))/max(dot(geometryNormal,directLight.direction),.05),5.)*.8/directionalLightShadow.shadowMapSize.x');S.lights_fragment_begin = S.lights_fragment_begin.replace('directionalLightShadow = directionalLightShadows[ i ];', 'directionalLightShadow = directionalLightShadows[ i ]; directLight.color *= smoothstep(0.,.2,dot(geometryNormal,directLight.direction));');   // light that only grazes a wall fades out, it showed as stripes
 // haze: pale far away, warm in the direction of the sun
 S.fog_fragment = `#ifdef USE_FOG
 #ifdef FOG_EXP2
@@ -119,8 +127,8 @@ let disc; export function blob() {
   return disc;
 }
 
-// light of street lamps and cars: round patches on the ground and the bright lamp itself. Only there at night.
-export const POOL = new T.MeshBasicMaterial({ vertexColors: true, transparent: true, depthWrite: false, fog: false, blending: T.AdditiveBlending, side: T.DoubleSide }), BULB = new T.MeshBasicMaterial({ color: '#fff', fog: false });
+// light of street lamps and cars: round patches that brighten what is painted under them, and the bright lamp itself. Only there at night.
+export const POOL = new T.MeshBasicMaterial({ vertexColors: true, transparent: true, depthWrite: false, fog: false, blending: T.CustomBlending, blendSrc: T.DstColorFactor, blendDst: T.OneFactor, side: T.DoubleSide }), BULB = new T.MeshBasicMaterial({ color: '#fff', fog: false });
 let ring; export function pool() {
   if (!ring) { const p = [0, 0, 0], c = [1, .72, .38], i = [], N = 20; for (const [r, k] of [[.3, .62], [.6, .24], [1, 0]]) for (let j = 0; j < N; j++) { const a = j / N * 6.2832; p.push(Math.cos(a) * r, 0, Math.sin(a) * r); c.push(k, k * .72, k * .38); } for (let j = 0; j < N; j++) { const q = 1 + j, r = 1 + (j + 1) % N; i.push(0, r, q); for (const o of [0, N]) i.push(q + o, r + o, q + o + N, r + o, r + o + N, q + o + N); } ring = new T.BufferGeometry(); ring.setAttribute('position', new T.Float32BufferAttribute(p, 3)); ring.setAttribute('color', new T.Float32BufferAttribute(c, 3)); ring.setIndex(i); ring.computeBoundingSphere(); }
   return ring;
@@ -185,20 +193,21 @@ void main(){ vec3 d=normalize(vD); vec3 c=skyAt(d); float s=dot(d,uSun);
     // after drawing
     this.cam2 = new T.Camera(); this.sc2 = new T.Scene(); this.q = new T.Mesh(quadGeo, null); this.q.frustumCulled = false; this.sc2.add(this.q); const t = () => ({ value: null }), px = () => ({ value: new T.Vector2() });
     this.uCam = { value: new T.Vector2() }; this.uFocus = { value: new T.Vector4(3, 120, 520, 1) };
-    this.pDown = pass(DEPTH + 'uniform sampler2D tMap; uniform vec2 uPx; void main(){ vec4 s=vec4(0.); for(int i=0;i<4;i++){ vec2 p=uv+(vec2(i&1,i>>1)-.5)*2.*uPx; vec3 c=min(texture(tMap,p).rgb,vec3(12.)); float w=.02+coc(dist(p)); s+=vec4(c*w,w); } o=s*.25; }', { tMap: t(), tDepth: t(), uPx: px(), uCam: this.uCam, uFocus: this.uFocus });
+    this.pDown = pass(DEPTH + 'uniform sampler2D tMap; uniform vec2 uPx; void main(){ vec4 s=vec4(0.); for(int i=0;i<4;i++){ vec2 p=uv+(vec2(i&1,i>>1)-.5)*2.*uPx; vec3 c=clamp(texture(tMap,p).rgb,0.,12.); float w=.02+coc(dist(p)); s+=vec4(c*w,w); } o=s*.25; }', { tMap: t(), tDepth: t(), uPx: px(), uCam: this.uCam, uFocus: this.uFocus });
     this.pBlur = pass('uniform sampler2D tMap; uniform vec2 uPx; void main(){ vec4 s=texture(tMap,uv)*.2042; s+=(texture(tMap,uv+uPx*1.407)+texture(tMap,uv-uPx*1.407))*.304; s+=(texture(tMap,uv+uPx*3.294)+texture(tMap,uv-uPx*3.294))*.0939; o=s; }', { tMap: t(), uPx: px() });
     this.pBright = pass('uniform sampler2D tMap; uniform vec2 uPx; uniform float uCut; void main(){ vec3 s=vec3(0.); for(int i=0;i<4;i++){ vec4 c=texture(tMap,uv+(vec2(i&1,i>>1)-.5)*2.*uPx); vec3 k=c.rgb/max(c.a,1e-3); float l=max(k.r,max(k.g,k.b)); s+=k*smoothstep(uCut,uCut*2.2,l); } o=vec4(min(s*.25,vec3(6.)),1.); }', { tMap: t(), uPx: px(), uCut: { value: 1.05 } });
+    // (the turn of the looks repeats every 4 x 4 pixels, which the 4 x 4 blur after it removes completely)
     // darker where surfaces meet: how much of the half sphere above a point is covered by something near
     this.pAo = pass(DEPTH + `uniform vec2 uPx, uTan; vec3 at(vec2 p){ float d=dist(p); return vec3((p*2.-1.)*uTan*d,d); }
 void main(){ vec3 P=at(uv); if(P.z>90.){ o=vec4(1.,P.z,0.,1.); return; } vec3 r=at(uv+vec2(uPx.x,0.))-P, l=P-at(uv-vec2(uPx.x,0.)), t=at(uv+vec2(0.,uPx.y))-P, b=P-at(uv-vec2(0.,uPx.y)); vec3 N=normalize(cross(abs(r.z)<abs(l.z)?r:l, abs(t.z)<abs(b.z)?t:b)); if(N.z>0.) N=-N;
- float n=fract(52.9829189*fract(dot(floor(gl_FragCoord.xy),vec2(.06711056,.00583715)))), R=clamp(P.z*.28,.12,1.5), s=0.; vec2 k=R/(uTan*P.z*2.); k=min(k,vec2(.12,.2));
+ ivec2 q4=ivec2(gl_FragCoord.xy); int x4=q4.x^q4.y; float n=(float((x4&1)*8+(q4.y&1)*4+(x4>>1&1)*2+(q4.y>>1&1))+.5)/16., R=clamp(P.z*.28,.12,1.5), s=0.; vec2 k=R/(uTan*P.z*2.); k=min(k,vec2(.12,.2));
  for(int i=0;i<8;i++){ float a=(float(i)+n)*2.39996+n*6.283, q=sqrt((float(i)+.5)/8.); vec3 v=at(uv+vec2(cos(a),sin(a))*q*k)-P; float d2=dot(v,v); s+=max(dot(v,N)-.02*R-.004*P.z,0.)*R*.667/(d2+.027*R*R)*smoothstep(R*R*2.,R*R*.3,d2); }
  o=vec4(mix(clamp(1.-s*.3*mix(.45,1.,smoothstep(1.,7.,P.z)),.25,1.),1.,smoothstep(45.,90.,P.z)),P.z,0.,1.); }`, { tDepth: t(), uPx: px(), uTan: px(), uCam: this.uCam, uFocus: this.uFocus });
     this.pAoBlur = pass('uniform sampler2D tMap; uniform vec2 uPx; void main(){ vec2 c=texture(tMap,uv).rg; float s=0., w=0.; for(int y=-1;y<3;y++) for(int x=-1;x<3;x++){ vec2 q=texture(tMap,uv+(vec2(x,y)-.5)*uPx).rg; float k=step(abs(q.g-c.g),.15+c.g*.04)+.001; s+=q.r*k; w+=k; } o=vec4(s/w,c.g,0.,1.); }', { tMap: t(), uPx: px() });
     // the inner picture may have fewer pixels than the screen: a smooth curve through 16 of them (Catmull-Rom), then careful sharpening
     this.pOut = pass(DEPTH + `uniform sampler2D tMap, tBlur, tGlow, tAo; uniform vec2 uSize; uniform float uExp, uBloom, uDof, uAo, uNight, uVig, uSharp; uniform vec3 uWarm;
 vec3 tone(vec3 c){ c*=uExp; float a=.22,b=.30,cc=.10,d=.20,e=.01,f=.30; c*=1.9; vec3 x=((c*(a*c+cc*b)+d*e)/(c*(a*c+b)+d*f))-e/f; float w=7.; float ww=((w*(a*w+cc*b)+d*e)/(w*(a*w+b)+d*f))-e/f; return x/ww; }
-vec3 px(vec2 p){ vec3 c=max(texture(tMap,p).rgb,0.); return c/(1.+max(c.r,max(c.g,c.b))); }
+vec3 px(vec2 p){ vec3 c=min(max(texture(tMap,p).rgb,0.),vec3(200.)); return c/(1.+max(c.r,max(c.g,c.b))); }
 vec3 sharp(){ vec2 s=1./uSize, q=uv*uSize, m=floor(q-.5)+.5, f=q-m; vec2 w0=f*(-.5+f*(1.-.5*f)), w1=1.+f*f*(-2.5+1.5*f), w2=f*(.5+f*(2.-1.5*f)), w3=f*f*(-.5+.5*f), w=w1+w2, p=(m+w2/w)*s, p0=(m-1.)*s, p3=(m+2.)*s;
  vec3 c=px(p)*w.x*w.y+px(vec2(p0.x,p.y))*w0.x*w.y+px(vec2(p3.x,p.y))*w3.x*w.y+px(vec2(p.x,p0.y))*w.x*w0.y+px(vec2(p.x,p3.y))*w.x*w3.y; c/=w.x*w.y+(w0.x+w3.x)*w.y+w.x*(w0.y+w3.y);
  vec3 a=px(uv+vec2(s.x,0.)), b=px(uv-vec2(s.x,0.)), d=px(uv+vec2(0.,s.y)), e=px(uv-vec2(0.,s.y)), mn=min(c,min(min(a,b),min(d,e))), mx=max(c,max(max(a,b),max(d,e))); vec3 k=sqrt(clamp(min(mn,1.-mx)/max(mx,1e-3),0.,1.))*-uSharp;
@@ -223,7 +232,7 @@ void main(){ vec3 c=sharp();
     this.args = [a, b, t];
     const n = k => b ? a[k] + (b[k] - a[k]) * t : a[k], c = (k, o) => { o.set(a[k]); if (b && t) o.lerp(new T.Color(b[k]), t); return o; }, D = Math.PI / 180, alt = n('alt') * D, az = n('az') * D;
     U.uSun.value.set(Math.sin(az) * Math.cos(alt), Math.sin(alt), -Math.cos(az) * Math.cos(alt)); c('sun', this.sun.color); this.sun.intensity = n('si'); c('sky', this.hemi.color); c('soil', this.hemi.groundColor); this.hemi.intensity = n('hi');
-    c('sun', U.uSunCol.value); c('top', U.uTop.value); c('mid', U.uMid.value); c('hor', U.uHor.value); c('glow', U.uGlow.value); c('ground', U.uGround.value); U.uNight.value = n('night'); U.uCloud.value = n('cloud'); this.exp = n('exp'); this.night = n('night'); const k = Math.max(0, this.night * 1.4 - .4); POOL.visible = BULB.visible = k > 0; POOL.color.setScalar(.55 * k); BULB.color.setRGB(6 * k, 4.4 * k, 2.4 * k); for (const m of [POOL, BULB]) for (const t of m.twins) { t.visible = m.visible; t.color.copy(m.color); } this.cloudy(U.uRain.value);
+    c('sun', U.uSunCol.value); c('top', U.uTop.value); c('mid', U.uMid.value); c('hor', U.uHor.value); c('glow', U.uGlow.value); c('ground', U.uGround.value); U.uNight.value = n('night'); U.uCloud.value = n('cloud'); this.exp = n('exp'); this.night = n('night'); const k = Math.max(0, this.night * 1.4 - .4); POOL.visible = BULB.visible = k > 0; POOL.color.setScalar(7 * k); BULB.color.setRGB(6 * k, 4.4 * k, 2.4 * k); for (const m of [POOL, BULB]) for (const t of m.twins) { t.visible = m.visible; t.color.copy(m.color); } this.cloudy(U.uRain.value);
   }
   quality(q) {
     const x = this.r.extensions; this.hdr = x.has('EXT_color_buffer_half_float') || x.has('EXT_color_buffer_float'); this.small ??= thin(this.r); this.dof = q.dof || 0; this.glow = q.light > 0; this.ao = q.light > 1; this.range(q.view); const on = q.shadow > 0, s = this.sun.shadow;

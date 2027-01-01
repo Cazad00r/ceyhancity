@@ -67,7 +67,7 @@ export class City {
     for (const [k, f] of by) this.add(f, k === 'park' || k === 'grass' || k === 'cemetery' || k === 'pitch' ? 'lawn' : k === 'farm' || k === 'orchard' ? 'earth' : k === 'paved' ? 'road' : 'earth', 2 + order.indexOf(k) * .1);
     // open blocks: gardens, dry lots, paving around the buildings
     const lb = new Buf(), gb = new Buf(), pb = new Buf(), G = ['#8fa65e', '#98ab66', '#879f58', '#a0a865'], D = ['#b5a873', '#aba269', '#bcae80'];
-    W.blocks.forEach((q, i) => { const h = hash(i, 7); if (q.k === 2) this.poly(pb, q.rings, 0, rgb(['#bdb6a8', '#b3ada1', '#c4baa6'][Math.floor(h * 3)]), 3.2); else this.poly(q.k ? gb : lb, q.rings, 0, rgb(q.k ? D[Math.floor(h * 3)] : G[Math.floor(h * 4)]), q.k ? 9 : 5); });
+    W.blocks.forEach((q, i) => { const h = hash(i, 7); if (q.k === 2) this.poly(pb, q.rings, 0, rgb(['#bdb6a8', '#b3ada1', '#c4baa6'][Math.floor(h * 3)]), 3.2, .8); else this.poly(q.k ? gb : lb, q.rings, 0, rgb(q.k ? D[Math.floor(h * 3)] : G[Math.floor(h * 4)]), q.k ? 9 : 5, .5); });
     this.add(gb, 'earth', 6.3); this.add(lb, 'lawn', 6.3); this.add(pb, 'walk', 6.5);
     const s = new Buf(); for (const r of W.streams) this.ribbon(s, r.p.map(p => [p[0], 0, p[1]]), r.w / 2 + 1.2, rgb('#9a9478'), 12);
     this.add(s, 'earth', 5);
@@ -80,13 +80,14 @@ export class City {
     }
     this.add(rb, 'rail', 20); this.add(rs, 'line', 21);
   }
-  poly(buf, rings, y, c, uv) {
+  // out: the edge moves outwards by so many metres, under the neighbour that is painted later; closes thin gaps between two outlines
+  poly(buf, rings, y, c, uv, out = 0) {
     const v = rings.map(r => r.map(p => new T.Vector2(p[0], -p[1])));
     if (T.ShapeUtils.isClockWise(v[0])) v[0].reverse();
     for (let i = 1; i < v.length; i++) if (!T.ShapeUtils.isClockWise(v[i])) v[i].reverse();
-    const all = v.flat(), k0 = buf.p.length / 3;
+    const k0 = buf.p.length / 3, tri = T.ShapeUtils.triangulateShape(v[0], v.slice(1)), all = (out ? v.map(r => r.map((p, i) => { const a = r[(i + r.length - 1) % r.length], b = r[(i + 1) % r.length], u = p.clone().sub(a).normalize(), w = b.clone().sub(p).normalize(), k = out / Math.max(.5, 1 + u.dot(w)); return new T.Vector2(p.x + (u.y + w.y) * k, p.y - (u.x + w.x) * k); })) : v).flat();
     for (const p of all) buf.v(p.x, y, -p.y, 0, 1, 0, p.x / uv, p.y / uv, c);
-    for (const t of T.ShapeUtils.triangulateShape(v[0], v.slice(1))) buf.i.push(k0 + t[0], k0 + t[1], k0 + t[2]);
+    for (const t of tri) buf.i.push(k0 + t[0], k0 + t[1], k0 + t[2]);
   }
   // rounded street corners and raised kerb stones of the open neighbourhoods
   kerbs() {
