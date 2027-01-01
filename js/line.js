@@ -5,7 +5,7 @@ const FARE = 25;
 // Each line is a list of real places; the way between them is found on the real streets.
 // A line with a place in a closed neighbourhood shows up as "Geliştiriliyor" until that neighbourhood opens.
 export const LINES = [
-  { id: 'cumhuriyet', name: 'İnönü Bulvarı – Cumhuriyet – Devlet Hastanesi', via: [[165, 215], [340, 520], [700, 500], [1480, 262]], viaBack: [[1480, 262], [165, 215]], kind: 'dolmus' },
+  { id: 'cumhuriyet', name: 'Orhan Ekinci Bulvarı – Cumhuriyet – Devlet Hastanesi', via: [[165, 215], [340, 520], [700, 500], [1480, 262]], viaBack: [[1480, 262], [165, 215]], kind: 'dolmus' },
   { id: 'namikkemal', name: 'Namık Kemal – Uğur Mumcu Bulvarı', via: [[165, 215], [75, 690], [-235, 870], [-300, 1180], [-560, 330]], kind: 'dolmus' },
   { id: 'ikimahalle', name: 'Uğur Mumcu Bulvarı – Devlet Hastanesi', via: [[-560, 330], [-300, 1180], [340, 520], [700, 500], [1480, 262]], viaBack: [[1480, 262], [-160, 860], [-300, 1180], [-560, 330]], kind: 'dolmus' },
   { id: 'ortaokul', name: 'Öğrenci servisi – Ş. H. Birimen Ortaokulu', via: [[-400, 1380], [-400, 560], [100, 300], [880, 450], [483, 705]], kind: 'servis', time: 600 },

@@ -2,7 +2,7 @@
  "_": "Mahalle ayrıntıları (x doğu, y kuzey, metre). Orta refüjler çift yollardan kendiliğinden bulunur. Burada yalnız fotoğraflardan görülen farklar yazılır. Kaynak: Mapillary, asturksever, Haziran 2019, CC BY-SA 4.0.",
  "medians": [
   {
-   "name": "İnönü Bulvarı",
+   "name": "Orhan Ekinci Bulvarı",
    "area": [
     [
      0,
@@ -709,9 +709,9 @@
    "k": "school"
   },
   {
-   "name": "CEYHAN İMAM HATİP ORTAOKULU",
-   "x": 624,
-   "y": -34,
+   "name": "ŞEHİT TUNCAY ATEŞ İMAM HATİP ORTAOKULU",
+   "x": 897,
+   "y": -70,
    "k": "school"
   },
   {
@@ -838,6 +838,280 @@
    "y": -500,
    "c": "#35a9a4",
    "fl": 1
+  }
+ ],
+ "streets": [
+  {
+   "name": "Orhan Ekinci Bulvarı",
+   "via": [
+    [
+     20,
+     -25
+    ],
+    [
+     276,
+     -374
+    ],
+    [
+     482,
+     -735
+    ],
+    [
+     802,
+     -976
+    ],
+    [
+     935,
+     -985
+    ]
+   ],
+   "wide": true
+  },
+  {
+   "name": "Şehitler Bulvarı",
+   "via": [
+    [
+     150,
+     -205
+    ],
+    [
+     75,
+     -430
+    ],
+    [
+     47,
+     -745
+    ]
+   ],
+   "wide": true
+  },
+  {
+   "name": "Şehitler Bulvarı",
+   "via": [
+    [
+     50,
+     -770
+    ],
+    [
+     210,
+     -1044
+    ],
+    [
+     300,
+     -1230
+    ]
+   ],
+   "wide": true
+  },
+  {
+   "name": "Seyit Ahmet Arvasi Bulvarı",
+   "via": [
+    [
+     325,
+     -620
+    ],
+    [
+     47,
+     -756
+    ],
+    [
+     -240,
+     -873
+    ]
+   ],
+   "wide": true
+  },
+  {
+   "name": "Hasan Cerit Bulvarı",
+   "via": [
+    [
+     170,
+     -190
+    ],
+    [
+     320,
+     -190
+    ],
+    [
+     700,
+     -290
+    ]
+   ],
+   "wide": true
+  },
+  {
+   "name": "Mehmet Sepetçioğlu Bulvarı",
+   "via": [
+    [
+     660,
+     -895
+    ],
+    [
+     700,
+     -770
+    ],
+    [
+     841,
+     -455
+    ],
+    [
+     870,
+     -240
+    ],
+    [
+     940,
+     150
+    ]
+   ],
+   "wide": true
+  },
+  {
+   "name": "Yavuz Bülent Bakiler Bulvarı",
+   "via": [
+    [
+     490,
+     -250
+    ],
+    [
+     563,
+     -347
+    ],
+    [
+     690,
+     -580
+    ]
+   ],
+   "wide": true
+  },
+  {
+   "name": "Serdengeçti Bulvarı",
+   "via": [
+    [
+     345,
+     -525
+    ],
+    [
+     480,
+     -450
+    ],
+    [
+     575,
+     -395
+    ]
+   ],
+   "wide": true
+  },
+  {
+   "name": "Ebulfez Elçibey Caddesi",
+   "via": [
+    [
+     -620,
+     -280
+    ],
+    [
+     -408,
+     -223
+    ],
+    [
+     -258,
+     -176
+    ],
+    [
+     -90,
+     -110
+    ]
+   ],
+   "wide": false
+  },
+  {
+   "name": "Prof. Dr. Kemal Dal Caddesi",
+   "via": [
+    [
+     215,
+     -100
+    ],
+    [
+     624,
+     -34
+    ],
+    [
+     958,
+     -71
+    ]
+   ],
+   "wide": false
+  },
+  {
+   "name": "Fazıl Güleç Caddesi",
+   "via": [
+    [
+     -329,
+     -502
+    ],
+    [
+     -146,
+     -433
+    ],
+    [
+     110,
+     -372
+    ]
+   ],
+   "wide": false
+  },
+  {
+   "name": "Ziya Paşa Caddesi",
+   "via": [
+    [
+     -292,
+     -1180
+    ],
+    [
+     341,
+     -937
+    ],
+    [
+     499,
+     -848
+    ]
+   ],
+   "wide": false
+  },
+  {
+   "name": "Albay Kemal Göktaş Caddesi",
+   "via": [
+    [
+     8,
+     -107
+    ],
+    [
+     63,
+     -188
+    ]
+   ],
+   "wide": false
+  },
+  {
+   "name": "Adnan Menderes Bulvarı",
+   "via": [
+    [
+     -520,
+     -165
+    ],
+    [
+     -12,
+     -5
+    ],
+    [
+     166,
+     35
+    ],
+    [
+     600,
+     230
+    ]
+   ],
+   "wide": true
   }
  ]
 }

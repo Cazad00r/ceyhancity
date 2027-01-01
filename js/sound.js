@@ -1,6 +1,12 @@
-// All sounds are synthesised. Nothing plays before the first tap, as browsers require.
+// Every vehicle has its own recorded sounds (sound/, sources in sound/KAYNAKLAR.md). Until they are loaded, or if they cannot be,
+// simple synthesised ones play. Nothing sounds before the first tap, as browsers require.
+// engine loops: [firing frequency in Hz, length of the loop in seconds]; four-stroke, four cylinders: Hz = rpm / 30
+const ENGINE = {"dolmus": [[22.0, 2.9091], [46, 2.0], [61, 1.9672]], "midibus": [[29.0, 2.8966], [48, 2.0], [88, 2.0]], "servis": [[25.8, 2.3301], [50, 0.72], [80, 0.95]]};
+const TOP = { dolmus: 92, midibus: 108, servis: 112 };      // firing frequency at the red line
+const SHOTS = ['open', 'close', 'start', 'gear', 'hand', 'brake', 'tick', 'tock', 'horn'], NONE = { servis: ['start'] };
+const LEVEL = { dolmus: { eng: 1, open: .95, close: .8, start: .5, gear: .4, hand: .5, brake: .14, tick: .22, tock: .2, horn: .5 }, midibus: { eng: 1.05, open: .95, close: .7, start: .5, gear: .3, hand: .45, brake: .12, tick: .16, tock: .14, horn: .5 }, servis: { eng: 1.25, open: .8, close: .6, gear: .3, hand: .4, brake: .1, tick: .18, tock: .16, horn: .45 } };
 export class Sound {
-  constructor() { this.on = true; }
+  constructor() { this.on = true; this.sets = {}; this.id = 'dolmus'; }
   start() {
     if (this.c) { this.c.resume?.(); return; }
     try {
@@ -9,12 +15,44 @@ export class Sound {
       this.osc = [1, .5, 2.01].map((k, i) => { const o = c.createOscillator(); o.type = i === 1 ? 'square' : 'sawtooth'; o.connect(g([.5, .35, .12][i], lp)); o.start(); o.k = k; return o; });
       this.hg = g(0, this.out); for (const f of [392, 494]) { const o = c.createOscillator(); o.type = 'square'; o.frequency.value = f; o.connect(this.hg); o.start(); }
       const nb = c.createBuffer(1, c.sampleRate, c.sampleRate), d = nb.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; this.noise = nb;
+      const rf = c.createBiquadFilter(), road = c.createBufferSource(); rf.type = 'lowpass'; rf.frequency.value = 300; road.buffer = nb; road.loop = true; this.rf = rf; this.rg = g(0, this.out); road.connect(rf); rf.connect(this.rg); road.start();   // tyres and wind
+      this.load(this.id);
     } catch { this.c = null; }
   }
   mute(on) { this.on = on; if (this.c) this.out.gain.value = on ? .5 : 0; }
-  engine(rpm, gas, horn, run) { if (!this.c) return; const t = this.c.currentTime, f = 34 + rpm * 92; for (const o of this.osc) o.frequency.setTargetAtTime(f * o.k, t, .05); this.lp.frequency.setTargetAtTime(260 + rpm * 500 + gas * 420, t, .08); this.eg.gain.setTargetAtTime(run ? .1 + gas * .09 : 0, t, .08); this.hg.gain.setTargetAtTime(horn ? .07 : 0, t, .01); }
+  vehicle(id) { if (!ENGINE[id] || id === this.id && this.set) return; this.id = id; if (this.c) this.load(id); }
+  async load(id) {
+    const c = this.c; this.stop(); let s = this.sets[id];
+    if (!s) try {
+      const names = [...ENGINE[id].map((_, i) => i), ...SHOTS.filter(n => !NONE[id]?.includes(n))], get = async n => { const r = await fetch(new URL(`../sound/${id}-${n}.mp3`, import.meta.url)); if (!r.ok) throw r.status; const b = await r.arrayBuffer(); return new Promise((ok, no) => c.decodeAudioData(b, ok, no)); };
+      const all = await Promise.all(names.map(get)); s = this.sets[id] = {}; names.forEach((n, i) => s[n] = all[i]);
+    } catch { return; }       // the synthesised engine keeps running
+    if (this.id !== id || this.set) return; this.set = s; const t = c.currentTime;
+    const lp = c.createBiquadFilter(), eg = c.createGain(); lp.type = 'lowpass'; lp.frequency.value = 900; eg.gain.value = 0; lp.connect(eg).connect(this.out);
+    const loops = ENGINE[id].map(([f, len], i) => { const q = c.createBufferSource(), g = c.createGain(); q.buffer = s[i]; q.loop = true; q.loopStart = .12; q.loopEnd = .12 + len; g.gain.value = 0; q.connect(g).connect(lp); q.start(t, .12); return { q, g, f }; });
+    this.eng = { lp, eg, loops }; this.starting = s.start ? t + Math.min(2.2, s.start.duration * .7) : t; if (s.start) this.play('start');
+  }
+  stop() { const e = this.eng; this.set = this.eng = null; if (!e) return; const t = this.c.currentTime; e.eg.gain.setTargetAtTime(0, t, .05); setTimeout(() => { for (const l of e.loops) l.q.stop(); e.eg.disconnect(); }, 400); this.horn?.(); this.horn = null; }
+  // one recorded sound; false if there is none
+  play(n, k = 1, loop) {
+    const b = this.set?.[n]; if (!b || !this.c) return false; const c = this.c, s = c.createBufferSource(), g = c.createGain(), t = c.currentTime; s.buffer = b; g.gain.value = (LEVEL[this.id][n] ?? .4) * k; s.connect(g).connect(this.out);
+    if (loop) { s.loop = true; s.loopStart = b.duration * .3; s.loopEnd = b.duration * .7; } s.start(t); return () => { const u = c.currentTime; g.gain.setTargetAtTime(0, u, .03); s.stop(u + .2); };
+  }
+  // rpm: .14 idle to 1.05 red line, speed in m/s
+  engine(rpm, gas, horn, run, speed = 0) {
+    if (!this.c) return; const t = this.c.currentTime, e = this.eng, wind = run ? Math.min(1, Math.abs(speed) / 22) : 0; this.rg.gain.setTargetAtTime(wind * .16, t, .2); this.rf.frequency.setTargetAtTime(220 + wind * 700, t, .2);
+    if (e) {
+      const L = e.loops, f = Math.max(L[0].f * .8, L[0].f + (rpm - .14) / .9 * (TOP[this.id] - L[0].f)), w = L.map(() => 0); let i = 0; while (i < L.length - 1 && f > L[i + 1].f) i++;
+      if (i === L.length - 1 || f <= L[0].f) w[i] = 1; else { const k = Math.log(f / L[i].f) / Math.log(L[i + 1].f / L[i].f); w[i] = Math.cos(k * Math.PI / 2); w[i + 1] = Math.sin(k * Math.PI / 2); }
+      L.forEach((l, j) => { l.q.playbackRate.setTargetAtTime(Math.min(2.2, Math.max(.6, f / l.f)), t, .04); l.g.gain.setTargetAtTime(w[j], t, .05); });
+      e.lp.frequency.setTargetAtTime(900 + rpm * 2600 + gas * 2600, t, .08); e.eg.gain.setTargetAtTime(run && t > this.starting ? LEVEL[this.id].eng * (.2 + Math.min(1, rpm) * .12 + gas * .2) : 0, t, .1); this.eg.gain.setTargetAtTime(0, t, .05);
+      if (horn && !this.horn) this.horn = this.play('horn', 1, true) || null; else if (!horn && this.horn) { this.horn(); this.horn = null; } this.hg.gain.setTargetAtTime(0, t, .01); return;
+    }
+    const f = 34 + rpm * 92; for (const o of this.osc) o.frequency.setTargetAtTime(f * o.k, t, .05); this.lp.frequency.setTargetAtTime(260 + rpm * 500 + gas * 420, t, .08); this.eg.gain.setTargetAtTime(run ? .1 + gas * .09 : 0, t, .08); this.hg.gain.setTargetAtTime(horn ? .07 : 0, t, .01);
+  }
   burst(len, freq, vol) { if (!this.c) return; const c = this.c, s = c.createBufferSource(), f = c.createBiquadFilter(), g = c.createGain(), t = c.currentTime; s.buffer = this.noise; f.type = 'bandpass'; f.frequency.value = freq; g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(.001, t + len); s.connect(f).connect(g).connect(this.out); s.start(t); s.stop(t + len); }
   tone(f, len, vol) { if (!this.c) return; const c = this.c, o = c.createOscillator(), g = c.createGain(), t = c.currentTime; o.frequency.value = f; g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(.001, t + len); o.connect(g).connect(this.out); o.start(t); o.stop(t + len); }
   honk(d) { if (!this.c) return; const v = .09 / (1 + d / 18); for (const f of [420, 530]) { this.tone(f, .35, v); } }
-  door() { this.burst(.55, 2600, .25); } tick(a) { this.tone(a ? 1250 : 950, .03, .12); } cash() { this.tone(1320, .12, .12); setTimeout(() => this.tone(1760, .2, .1), 70); } crash(p) { this.burst(.4, 300, Math.min(1, .3 + p * .08)); } gear() { this.burst(.07, 700, .3); }
+  door(open) { this.play(open ? 'open' : 'close') || this.burst(.55, 2600, .25); } tick(a) { this.play(a ? 'tick' : 'tock') || this.tone(a ? 1250 : 950, .03, .12); } gear() { this.play('gear') || this.burst(.07, 700, .3); } hand() { this.play('hand') || this.burst(.07, 700, .3); } brake(k) { this.play('brake', k); }
+  cash() { this.tone(1320, .12, .12); setTimeout(() => this.tone(1760, .2, .1), 70); } crash(p) { this.burst(.4, 300, Math.min(1, .3 + p * .08)); }
 }

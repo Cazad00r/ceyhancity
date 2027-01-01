@@ -147,7 +147,8 @@ export class Traffic {
     // nose to nose with the bus: back up a little and let it through
     if (who === v && c.still > 5 && gap < 4 && Math.abs(v.v) < .5 && (v.fx * c.fx + v.fz * c.fz < .7 || (v.x - c.x) * c.fx + (v.z - c.z) * c.fz < 5.2) && !c.back && !c.path.end) { c.back = 2.6; c.hold = 7; }
     const want = 2 + c.v * 1.15 + c.v * (c.v - lead) / 4, free = goal > .1 ? 1 - (c.v / goal) ** 4 : -3; c.a = clamp(1.9 * (free - (gap < 1e8 ? (Math.max(1.2, want) / gap) ** 2 : 0)), -7.5, 1.9); if (gap < 1.3 && lead < .5) c.a = Math.min(c.a, -5);
-    c.still = c.v < .3 && !P.end && !c.back ? c.still + dt : 0; c.ghost = c.still > 11 && who !== v && who?.len ? 3 : Math.max(0, c.ghost - dt);
+    if (who?.len && who !== v && who.back > 0 && gap < 6 && !c.back && !P.end && who.fx * c.fx + who.fz * c.fz > .3) { c.back = who.back + 1.2; c.hold = 6; }   // make room for the one in front
+    c.still = P.end || c.back || c.v > 1 ? 0 : c.v < .3 ? c.still + dt : Math.max(0, c.still - dt * 3);   /* creeping a little is still standing */ c.ghost = c.still > 11 && who !== v && who?.len ? 3 : Math.max(0, c.ghost - dt);
     c.honk -= dt; if (who === v && c.still > 6 && c.honk < 0 && !v.hazard) { c.honk = 9 + R() * 8; this.emit('honk', Math.hypot(c.x - v.x, c.z - v.z)); }
     c.turn = 0; for (const q of P.p) if (q.s > c.s && q.s < c.s + 24 && q.cap < 8 && q.node >= 0) { P.at(q.s + 7, C); const t = (C.x - c.x) * -c.fz + (C.z - c.z) * c.fx; c.turn = Math.abs(t) > 3 ? Math.sign(t) : 0; }
   }

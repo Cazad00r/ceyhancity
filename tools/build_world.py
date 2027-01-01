@@ -306,7 +306,7 @@ if real.exists():
             else: fl = 3 + int(h * 3)
             style = 2 if (ind and A > 60) or (not town and A > 260) or lo > 32 else 0
             row = [dm(o.x), dm(o.y), dm(w), dm(dd), round(a * 1000), int(fl), style]
-            if g.area < mr.area * .86: row.append(flat(list(orient(g).exterior.coords)[:-1]))
+            if g.area < mr.area * .86 or any(hit[k].intersection(mr).area > .05 for k in ht.query(mr, "intersects")): row.append(flat(list(orient(g).exterior.coords)[:-1]))
             fills.append(row)
     print("real footprints", len(fills), "left out", drop)
 else:

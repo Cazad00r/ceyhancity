@@ -54,7 +54,7 @@ function prepare(raw) {
 
   W.areas = raw.areas.map(q => ({ k: meta.areas[q[0]], rings: q.slice(1).map(ring) }));
   const dt = raw.details[0];                              // what was seen in street photos, see tools/details.py
-  W.roads = raw.roads.map((r, i) => ({ c: meta.classes[r[0]], w: (dt.widths[i] || r[1]) / 10, name: r[2] < 0 ? '' : meta.names[r[2]], one: !!(r[3] & 1), bridge: !!(r[3] & 2), round: !!(r[3] & 4), n: r[4] }));
+  W.roads = raw.roads.map((r, i) => ({ c: meta.classes[r[0]], w: (dt.widths[i] || r[1]) / 10, name: r[2] < 0 ? dt.names[i] || '' : meta.names[r[2]], one: !!(r[3] & 1), bridge: !!(r[3] & 2), round: !!(r[3] & 4), n: r[4] }));
   W.streams = raw.streams.map(s => ({ w: s[0] / 10, p: ring(s[1]) }));
   W.rails = raw.rails.map(s => ({ building: s[0] === 1, p: ring(s[1]) }));
   W.walls = raw.walls.map(s => ({ k: s[0], p: ring(s[1]) }));

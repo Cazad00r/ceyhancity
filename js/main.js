@@ -23,7 +23,7 @@ try { Object.assign(save, JSON.parse(localStorage.getItem(KEY) || '{}')); } catc
 const eco = new Economy(save);
 const store = () => { try { localStorage.setItem(KEY, JSON.stringify(save)); } catch { /* private mode */ } };
 document.body.classList.toggle('touch', touch);
-const QUALITY = { dusuk: { view: 480, trees: 200, dpr: 1, shadow: 0 }, orta: { view: 800, trees: 340, dpr: touch ? 2.2 : 1.5, shadow: 1024 }, yuksek: { view: 1400, trees: 650, dpr: 2, shadow: 2048 } };
+const QUALITY = { dusuk: { view: 480, trees: 200, dpr: 1, shadow: 0 }, orta: { view: 800, trees: 280, dpr: touch ? 2.2 : 1.5, shadow: 1024 }, yuksek: { view: 1400, trees: 650, dpr: 2, shadow: 2048 } };
 
 const renderer = new T.WebGLRenderer({ canvas: $('#view'), antialias: true, powerPreference: 'high-performance' });
 renderer.shadowMap.type = T.PCFShadowMap;
@@ -32,7 +32,7 @@ const sun = new T.DirectionalLight('#fff0d2', 2.9), SUN = new T.Vector3(-.55, .8
 sun.shadow.camera.near = 10; sun.shadow.camera.far = 420; for (const [k, v] of [['left', -75], ['right', 75], ['top', 75], ['bottom', -75]]) sun.shadow.camera[k] = v; sun.shadow.bias = -.0006; sun.shadow.normalBias = .12;
 
 const v = new Vehicle(), hud = new Hud(), sound = new Sound(); let city, traffic, cars, bus, stops, map, ctl, trip = null, lines = {}, mode = 'chase', running = false, last = 0, clock = 0, wetT = 0, revArm = true, dpr = 1;
-sound.on = save.sound; v.auto = save.auto; v.spec = carOf(save.car); save.car = v.spec.id;
+sound.on = save.sound; let gearWas = 0, spWas = 0; sound.id = carOf(save.car).id; v.auto = save.auto; v.spec = carOf(save.car); save.car = v.spec.id;
 
 function quality(k) {
   const q = QUALITY[k] || QUALITY.orta; save.quality = k; city && Object.assign(city.opt, q); dpr = Math.min(devicePixelRatio || 1, q.dpr, touch ? 1.8 : 9); scene.fog = new T.Fog(HORIZON, q.view * .35, q.view * 1.02);
@@ -53,7 +53,7 @@ function rescue() { if (trip) { const p = pointAt(trip.line, trip.s), g = ground
 let title = 'SERBEST';
 function choose(id) {
   const c = carOf(id); if (c === v.spec) return true; if (trip && !trip.done && trip.aboard.length) { hud.say('Araç yolcu varken değişmez'); return false; }
-  const used = bus.used; v.spec = c; save.car = c.id; bus.dispose(); bus = new Bus(c); bus.used = used; scene.add(bus.g); bus.board(title); if (trip) trip.seats = c.seats; eye = null; store(); return true;
+  const used = bus.used; v.spec = c; save.car = c.id; sound.vehicle(c.id); bus.dispose(); bus = new Bus(c); bus.used = used; scene.add(bus.g); bus.board(title); if (trip) trip.seats = c.seats; eye = null; store(); return true;
 }
 // small pictures for the garage, each drawn once with the real model
 const shots = {};
@@ -108,12 +108,12 @@ function garage() {
 }
 const press = k => {
   if (k === 'menu') return running ? menu() : bus.used && play(); if (k === 'map') return running ? (sheet('map'), map.open(v, trip?.line)) : !$('#map').hidden && play(); if (!running) return;
-  if (k === 'door') { if (!v.doorOpen && v.kmh > 4) return hud.say('Kapı hareket halindeyken açılmaz'); v.doorOpen = !v.doorOpen; sound.door(); }
-  else if (k === 'hand') { v.hand = !v.hand; sound.gear(); } else if (k === 'lights') v.lights = !v.lights; else if (k === 'wipers') v.wipers = !v.wipers; else if (k === 'hazard') v.hazard = !v.hazard;
+  if (k === 'door') { if (!v.doorOpen && v.kmh > 4) return hud.say('Kapı hareket halindeyken açılmaz'); v.doorOpen = !v.doorOpen; sound.door(v.doorOpen); }
+  else if (k === 'hand') { v.hand = !v.hand; sound.hand(); } else if (k === 'lights') v.lights = !v.lights; else if (k === 'wipers') v.wipers = !v.wipers; else if (k === 'hazard') v.hazard = !v.hazard;
   else if (k === 'left') v.signal = v.signal < 0 ? 0 : -1; else if (k === 'right') v.signal = v.signal > 0 ? 0 : 1; else if (k === 'camera') { mode = mode === 'chase' ? 'cabin' : 'chase'; ctl.look.x = ctl.look.y = 0; eye = null; document.body.classList.toggle('cabin', mode === 'cabin'); } else if (k === 'rescue') rescue(); else if (k === 'up') shift(1); else if (k === 'down') shift(-1);
 };
-function shift(d) { if (v.auto) { gear(d < 0 ? 'R' : 1); } else if (v.shift(d)) sound.gear(); }
-function gear(g) { if (!running) return; if (v.auto) g = g === 'R' ? 'R' : g === 0 ? 0 : v.gear === 'R' || v.gear === 0 ? 1 : v.gear; const r = v.setGear(g); if (r === false) hud.say(g === 'R' ? 'Geri vites için önce dur' : 'İleri vites için önce dur'); else if (r) sound.gear(); }
+function shift(d) { if (v.auto) { gear(d < 0 ? 'R' : 1); } else v.shift(d); }
+function gear(g) { if (!running) return; if (v.auto) g = g === 'R' ? 'R' : g === 0 ? 0 : v.gear === 'R' || v.gear === 0 ? 1 : v.gear; const r = v.setGear(g); if (r === false) hud.say(g === 'R' ? 'Geri vites için önce dur' : 'İleri vites için önce dur'); }
 
 // ---------- camera ----------
 let eye = null; const tgt = new T.Vector3(), want = new T.Vector3();
@@ -149,7 +149,8 @@ export function frame(now) {
   const dt = Math.min(.1, (now - last) / 1000 || 0); last = now; clock += dt;
   if (running) { const n = Math.max(1, Math.ceil(dt * 60 - .1)); if (dt > .0005) for (let i = 0; i < n; i++) inp = step(dt / n); }
   const blink = clock % .8 < .4, sig = v.signal || v.hazard; if (running && sig && blink !== blinkWas) sound.tick(blink); blinkWas = blink;
-  bus.update(v, blink, trip ? trip.aboard.length : 0, inp.brake > .05, mode === 'cabin'); stops.update(dt); cars.update(traffic, blink); city.details.update(traffic.clock); camera(dt); city.update(cam.position.x, cam.position.z); sound.engine(v.rpm, running ? inp.gas : 0, v.horn, running);
+  bus.update(v, blink, trip ? trip.aboard.length : 0, inp.brake > .05, mode === 'cabin'); stops.update(dt); cars.update(traffic, blink); city.details.update(traffic.clock); camera(dt); city.update(cam.position.x, cam.position.z); sound.engine(v.rpm, running ? inp.gas : 0, v.horn, running, v.v);
+  if (running) { if (v.gear !== gearWas) sound.gear(); const sp = Math.abs(v.v); if (sp < 2.2 && spWas >= 2.2 && inp.brake > .25) sound.brake(Math.min(1, .4 + inp.brake * .6)); spWas = sp; } gearWas = v.gear;
   if (running) hud.update(dt, v, trip, blink, `Toplam ${save.total} TL`, `Yakıt %${Math.ceil(save.fuel / eco.tank * 100)}${save.health < 40 ? `, araç %${Math.ceil(save.health)}` : ''}`); if (running) { const low = save.fuel < eco.tank * .15 || save.health < 30; if (low !== frame.low) $('#fuel').classList.toggle('low', frame.low = low); } renderer.render(scene, cam);
   if (running) pace(dt);
 }
@@ -174,6 +175,6 @@ async function boot() {
   A.onchange = () => { v.auto = save.auto = A.value === 'oto'; store(); }; Q.onchange = () => { quality(Q.value); store(); }; S.onchange = () => { save.sound = S.value === 'acik'; sound.mute(save.sound); store(); };
   const fs = $('#full'); if (!document.fullscreenEnabled) fs.hidden = true; fs.onclick = () => (document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen()).catch(() => { fs.hidden = true; });
   document.addEventListener('visibilitychange', () => { if (document.hidden && running) menu(); });
-  $('#load').remove(); menu(); window.game = { v, eco, choose, get bus() { return bus; }, save, garage, menu, traffic, W, scene, renderer, cam, city, ctl, start, free, LINES, getLine, get trip() { return trip; }, set mode(m) { if (m !== mode) press('camera'); }, step, frame }; renderer.setAnimationLoop(frame);
+  $('#load').remove(); menu(); window.game = { v, eco, sound, choose, get bus() { return bus; }, save, garage, menu, traffic, W, scene, renderer, cam, city, ctl, start, free, LINES, getLine, get trip() { return trip; }, set mode(m) { if (m !== mode) press('camera'); }, step, frame }; renderer.setAnimationLoop(frame);
 }
 boot().catch(e => { console.error(e); const t = $('#loadText'); if (t) t.textContent = 'Harita yüklenemedi. Sayfayı yenileyip tekrar dene.'; });

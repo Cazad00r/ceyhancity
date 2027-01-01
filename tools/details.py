@@ -33,6 +33,39 @@ for a in one:
     if w < a[1]: widths[a[4]] = round(w * 10)
     slim.append((a[0], w, a[2], a[3], a[4]))
 swap = {r[4]: r for r in slim}; roads = [swap.get(r[4], r) for r in roads]; one = slim
+# street names that OSM lacks, from the addresses of the businesses along them (tools/details.json, "streets")
+import heapq
+adj = {}; RD = load("roads"); okc = [i for i, r in enumerate(RD) if meta["classes"][r[0]] not in foot | {"service"}]
+for i in okc:
+    for a, b in zip(RD[i][4], RD[i][4][1:]): w = math.dist(P(a), P(b)); adj.setdefault(a, []).append((b, w)); adj.setdefault(b, []).append((a, w))
+def route(u, v):
+    d = {u: 0}; q = [(0, u)]; pre = {}
+    while q:
+        c, n = heapq.heappop(q)
+        if n == v: break
+        if c > d[n]: continue
+        for m, w in adj[n]:
+            if c + w < d.get(m, 1e9): d[m] = c + w; pre[m] = n; heapq.heappush(q, (c + w, m))
+    out = [v]
+    while out[-1] != u: out.append(pre[out[-1]])
+    return out[::-1]
+nearn = lambda p: min(adj, key=lambda n: math.dist(P(n), p)); nms = {}
+for st in cfg["streets"]:
+    ns = [nearn(p) for p in st["via"]]; path = [ns[0]]
+    for a, b in zip(ns, ns[1:]): path += route(a, b)[1:]
+    if len(path) < 2: print("no street", st["name"]); continue
+    L = LineString([P(n) for n in path]); zone = L.buffer(15 if st.get("wide") else 2.5); print(st["name"], round(L.length), "m", end="; ")
+    for i in okc:
+        r = RD[i]
+        if r[2] >= 0 or i in nms or len(r[4]) < 2: continue
+        g = LineString([P(n) for n in r[4]])
+        if not g.intersects(zone) or g.intersection(zone).length < .72 * g.length: continue
+        if st.get("wide") and g.length > 25:      # only ways that run along it, not the side streets
+            m = g.interpolate(g.length / 2); t = L.project(m); a, b = L.interpolate(max(0, t - 6)), L.interpolate(min(L.length, t + 6)); c, e = g.interpolate(g.length / 2 - 5), g.interpolate(g.length / 2 + 5); u, v = (b.x - a.x, b.y - a.y), (e.x - c.x, e.y - c.y)
+            if abs(u[0] * v[0] + u[1] * v[1]) < .8 * math.hypot(*u) * math.hypot(*v): continue
+        elif st.get("wide") and meta["classes"][r[0]] not in ("primary", "secondary", "tertiary"): continue
+        nms[i] = st["name"]
+print()
 quads = []; mids = []
 for a in one:
     last = None; n = max(2, int(a[3].length / 4))
@@ -203,6 +236,7 @@ for q in getattr(block, "geoms", [block]):
     for _ in range(int(q.area / (420 if kind else 95))):
         x, y = rnd.uniform(x0, x1), rnd.uniform(y0, y1); p = Point(x, y)
         if not pq.contains(p) or psolid.contains(p) or (pv and pv.contains(p) and rnd.random() < .7): continue
+        if any(drive[i][3].distance(p) < drive[i][1] / 2 + 4.6 for i in dtree.query(p.buffer(10))): continue
         tree(rnd.choices(("broad", "small", "orange", "cypress", "flower", "plane"), (4, 3, 3, 1, 1, 2) if not kind else (3, 2, 0, 0, 0, 1))[0], x, y, 5.5)
 # trees along the pavements of the boulevards and main streets
 for r in drive:
@@ -211,8 +245,8 @@ for r in drive:
         if r[2] & 1 and sd > 0 and r[0] != "tertiary": continue      # the median side of a one-way carriageway
         t = 6
         while t < r[3].length - 5:
-            m = r[3].interpolate(t); e = r[3].interpolate(t + 1); u = (e.x - m.x, e.y - m.y); l = math.hypot(*u) or 1; o = sd * (r[1] / 2 + 1.5); p = Point(m.x - u[1] / l * o, m.y + u[0] / l * o)
-            if pn.contains(p) and not psolid.contains(p) and all(drive[i][3].distance(p) > drive[i][1] / 2 + 1.1 for i in dtree.query(p.buffer(9))): tree(rnd.choice(("plane", "small", "broad", "small")), p.x, p.y, 7)
+            m = r[3].interpolate(t); e = r[3].interpolate(t + 1); u = (e.x - m.x, e.y - m.y); l = math.hypot(*u) or 1; o = sd * (r[1] / 2 + 1.9); p = Point(m.x - u[1] / l * o, m.y + u[0] / l * o)
+            if pn.contains(p) and not psolid.contains(p) and all(drive[i][3].distance(p) > drive[i][1] / 2 + 1.1 for i in dtree.query(p.buffer(9))): tree("small", p.x, p.y, 7)
             t += rnd.uniform(8, 12)
 
 # ---------- street objects at the positions found in the photos ----------
@@ -240,14 +274,14 @@ strips = unary_union([Polygon(ring(m[1:])) for m in medians]).buffer(.8); no = [
 for k, t in enumerate(load("trees")):
     for j in range(1, len(t), 2):
         p = Point(t[j] / 10, t[j + 1] / 10)
-        if strips.contains(p) or any(c.contains(p) for c in cl[1:]): no += [k, (j - 1) // 2]
+        if strips.contains(p) or any(c.contains(p) for c in cl[1:]) or k == 0 and pn.contains(p) and any(drive[i][3].distance(p) < drive[i][1] / 2 + 3.4 for i in dtree.query(p.buffer(9))): no += [k, (j - 1) // 2]
 road = unary_union([r[3].buffer(r[1] / 2 + .2) for r in roads if r[0] not in foot]); bad = []
 for t in cfg["things"]:
     w, d = t.get("w", {"cafe": 9, "ceyhan": 5}.get(t["k"], .5)), t.get("d", {"cafe": 5, "ceyhan": .6}.get(t["k"], .5)); b = translate(rotate(box(-w, -d, w, d), t["a"], origin=(0, 0)), t["x"], t["y"])
     if t["k"] != "flag" and b.intersects(road): bad.append((t["k"], t["x"], t["y"], round(b.intersection(road).area, 1)))
     for i in htree.query(b, "intersects"):
         if hk[i][0] == "f" and hk[i][1] not in gone: gone.append(hk[i][1]); bad.append(("house removed", t["k"], round(hood[hk[i]].area)))
-out = dict(widths=widths, medians=medians, lights=lights, plants=plants, gone=sorted(gone), look=look, realLook=rlook, colors=cols, shopKinds=KINDS, shops=shops, boards=boards, yards=yards, ground=ground, trees=treesx, postKinds=okind, posts=[[okind.index(z[2]), dm(z[0]), dm(z[1]), z[3]] for z in posts], noTrees=no, things=[[t["k"], dm(t["x"]), dm(t["y"]), round(math.radians(t["a"]) * 1000), dm(t.get("w", 0)), dm(t.get("d", 0))] for t in cfg["things"]])
+out = dict(widths=widths, names=nms, medians=medians, lights=lights, plants=plants, gone=sorted(gone), look=look, realLook=rlook, colors=cols, shopKinds=KINDS, shops=shops, boards=boards, yards=yards, ground=ground, trees=treesx, postKinds=okind, posts=[[okind.index(z[2]), dm(z[0]), dm(z[1]), z[3]] for z in posts], noTrees=no, things=[[t["k"], dm(t["x"]), dm(t["y"]), round(math.radians(t["a"]) * 1000), dm(t.get("w", 0)), dm(t.get("d", 0))] for t in cfg["things"]])
 (R / "data/details.json").write_text(json.dumps([out], ensure_ascii=False, separators=(",", ":")))
 print("walls", len(walls), "shop strips", len(shops), "yards", len(yards), "ground", len(ground), {k: len(v) for k, v in treesx.items()}, "posts", {k: sum(z[2] == k for z in posts) for k in okind}, "known shops", stats, "\nunknown", unknown)
 print("medians", len(medians), {k: len(v) for k, v in plants.items()}, "lights", [len(l[4]) for l in lights], "gone", len(gone), "look", len(look), "noTrees", len(no) // 2, "ON ROAD", bad)

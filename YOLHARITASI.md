@@ -24,10 +24,10 @@ Bir iş bu dört maddeden birine hizmet etmiyorsa sıraya girmez.
 | 5 | Görünüm tatlı çizim havasında, telefonu yormasın | Kalıcı karar |
 | 6 | Fotoğraflardaki dükkân, bina, tabela, ışık, kavşak, yol, kaldırım ayrıntıları | Sürüyor |
 | 7 | Üç gerçek araç tipi, dışı ve kabini aslına uygun | Bitti |
-| 8 | Her araca kendi modeline uygun gerçek motor, fren, vites, el freni, kapı, sinyal sesleri | Sürüyor |
-| 9 | Mapillary'de bütün Ceyhan taransın, kullanılabilecek her bina, dükkân, sokak ve yol eklensin | Sürüyor |
+| 8 | Her araca kendi modeline uygun gerçek motor, fren, vites, el freni, kapı, sinyal sesleri | Bitti: servis gerçek Sprinter, diğer ikisi yakın araç kaydı |
+| 9 | Mapillary'de bütün Ceyhan taransın, kullanılabilecek her bina, dükkân, sokak ve yol eklensin | Tarama bitti, açık mahallelere işlendi, merkez verisi hazır bekliyor |
 | 10 | Dükkânlar, evler, apartmanlar, parklar, tabelalar, ışıklar, kaldırımlar gerçek yerinde ve büyüklüğünde olsun, gereken modeller yapılsın | Sürüyor |
-| 11 | Şehit Tuncay Ateş İmam Hatip Okulu ve M. Sepetçioğlu Bulvarı eklensin | Yeri OSM'de bu adla yok, yer tarifi veya kendi fotoğrafı bekleniyor |
+| 11 | Şehit Tuncay Ateş İmam Hatip Okulu ve M. Sepetçioğlu Bulvarı eklensin | Bulvar eklendi. Okul levhası Prof. Dr. Kemal Dal Caddesi'ne kondu, yeri onay bekliyor |
 | 12 | Genel düzen oturunca grafik, derinlik ve ışıklandırma ayrıntıları | Sırada |
 | 13 | Oyuncu gerçek Ceyhan'da sürüyormuş gibi hissetsin, yabancılık çekmesin, keyif alsın, oyun sorunsuz olsun (misyon) | Kalıcı hedef |
 | 14 | En yüksek öncelik Cumhuriyet ve Namık Kemal: her şey gerçek görüntünün oyuna yansıması gibi olsun, teknikler burada denensin, sonra diğer mahallelere aynısı uygulansın. Merkez şimdilik kapalı kalsın | Sürüyor |
@@ -36,7 +36,7 @@ Bir iş bu dört maddeden birine hizmet etmiyorsa sıraya girmez.
 ## Sıradaki aşamalar
 
 1. **Gerçek sokaklar (şimdi):** Mapillary'nin konumlu nesneleri (tabela, lamba, direk, trafik levhası, ışık) ve fotoğraflar bütün şehir için işlenir. Önce açık iki mahalle, ardından komşu sokaklar.
-2. **Gerçek araç sesleri (şimdi).**
+2. **Gerçek araç sesleri:** bağlandı, ayarı proje sahibinin kulağına göre yapılacak.
 3. **Parklar, bahçeler, müstakil evler, kaldırımlar:** fotoğrafta görülen düzen ve ölçü.
 4. **Işık ve derinlik:** gölge, gökyüzü, gece ve sokak lambaları, yağmur, silecek, aynalar.
 5. **Yeni mahalleler:** aynı yöntemle sırayla açılır, yeni hatlar eklenir.

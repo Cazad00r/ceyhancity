@@ -21,3 +21,4 @@
 - **Fotoğraf kaynağı:** Mapillary, asturksever, Haziran 2019, CC BY-SA 4.0. Menüde kaynak yazısı kalmalı. Fotoğraflar yalnız bakılarak çizildi, depoda fotoğraf yok.
 - **Bina ve işletme kaynağı:** Overture Maps 2026-12-16 sürümü. Binalar Microsoft ML Buildings (ODbL), işletmeler Meta, Foursquare ve diğerleri (CDLA-Permissive 2.0, Apache 2.0, CC0). Kaynak menüde yazar. Depoya telefon, e-posta ve adres konmaz.
 - **Odak:** Cumhuriyet ve Namık Kemal. Teknikler burada olgunlaşır, sonra diğer mahallelere uygulanır. Şehir merkezi proje sahibinin kararıyla şimdilik kapalı.
+- **Ses:** Yalnız ticari kullanıma izin veren kayıtlar (CC0, CC BY). NonCommercial kullanılmaz. Liste `sound/KAYNAKLAR.md`.

@@ -2,14 +2,19 @@
 
 Yeni bir oturum veya başka bir yapay zekâ [AGENTS.md](AGENTS.md) ile başlar. İstekler ve hedefler [YOLHARITASI.md](YOLHARITASI.md), kalıcı kararlar [BELLEK.md](BELLEK.md) dosyasında. Her adımda hepsi güncellenir ve kaydedilir.
 
-**Son güncelleme:** 1 Ocak 2027. **Sürüm:** Prototip 4. **Şu an yapılan:** İki açık mahallenin gerçek görünümü (en yüksek öncelik).
+**Son güncelleme:** 1 Ocak 2027. **Sürüm:** Prototip 5. **Şu an yapılan:** İki açık mahallenin gerçek görünümü (en yüksek öncelik).
 
 ### Yapılan işin günlüğü (en yenisi üstte)
 
-- **Gerçek bina verisi:** Uydurma 25.880 ev yerine Microsoft'un uydu görüntüsünden çıkardığı 17.041 gerçek bina tabanı kondu (`map-meters/footprints.json`), 1.261'i açık mahallelerde. Yer, yön ve ölçü gerçek, kat sayısı tabana göre tahmin. `tools/build_world.py` işler.
-- **Gerçek işletmeler:** Overture Maps'ten 2.000 kadar işletmenin yeri ve türü (`map-meters/places.json`). `tools/details.py` her birini durduğu binanın sokağa bakan cephesine yerleştirir, tabelada türü yazar (ECZANE, FIRIN gibi). Okul, park, cami levhaları `tools/details.json` içindeki `boards` listesinde.
-- **Mapillary taraması:** Bütün Ceyhan'da 40.647 fotoğraf ve 14.975 konumlu nesne listelendi. İki açık mahallede fotoğraf yalnız Uğur Mumcu, İnönü bulvarları ve ana yolda var.
-- **Sırada:** dükkân cephelerinin ve levhaların oyunda çizimi (`js/city.js`, `js/details.js`), konumlu lamba ve levhalar, bahçe duvarları, kat sayılarını fotoğraflarla düzeltme, sonra araç sesleri.
+- **Prototip 5 yayında.** Testler: 4 hat, 7 sefer, normal trafikte en çok 2 çarpma, kaçan durak 0. Yollara taşan bina, duvar, ağaç taraması temiz (kalanlar yalnız mahalle sınırı çitleri). En yoğun görüntü 1,25 milyon üçgen, 384 çizim. Gerçek telefonda hız ölçülmedi.
+- **Sokak adları:** OSM'de adı olmayan 13 cadde ve bulvar işletme adreslerinden adlandırıldı: Orhan Ekinci, Şehitler, Seyit Ahmet Arvasi, Hasan Cerit, Mehmet Sepetçioğlu, Yavuz Bülent Bakiler, Serdengeçti, Adnan Menderes bulvarları ve Ebulfez Elçibey, Prof. Dr. Kemal Dal, Fazıl Güleç, Ziya Paşa caddeleri (`tools/details.json`, `streets`). Demiryolunun güneyindeki bulvar İnönü değil, Orhan Ekinci'dir.
+- **Araç sesleri:** Her araca ayrı motor (rölanti, orta, yüksek devir), çalıştırma, kapı, vites, el freni, fren, sinyal, korna kaydı (`sound/`, kaynaklar `sound/KAYNAKLAR.md`). Servisin motoru ve kapısı gerçek Sprinter. Dolmuş ve midibüs yakın araçların kaydı, Karsan'ın serbest kaydı bulunamadı.
+- **Sokak görünümü:** Dükkân cephesi 32 tür, apartmanlarda balkon dizileri ve fotoğraftaki renk çiftleri, bahçe duvarı ve kapısı, bloklarda bahçe, boş arsa ve döşeme, kaldırım ağaçları, gerçek yerinde direk, çöp kutusu, bank, pano ve trafik levhası, okul, park ve cami levhaları.
+- **Gerçek işletmeler:** Overture Maps'ten işletmelerin yeri ve türü (`map-meters/places.json`). `tools/details.py` her birini durduğu binanın sokağa bakan cephesine yerleştirir.
+- **Gerçek bina verisi:** Uydurma evler yerine Microsoft'un uydu görüntüsünden çıkardığı gerçek tabanlar (`map-meters/footprints.json`). Yer, yön ve ölçü gerçek, kat sayısı tabana göre tahmin. Uzun sıralar tek tek binalara bölünür.
+- **Mapillary taraması:** Bütün Ceyhan'da 40.647 fotoğraf ve 14.975 konumlu nesne listelendi (`map-meters/objects.json`). İki açık mahallede fotoğraf yalnız Uğur Mumcu, Orhan Ekinci bulvarları ve ana yolda var.
+
+**Sıradaki iş:** 1) Uğur Mumcu ve Orhan Ekinci bulvarlarındaki binaları fotoğrafla tek tek eşleştirip kat, renk ve dükkânı düzeltmek (`tools/details.json` içinde `houses`). 2) Kalan sokakların adları. 3) Okul bahçeleri, spor sahaları, parkların iç düzeni. 4) Aşama 6.
 
 **Açık mahalleler:** Cumhuriyet, Namık Kemal (2,4 km²). Diğerleri kapalı, "Geliştiriliyor".
 
@@ -22,7 +27,7 @@ Yeni bir oturum veya başka bir yapay zekâ [AGENTS.md](AGENTS.md) ile başlar. 
 | 3 | Dolmuş döngüsü | Bitti, ince ayar bekliyor | 4 hat, duraklar, binen ve inen yolcu, kasa, konfor puanı, sefer sonu özeti, süreli öğrenci servisi |
 | 4 | Trafik ve yayalar | Bitti, ince ayar bekliyor | Yolları izleyen araçlar, kavşakta öncelik, park etmiş araçlar, kaldırımda yürüyen insanlar, trafik yoğunluğu ayarı |
 | 4b | Mahalle sistemi | Bitti | Açık alan, çevresinde şantiye çiti, yollarda tabela, haritada gri kapalı bölge, mahalleye göre hatlar |
-| 4c | Fotoğraflardan ayrıntı | İki ana bulvar bitti | Mapillary fotoğraflarına bakılarak İnönü ve Uğur Mumcu bulvarları: orta refüj, boyalı bordür, zakkum, çınar, çift kollu lamba, bina boyu ve renkleri, balkon, 8 tür dükkân, 2 kavşakta çalışan trafik ışığı, levhalar, hemzemin geçit, CEYHAN yazısı, çay bahçeleri, pembe depolar, bayrak direği. Başka sokaklarda fotoğraf yok |
+| 4c | Fotoğraflardan ayrıntı | İki ana bulvar bitti | Mapillary fotoğraflarına bakılarak Orhan Ekinci ve Uğur Mumcu bulvarları: orta refüj, boyalı bordür, zakkum, çınar, çift kollu lamba, bina boyu ve renkleri, balkon, 8 tür dükkân, 2 kavşakta çalışan trafik ışığı, levhalar, hemzemin geçit, CEYHAN yazısı, çay bahçeleri, pembe depolar, bayrak direği. Başka sokaklarda fotoğraf yok |
 | 5 | Ekonomi ve ilerleme | Bitti, fiyatlar ince ayar bekliyor | Yakıt, aşınma, tamir, garajda 3 geliştirme, günün görevi. Yakıt bitince araç 18 km/sa ile gider, yolda kalmaz. Garajda 3 araçtan biri ücretsiz seçilir. Para üstü henüz yok, yeni hatlar mahalle açıldıkça gelir |
 | 6 | Hava ve saat | Bekliyor | Gece, farların yolu aydınlatması, yağmur ve çalışan silecek, aynalarda görüntü |
 | 7 | Modeller ve grafik | Araçlar bitti, kalanı en son | 3 araç dışı ve kabiniyle hazır: klasik dolmuş, şehir midibüsü, servis minibüsü. Kalan: insanlar, trafikteki araçlar, kaplama ve ışık çeşitleri |
@@ -34,7 +39,7 @@ Yeni bir oturum veya başka bir yapay zekâ [AGENTS.md](AGENTS.md) ile başlar. 
 - Dikiz aynaları görüntü göstermez (aşama 6).
 - Yaya geçitleri, park etmiş araçlar ve trafik haritada yok, oyun için üretildi.
 - Namık Kemal sınırının yalnız kuzeydoğu kenarı OSM'de var. Kuzeyde demiryolu, batıda Uğur Mumcu Bulvarı, güneyde kanal kabul edildi, 1 Ocak 2027'de onaylandı.
-- İki mahallede sokakların çoğunun adı OSM'de yok, bazı duraklar bu yüzden numaralı (Namık Kemal 2 gibi).
+- Ara sokakların çoğunun adı OSM'de yok, bazı duraklar bu yüzden numaralı (Namık Kemal 2 gibi).
 - Ova düz kabul edildi. Yalnız Yılankale ve Ada Tepesi yükseltili, çünkü haritada yükseklik verisi yok.
 - Binaların yeri ve ölçüsü gerçek, kat sayısı ve rengi fotoğraf olmayan sokaklarda tahmindir.
 - Gerçek telefonda kare hızı henüz ölçülmedi.
@@ -59,7 +64,9 @@ Derleme adımı yok. `index.html` bir web sunucusundan açılır: `npx http-serv
 | `js/busbody.js` | Üç aracın gövdesi, kabini, göstergeleri, kapıları ve lambaları |
 | `js/busmodel.js` | İnsanlar ve duraklar |
 | `tools/details.json`, `tools/details.py` | Fotoğraflarda görülen ayrıntılar: `data/details.json` dosyasını üretir |
-| `js/details.js` | Refüj, lamba, ışık, levha ve simge yapıların çizimi |
+| `js/details.js` | Refüj, lamba, ışık, levha, dükkân cephesi, bahçe duvarı ve simge yapıların çizimi |
+| `tools/footprints.py` | Overture Maps verisinden `map-meters/footprints.json` ve `places.json` üretir |
+| `sound/`, `js/sound.js` | Araçların gerçek ses kayıtları ve çalınması |
 | `js/controls.js`, `js/hud.js`, `js/map.js`, `js/sound.js` | Girdi, gösterge paneli, harita, ses |
 | `js/main.js` | Başlatma, kameralar, ekranlar, ana döngü (fizik adımı en çok 1/60 saniye, çözünürlük hıza göre ayarlanır) |
 
@@ -75,6 +82,6 @@ Hat eklemek: `js/line.js` içindeki `LINES` listesine ad ve geçilecek noktalar�
 
 ## Son test
 
-`tools/robot.mjs`: açık 4 hat, dönüşlerle 7 sefer. Prototip 4, üç araçla normal ve yoğun trafikte koşuldu, seferlerin hepsi bitti, normal trafikte sefer başına en çok 1, yoğun trafikte en çok 4 çarpma, kaçan durak 0. Trafik seviyesi ve araç adı verilebilir: `node tools/robot.mjs yogun servis`.
-Trafik ışıkları: iki kavşakta 4'er dakika, kırmızıda geçen araç 0.
+`node tools/robot.mjs normal`: açık 4 hat, dönüşlerle 7 sefer. Prototip 5: seferlerin hepsi bitti, çarpma en çok 2, kaçan durak 0. Trafik seviyesi ve araç adı verilebilir: `node tools/robot.mjs yogun servis`.
+Trafik ışıkları (Prototip 4): iki kavşakta 4'er dakika, kırmızıda geçen araç 0.
 Koordinatlar: 25.366 nokta OSM'nin enlem ve boylamıyla karşılaştırıldı, en büyük fark 1,4 cm.
