@@ -22,7 +22,7 @@ export class Controls {
     });
     addEventListener('keyup', e => { this.keys.delete(e.code); if (K[e.code]) on.horn(false); });
     addEventListener('blur', () => { this.keys.clear(); on.horn(false); });
-    this.free = []; this.wheel(); this.pedals(); this.soft = { gas: 0, brake: 0 }; this.shifter(); this.drag();
+    this.free = []; this.wheel(); this.pedals(); this.soft = { gas: 0, brake: 0 }; this.shifter(); this.lever(); this.drag();
   }
   // a menu opened under the fingers: whatever they held is let go
   release() { for (const f of this.free) f(); this.keys.clear(); this.held = null; }
@@ -57,6 +57,15 @@ export class Controls {
     const up = e => { if (e.pointerId !== id) return; id = null; this.held = null; const [x, y] = at(e), c = Math.round(x); if (e.type === 'pointerup') this.on.gear(Math.abs(y - .5) < .16 && moved > 8 ? 0 : [[1, 2], [3, 4], [5, 'R']][c][y < .5 ? 0 : 1]); };
     for (const t of ['pointerup', 'pointercancel', 'lostpointercapture']) s.addEventListener(t, up); this.free.push(() => { id = null; });
   }
+  // the automatic lever: R N D in a row (upright: one below the other). A tap on a letter moves it at once, or the knob is pushed there
+  lever() {
+    const s = this.auto = $('#auto'), B = this.sel = [...s.querySelectorAll('button')], go = i => this.on.gear(['R', 0, 1][i]), set = k => s.style.setProperty('--g', k); let id = null, last = 0;
+    const at = e => { const a = B[0].getBoundingClientRect(), b = B[2].getBoundingClientRect(), tall = b.top > a.top + 4; return clamp(tall ? (e.clientY - a.top - a.height / 2) / (b.top - a.top) * 2 : (e.clientX - a.left - a.width / 2) / (b.left - a.left) * 2, 0, 2); };
+    s.addEventListener('pointerdown', e => { if (id !== null) return; e.preventDefault(); this.on.touch(); const i = Math.round(last = at(e)); if (i !== this.ag) return go(i); id = e.pointerId; s.setPointerCapture(id); });
+    s.addEventListener('pointermove', e => { if (e.pointerId !== id) return; last = at(e); s.classList.add('held'); set(last.toFixed(2)); });
+    const up = e => { if (e.pointerId !== id) return; id = null; s.classList.remove('held'); const i = Math.round(last); set(this.ag); if (e.type === 'pointerup' && i !== this.ag) go(i); };
+    for (const t of ['pointerup', 'pointercancel', 'lostpointercapture']) s.addEventListener(t, up); this.free.push(() => { id = null; s.classList.remove('held'); set(this.ag); }); B.forEach((b, i) => b.onclick = e => { if (!e.detail) go(i); });
+  }
   place(x, y) { this.knob.style.left = 20 + x * 30 + '%'; this.knob.style.top = 25 + y * 50 + '%'; }
   drag() {
     const c = $('#view'), P = new Map(); c.addEventListener('pointerdown', e => { P.set(e.pointerId, [e.clientX, e.clientY]); c.setPointerCapture(e.pointerId); this.on.touch(); });
@@ -74,5 +83,6 @@ export class Controls {
     this.look.t += dt; this.wel.style.transform = `rotate(${(this.turn * full()).toFixed(3)}rad)`;
     const k = this.gas.toFixed(2) + this.brake.toFixed(2); if (k !== this.pk) { this.pk = k; $('#gas').style.setProperty('--p2', this.gas.toFixed(2)); $('#brake').style.setProperty('--p2', this.brake.toFixed(2)); }
     if (!this.held) this.place(...SLOT[v.gear]);
+    const a = v.gear === 'R' ? 0 : v.gear ? 2 : 1; if (a !== this.ag) { this.ag = a; this.auto.style.setProperty('--g', a); this.sel.forEach((b, i) => b.setAttribute('aria-pressed', i === a)); }
   }
 }

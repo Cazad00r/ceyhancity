@@ -143,7 +143,7 @@ const press = k => {
   else if (k === 'left') v.signal = v.signal < 0 ? 0 : -1; else if (k === 'right') v.signal = v.signal > 0 ? 0 : 1; else if (k === 'camera') { mode = mode === 'chase' ? 'cabin' : 'chase'; ctl.look.x = ctl.look.y = 0; eye = null; document.body.classList.toggle('cabin', mode === 'cabin'); hud.refit(); } else if (k === 'rescue') rescue(); else if (k === 'up') shift(1); else if (k === 'down') shift(-1);
 };
 function shift(d) { if (v.auto) { gear(d < 0 ? 'R' : 1); } else v.shift(d); }
-function gear(g) { if (!running) return; if (v.auto) g = g === 'R' ? 'R' : g === 0 ? 0 : v.gear === 'R' || v.gear === 0 ? 1 : v.gear; const r = v.setGear(g); if (r === false) hud.say(g === 'R' ? 'Geri vites için önce dur' : 'İleri vites için önce dur'); }
+function gear(g) { if (!running) return; if (v.auto) g = g === 'R' ? 'R' : g === 0 ? 0 : v.gear === 'R' || v.gear === 0 ? 1 : v.gear; const r = v.setGear(g); if (r === false) hud.say(`${g === 'R' ? 'Geri' : 'İleri'} vites${v.auto ? ` (${g === 'R' ? 'R' : 'D'})` : ''} için önce dur`); }
 
 // ---------- camera ----------
 const lens = [0, 0, 0];
@@ -221,7 +221,7 @@ async function boot() {
   addEventListener('keydown', e => { if (!$('#menu').hidden && /^Arrow(Left|Right)$/.test(e.code)) turnSign(e.code === 'ArrowLeft' ? -1 : 1); });
   $('#freeBtn').onclick = () => { bus.used = true; free(); }; $('#rMenu').onclick = menu; $('#garOpen').onclick = () => { $('#gNote').textContent = ''; garage(); }; $('#gBack').onclick = menu; $('#mapx').onclick = () => bus.used ? play() : menu(); $('#mapOpen').onclick = () => { sheet('map'); map.open(v, null); };
   const A = $('#sGear'), S = $('#sSound'); A.value = save.auto ? 'oto' : 'duz'; S.value = save.sound ? 'acik' : 'kapali'; const F = $('#sTraf'); F.value = traffic.level; F.onchange = () => { save.traffic = traffic.level = F.value; traffic.fill(v); store(); };
-  const gate = () => document.body.classList.toggle('auto', v.auto); gate(); A.onchange = () => { v.auto = save.auto = A.value === 'oto'; gate(); store(); }; for (const b of document.querySelectorAll('#auto button')) b.onpointerdown = e => { e.preventDefault(); gear(b.dataset.g === 'R' ? 'R' : +b.dataset.g); }; S.onchange = () => { save.sound = S.value === 'acik'; sound.mute(save.sound); store(); };
+  const gate = () => document.body.classList.toggle('auto', v.auto); gate(); A.onchange = () => { v.auto = save.auto = A.value === 'oto'; gate(); store(); }; S.onchange = () => { save.sound = S.value === 'acik'; sound.mute(save.sound); store(); };
   const H = $('#sTime'); H.value = save.time; look.set(save.time); H.onchange = () => { save.time = H.value; look.set(H.value); store(); };
   const Y = $('#sSky'); Y.value = save.sky; weather.set(save.sky, true); Y.onchange = () => { save.sky = Y.value; weather.set(Y.value, true); store(); };
   driveSettings(save, store); bind(gfx, { change: () => { pace.bad = gfx.bad = -1; graphics(true); gfx.step = 1; store(); }, back: () => menu() }); $('#setOpen').onclick = () => sheet('settings'); const speed = bindSpeed({ look, cam, city, scene, renderer, sheet, menu, focus: CHASE, version: NEWS[0].name, rung: () => pace.rung, stop: () => renderer.setAnimationLoop(null), go: () => { last = performance.now(); renderer.setAnimationLoop(tick); }, logic: () => { const r = look.render; look.render = () => 0; running = true; const t = trip; frame(last + 16.7); running = false; look.render = r; },

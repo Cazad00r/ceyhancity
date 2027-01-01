@@ -30,10 +30,9 @@ export class Hud {
   }
   fit(c) { if (c.size) return c.size; const d = Math.min(2.5, devicePixelRatio || 1), w = c.clientWidth, h = c.clientHeight, W = Math.round(w * d), H = Math.round(h * d); if (c.width !== W || c.height !== H) { c.width = W; c.height = H; } const g = c.getContext('2d', { alpha: false }); return c.size = [g, w, h, d]; }
   update(dt, v, trip, blink, save, tank) {
-    const g = v.gear === 'R' ? 'R' : v.gear ? '1' : '0'; if (g !== this.ag) { this.ag = g; for (const b of document.querySelectorAll('#auto button')) b.setAttribute('aria-pressed', b.dataset.g === g); }
     this.age += dt; if (this.t > 0 && (this.t -= dt) <= 0) { if (this.later) { const l = this.later; this.later = null; this.t = 0; this.say(...l); } else $('#msg').classList.remove('show'); }
     this.lamp('bLight', v.lights); this.lamp('bWipe', v.wipers); this.lamp('bHaz', v.hazard && blink); this.lamp('bHand', v.hand); this.lamp('bDoor', v.doorOpen); this.lamp('bLeft', blink && (v.hazard || v.signal < 0)); this.lamp('bRight', blink && (v.hazard || v.signal > 0));
-    this.text('#knob', v.gear === 'R' ? 'G' : v.gear === 0 ? 'B' : String(v.gear)); this.text('#kmh b', String(Math.round(v.kmh)));
+    this.text('#knob', v.gear === 0 ? 'N' : String(v.gear)); this.text('#kmh b', String(Math.round(v.kmh)));
     if ((this.slow += dt) > .12) { this.values(v, trip, save, tank); this.guide(this.nav.think(this.slow, v, trip), trip); this.slow = 0; }
     // the moving map: at most 30 pictures a second, the vehicle's own screen 4
     this.gap = (this.gap || 0) + dt; if (this.gap > .031) { this.gap = 0; const at = v.x + v.z * 3 + v.yaw * 900; this.same = Math.abs(at - this.was) < .002 ? (this.same || 0) + 1 : 0; this.was = at; if (this.same > 90 && this.same % 15 && this.map.size) return this.hint(v, trip); const [q, w, h, d] = this.fit(this.map); if (w) this.nav.draw(q, w, h, d, v); }
