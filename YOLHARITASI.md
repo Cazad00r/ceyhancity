@@ -58,15 +58,18 @@ Bir iş bu dört maddeden birine hizmet etmiyorsa sıraya girmez.
 | 40 | Teknik Şef: sürüş hissi, direksiyon, vites, çarpma, diğer araçlar, yayalar, yol tepkisi, yükseklik, aynalar, kapılar, sinyaller, farlar baştan aşağı gözden geçirilsin | Sırada, akıcılıktan sonra |
 | 41 | Görünüm Şefi: oyun dünyası, kaplama, ayrıntı, ışık baştan incelenip güzelleştirilsin | Sırada |
 | 42 | Yan aynalar hafif bulanık olabilir (hız için), iç dikiz aynası içeriyi ve yolcuları göstersin | Yapıldı (0.15) |
-| 43 | Para üstü verme: kasa gibi yuvalara dokunarak; daha bizden fikirler de tasarımıyla gösterilsin; tatlı, heyecanlı ve keyifli olsun | Üç oynanabilir tasarım hazır, Patron seçecek |
+| 43 | Para üstü verme: kasa gibi yuvalara dokunarak; daha bizden fikirler de tasarımıyla gösterilsin; tatlı, heyecanlı ve keyifli olsun | Patron Bozukluk Kasası'nı seçti, oyuna ekleniyor |
 | 44 | Telefonda ve tarayıcıda akıcı oyun her şeyin önünde, kasma ve donma olmasın | Sürüyor |
 | 45 | İki şef ve koordinatör; biten her iş beklemeden yayınlansın; her ilerlemede kim ne yaptı, ne fark etti raporu; internetten araştırma ve ücretsiz kaynak serbest | Kalıcı kural |
 | 46 | Ekranda beliren dikey siyah çizgiler yok edilsin | Yapıldı (0.14), iPhone'da bakılacak |
 | 47 | Sabah 07.00'ye kadar geliştirmeye devam; bütün kod taransın, yanlış kaplama, yola taşma, model hatası kalmasın; telefon ısınmasın, pil boşa gitmesin | Sürüyor |
 | 48 | Oyunun yapısını büyük oranda değiştirecek fikirler fikir havuzu yapıtına eklensin, Patron seçsin; hız ve deneyim işleri sorulmadan yapılsın | Yapıt hazırlanacak, kalıcı kural |
 | 49 | Direksiyon görünümlü direksiyon geri gelsin, gaz ve fren ilk hâlindeki gibi düz olsun | Yapıldı (0.16) |
-| 50 | Dikey ekranda da oynanabilsin: kabin açısı genişlesin, göstergeler küçülsün | Sırada |
-| 51 | Yükün bir bölümü telefonun işlemcisine verilsin | İnceleniyor: ışık ve gölge önceden hesaplanacak, görünmeyen daha sıkı elenecek |
+| 50 | Dikey ekranda da oynanabilsin: kabin açısı genişlesin, göstergeler küçülsün | Yapıldı (0.17) |
+| 51 | Yükün bir bölümü telefonun işlemcisine verilsin | Durağan gölge ve veri düzeni yapıldı (0.17), sürüyor |
+| 52 | Dış kamera seçilen açıda kalsın, kendiliğinden düzelmesin; 1 2 3 gibi üstten ve geniş hazır açılar olsun | Sırada |
+| 53 | İ B G yerine küçük otomatik vites kolu görünümünde D N R | Sırada |
+| 54 | Direksiyon varsayılanı: her yana 180 derece, parmağı birebir izler, ortası yumuşak, hızlanınca teker açısı azalır, giderken çabuk toparlanır | Sırada |
 | 36 | Söylenen, yapılan ve yapılacak her şey GitHub'daki dosyalarda güncel dursun | Kalıcı kural |
 
 ## Sıradaki aşamalar

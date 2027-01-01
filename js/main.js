@@ -26,7 +26,8 @@ import { TrafficView } from './trafficview.js';
 const $ = s => document.querySelector(s), touch = matchMedia('(pointer:coarse)').matches;
 const KEY = 'ceyhan-dolmus', save = { total: 0, trips: 0, auto: true, sound: true, car: 'dolmus', traffic: 'normal', time: 'gunduz', sky: 'degisken' };
 try { Object.assign(save, JSON.parse(localStorage.getItem(KEY) || '{}')); } catch { /* private mode */ }
-save.gfx = { ...FRESH(), ...save.gfx }; delete save.quality; const gfx = save.gfx, known = save.trips > 0 || save.total > 0 || 'seen' in save || !!save.fuel;
+save.gfx = { ...FRESH(), ...save.gfx }; if (save.gfx.of !== NEWS[0].name) Object.assign(save.gfx, { of: NEWS[0].name, bad: -1, step: 1 });   // a new version may be lighter: what the phone could not hold is tried again
+ delete save.quality; const gfx = save.gfx, known = save.trips > 0 || save.total > 0 || 'seen' in save || !!save.fuel;
 const eco = new Economy(save);
 const store = () => { try { localStorage.setItem(KEY, JSON.stringify(save)); } catch { /* private mode */ } };
 document.body.classList.toggle('touch', touch);

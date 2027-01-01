@@ -1,6 +1,14 @@
 // What changed in each version, newest first, in the player's words. Shown once after an update and from the menu.
 // Every published version gets an entry here (rule in AGENTS.md).
 export const NEWS = [
+  { name: 'Sürüm 0.17', date: '1 Ocak 2027', items: [
+    'Oyun dikey ekranda da oynanır: kabin açısı genişler, göstergeler küçülür, düğmeler başparmağın altına gelir. Telefonu sürerken çevirebilirsin.',
+    'Yol, kaldırım, toprak ve çimen yeniden çizildi: rögar kapakları, yama izleri, aşınmış şeritler.',
+    'Durağan gölgeler bellekte tutuluyor, her karede yeniden çizilmiyor.',
+    'Ekran kartına karenin ortasında giden veriler kaldırıldı, telefonun boş yere beklemesi azaldı.',
+    'Oyun üçte bir daha az bellek kullanıyor.',
+    'Akşam ve gece renkleri daha doğal.',
+  ] },
   { name: 'Sürüm 0.16', date: '1 Ocak 2027', items: [
     '60 kare artık her ayardan önce gelir: telefon yetişemezse oyun netliği kendisi ayarlar, "En yüksek" ayarında da.',
     'Direksiyon görünümlü direksiyon geri geldi, kabinde de döndürerek çevrilir.',

@@ -2,7 +2,7 @@
 
 Yeni bir oturum veya başka bir yapay zekâ [AGENTS.md](AGENTS.md) ile başlar. İstekler ve hedefler [YOLHARITASI.md](YOLHARITASI.md), kalıcı kararlar [BELLEK.md](BELLEK.md) dosyasında. Her adımda hepsi güncellenir ve kaydedilir.
 
-**Son güncelleme:** 1 Ocak 2027, 23:10. **Sürüm:** 0.16. `main` dalı çalışan son sürümdür.
+**Son güncelleme:** 1 Ocak 2027, 23:40. **Sürüm:** 0.17. `main` dalı çalışan son sürümdür.
 
 ### Devralan için: tam olarak nerede kaldık
 
@@ -13,6 +13,7 @@ Yeni bir oturum veya başka bir yapay zekâ [AGENTS.md](AGENTS.md) ile başlar. 
 
 ### Yapılan işin günlüğü (en yenisi üstte)
 
+- **Sürüm 0.17:** **iPhone 13, 0.16 testi: 56 kare** (0.15'te 27), resim 1215×562, bir kare 12,5 ms; yol ve zemin 5,0, uzaklık resmi 2,3. Netlik çok düştü, hedef 60 kareyi koruyup netliği geri almak. 0.17: karenin ortasındaki dört veri gönderimi öne alındı (parçalı çizen telefon ekran kartlarında resmi belleğe yazıp geri okutuyor olabilir), gölge yaklaşık 8 metrede bir baştan çizilir, arada yalnız hareketliler (`look.js`), işlemci belleği 239'dan 145 MB'a indi. `tools/passes.mjs` geçişleri ve belleği sayar. Dikey ekran düzeni `css/style.css` portrait, `ui.mjs` dikeyi de dener. Her yeni sürümde telefonun öğrendiği basamak sıfırlanır. Robot 4 hat, 7 sefer, 0 çarpma.
 - **Sürüm 0.16:** iPhone 13, 0.15 testi: 27 kare, 2532×1170, bir kare 28,5 ms. Sebep: Patron'un ayarı tam netlikteydi ve akıcılık basamakları elle seçilen netliğe dokunmuyordu. Artık her ayarda basamaklar iner (`pace.js` PLAIN), tuval telefonda nokta başına en çok 2,25 piksel (yalnız hiç geç kalmamış telefonda ve "En yüksek"te 3). Piksel başına iş azaldı: köşe gölgesi 7,3'ten 2 okumaya, son geçiş 12'den 8'e, gökyüzü 12'den 8'e. `js/controls.js`: direksiyon yine döndürülür, pedallar düz (`DRIVE.step` 2 eski tercihi bir kez sıfırlar). `tools/apart.py` iç içe 943 bina çiftini 0'a indirdi (sıra: details.py, apart.py, tidy.py). Para üstünün üç oynanabilir tasarımı yapıt olarak gösterildi.
 - **Sürüm 0.15:** Teknik Şef bütün kodu taradı: `pace.js` geç kalan telefonu 30 Hz ekran sanıyordu (60 kareye hiç çıkamamasının bir sebebi), grafik belleği kaybından sonra şehir kayboluyordu, yolcular kilitlenebiliyordu, menü arkasında ses ve çizim sürüyordu. Ayrı derinlik resmi kalktı, belleğe yazım hesapla kare başına 74'ten 30 MB'a indi. Aynalar açık: iki karede bir küçük ayna. Görünüm Şefi yola taşan nesneleri temizledi (`tools/tidy.py`, her `details.py` sonrasında çalıştırılır), refüjler, yeni insan ve trafik aracı gövdeleri. Kalan: 44 bina çifti üst üste, hastane köşesi servis yoluna 4,8 m² taşıyor. **iPhone 13 hız testi (0.14):** 2532×1170 tam çözünürlükte bir kare 25,8 ms, gerçek oyun 25 kare; yarım piksel 11,7 ms kazandırıyor, ışık efektleri 5,0, yol ve zemin 4,3, araç ve insan 3,3. Yalnız gökyüzü kalınca bile 12 ms. Yani artık sınır piksel başına iş ve geçişler; sıradaki iş bunu yarıya indirmek.
 - **Gece çalışması (1-2 Ocak, 07.00'ye kadar, Patron'un isteği):** Oyun telefonda 60 kareyle akıcı ve güzel olacak. Teknik ve hız işleri sorulmadan yapılır. Oyunun yapısını büyük oranda değiştirecek fikirler eklenmez, "fikir havuzu" yapıtına yazılır. Bütün kod baştan sona taranacak.
