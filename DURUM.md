@@ -1,8 +1,8 @@
 # DURUM: proje nerede, sırada ne var
 
-Yeni bir oturum önce bu dosyayı, sonra [BELLEK.md](BELLEK.md) dosyasını okur. Her adımda ikisi de güncellenir ve kaydedilir.
+Yeni bir oturum veya başka bir yapay zekâ [AGENTS.md](AGENTS.md) ile başlar. İstekler ve hedefler [YOLHARITASI.md](YOLHARITASI.md), kalıcı kararlar [BELLEK.md](BELLEK.md) dosyasında. Her adımda hepsi güncellenir ve kaydedilir.
 
-**Son güncelleme:** 1 Ocak 2027. **Sürüm:** Prototip 4. **Sıradaki iş:** Aşama 6 (gece, yağmur, silecek, aynalar). Fotoğrafı olmayan sokakların ayrıntıları için yeni fotoğraf gelirse 4c sürer.
+**Son güncelleme:** 1 Ocak 2027. **Sürüm:** Prototip 4. **Şu an yapılan:** Mapillary'de bütün Ceyhan'ın taranması (40.647 fotoğraf, 14.975 konumlu nesne bulundu) ve araçların gerçek sesleri.
 
 **Açık mahalleler:** Cumhuriyet, Namık Kemal (2,4 km²). Diğerleri kapalı, "Geliştiriliyor".
 

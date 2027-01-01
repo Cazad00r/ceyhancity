@@ -11,7 +11,7 @@
 - **Kayıt:** Her adım bu depoya gönderilir, DURUM.md ve BELLEK.md güncel tutulur. Depo herkese açık olduğu için kişisel bilgi yazılmaz.
 - **Marka:** Dükkân tabelalarında gerçek marka adı kullanılmaz.
 - **Lisans:** Harita verisi © OpenStreetMap katkıda bulunanları, ODbL 1.0. Oyunda görünür kalmalı.
-- **Görünüm:** Sade, renkli, tatlı çizim havası (şu anki prototipin görünümü). Gerçekçilik hedef değil. Telefonu yormaması ve göze hoş gelmesi önemli. İleride ışık, yeni kaplama, renk çeşidi, araç modelleri ve sesler bu üslupla eklenir.
+- **Görünüm:** Sade, renkli, tatlı çizim havası (şu anki prototipin görünümü). Fotoğraf gibi grafik hedef değil, ama sokakların düzeni, binaların yeri, biçimi ve büyüklüğü gerçeğe olabildiğince bağlıdır. Telefonu yormaması ve göze hoş gelmesi önemli. İleride ışık, yeni kaplama, renk çeşidi, araç modelleri ve sesler bu üslupla eklenir.
 - **Mahalle mahalle:** Şu an yalnız Cumhuriyet ve Namık Kemal açık, ikisinin tümü geliştirilir. Diğer yerler haritada gri ve "Geliştiriliyor" yazılı, yollar tabelayla kapalı. Sonraki mahalleler aynı yöntem, teknik ve modellerle açılır, bu yüzden mahalleye özel kod yazılmaz.
 - **Street View:** Google'ın kuralları görüntüyü almayı, kaydetmeyi ve ondan bilgi çıkarmayı yasaklıyor, oyunda kullanılmaz. İzinli kaynaklar: proje sahibinin kendi fotoğrafları ve açık lisanslı Mapillary görüntüleri (CC BY-SA, kaynak gösterilir). Fotoğraf oyuna yapıştırılmaz, çizim üslubunda yapılacak cepheler için örnek olur.
 - **Telefon önceliği:** iPhone 13 ve iPhone 18 Pro Max.

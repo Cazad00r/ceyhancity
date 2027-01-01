@@ -1,0 +1,32 @@
+# YOL HARİTASI: hedef, istekler ve sıradaki aşamalar
+
+**Ana hedef:** Oyuncu kendini gerçekten Ceyhan'da sürüyor hissetmeli. Aynı sokaklar, caddeler, bulvarlar ve kavşaklar; gerçekteki yerinde, şeklinde ve büyüklüğünde dükkânlar, apartmanlar, müstakil evler, parklar, bahçeler, tabelalar, ışıklar, kaldırımlar. Çizim havası korunur, ama yerleşim ve biçim gerçeğe olabildiğince bağlı kalır.
+
+**Yöntem:** Önce genel görünüm düzeni yakalanır. Ardından grafik, derinlik ve ışıklandırma üzerinde ayrıntılı çalışılır. Mahalle mahalle ilerlenir.
+
+## Proje sahibinin istekleri (1 Ocak 2027'den beri)
+
+| # | İstek | Durum |
+|---|---|---|
+| 1 | Bütün Ceyhan haritası metreye çevrilsin, oyun dünyası olsun | Bitti |
+| 2 | Telefonda ve bilgisayarda oynansın, öncelik iPhone 13 ve iPhone 18 Pro Max | Bitti, hız her aşamada gözetilir |
+| 3 | Dolmuş ve servis oyunu: direksiyon, pedal, vites, yolcu, kasa, kapı, durak, trafik, yaya | Bitti, ince ayar sürer |
+| 4 | Önce Cumhuriyet ve Namık Kemal açık, kalan yerler "Geliştiriliyor" | Bitti |
+| 5 | Görünüm tatlı çizim havasında, telefonu yormasın | Kalıcı karar |
+| 6 | Fotoğraflardaki dükkân, bina, tabela, ışık, kavşak, yol, kaldırım ayrıntıları | Sürüyor |
+| 7 | Üç gerçek araç tipi, dışı ve kabini aslına uygun | Bitti |
+| 8 | Her araca kendi modeline uygun gerçek motor, fren, vites, el freni, kapı, sinyal sesleri | Sürüyor |
+| 9 | Mapillary'de bütün Ceyhan taransın, kullanılabilecek her bina, dükkân, sokak ve yol eklensin | Sürüyor |
+| 10 | Dükkânlar, evler, apartmanlar, parklar, tabelalar, ışıklar, kaldırımlar gerçek yerinde ve büyüklüğünde olsun, gereken modeller yapılsın | Sürüyor |
+| 11 | Şehit Tuncay Ateş İmam Hatip Okulu ve M. Sepetçioğlu Bulvarı eklensin | Yeri OSM'de bu adla yok, yer tarifi veya kendi fotoğrafı bekleniyor |
+| 12 | Genel düzen oturunca grafik, derinlik ve ışıklandırma ayrıntıları | Sırada |
+| 13 | Her aşama, istek ve hedef bu depoda güncel tutulsun, başka yapay zekâ da kolayca devam edebilsin | Kalıcı kural |
+
+## Sıradaki aşamalar
+
+1. **Gerçek sokaklar (şimdi):** Mapillary'nin konumlu nesneleri (tabela, lamba, direk, trafik levhası, ışık) ve fotoğraflar bütün şehir için işlenir. Önce açık iki mahalle, ardından komşu sokaklar.
+2. **Gerçek araç sesleri (şimdi).**
+3. **Parklar, bahçeler, müstakil evler, kaldırımlar:** fotoğrafta görülen düzen ve ölçü.
+4. **Işık ve derinlik:** gölge, gökyüzü, gece ve sokak lambaları, yağmur, silecek, aynalar.
+5. **Yeni mahalleler:** aynı yöntemle sırayla açılır, yeni hatlar eklenir.
+6. **İnce ayar:** para üstü, fiyatlar, trafik, gerçek telefonda hız.

@@ -1,1 +1,1 @@
-Önce DURUM.md, sonra BELLEK.md dosyasını oku. Her adımda ikisini de güncelle, kaydet ve GitHub'a gönder.
+Önce AGENTS.md, sonra DURUM.md, YOLHARITASI.md ve BELLEK.md dosyalarını oku. Her adımda güncelle, kaydet ve GitHub'a gönder.

@@ -1,0 +1,28 @@
+# AGENTS: bu projede çalışan her yapay zekâ için başlangıç
+
+Hangi yapay zekâ olursan ol buradan başla. Proje, gerçek Ceyhan haritasında geçen bir dolmuş ve servis sürme oyunudur. Tarayıcıda, telefonda ve bilgisayarda çalışır (Three.js, derleme adımı yok).
+
+## Okuma sırası
+
+1. **Bu dosya:** çalışma kuralları.
+2. [DURUM.md](DURUM.md): nerede kaldık, sıradaki iş, bilinen eksikler, mimari.
+3. [YOLHARITASI.md](YOLHARITASI.md): hedef, proje sahibinin bütün istekleri ve her birinin durumu, sıradaki aşamalar.
+4. [BELLEK.md](BELLEK.md): değişmeyen kararlar. Burada yazan bir karar yeniden sorulmaz.
+
+## Çalışma kuralları
+
+- Proje sahibiyle Türkçe ve sade konuş. Aşama sırası ve kod mimarisi sana bırakıldı, temel konuları sorma.
+- Her adımdan sonra DURUM.md, YOLHARITASI.md ve gerekiyorsa BELLEK.md güncellenir, kaydedilir ve `main` dalına gönderilir. Yarım iş de ara kayıtla gönderilir.
+- Proje sahibi yeni bir şey isteyince önce YOLHARITASI.md içindeki istek listesine yazılır.
+- Depo herkese açıktır: kişisel bilgi, parola, anahtar yazılmaz. Fotoğraf dosyası konmaz.
+- Google Street View kaynak olarak kullanılmaz. İzinli kaynaklar BELLEK.md içinde.
+- Gözle bakılmadan bitti denmez: ekran görüntüsü al, telefon boyutunda da bak, `tools/robot.mjs` ile hatları sürdür.
+
+## Çalıştırma
+
+```
+npx http-server -p 8123 -c-1 .          # oyun: http://localhost:8123
+node tools/robot.mjs normal dolmus      # bütün hatları kendi süren test (sunucu açıkken, Playwright gerekir)
+python3 tools/build_world.py map-meters/ceyhan_meters.json data   # haritayı yeniden üret (shapely gerekir)
+python3 tools/zones.py && python3 tools/details.py                # mahalleler ve sokak ayrıntıları
+```
