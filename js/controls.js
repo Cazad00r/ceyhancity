@@ -61,7 +61,7 @@ export class Controls {
   }
   update(dt, v) {
     const L = this.down('KeyA', 'ArrowLeft'), R = this.down('KeyD', 'ArrowRight'), t = (R ? 1 : 0) - (L ? 1 : 0), go = (a, b, r) => a + clamp(b - a, -r * dt, r * dt);
-    if (!this.grab) this.turn = t ? go(this.turn, t, Math.sign(t) !== Math.sign(this.turn) ? 4.5 : 1.7 / (1 + Math.abs(v.v) * .03)) : go(this.turn, 0, (.3 + Math.min(3, Math.abs(v.v) * .5)) * (.45 + Math.abs(this.turn)));   // the road turns the wheels straight again, faster when they are turned far
+    if (!this.grab) this.turn = t ? go(this.turn, t, Math.sign(t) !== Math.sign(this.turn) ? 4.5 : 1.7 / (1 + Math.abs(v.v) * .03)) : go(this.turn, 0, (.3 + Math.min(1.6, Math.abs(v.v) * .25)) * (.45 + Math.abs(this.turn)));   // the road turns the wheels straight again, faster when they are turned far
     this.steer = Math.sign(this.turn) * Math.abs(this.turn) ** CURVE;
     const up = this.down('KeyW', 'ArrowUp'), dn = this.down('KeyS', 'ArrowDown');
     this.kg = go(this.kg || 0, up ? 1 : 0, up ? 2.2 : 6); this.kb = go(this.kb || 0, dn ? 1 : 0, dn ? 1 : 7); if (dn) this.kb = Math.max(this.kb, .35);
