@@ -203,7 +203,7 @@ for w in W.values():
     if not v or v in ("no", "razed") or not closed(w): continue
     p = wpoly(w)
     if p.is_empty or not isinstance(p, Polygon) or not AREA.contains(p.centroid): continue
-    k = KMAP.get(v, v); k = k if k in KINDS else "house"
+    k = KMAP.get(v, v); k = "roof" if "Gişe" in t.get("name", "") else k; k = k if k in KINDS else "house"
     lv = t.get("building:levels")
     near = math.dist(p.centroid.coords[0], CENTER) < 2500
     if k == "house" and 180 < p.area < 1200 and near: k = "apartments"
@@ -213,10 +213,14 @@ for w in W.values():
     buildings.append([KINDS.index(k), dm(h), nm(t.get("name")), flat(ring)]); solid.append(p)
 
 walls = []
+drive = unary_union([LineString([(nodes[2 * i] / 10, nodes[2 * i + 1] / 10) for i in r[4]]).buffer(r[1] / 20 + 1.5) for r in roads if list(WIDTH)[r[0]] not in FOOT])
 for w in W.values():
     k = w["tags"].get("barrier")
     if k in ("wall", "fence", "city_wall", "hedge"):
-        for r in runs(w["nodes"]): walls.append([["wall", "fence", "city_wall", "hedge"].index(k), flat(xy[i] for i in r)])
+        for r in runs(w["nodes"]):   # OSM draws some walls across streets; leave a gap there
+            g = LineString([xy[i] for i in r]).difference(drive)
+            for q in getattr(g, "geoms", [g]):
+                if q.length > 1: walls.append([["wall", "fence", "city_wall", "hedge"].index(k), flat(q.coords)])
 
 # ---------- invented houses along real streets ----------
 city = unary_union(by["city"])

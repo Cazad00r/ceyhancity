@@ -28,7 +28,7 @@ export class City {
   add(buf, mat, order, shadow = true, parent = this.scene) {
     if (!buf.size) return null;
     const m = new T.Mesh(buf.build(), this.mat[mat]);
-    m.renderOrder = order; m.receiveShadow = shadow; m.matrixAutoUpdate = false; parent.add(m); return m;
+    m.renderOrder = this.mat[mat].depthTest ? 0 : order - 100; /* the ground goes first, then everything solid */ m.receiveShadow = shadow; m.matrixAutoUpdate = false; parent.add(m); return m;
   }
 
   // ---------- flat ground ----------
