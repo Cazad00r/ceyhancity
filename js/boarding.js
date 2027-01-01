@@ -56,10 +56,18 @@ export class Flow {
     // the queue forms beside the door: at the bay while the vehicle comes in, at the real door once it stands
     if (s) s.wait.forEach((p, n) => {
       if (near) { const x = 1.68 + (p.look * 71 % 1) * .22, z = this.door + .72 + n * .7 + (p.look * 13 % 1) * .1; if (open) { const [X, Z] = this.out(v, x, z); p.goal = { x: X, z: Z, yaw: v.yaw + Math.PI / 2 }; } else p.goal = { x: s.px + s.rx * (x + .35) - s.dx * z, z: s.pz + s.rz * (x + .35) - s.dz * z, yaw: Math.atan2(s.rx, s.rz) }; p.goal.sit = 0; } else p.goal = p.home;
-      p.b.ready = open && n === 0 && p.b.sit < .05 && hyp(p.goal.x - p.b.x, p.goal.z - p.b.z) < .3;
+      const far = hyp(p.goal.x - p.b.x, p.goal.z - p.b.z); p.late = open && n === 0 && far > .3 ? (p.late || 0) + dt : 0; if (p.late > 9) { p.b.x = p.goal.x; p.b.z = p.goal.z; p.late = 0; }   // whoever cannot get to the door (something in the way) is helped
+      p.b.ready = open && n === 0 && p.b.sit < .05 && far < (p.late > 5 ? .9 : .3);
     });
     for (const o of this.line.stops) if (o !== s) for (const p of o.wait) p.goal = p.home;
+    this.watch(dt, v.door > .95);
     for (const p of this.people) if (p.b.bus) this.inside(p, dt, v); else if (hyp(p.b.x - v.x, p.b.z - v.z) < 190) this.outside(p, dt, v);
+  }
+  // Nothing may hang: if nobody has come a step further for some seconds, those who are on their way are simply where they wanted to be
+  watch(dt, open) {
+    let n = 0; for (const p of this.people) if (p.b.bus && p.does !== 'sits') n += p.n * 7 + p.way.length * 3 + p.b.sit + (p.up ? 1 : 0) + p.b.x * .5 + p.b.z * .5 + p.does.length;
+    if (!n || Math.abs(n - (this.mark ?? 0)) > .04) { this.mark = n; this.idle = 0; return; } if ((this.idle += dt) < 7) return; this.idle = 0; this.freed = (this.freed || 0) + 1;
+    for (const p of this.people) if (p.b.bus && p.does !== 'sits') { if (p.does === 'leaves') { if (open) { p.up = true; p.way = []; p.b.x = 1.36; p.b.z = this.door; } } else { p.for = null; p.way = []; Object.assign(p.b, { x: p.seat.x, z: p.seat.z, y: FLOOR - .02, yaw: 0, sit: 1, v: 0, lean: 0 }); p.does = 'sits'; } }
   }
   // walks along p.way inside the vehicle; true when the end is reached. Keeps behind whoever is in front.
   // Who is ahead is clear between any two people, so they never wait for each other.
@@ -94,6 +102,8 @@ export class Flow {
   }
   outside(p, dt, v) {
     const b = p.b, g = p.goal || p.home; let tx = g.x, tz = g.z; if (p.does === 'goes') { p.t += dt; if (p.clear) { [tx, tz] = p.clear; if (hyp(tx - b.x, tz - b.z) < .35) p.clear = null; } }
+    // the vehicle stands between here and there: round its nearer end, never through it
+    { const [ax, az] = this.in(v, b.x, b.z), [gx, gz] = this.in(v, tx, tz), e = this.spec.length / 2 + .55; if (ax < 1.2 && gx > 1.2 && Math.abs(az) < e + .5 && ax > -4 && Math.abs(gz) < e + 3) { const k = Math.sign(az) || 1; [tx, tz] = Math.abs(az) < e - .1 ? this.out(v, Math.min(ax, -1.65), k * (e + .1)) : this.out(v, 1.9, k * (e + .1)); } }
     let dx = tx - b.x, dz = tz - b.z; const d = hyp(dx, dz), up = d > .12 || !g.sit; if (up && b.sit > 0) { b.sit = Math.max(0, b.sit - dt * 1.8); b.y = -.06 * b.sit; b.v = 0; this.gait(b, dt); return; }
     const pace = p.does === 'goes' ? 1.25 + (p.look * 3 % 1) * .2 : 1.35 + (p.look * 3 % 1) * .3; let go = d > .1 ? Math.min(pace, d * 2.5 + .15) : 0, px = 0, pz = 0;
     // keep an arm's length from everybody else, and off the vehicle
