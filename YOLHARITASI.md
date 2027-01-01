@@ -80,7 +80,7 @@ Bir iş bu dört maddeden birine hizmet etmiyorsa sıraya girmez.
 | 62 | Camdaki tespih kalksın, daha güzel bir tespih vites koluna takılı dursun | Yapıldı (0.21) |
 | 63 | Türk ezgileri ve motifleri: şehir, binalar, insanlar, sesler, çevre, doğa, müzik | Temel ilke (BELLEK.md) |
 | 64 | "Müsait bir yerde": yolcu bazen durakta bazen durak dışında inmek ister, durak dışında karar oyuncunun | Yapıldı (0.21), gerçek sesler onay bekliyor |
-| 65 | Grafik listesi, hepsi onaylı, bu sırayla: pişirilmiş ışık, Akdeniz renk tonu, yaşanmış cepheler, canlı yollar, dolmuş boya ve krom, dolmuş içi, ıslak yol, gece, çevre (ağaç, kedi, güvercin). Işın izleme yok | Pişirilmiş ışık, Akdeniz tonu, dolmuşun boyası ve içi yapıldı (0.21); kalanı sürüyor, her adımda yük ölçülür |
+| 65 | Grafik listesi, hepsi onaylı, bu sırayla: pişirilmiş ışık, Akdeniz renk tonu, yaşanmış cepheler, canlı yollar, dolmuş boya ve krom, dolmuş içi, ıslak yol, gece, çevre (ağaç, kedi, güvercin). Işın izleme yok | Yapıldı (0.21 ve 0.22); ince işleri sürüyor, her adımda yük ölçülür |
 | 66 | Büyük fikirler havuza, oyunu tatlılaştıran küçük fikirler sorulmadan oyuna | Kalıcı kural |
 | 67 | Her adım denenerek gidilsin, akıcılık bozulmasın; yapılan her kalem ayrıntısıyla dosyalara yazılsın | Kalıcı kural |
 | 36 | Söylenen, yapılan ve yapılacak her şey GitHub'daki dosyalarda güncel dursun | Kalıcı kural |

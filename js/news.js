@@ -1,6 +1,16 @@
 // What changed in each version, newest first, in the player's words. Shown once after an update and from the menu.
 // Every published version gets an entry here (rule in AGENTS.md).
 export const NEWS = [
+  { name: 'Sürüm 0.22', date: '2 Ocak 2027', items: [
+    'Yağmurda sokak lambaları, dükkân ışıkları ve farlar ıslak yola yansıyor.',
+    'Gece canlandı: lamba haleleri, ışıklı tabelalar, pencerelerde farklı ışıklar.',
+    'Evlerin boş duvarlarında lale ve çini resimleri, camide çini kuşağı ve çeşme, kahvehanenin önünde masalar var.',
+    'Kaldırımda kediler, yaklaşınca havalanan güvercinler, gökte leylekler.',
+    'Yol kenarlarında toz ve yapraklar, asfaltta yama ve lekeler.',
+    'Çay molası: son durakta ince belli bardakta çay iç, sonraki sefere daha keyifli yolcularla başla. İstersen geç.',
+    'Görüntü daha net başlıyor, boş gücü olan telefonda daha çabuk netleşiyor.',
+    'Uzaktaki koyu noktalar ve titremeler azaldı, haritanın ilk açılıştaki takılması gitti.',
+  ] },
   { name: 'Sürüm 0.21', date: '2 Ocak 2027', items: [
     '"Müsait bir yerde!" Bazı yolcular durakta, bazıları durak dışında inmek istiyor. Güvenli yer yeşil, tehlikeli yer kırmızı görünür. İndirip indirmemek senin kararın.',
     'Dolmuşun içi yenilendi: kilim desenli koltuklar, dantel, ip sarılı direksiyon, ışıklı göstergeler, gece mavi ışık, nazar boncuğu.',
