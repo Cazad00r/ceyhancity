@@ -90,8 +90,25 @@ export const grain = () => canvas(256, 256, (g, w, h) => {
   }
   speck(g, w, h, 2600, .09);
 });
+const strew = (g, w, h, n, f) => { for (let i = 0; i < n; i++) { const x = R() * w, y = R() * h; for (const dx of x < 40 ? [0, w] : x > w - 40 ? [0, -w] : [0]) for (const dy of y < 40 ? [0, h] : y > h - 40 ? [0, -h] : [0]) f(x + dx, y + dy, i); } };
+export const asphalt = () => canvas(512, 512, (g, w, h) => {
+  g.fillStyle = '#e9e9ea'; g.fillRect(0, 0, w, h); let k = 0; const keep = [];
+  for (let i = 0; i < 26; i++) { const r = 30 + R() * 70, v = R() < .5 ? '0,0,0' : '255,255,255', x = R() * w, y = R() * h; for (const dx of [-w, 0, w]) for (const dy of [-h, 0, h]) { const l = g.createRadialGradient(x + dx, y + dy, 0, x + dx, y + dy, r); l.addColorStop(0, `rgba(${v},.045)`); l.addColorStop(1, `rgba(${v},0)`); g.fillStyle = l; g.fillRect(0, 0, w, h); } }
+  for (let i = 0; i < 15000; i++) { const v = R(); g.fillStyle = v < .5 ? `rgba(30,30,36,${.05 + R() * .15})` : `rgba(255,252,244,${.05 + R() * .2})`; const s = R() < .85 ? 1 : 2; g.fillRect(R() * w, R() * h, s, s); }
+  g.lineCap = 'round'; for (let c = 0; c < 3; c++) { let x = 60 + R() * 390, y = 60 + R() * 390, a = R() * 6.28; g.strokeStyle = 'rgba(25,25,30,.22)'; g.lineWidth = 1.3; g.beginPath(); g.moveTo(x, y); for (let i = 0; i < 16; i++) { a += (R() - .5) * .9; x = Math.max(12, Math.min(500, x + Math.cos(a) * 11)); y = Math.max(12, Math.min(500, y + Math.sin(a) * 11)); g.lineTo(x, y); } g.stroke(); }
+});
+export const lawn = () => canvas(512, 512, (g, w, h) => {
+  g.fillStyle = '#d6d8cc'; g.fillRect(0, 0, w, h); strew(g, w, h, 90, (x, y, i) => { g.fillStyle = i % 2 ? 'rgba(40,60,20,.10)' : 'rgba(255,250,190,.13)'; g.beginPath(); g.ellipse(x, y, 30, 22, i, 0, 7); g.fill(); });
+  for (let i = 0; i < 9000; i++) { const x = R() * w, y = R() * h, a = -1.57 + (R() - .5) * 1.5, l = 5 + R() * 8, v = R(); g.strokeStyle = v < .5 ? `rgba(40,62,18,${.12 + R() * .2})` : `rgba(250,255,190,${.1 + R() * .22})`; g.lineWidth = 1 + R(); g.beginPath(); g.moveTo(x, y); g.lineTo(x + Math.cos(a) * l, y + Math.sin(a) * l); g.stroke(); }
+  for (let i = 0; i < 26; i++) { g.fillStyle = ['#fff', '#fff6b8', '#ffe27a'][i % 3]; g.beginPath(); g.arc(R() * w, R() * h, 1.8, 0, 7); g.fill(); }
+});
 export const furrow = () => canvas(64, 64, (g, w, h) => { g.fillStyle = '#f2f2f2'; g.fillRect(0, 0, w, h); for (let x = 0; x < 64; x += 16) { const l = g.createLinearGradient(x, 0, x + 16, 0); l.addColorStop(0, 'rgba(0,0,0,.2)'); l.addColorStop(.5, 'rgba(0,0,0,0)'); l.addColorStop(1, 'rgba(0,0,0,.2)'); g.fillStyle = l; g.fillRect(x, 0, 16, h); } speck(g, w, h, 200, .1); });
-export const paving = () => canvas(128, 128, (g, w, h) => { g.fillStyle = '#efefef'; g.fillRect(0, 0, w, h); speck(g, w, h, 300, .07); g.strokeStyle = 'rgba(0,0,0,.16)'; g.lineWidth = 1.5; for (let i = 0; i <= 128; i += 32) { g.beginPath(); g.moveTo(i, 0); g.lineTo(i, h); g.moveTo(0, i); g.lineTo(w, i); g.stroke(); } });
+// small interlocking blocks, as laid on most pavements of Ceyhan
+export const paving = () => canvas(256, 256, (g, w, h) => {
+  g.fillStyle = '#a9a59d'; g.fillRect(0, 0, w, h); const W2 = 32, H2 = 16;
+  for (let y = 0; y < 16; y++) for (let x = -1; x < 8; x++) { const q = ((x * 7 + y * 13) % 11 + 11) % 11, v = 222 + q * 3, r = (y % 8 === 0) ? 1 : 0, X = x * W2 + (y % 2) * 16, Y = y * H2; g.fillStyle = r ? `rgb(${v - 4},${v - 52},${v - 66})` : `rgb(${v},${v - 2},${v - 6})`; for (const d of [0, w]) { g.fillRect(X + d + 1, Y + 1, W2 - 2, H2 - 2); } g.fillStyle = 'rgba(255,255,255,.28)'; for (const d of [0, w]) g.fillRect(X + d + 1, Y + 1, W2 - 2, 1.5); g.fillStyle = 'rgba(40,30,20,.14)'; for (const d of [0, w]) g.fillRect(X + d + 1, Y + H2 - 3, W2 - 2, 2); }
+  speck(g, w, h, 900, .08);
+});
 
 // leaves: 4 x 2 pictures, the first one is plain so that trunks can use the same material. Order in LEAF.
 export const LEAF = { broad: 1, needle: 2, flower: 3, palm: 4, grass: 5, fruit: 6, plane: 7 };

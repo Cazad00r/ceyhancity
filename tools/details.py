@@ -281,7 +281,17 @@ for t in cfg["things"]:
     if t["k"] != "flag" and b.intersects(road): bad.append((t["k"], t["x"], t["y"], round(b.intersection(road).area, 1)))
     for i in htree.query(b, "intersects"):
         if hk[i][0] == "f" and hk[i][1] not in gone: gone.append(hk[i][1]); bad.append(("house removed", t["k"], round(hood[hk[i]].area)))
-out = dict(widths=widths, names=nms, medians=medians, lights=lights, plants=plants, gone=sorted(gone), look=look, realLook=rlook, colors=cols, shopKinds=KINDS, shops=shops, boards=boards, yards=yards, ground=ground, trees=treesx, postKinds=okind, posts=[[okind.index(z[2]), dm(z[0]), dm(z[1]), z[3]] for z in posts], noTrees=no, things=[[t["k"], dm(t["x"]), dm(t["y"]), round(math.radians(t["a"]) * 1000), dm(t.get("w", 0)), dm(t.get("d", 0))] for t in cfg["things"]])
+# ---------- raised kerbs: the edge of all carriageways together, with rounded street corners ----------
+U = unary_union([r[3].buffer(r[1] / 2, quad_segs=5) for r in roads if r[0] not in foot]); C = U.buffer(3.2, quad_segs=4).buffer(-3.2, quad_segs=4).union(U); medp = unary_union([Polygon(ring(m[1:])).buffer(0) for m in medians]); kerbs = []; fillets = []
+for g in getattr(C.difference(U).intersection(near), "geoms", []):
+    if g.geom_type == "Polygon" and .3 < g.area < 60 and not g.intersects(medp): fillets.append([dm(v) for xy in g.simplify(.08).exterior.coords[:-1] for v in xy])
+keep = near.buffer(-1).difference(medp.buffer(2.4)).difference(solidb.buffer(.05))
+for g in getattr(C, "geoms", [C]):
+    for r in (orient(g).exterior, *orient(g).interiors):
+        for l in (lambda q: getattr(q, "geoms", [q]))(r.simplify(.06).intersection(keep)):
+            if l.geom_type == "LineString" and l.length > 1.5: kerbs.append([dm(v) for xy in l.coords for v in xy])
+print("kerbs", len(kerbs), round(sum(LineString(ring(k)).length for k in kerbs)), "m, corners", len(fillets), sum(len(k) // 2 for k in kerbs), "points")
+out = dict(kerbs=kerbs, fillets=fillets, widths=widths, names=nms, medians=medians, lights=lights, plants=plants, gone=sorted(gone), look=look, realLook=rlook, colors=cols, shopKinds=KINDS, shops=shops, boards=boards, yards=yards, ground=ground, trees=treesx, postKinds=okind, posts=[[okind.index(z[2]), dm(z[0]), dm(z[1]), z[3]] for z in posts], noTrees=no, things=[[t["k"], dm(t["x"]), dm(t["y"]), round(math.radians(t["a"]) * 1000), dm(t.get("w", 0)), dm(t.get("d", 0))] for t in cfg["things"]])
 (R / "data/details.json").write_text(json.dumps([out], ensure_ascii=False, separators=(",", ":")))
 print("walls", len(walls), "shop strips", len(shops), "yards", len(yards), "ground", len(ground), {k: len(v) for k, v in treesx.items()}, "posts", {k: sum(z[2] == k for z in posts) for k in okind}, "known shops", stats, "\nunknown", unknown)
 print("medians", len(medians), {k: len(v) for k, v in plants.items()}, "lights", [len(l[4]) for l in lights], "gone", len(gone), "look", len(look), "noTrees", len(no) // 2, "ON ROAD", bad)

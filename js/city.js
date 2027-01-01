@@ -23,12 +23,12 @@ export class City {
     const lam = ({ defines, ...o }) => { const m = new T.MeshLambertMaterial({ vertexColors: true, ...o }); if (defines) m.defines = defines; return m; };
     const grain = X.grain(), ground = (map, o) => lam({ map, depthTest: false, depthWrite: false, ...o });
     this.mat = {
-      earth: ground(grain, { defines: { MACRO: .5 } }), field: ground(X.furrow(), { defines: { MACRO: .5 } }), walk: ground(X.paving(), { defines: { MACRO: .3 } }), road: ground(grain, { defines: { MACRO: .34 } }), line: ground(null), rail: ground(X.furrow()),
+      earth: ground(grain, { defines: { MACRO: .5 } }), field: ground(X.furrow(), { defines: { MACRO: .5 } }), walk: ground(X.paving(), { defines: { MACRO: .3 } }), road: ground(X.asphalt(), { defines: { MACRO: .34 } }), lawn: ground(X.lawn(), { defines: { MACRO: .55 } }), line: ground(null), rail: ground(X.furrow()),
       deck: lam({ map: grain, side: T.DoubleSide }), mark: lam({ polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -4 }),
-      house: lam({ map: X.house(), defines: { GLASS: '1.', GROUNDED: '' } }), flat: lam({ map: X.flat(), defines: { GLASS: '1.', GROUNDED: '' } }), shop: lam({ map: X.shops(W.shopKinds), defines: { GLASS: '.55', SHOP: '' } }), stone: lam({ map: X.stone(), defines: { GROUNDED: '' } }), metal: lam({ map: X.metal(), defines: { GROUNDED: '' } }), tile: lam({ map: X.tiles() }), plain: lam({}),
+      house: lam({ map: X.house(), defines: { GLASS: '1.', GROUNDED: '' } }), flat: lam({ map: X.flat(), defines: { GLASS: '1.', GROUNDED: '' } }), shop: lam({ map: X.shops(W.shopKinds), defines: { GLASS: '.55', SHOP: '' } }), stone: lam({ map: X.stone(), defines: { GROUNDED: '' } }), metal: lam({ map: X.metal(), defines: { GROUNDED: '' } }), tile: lam({ map: X.tiles() }), plain: lam({}), kerb: lam({ side: T.DoubleSide }),
       tree: lam({ side: T.DoubleSide, map: X.leaves(), alphaTest: .42, alphaToCoverage: true, defines: { WIND: '.055', LEAF: '' } }), ao: SOFT, wire: new T.LineBasicMaterial({ color: '#3c4145', transparent: true, opacity: .55 }),
     };
-    this.ground(); this.roads(); this.hills(); this.lines(); this.border(); this.treeKinds(); this.sort(); this.details = addDetails(this, scene);
+    this.ground(); this.roads(); this.hills(); this.lines(); this.kerbs(); this.border(); this.treeKinds(); this.sort(); this.details = addDetails(this, scene);
   }
   add(buf, mat, order, shadow = true, parent = this.scene) {
     if (!buf.size) return null;
@@ -52,11 +52,11 @@ export class City {
     this.add(base, 'earth', 0); this.add(field, 'field', 1);
     const order = this.opt.order; const by = new Map();
     for (const a of W.areas) { let f = by.get(a.k); if (!f) by.set(a.k, f = new Buf()); this.poly(f, a.rings, 0, rgb(AREA[a.k]), 12); }
-    for (const [k, f] of by) this.add(f, k === 'farm' || k === 'orchard' ? 'earth' : k === 'paved' ? 'road' : 'earth', 2 + order.indexOf(k) * .1);
+    for (const [k, f] of by) this.add(f, k === 'park' || k === 'grass' || k === 'cemetery' || k === 'pitch' ? 'lawn' : k === 'farm' || k === 'orchard' ? 'earth' : k === 'paved' ? 'road' : 'earth', 2 + order.indexOf(k) * .1);
     // open blocks: gardens, dry lots, paving around the buildings
-    const gb = new Buf(), pb = new Buf(), G = ['#8fa65e', '#98ab66', '#879f58', '#a0a865'], D = ['#b5a873', '#aba269', '#bcae80'];
-    W.blocks.forEach((q, i) => { const h = hash(i, 7); if (q.k === 2) this.poly(pb, q.rings, 0, rgb(['#bdb6a8', '#b3ada1', '#c4baa6'][Math.floor(h * 3)]), 3.2); else this.poly(gb, q.rings, 0, rgb(q.k ? D[Math.floor(h * 3)] : G[Math.floor(h * 4)]), 9); });
-    this.add(gb, 'earth', 6.3); this.add(pb, 'walk', 6.5);
+    const lb = new Buf(), gb = new Buf(), pb = new Buf(), G = ['#8fa65e', '#98ab66', '#879f58', '#a0a865'], D = ['#b5a873', '#aba269', '#bcae80'];
+    W.blocks.forEach((q, i) => { const h = hash(i, 7); if (q.k === 2) this.poly(pb, q.rings, 0, rgb(['#bdb6a8', '#b3ada1', '#c4baa6'][Math.floor(h * 3)]), 3.2); else this.poly(q.k ? gb : lb, q.rings, 0, rgb(q.k ? D[Math.floor(h * 3)] : G[Math.floor(h * 4)]), q.k ? 9 : 5); });
+    this.add(gb, 'earth', 6.3); this.add(lb, 'lawn', 6.3); this.add(pb, 'walk', 6.5);
     const s = new Buf(); for (const r of W.streams) this.ribbon(s, r.p.map(p => [p[0], 0, p[1]]), r.w / 2 + 1.2, rgb('#9a9478'), 12);
     this.add(s, 'earth', 5);
     const w = new Buf(); for (const r of W.streams) this.ribbon(w, r.p.map(p => [p[0], 0, p[1]]), r.w / 2, rgb(AREA.water), 12);
@@ -75,6 +75,21 @@ export class City {
     const all = v.flat(), k0 = buf.p.length / 3;
     for (const p of all) buf.v(p.x, y, -p.y, 0, 1, 0, p.x / uv, p.y / uv, c);
     for (const t of T.ShapeUtils.triangulateShape(v[0], v.slice(1))) buf.i.push(k0 + t[0], k0 + t[1], k0 + t[2]);
+  }
+  // rounded street corners and raised kerb stones of the open neighbourhoods
+  kerbs() {
+    const f = new Buf(); for (const p of W.fillets) this.poly(f, [p], 0, rgb('#807f80'), 9); this.add(f, 'road', 10.5);
+    const S = 300, cells = new Map(), a1 = rgb('#d3cec2'), a2 = rgb('#c2bcb0'), W1 = .24, H = .14;
+    for (const q of W.kerbs) {
+      const p = q.map(k => [k[0], 0, k[1]]), s = this.sides(p); let run = 0;
+      for (let i = 1; i < p.length; i++) {
+        const a = p[i - 1], b = p[i], L = Math.hypot(a[0] - b[0], a[2] - b[2]); if (L < .05) continue; const k = Math.floor(a[0] / S) + ',' + Math.floor(a[2] / S); let c = cells.get(k); if (!c) cells.set(k, c = { b: new Buf(), x: (Math.floor(a[0] / S) + .5) * S, z: (Math.floor(a[2] / S) + .5) * S });
+        const at = (n, m, o, y) => [n[0] + m[0] * o, y, n[2] + m[1] * o], A = s[i - 1], B = s[i], col = run++ % 2 ? a1 : a2, lo = shade(col, .62);
+        c.b.quad(at(a, A, .03, H), at(a, A, W1, H), at(b, B, W1, H), at(b, B, .03, H), col); c.b.quad(at(a, A, 0, 0), at(a, A, .03, H), at(b, B, .03, H), at(b, B, 0, 0), [lo, col, col, lo]); c.b.quad(at(b, B, W1, 0), at(b, B, W1, H), at(a, A, W1, H), at(a, A, W1, 0), shade(col, .85));
+        const e = [.55, .55, .55], o = [1, 1, 1]; (c.a ||= new Buf()).quad(at(b, B, -.45, .02), at(a, A, -.45, .02), at(a, A, 0, .02), at(b, B, 0, .02), [o, o, e, e]);
+      }
+    }
+    for (const c of cells.values()) { const g = new T.Group(); g.matrixAutoUpdate = false; this.add(c.b, 'kerb', 32, true, g); this.add(c.a, 'ao', 33, false, g); this.scene.add(g); this.far.push({ g, x: c.x, z: c.z, r: S * .7, near: 330 }); }
   }
   // left and right offset of every point of a line, mitred at corners
   sides(p, o = 0, h = 1) {
@@ -125,7 +140,7 @@ export class City {
       const side = foot || r.c === 'track' ? 0 : r.city ? 2.3 : .8;
       if (side) {
         this.ribbon(null, pts, h + side, r.city ? pave : dust, r.city ? 2.4 : 12, false, 0, pick(r.city ? 'walk' : 'rural'));
-        if (r.city && r.w > 4.5) this.ribbon(null, pts, h + .22, curb, 2, false, 0, pick('kerb'));
+        if (r.city && r.w > 4.5 && !nearAt(pts[pts.length >> 1][0], pts[pts.length >> 1][2])) this.ribbon(null, pts, h + .22, curb, 2, false, 0, pick('kerb'));
         for (const p of [pts[0], pts[pts.length - 1]]) if (p[1] < .06) this.disc(cell(p[0], p[2])[r.city ? 'walk' : 'rural'], p[0], 0, p[2], h + side, r.city ? pave : dust, r.city ? 2.4 : 12);
       }
       const layer = foot ? 'walk' : 'road', uv = foot ? 2.4 : 9;
@@ -363,7 +378,7 @@ export class City {
   // ---------- loading around the camera ----------
   update(x, z, all) {
     const V = this.opt.view;
-    for (const c of this.far) c.g.visible = Math.hypot(c.x - x, c.z - z) < V + c.r;
+    for (const c of this.far) c.g.visible = Math.hypot(c.x - x, c.z - z) < Math.min(V, c.near || V) + c.r;
     // a block of the city is built over several frames, so that driving never stutters
     const J = this.job; if (J) { if (all) this.job = null; else if (J.i < J.l.length) { J.B = this.block(J.l.slice(J.i, J.i + 45), J.B); J.i += 45; } }
     this.near(this.cells, this.S, x, z, V, 'b', all, (l, key) => {

@@ -67,6 +67,7 @@ function prepare(raw) {
   PLANTS.forEach(([k, kind]) => { const l = W.trees[kind] ||= []; for (const p of dt.plants[k]) l.push([p[0] / 10, -p[1] / 10, p[2] / 100]); });
   for (const [k, kind] of [['plane', 7], ['small', 8], ['flower', 9], ['cypress', 4], ['orange', 2], ['broad', 0]]) for (const p of dt.trees[k]) (W.trees[kind] ||= []).push([p[0] / 10, -p[1] / 10, p[2] / 100]);
   W.blocks = dt.ground.map(q => ({ k: q[0], rings: q.slice(1).map(ring) }));
+  W.kerbs = dt.kerbs.map(ring); W.fillets = dt.fillets.map(ring);
   W.medians = dt.medians.map(m => ({ red: m[0] === 1, p: ring(m.slice(1)) }));
   W.lights = dt.lights.map(l => ({ x: l[0] / 10, z: -l[1] / 10, r: l[2] / 10, ins: l[4].map(q => { const a = q[4] / 1000, dx = Math.cos(a), dz = -Math.sin(a); return { x: q[0] / 10, z: -q[1] / 10, px: q[2] / 10, pz: -q[3] / 10, dx, dz, w: q[5] / 10, g: Math.abs(Math.cos(a - l[3] / 1000)) > .7 ? 0 : 1 }; }) }));
   W.things = dt.things.map(t => ({ k: t[0], x: t[1] / 10, z: -t[2] / 10, a: t[3] / 1000, w: t[4] / 10, d: t[5] / 10 }));

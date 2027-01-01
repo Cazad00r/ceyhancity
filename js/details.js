@@ -26,7 +26,7 @@ export function addDetails(city, scene) {
   const grass = new Buf(), kerb = new Buf(), solid = new Buf(), white = rgb('#eceae2'), red = rgb('#c4473a'), grey = rgb('#c9c5bb'), steel = rgb('#8d9497'), line = new Buf();
   // ---------- medians ----------
   for (const m of W.medians) {
-    city.poly(grass, [m.p], 0, rgb('#86a556'), 5); let run = 0; const n = m.p.length, cw = T.ShapeUtils.area(m.p.map(p => new T.Vector2(p[0], -p[1]))) < 0;
+    city.poly(grass, [m.p], 0, rgb('#8fae58'), 5); let run = 0; const n = m.p.length, cw = T.ShapeUtils.area(m.p.map(p => new T.Vector2(p[0], -p[1]))) < 0;
     for (let i = 0; i < n; i++) {
       const a = m.p[i], b = m.p[(i + 1) % n], L = Math.hypot(b[0] - a[0], b[1] - a[1]); if (L < .05) continue; const step = m.red ? 1 : 1e3, ux = (b[0] - a[0]) / L, uz = (b[1] - a[1]) / L, s = cw ? 1 : -1, ox = -uz * s * .13, oz = ux * s * .13;
       for (let d = 0; d < L - .01;) { const e = Math.min(L, d + step - run % step || step), mid = (d + e) / 2, c = m.red ? Math.floor(run / step + .01) % 2 ? red : white : grey; kerb.box(a[0] + ux * mid - ox, 0, .17, a[1] + uz * mid - oz, (e - d) / 2, .13, Math.atan2(-uz, ux), c); run += e - d; d = e; }
