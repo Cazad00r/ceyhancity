@@ -1,7 +1,7 @@
 // Navigation: the moving map, the way ahead, the turns and the distances. Used by the card on the screen, the vehicle's
 // own screen and the full map. The streets are drawn once into square pictures (tiles) and then only moved and turned,
 // so a redraw costs a handful of image copies and one line.
-import { W, route, groundAt } from './world.js';
+import { W, route, groundAt, nearAt } from './world.js';
 import { pointAt } from './line.js';
 
 export const PAL = {
@@ -19,11 +19,12 @@ export const metres = m => m >= 950 ? `${(m / 1000).toFixed(1).replace('.', ',')
 const SIDE = 256, PX = 512, EDGE = 1, MAX = 20;
 class Tiles {
   constructor() {
-    this.have = new Map(); this.cells = new Map(); const put = (k, x0, z0, x1, z1, v) => { for (let i = Math.floor(x0 / SIDE); i <= Math.floor(x1 / SIDE); i++) for (let j = Math.floor(z0 / SIDE); j <= Math.floor(z1 / SIDE); j++) { const q = i * 1000 + j; let c = this.cells.get(q); if (!c) this.cells.set(q, c = { roads: [], build: [], area: [], names: [] }); c[k].push(v); } };
+    this.have = new Map(); this.cells = new Map(); const put = (k, x0, z0, x1, z1, v) => { for (let i = Math.floor(x0 / SIDE); i <= Math.floor(x1 / SIDE); i++) for (let j = Math.floor(z0 / SIDE); j <= Math.floor(z1 / SIDE); j++) { const q = i * 1000 + j; let c = this.cells.get(q); if (!c) this.cells.set(q, c = { roads: [], plan: [], build: [], area: [], names: [] }); c[k].push(v); } };
     const box = p => { let a = 1e9, b = 1e9, c = -1e9, d = -1e9; for (const [x, z] of p) { a = Math.min(a, x); b = Math.min(b, z); c = Math.max(c, x); d = Math.max(d, z); } return [a, b, c, d]; };
     for (const a of W.areas) if (GREEN.has(a.k) || a.k === 'water' || a.k === 'pool' || a.k === 'city') put('area', ...box(a.rings[0]), a);
     for (const b of W.buildings) put('build', ...box(b.p), b.p);
-    for (const r of W.roads) { if (SKIP.has(r.c)) continue; const p = r.n.map(n => [W.nx[n], W.nz[n]]), b = box(p); put('roads', b[0] - 8, b[1] - 8, b[2] + 8, b[3] + 8, { p, w: Math.max(5.4, r.w) * 1.12, k: rank(r.c) }); if (r.name) this.names(r, p, put); }
+    for (const q of W.plan.road) { const b = box(q.rings[0]); put('plan', b[0] - 3, b[1] - 3, b[2] + 3, b[3] + 3, q); }   // the real outline of the streets one can drive on
+    for (const r of W.roads) { if (SKIP.has(r.c)) continue; const p = r.n.map(n => [W.nx[n], W.nz[n]]), b = box(p); if (!p.every(q => nearAt(q[0], q[1]))) put('roads', b[0] - 8, b[1] - 8, b[2] + 8, b[3] + 8, { p, w: Math.max(5.4, r.w) * 1.12, k: rank(r.c) }); if (r.name) this.names(r, p, put); }
     for (const r of W.beyond.lines) for (let i = 1; i < r.p.length; i++) { const p = [r.p[i - 1], r.p[i]], b = box(p); if (Math.hypot(p[0][0], p[0][1]) < 3500) put('roads', b[0] - 8, b[1] - 8, b[2] + 8, b[3] + 8, { p, w: 11, k: rank(r.c) }); }   // behind the fence: the big streets only
     for (const c of this.cells.values()) c.roads.sort((a, b) => a.k - b.k);
   }
@@ -45,8 +46,10 @@ class Tiles {
     const line = (p, shut) => { g.moveTo(p[0][0], p[0][1]); for (let n = 1; n < p.length; n++) g.lineTo(p[n][0], p[n][1]); if (shut) g.closePath(); };
     for (const city of [true, false]) for (const a of c.area) if ((a.k === 'city') === city) { g.fillStyle = city ? P.city : GREEN.has(a.k) ? P.green : P.water; g.beginPath(); for (const r of a.rings) line(r, true); g.fill('evenodd'); yield; }
     g.fillStyle = P.build; for (let n = 0; n < c.build.length; n += 24) { g.beginPath(); for (const b of c.build.slice(n, n + 24)) line(b, true); g.fill(); yield; }
-    let n = 0; g.strokeStyle = P.edge; for (const r of c.roads) { g.lineWidth = r.w + 2.2; g.beginPath(); line(r.p); g.stroke(); if (n++ % 6 === 5) yield; }
+    const shapes = function* (big) { for (let n = 0, l = big === undefined ? c.plan : c.plan.filter(q => q.big === big); n < l.length; n += 8) { g.beginPath(); for (const q of l.slice(n, n + 8)) for (const r of q.rings) line(r, true); if (big !== undefined) g.fill('evenodd'); g.stroke(); yield; } };
+    let n = 0; g.strokeStyle = P.edge; g.lineWidth = 3; yield* shapes(); for (const r of c.roads) { g.lineWidth = r.w + 2.2; g.beginPath(); line(r.p); g.stroke(); if (n++ % 6 === 5) yield; }
     for (const r of c.roads) { g.strokeStyle = r.k === 3 ? P.big : r.k === 2 ? P.mid : P.road; g.lineWidth = r.w; g.beginPath(); line(r.p); g.stroke(); if (n++ % 6 === 5) yield; }
+    g.lineWidth = .9; for (const big of [false, true]) { g.fillStyle = g.strokeStyle = big ? P.mid : P.road; yield* shapes(big); }
   }
 }
 

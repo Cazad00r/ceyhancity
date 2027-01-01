@@ -38,7 +38,9 @@ export class CityMap {
     const path = (list) => { const p = new Path2D(); for (const l of list) l.forEach((q, i) => i ? p.lineTo(q[0], q[1]) : p.moveTo(q[0], q[1])); return p; };
     this.pa = Object.keys(COL).map(k => { const p = new Path2D(); for (const a of W.areas) if (a.k === k) for (const r of a.rings) { r.forEach((q, i) => i ? p.lineTo(q[0], q[1]) : p.moveTo(q[0], q[1])); p.closePath(); } return [COL[k], p]; });
     this.pr = RD.map(([k, c, w]) => [c, w, path(W.roads.filter(r => r.c === k || r.c === k + '_link' || k === 'footway' && (r.c === 'pedestrian' || r.c === 'steps')).map(r => r.n.map(n => [W.nx[n], W.nz[n]]))), k]);
-    const big = W.beyond.lines; this.pf = [1, 2, 3].map(k => [k, path(big.filter(r => (/^(motorway|trunk|primary)/.test(r.c) ? 3 : r.c === 'secondary' ? 2 : 1) === k).map(r => r.p))]); this.ps = path(W.streams.map(s => s.p)); this.pl = path(W.rails.map(s => s.p)); this.pb = path(W.buildings.map(b => [...b.p, b.p[0]]));
+    this.plan = [false, true].map(b => { const p = new Path2D(); for (const q of W.plan.road) if (q.big === b) for (const r of q.rings) { r.forEach((v, i) => i ? p.lineTo(v[0], v[1]) : p.moveTo(v[0], v[1])); p.closePath(); } return p; });
+    const big = W.beyond.lines; this.pf = [1, 2, 3].map(k => [k, path(big.filter(r => (/^(motorway|trunk|primary)/.test(r.c) ? 3 : r.c === 'secondary' ? 2 : 1) === k).map(r => r.p))]);
+    this.med = path(W.medians.map(m => [...m.p, m.p[0]])); this.ps = path(W.streams.map(s => s.p)); this.pl = path(W.rails.map(s => s.p)); this.pb = path(W.buildings.map(b => [...b.p, b.p[0]]));
   }
   draw() {
     if (!this.pa) this.paths(); const night = true, P = PAL.night, N = 1, R = [P.past, P.road, P.mid, P.big], { w, h } = this.size(), d = Math.min(2, devicePixelRatio || 1), g = this.g, k = this.k;
@@ -47,7 +49,10 @@ export class CityMap {
     for (const [c, p] of this.pa) { g.fillStyle = c[N]; g.fill(p, 'evenodd'); }
     g.strokeStyle = COL.water[N]; g.lineWidth = Math.max(5, 1 / k); g.stroke(this.ps); if (k > .35) { g.fillStyle = P.build; g.fill(this.pb); }
     for (const [c, p] of this.pf) { g.strokeStyle = R[c]; g.lineWidth = Math.max(4 + c * 2, (.6 + c * .4) / k); g.stroke(p); }   // the big streets of the closed part: lines only
-    for (const [c, m, p, n] of this.pr) { if (k < .09 && ['service', 'footway', 'path', 'track'].includes(n)) continue; const big = m > 8, lw = Math.max(m, (big ? 2.4 : .8) / k); if (k > .12 || big) { g.strokeStyle = P.edge; g.lineWidth = lw + 1.6 / k; g.stroke(p); } g.strokeStyle = R[c]; g.lineWidth = lw; g.stroke(p); }
+    // all borders first, then the streets from the smallest to the largest: where they meet they flow into each other. Far away the two sides of a boulevard are one street.
+    const seen = this.pr.filter(q => k >= .09 || !['service', 'footway', 'path', 'track'].includes(q[3])), wide = ([, m]) => Math.max(m + (m > 8 && k < .5 ? 4 : 0), (m > 8 ? 2.4 : .8) / k);
+    for (const q of seen) if (q[0] && (k > .12 || q[1] > 8)) { g.strokeStyle = P.edge; g.lineWidth = wide(q) + 1.8 / k; g.stroke(q[2]); } for (const q of seen) { g.strokeStyle = R[q[0]]; g.lineWidth = wide(q); if (!q[0]) { if (k < .3) continue; g.globalAlpha = .55; } g.stroke(q[2]); g.globalAlpha = 1; }
+    if (k > .5) { const C = [P.road, P.mid]; g.lineWidth = .9; this.plan.forEach((p, i) => { g.fillStyle = g.strokeStyle = C[i]; g.fill(p, 'evenodd'); g.stroke(p); }); g.fillStyle = P.edge; g.fill(this.med); }   // close up: the real outline, with the medians
     g.strokeStyle = '#6a6460'; g.lineWidth = Math.max(3, 1.6 / k); g.setLineDash([12 / k, 6 / k]); g.stroke(this.pl); g.setLineDash([]);
     // closed neighbourhoods are greyed out
     const o = W.open.rings[0], sh = new Path2D(); sh.rect(-30000, -30000, 60000, 60000); o.forEach((q, i) => i ? sh.lineTo(q[0], q[1]) : sh.moveTo(q[0], q[1])); sh.closePath(); g.fillStyle = night ? 'rgba(10,16,22,.66)' : 'rgba(120,130,138,.6)'; g.fill(sh, 'evenodd');

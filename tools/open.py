@@ -1,6 +1,6 @@
 """The data the game really loads: only what belongs to the open neighbourhoods. Writes data/open.json.
 
-  python3 tools/open.py      after every change in data/*.json (details.py, apart.py, tidy.py, zones.py)
+  python3 tools/open.py      after every change in data/*.json (details.py, apart.py, tidy.py, streets.py, zones.py)
 
 The other files in data/ hold the whole city. They stay in the repository for the day more neighbourhoods open (tools/zones.json)
 and are never sent to a phone. Everything outside the fence is left out: buildings, streets, trees, places, collisions, heights.
