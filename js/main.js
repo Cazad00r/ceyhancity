@@ -73,8 +73,8 @@ function choose(id) {
 // small pictures for the garage, each drawn once with the real model
 const shots = {};
 function picture(car) {
-  if (shots[car.id]) return shots[car.id]; const W = 480, H = 270, s = new T.Scene(), c = new T.PerspectiveCamera(19, W / H, 1, 60), b = car === v.spec ? null : new Bus(car), g = (b || bus).g, home = g.parent, q = [g.position.clone(), g.quaternion.clone()], rt = new T.WebGLRenderTarget(W, H, { samples: 4, colorSpace: T.SRGBColorSpace }), px = new Uint8Array(W * H * 4);
-  g.position.set(0, 0, 0); g.quaternion.identity(); s.add(g, new T.HemisphereLight('#eef5fa', '#a89a78', 2)); const l = new T.DirectionalLight('#fff0d2', 2.6); l.position.set(6, 9, -5); s.add(l); s.background = new T.Color('#cfdde2'); const f = new T.Mesh(new T.CircleGeometry(30, 32), new T.MeshLambertMaterial({ color: '#b9ad97' })); f.rotation.x = -Math.PI / 2; s.add(f); c.position.set(10.5, 3.6, -11.5); c.lookAt(0, 1.15, 0);
+  if (shots[car.id]) return shots[car.id]; const W = 480, H = 270, s = new T.Scene(), c = new T.PerspectiveCamera(15.5, W / H, 1, 60), b = car === v.spec ? null : new Bus(car), g = (b || bus).g, home = g.parent, q = [g.position.clone(), g.quaternion.clone()], rt = new T.WebGLRenderTarget(W, H, { samples: 4, colorSpace: T.SRGBColorSpace }), px = new Uint8Array(W * H * 4);
+  g.position.set(0, 0, 0); g.quaternion.identity(); s.add(g, new T.HemisphereLight('#eef5fa', '#a89a78', 2)); const l = new T.DirectionalLight('#fff0d2', 2.6); l.position.set(6, 9, -5); s.add(l); s.background = new T.Color('#cfdde2'); const f = new T.Mesh(new T.CircleGeometry(30, 32), new T.MeshLambertMaterial({ color: '#b9ad97' })); f.rotation.x = -Math.PI / 2; s.add(f); c.position.set(10.5, 3.6, -11.5); c.lookAt(0, 1.2, 0);
   renderer.setRenderTarget(rt); renderer.render(s, c); renderer.readRenderTargetPixels(rt, 0, 0, W, H, px); renderer.setRenderTarget(null); rt.dispose(); if (b) b.dispose(); else { home.add(g); g.position.copy(q[0]); g.quaternion.copy(q[1]); }
   const k = document.createElement('canvas'); k.width = W; k.height = H; const x = k.getContext('2d'), d = x.createImageData(W, H); for (let y = 0; y < H; y++) d.data.set(px.subarray((H - 1 - y) * W * 4, (H - y) * W * 4), y * W * 4); x.putImageData(d, 0, 0); return shots[car.id] = k.toDataURL('image/jpeg', .9);
 }
@@ -169,7 +169,7 @@ function step(dt) {
 let jamT = 0, blinkWas = false, inp = { gas: 0, brake: 0 };
 export function frame(now) {
   if (gone) return; if (asked) size();
-  const real = (now - last) / 1000 || 0, dt = Math.min(.1, real); last = now; clock += dt;
+  const real = Math.max(0, (now - last) / 1000 || 0), dt = Math.min(.1, real); last = now; clock += dt;
   if (running) { const n = Math.max(1, Math.ceil(dt * 60 - .1)); if (dt > .0005) for (let i = 0; i < n; i++) inp = step(dt / n); }
   const blink = clock % .8 < .4, sig = v.signal || v.hazard; if (running && sig && blink !== blinkWas) sound.tick(blink); blinkWas = blink;
   v.load = trip ? trip.aboard.length : 0; bus.update(v, blink, trip ? trip.aboard.length : 0, inp.brake > .05, mode === 'cabin', dt); stops.update(dt, cam.position.x, cam.position.z); cars.crowd.eye = cam.position; cars.update(traffic, blink); city.details.update(traffic.clock); camera(dt); rainy(dt); city.update(cam.position.x, cam.position.z); city.look(cam, look.sun.target.position.x, look.sun.target.position.z); sound.engine(v.rpm, running ? inp.gas : 0, v.horn, running, v.v);
