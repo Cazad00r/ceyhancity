@@ -9,7 +9,8 @@ import * as T from '../vendor/three.module.min.js';
 let job = null;
 class List {
   constructor() { this.s = new Int32Array(64); this.c = new Int32Array(64); this.n = 0; }
-  add(first, count) { const n = this.n; if (n === this.s.length) for (const k of ['s', 'c']) { const a = new Int32Array(n * 2); a.set(this[k]); this[k] = a; } this.s[n] = first; this.c[n] = count; this.n = n + 1; }
+  // pieces that lie behind each other in the buffers become one
+  add(first, count) { const n = this.n; if (n && this.s[n - 1] + this.c[n - 1] * 4 === first) { this.c[n - 1] += count; return; } if (n === this.s.length) for (const k of ['s', 'c']) { const a = new Int32Array(n * 2); a.set(this[k]); this[k] = a; } this.s[n] = first; this.c[n] = count; this.n = n + 1; }
 }
 // three.js draws the whole set; here the order is replaced by the pieces that are needed (and, for herd.js, how many copies of each)
 export const jobs = m => { const on = () => job = m.userData.list, off = () => job = null; m.onBeforeRender = m.onBeforeShadow = on; m.onAfterRender = m.onAfterShadow = off; m.frustumCulled = false; m.matrixAutoUpdate = false; return m; };

@@ -30,18 +30,23 @@ class Tiles {
   // one place for a street's name every 170 m
   names(r, p, put) { let want = 60; for (let i = 1, s = 0; i < p.length; i++) { const [x0, z0] = p[i - 1], [x1, z1] = p[i], L = Math.hypot(x1 - x0, z1 - z0); while (want < s + L) { const t = (want - s) / L, x = x0 + (x1 - x0) * t, z = z0 + (z1 - z0) * t; put('names', x, z, x, z, { n: r.name, x, z, k: rank(r.c) }); want += 170; } s += L; } }
   cell(i, j) { return this.cells.get(i * 1000 + j); }
-  get(i, j, night, may) {
-    const key = i * 1000 + j; let t = this.have.get(key); if (t && t.night === night || !may) return t; if (!this.cells.has(key)) return t;
-    if (!t) { if (this.have.size >= MAX) { let far = -1, fk = 0; for (const [k, q] of this.have) { const d = Math.abs(q.i - i) + Math.abs(q.j - j); if (d > far) { far = d; fk = k; } } t = this.have.get(fk); this.have.delete(fk); } else { t = { c: document.createElement('canvas') }; t.c.width = t.c.height = PX; t.g = t.c.getContext('2d', { alpha: false }); } this.have.set(key, t); }
-    t.i = i; t.j = j; t.night = night; this.paint(t, this.cell(i, j), PAL[night ? 'night' : 'day']); this.made = true; return t;
+  get(i, j) { return this.have.get(i * 1000 + j); }
+  // Painting a square takes long enough to be seen as a jerk. So it is done a little at a time, on a spare canvas, and before the square comes into the picture.
+  work(x, z, night, all) {
+    const end = performance.now() + 1.1; if (!this.job) { let best = null, bd = 1e9; for (let i = Math.floor((x - 330) / SIDE); i <= Math.floor((x + 330) / SIDE); i++) for (let j = Math.floor((z - 330) / SIDE); j <= Math.floor((z + 330) / SIDE); j++) { const key = i * 1000 + j, t = this.have.get(key); if (t && t.night === night || !this.cells.has(key)) continue; const d = Math.hypot((i + .5) * SIDE - x, (j + .5) * SIDE - z); if (d < bd) { bd = d; best = [i, j, key]; } } if (!best) return false; this.begin(...best, night, x, z); }
+    let r; do r = this.job.next(); while (!r.done && (all || performance.now() < end)); if (!r.done) return true; const t = this.spare; this.job = null; this.spare = this.have.get(t.key) || null; this.have.set(t.key, t); return true;
   }
-  paint({ g, i, j }, c, P) {
+  begin(i, j, key, night, x, z) {
+    let t = this.spare; if (!t && this.have.size >= MAX) { let far = -1, fk = 0; for (const [k, q] of this.have) { const d = Math.hypot((q.i + .5) * SIDE - x, (q.j + .5) * SIDE - z); if (d > far) { far = d; fk = k; } } t = this.have.get(fk); this.have.delete(fk); } if (!t) { t = { c: document.createElement('canvas') }; t.c.width = t.c.height = PX; t.g = t.c.getContext('2d', { alpha: false }); }
+    Object.assign(t, { i, j, key, night }); this.spare = t; this.job = this.paint(t, this.cell(i, j), PAL[night ? 'night' : 'day']);
+  }
+  *paint({ g, i, j }, c, P) {
     const k = PX / (SIDE + 2 * EDGE); g.setTransform(1, 0, 0, 1, 0, 0); g.fillStyle = P.land; g.fillRect(0, 0, PX, PX); g.setTransform(k, 0, 0, k, -(i * SIDE - EDGE) * k, -(j * SIDE - EDGE) * k); g.lineJoin = g.lineCap = 'round';
     const line = (p, shut) => { g.moveTo(p[0][0], p[0][1]); for (let n = 1; n < p.length; n++) g.lineTo(p[n][0], p[n][1]); if (shut) g.closePath(); };
-    for (const city of [true, false]) for (const a of c.area) if ((a.k === 'city') === city) { g.fillStyle = city ? P.city : GREEN.has(a.k) ? P.green : P.water; g.beginPath(); for (const r of a.rings) line(r, true); g.fill('evenodd'); }
-    g.fillStyle = P.build; g.beginPath(); for (const b of c.build) line(b, true); g.fill();
-    g.strokeStyle = P.edge; for (const r of c.roads) { g.lineWidth = r.w + 2.2; g.beginPath(); line(r.p); g.stroke(); }
-    for (const r of c.roads) { g.strokeStyle = r.k === 3 ? P.big : r.k === 2 ? P.mid : P.road; g.lineWidth = r.w; g.beginPath(); line(r.p); g.stroke(); }
+    for (const city of [true, false]) for (const a of c.area) if ((a.k === 'city') === city) { g.fillStyle = city ? P.city : GREEN.has(a.k) ? P.green : P.water; g.beginPath(); for (const r of a.rings) line(r, true); g.fill('evenodd'); yield; }
+    g.fillStyle = P.build; for (let n = 0; n < c.build.length; n += 24) { g.beginPath(); for (const b of c.build.slice(n, n + 24)) line(b, true); g.fill(); yield; }
+    let n = 0; g.strokeStyle = P.edge; for (const r of c.roads) { g.lineWidth = r.w + 2.2; g.beginPath(); line(r.p); g.stroke(); if (n++ % 6 === 5) yield; }
+    for (const r of c.roads) { g.strokeStyle = r.k === 3 ? P.big : r.k === 2 ? P.mid : P.road; g.lineWidth = r.w; g.beginPath(); line(r.p); g.stroke(); if (n++ % 6 === 5) yield; }
   }
 }
 
@@ -90,7 +95,7 @@ export class Nav {
     g.setTransform(d, 0, 0, d, 0, 0); g.fillStyle = P.land; g.fillRect(0, 0, w, h); const world = () => g.setTransform(d * a, d * b, d * c, d * e, d * (cx - a * v.x - c * v.z), d * (cy - b * v.x - e * v.z)); world();
     // tiles under the picture: its four corners in the world
     const inv = (sx, sy) => { const r = (sx - cx) / k, f = (cy - sy) / (k * T); return [v.x + f * fx - r * fz, v.z + f * fz + r * fx]; }, q = [inv(0, 0), inv(w, 0), inv(0, h), inv(w, h)], x0 = Math.min(...q.map(p => p[0])), x1 = Math.max(...q.map(p => p[0])), z0 = Math.min(...q.map(p => p[1])), z1 = Math.max(...q.map(p => p[1]));
-    let may = this.tiles.have.size ? 1 : 9; if (mini) may = 0; for (let i = Math.floor(x0 / SIDE); i <= Math.floor(x1 / SIDE); i++) for (let j = Math.floor(z0 / SIDE); j <= Math.floor(z1 / SIDE); j++) { this.tiles.made = false; const t = this.tiles.get(i, j, night, may > 0); if (this.tiles.made) may--; if (t) g.drawImage(t.c, i * SIDE - EDGE, j * SIDE - EDGE, SIDE + 2 * EDGE, SIDE + 2 * EDGE); }
+    if (!mini || !this.tiles.have.size) { if (!this.tiles.have.size) for (let n = 0; n < 9 && this.tiles.work(v.x, v.z, night, true); n++); else this.tiles.work(v.x + fx * 90, v.z + fz * 90, night); } for (let i = Math.floor(x0 / SIDE); i <= Math.floor(x1 / SIDE); i++) for (let j = Math.floor(z0 / SIDE); j <= Math.floor(z1 / SIDE); j++) { const t = this.tiles.get(i, j); if (t) g.drawImage(t.c, i * SIDE - EDGE, j * SIDE - EDGE, SIDE + 2 * EDGE, SIDE + 2 * EDGE); }
     if (trip) this.road(g, k, P);
     g.setTransform(d, 0, 0, d, 0, 0);
     this.cy = cy; if (!mini) this.streets(g, w, h, d, P, X, Y, x0, z0, x1, z1); if (trip) this.pins(g, w, h, trip, P, X, Y, mini ? .9 : 1);
