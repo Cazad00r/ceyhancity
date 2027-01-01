@@ -1,0 +1,221 @@
+// Map data in game coordinates: 1 unit = 1 meter, x = east, z = SOUTH (so north is -z), y = up.
+// The origin is the roundabout where Orhan Ekinci and İnönü Bulvarı meet.
+const FILES = ['meta', 'nodes', 'roads', 'areas', 'buildings', 'fills', 'streams', 'rails', 'walls', 'wires', 'places', 'hoods', 'trees'];
+const APPROX = 1.95e6; // total bytes, only for the progress bar
+
+export const W = {};
+
+export async function load(onProgress) {
+  let got = 0;
+  const all = await Promise.all(FILES.map(async f => {
+    const r = await fetch(`data/${f}.json`);
+    if (!r.ok) throw new Error(`data/${f}.json: ${r.status}`);
+    if (!r.body) return r.json();
+    const rd = r.body.getReader(), parts = [];
+    for (;;) {
+      const { done, value } = await rd.read();
+      if (done) break;
+      parts.push(value); got += value.length; onProgress(Math.min(1, got / APPROX));
+    }
+    return JSON.parse(await new Blob(parts).text());
+  }));
+  prepare(Object.fromEntries(FILES.map((f, i) => [f, all[i]])));
+  return W;
+}
+
+const ring = a => { const o = []; for (let i = 0; i < a.length; i += 2) o.push([a[i] / 10, -a[i + 1] / 10]); return o; };
+const EMPTY = [];
+
+// cell -> list of things near it
+class Grid {
+  constructor(size) { this.s = size; this.m = new Map(); }
+  key(i, j) { return i * 100003 + j; }
+  add(x0, z0, x1, z1, v) {
+    for (let i = Math.floor(x0 / this.s); i <= Math.floor(x1 / this.s); i++)
+      for (let j = Math.floor(z0 / this.s); j <= Math.floor(z1 / this.s); j++) {
+        const k = this.key(i, j); let a = this.m.get(k); if (!a) this.m.set(k, a = []); a.push(v);
+      }
+  }
+  at(x, z) { return this.m.get(this.key(Math.floor(x / this.s), Math.floor(z / this.s))) || EMPTY; }
+}
+
+function prepare(raw) {
+  const meta = raw.meta[0], nd = raw.nodes.flat(), n = nd.length / 2;
+  W.meta = meta;
+  W.nx = new Float32Array(n); W.nz = new Float32Array(n); W.nh = new Float32Array(n);
+  for (let i = 0; i < n; i++) { W.nx[i] = nd[2 * i] / 10; W.nz[i] = -nd[2 * i + 1] / 10; }
+  for (let i = 0; i < meta.heights.length; i += 2) W.nh[meta.heights[i]] = meta.heights[i + 1] / 10;
+  const [a, b, c, d] = meta.bounds;
+  W.bounds = { x0: a / 10, x1: c / 10, z0: -d / 10, z1: -b / 10 };
+  W.hills = meta.hills.map(h => ({ x: h[0] / 10, z: -h[1] / 10, h: h[2] / 10, r: h[3] / 10 }));
+
+  W.areas = raw.areas.map(q => ({ k: meta.areas[q[0]], rings: q.slice(1).map(ring) }));
+  W.roads = raw.roads.map(r => ({ c: meta.classes[r[0]], w: r[1] / 10, name: r[2] < 0 ? '' : meta.names[r[2]], one: !!(r[3] & 1), bridge: !!(r[3] & 2), n: r[4] }));
+  W.streams = raw.streams.map(s => ({ w: s[0] / 10, p: ring(s[1]) }));
+  W.rails = raw.rails.map(s => ({ building: s[0] === 1, p: ring(s[1]) }));
+  W.walls = raw.walls.map(s => ({ k: s[0], p: ring(s[1]) }));
+  W.wires = raw.wires.map(s => ({ minor: s[0] === 1, p: ring(s[1]) }));
+  W.places = raw.places.map(p => ({ name: p[0], k: p[1], x: p[2] / 10, z: -p[3] / 10 }));
+  W.places.unshift({ name: 'Orhan Ekinci Bulvarı Meydanı', k: 'square', x: 0, z: 0 });
+  W.hoods = raw.hoods.map(p => ({ name: p[0], x: p[1] / 10, z: -p[2] / 10 }));
+  W.trees = raw.trees.map(t => { const o = []; for (let i = 1; i < t.length; i += 2) o.push([t[i] / 10, -t[i + 1] / 10]); return o; });
+
+  W.buildings = raw.buildings.map(q => ({ k: meta.kinds[q[0]], h: q[1] / 10, name: q[2] < 0 ? '' : meta.names[q[2]], p: ring(q[3]) }));
+  for (const f of raw.fills) {
+    const x = f[0] / 10, z = -f[1] / 10, w = f[2] / 20, dd = f[3] / 20, ang = f[4] / 1000, co = Math.cos(ang), s = Math.sin(ang);
+    const pt = (u, v) => [x + co * u - s * v, z - (s * u + co * v)], shed = f[6] === 2;
+    W.buildings.push({ k: shed ? 'shed' : 'fill', h: shed ? 6.5 : f[5] * 3.1 + (f[6] ? .7 : .4), fl: f[5], shop: f[6] === 1, p: [pt(-w, -dd), pt(w, -dd), pt(w, dd), pt(-w, dd)], rect: { x, z, w, d: dd, a: ang } });
+  }
+
+  // solid things for collisions
+  W.solid = new Grid(25); W.fence = new Grid(25); W.trunk = new Grid(25);
+  W.buildings.forEach((q, id) => {
+    const o = box([q.p]); q.x = (o.x0 + o.x1) / 2; q.z = (o.z0 + o.z1) / 2; q.id = id;
+    if (q.k !== 'roof') W.solid.add(o.x0 - 3, o.z0 - 3, o.x1 + 3, o.z1 + 3, q);
+  });
+  for (const w of W.walls) for (let i = 1; i < w.p.length; i++) {
+    const [ax, az] = w.p[i - 1], [bx, bz] = w.p[i];
+    W.fence.add(Math.min(ax, bx) - 3, Math.min(az, bz) - 3, Math.max(ax, bx) + 3, Math.max(az, bz) + 3, [ax, az, bx, bz]);
+  }
+  for (const t of W.trees) for (const p of t) W.trunk.add(p[0] - 2, p[1] - 2, p[0] + 2, p[1] + 2, p);
+
+  // street pieces, and the network used for directions
+  W.seg = new Grid(30); W.adj = new Map();
+  for (const r of W.roads) for (let i = 1; i < r.n.length; i++) {
+    const p = r.n[i - 1], q = r.n[i], h = r.w / 2 + 1;
+    W.seg.add(Math.min(W.nx[p], W.nx[q]) - h, Math.min(W.nz[p], W.nz[q]) - h, Math.max(W.nx[p], W.nx[q]) + h, Math.max(W.nz[p], W.nz[q]) + h, { a: p, b: q, r });
+    if (['footway', 'path', 'steps', 'pedestrian'].includes(r.c)) continue;
+    const L = Math.hypot(W.nx[p] - W.nx[q], W.nz[p] - W.nz[q]);
+    link(p, q, L, r); if (!r.one) link(q, p, L, r);
+  }
+  W.water = W.areas.filter(q => q.k === 'water').map(q => box(q.rings));
+  W.cityPolys = W.areas.filter(q => q.k === 'city').map(q => box(q.rings));
+}
+function link(a, b, L, r) {
+  let l = W.adj.get(a); if (!l) W.adj.set(a, l = []);
+  l.push({ to: b, L, r }); if (!W.adj.has(b)) W.adj.set(b, []);
+}
+function box(rings) {
+  let x0 = 1e9, z0 = 1e9, x1 = -1e9, z1 = -1e9;
+  for (const [x, z] of rings[0]) { x0 = Math.min(x0, x); x1 = Math.max(x1, x); z0 = Math.min(z0, z); z1 = Math.max(z1, z); }
+  return { rings, x0, z0, x1, z1 };
+}
+export function inRing(r, x, z) {
+  let c = false;
+  for (let i = 0, j = r.length - 1; i < r.length; j = i++) {
+    const a = r[i], b = r[j];
+    if ((a[1] > z) !== (b[1] > z) && x < (b[0] - a[0]) * (z - a[1]) / (b[1] - a[1]) + a[0]) c = !c;
+  }
+  return c;
+}
+const inBoxes = (l, x, z) => l.some(p => x > p.x0 && x < p.x1 && z > p.z0 && z < p.z1 && inRing(p.rings[0], x, z) && !p.rings.slice(1).some(h => inRing(h, x, z)));
+export const inWater = (x, z) => inBoxes(W.water, x, z);
+export const inCity = (x, z) => inBoxes(W.cityPolys, x, z);
+
+export function hillAt(x, z) {
+  let y = 0;
+  for (const h of W.hills) {
+    const d = ((x - h.x) ** 2 + (z - h.z) ** 2) / (h.r * h.r);
+    if (d < 1) y += h.h * (1 - d) ** 2;
+  }
+  return y;
+}
+
+// What is under (x, z) for something at height y: surface height, and the street there, if any.
+const hit = { y: 0, road: null, seg: null, rank: 0 };
+export function groundAt(x, z, y) {
+  const base = hillAt(x, z);
+  hit.y = base; hit.road = null; hit.seg = null; hit.rank = 1e9;
+  for (const s of W.seg.at(x, z)) {
+    const ax = W.nx[s.a], az = W.nz[s.a], dx = W.nx[s.b] - ax, dz = W.nz[s.b] - az;
+    const t = Math.max(0, Math.min(1, ((x - ax) * dx + (z - az) * dz) / (dx * dx + dz * dz || 1)));
+    const d = Math.hypot(x - ax - dx * t, z - az - dz * t), h = W.nh[s.a] * (1 - t) + W.nh[s.b] * t;
+    if (d > s.r.w / 2 + .6) continue;
+    if (s.r.bridge && h + base > y + 1.6) continue;         // we are under this bridge
+    const top = base + h + (base > .3 ? .35 : 0);
+    if (top > hit.y) hit.y = top;
+    const rank = d - (s.r.name ? 2 : 0) - (Math.abs(top - y) < 1.5 ? 20 : 0);
+    if (rank < hit.rank) { hit.rank = rank; hit.road = s.r; hit.seg = s; }
+  }
+  return hit;
+}
+
+// Push a circle out of buildings, walls and tree trunks. True when it touched something; (nx, nz) = push direction.
+export const push = { x: 0, z: 0, nx: 0, nz: 0 };
+function edge(ax, az, bx, bz) {
+  const dx = bx - ax, dz = bz - az, t = Math.max(0, Math.min(1, ((push.x - ax) * dx + (push.z - az) * dz) / (dx * dx + dz * dz || 1)));
+  const ex = push.x - ax - dx * t, ez = push.z - az - dz * t;
+  return [Math.hypot(ex, ez), ex, ez];
+}
+function shove(nx, nz, m) { push.x += nx * m; push.z += nz * m; push.nx += nx; push.nz += nz; }
+export function collide(x, z, rad, lift) {
+  push.x = x; push.z = z; push.nx = push.nz = 0;
+  if (lift > 4) return false;                                // up on a viaduct
+  let any = false;
+  for (const b of W.solid.at(x, z)) {
+    const inside = inRing(b.p, push.x, push.z); let best = null;
+    for (let i = 0, j = b.p.length - 1; i < b.p.length; j = i++) {
+      const e = edge(b.p[j][0], b.p[j][1], b.p[i][0], b.p[i][1]); if (!best || e[0] < best[0]) best = e;
+    }
+    if (!inside && best[0] >= rad) continue;
+    const l = best[0] || 1e-3, s = inside ? -1 : 1;
+    shove(best[1] / l * s, best[2] / l * s, inside ? rad + l : rad - l); any = true;
+  }
+  for (const s of W.fence.at(x, z)) {
+    const e = edge(...s), r = rad + .15;
+    if (e[0] < r && e[0] > 1e-4) { shove(e[1] / e[0], e[2] / e[0], r - e[0]); any = true; }
+  }
+  for (const p of W.trunk.at(x, z)) {
+    const ex = push.x - p[0], ez = push.z - p[1], l = Math.hypot(ex, ez), r = rad + .18;
+    if (l < r && l > 1e-4) { shove(ex / l, ez / l, r - l); any = true; }
+  }
+  const q = Math.hypot(push.nx, push.nz); if (q > 1e-6) { push.nx /= q; push.nz /= q; }
+  return any;
+}
+export function buildingAt(x, z) { for (const b of W.solid.at(x, z)) if (inRing(b.p, x, z)) return b; return null; }
+
+export function nearestNode(x, z, flatOnly) {
+  let best = -1, bd = 1e18;
+  for (const [i, l] of W.adj) {
+    if (!l.length || flatOnly && W.nh[i] > .1) continue;
+    const d = (W.nx[i] - x) ** 2 + (W.nz[i] - z) ** 2; if (d < bd) { bd = d; best = i; }
+  }
+  return best;
+}
+const FAST = { motorway: 30, motorway_link: 16, trunk: 24, trunk_link: 15, primary: 18, primary_link: 13, secondary: 16, secondary_link: 12, tertiary: 14, track: 5, service: 6 };
+// A* over the real streets, respecting one-way traffic. Returns [[x, z], ...] or null.
+export function route(x0, z0, x1, z1) {
+  const s = nearestNode(x0, z0), g = nearestNode(x1, z1); if (s < 0 || g < 0) return null;
+  const est = i => Math.hypot(W.nx[i] - W.nx[g], W.nz[i] - W.nz[g]) / 30;
+  const cost = new Map([[s, 0]]), from = new Map(), done = new Set(), heap = [[est(s), s]];
+  const swap = (i, j) => { const t = heap[i]; heap[i] = heap[j]; heap[j] = t; };
+  while (heap.length) {
+    const i = heap[0][1], last = heap.pop();
+    if (heap.length) {
+      heap[0] = last;
+      for (let k = 0; ;) { let c = 2 * k + 1; if (c >= heap.length) break; if (c + 1 < heap.length && heap[c + 1][0] < heap[c][0]) c++; if (heap[k][0] <= heap[c][0]) break; swap(k, c); k = c; }
+    }
+    if (done.has(i)) continue;
+    done.add(i);
+    if (i === g) { const o = []; for (let k = g; k !== undefined; k = from.get(k)) o.push([W.nx[k], W.nz[k]]); return o.reverse(); }
+    for (const e of W.adj.get(i)) {
+      const c = cost.get(i) + e.L / (FAST[e.r.c] || 9);
+      if (c >= (cost.get(e.to) ?? Infinity)) continue;
+      cost.set(e.to, c); from.set(e.to, i); heap.push([c + est(e.to), e.to]);
+      for (let k = heap.length - 1; k > 0;) { const p = (k - 1) >> 1; if (heap[p][0] <= heap[k][0]) break; swap(p, k); k = p; }
+    }
+  }
+  return null;
+}
+export function hoodAt(x, z) {
+  let b = null, bd = 1e18;
+  for (const h of W.hoods) { const d = (h.x - x) ** 2 + (h.z - z) ** 2; if (d < bd) { bd = d; b = h; } }
+  return bd < 1600 ** 2 ? b.name : 'Çukurova';
+}
+// meters -> latitude / longitude (inverse of the projection used in map-meters/osm_to_meters.py)
+export function latLon(x, z) {
+  const { lat, lon } = W.meta.origin, y = -z, a = 6378137, e2 = .00669438, f = lat * Math.PI / 180;
+  const mer = p => a * (1 - e2) / (1 - e2 * Math.sin(p) ** 2) ** 1.5;
+  const f1 = f + y / mer(f + y / mer(f) / 2), N = a / Math.sqrt(1 - e2 * Math.sin(f1) ** 2);
+  return [(f1 - x * x * Math.tan(f1) / (2 * mer(f1) * N)) * 180 / Math.PI, lon + x / (N * Math.cos(f1)) * 180 / Math.PI];
+}
