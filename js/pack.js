@@ -81,7 +81,11 @@ export class Pack {
   part(F, a, n, name, order, near, cast) { return { ...F.ball(a, n), a, n, near, cast, list: this.list(name, order) }; }
   parcel(F, parts, near) { const b = F.ball(0, F.n); return { ...b, F, parts, near, on: false, at: -1, keep: true }; }
   // ---------- room in the buffers ----------
-  room(n) { const a = this.holes.take(n); if (a >= 0) return a; this.grow(Math.max(this.cap + n, Math.ceil(this.cap * 1.35))); return this.holes.take(n); }
+  // no place: what is out of sight leaves first, because larger buffers have to be sent again as a whole, which is seen as a jerk
+  room(n) {
+    let a = this.holes.take(n); if (a >= 0) return a; const W = this.at; if (W?.v) { const far = this.live.filter(p => p.keep && p.near < Infinity).map(p => [hyp(p.x - W.x, p.z - W.z) - p.r - Math.min(W.v, p.near), p]).filter(q => q[0] > 60).sort((p, q) => q[0] - p[0]); for (const [, p] of far) { this.drop(p); a = this.holes.take(n); if (a >= 0) return a; } }
+    this.grow(Math.max(this.cap + n, Math.ceil(this.cap * 1.35))); return this.holes.take(n);
+  }
   grow(cap) {
     const old = this.all, F = new Faces(cap), G = new T.BufferGeometry(), I = new Uint32Array(cap * 6); for (let i = 0, k = 0, v = 0; i < cap; i++, v += 4) { I[k++] = v; I[k++] = v + 1; I[k++] = v + 2; I[k++] = v; I[k++] = v + 2; I[k++] = v + 3; }
     if (old) for (const k of ['p', 'm', 'u', 'c']) F[k].set(old[k]); this.holes.give(this.cap, cap - this.cap); this.cap = cap; this.all = F;
@@ -96,7 +100,7 @@ export class Pack {
   update(x, z, view, all) {
     this.seal(); const V = view * 1.02, W = this.at ||= { x: 1e9, z: 0, v: 0 }; if (all || Math.hypot(W.x - x, W.z - z) > 8 || W.v !== V) {
       W.x = x; W.z = z; W.v = V; const come = []; let n = 0; for (const p of this.parcels) { if (!p.keep) continue; const d = Math.hypot(p.x - x, p.z - z) - p.r, lim = p.near === Infinity ? 1e9 : Math.min(V, p.near); if (!p.on && d < lim + 40) { come.push(p); n += p.F.n; p.d = d; } else if (p.on && d > lim + 260) this.drop(p); }
-      if (all) { const need = this.live.reduce((s, p) => s + p.F.n, 0) + n; if (this.cap < need) this.grow(Math.ceil(need * 1.5)); for (const p of come) this.load(p, true); this.come = []; } else this.come = come.sort((a, b) => b.d - a.d);
+      if (all) { const need = this.live.reduce((s, p) => s + p.F.n, 0) + n; if (this.cap < need) this.grow(Math.max(430000, Math.ceil(need * 1.5))); for (const p of come) this.load(p, true); this.come = []; } else this.come = come.sort((a, b) => b.d - a.d);
       this.live.sort((a, b) => hyp(a.x - x, a.z - z) - a.r - hyp(b.x - x, b.z - z) + b.r);
     }
     if (all) { this.whole(); return; } if (!this.queue.length && this.come?.length) { const p = this.come.pop(); if (!p.on) this.load(p); } this.send();
