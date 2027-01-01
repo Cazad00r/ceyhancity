@@ -43,8 +43,10 @@ export class Rig {
     const lam = (d, o) => { const m = new T.MeshLambertMaterial({ vertexColors: true, ...o }); m.defines = { ...DEFS, ...d }; return m; };
     mk(I.one, lam({}), m => { }); mk(I.two, lam({ GLOSS: 'vRig.a' }, { side: T.DoubleSide }), m => m.receiveShadow = true); mk(I.glass, lam({ GLOSS: 'vRig.a' }, { transparent: true, depthWrite: false }), m => m.renderOrder = 61);
     mk(I.cast, new T.MeshBasicMaterial({ side: T.DoubleSide }), m => { m.layers.set(1); m.castShadow = true; m.customDepthMaterial = depth(); m.customDepthMaterial.own = own1; });
-    mk([...I.one, ...I.two], Object.assign(depth(), { side: T.DoubleSide, allowOverride: false }), m => m.layers.set(4)); for (const o of [q, I]) for (const k in o) o[k] = null;   // the small functions above would keep them for good
+    // the picture of distances: everything for the driver, only the large parts for who looks from outside
+    this.deep = [I.cast, [...I.one, ...I.two]].map(l => mk(l, Object.assign(depth(), { side: T.DoubleSide, allowOverride: false }), m => m.layers.set(4))); this.within(false); for (const o of [q, I]) for (const k in o) o[k] = null;   // the small functions above would keep them for good
   }
+  within(on) { this.deep[0].visible = !on; this.deep[1].visible = on; }
   // where the parts are now; once in a picture is enough
   pose(r) {
     const f = r.info.render.frame; if (this.f === f && this.r === r) return; this.f = f; this.r = r; const M = this.own.uRig.value, L = this.own.uLamp.value; B.copy(this.body.matrixWorld).invert();

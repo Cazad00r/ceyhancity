@@ -6,7 +6,7 @@ import { Buf, rgb, shade } from './buf.js';
 import * as X from './textures.js';
 import { CAR_GEO, CAR_FAR, carMat } from './trafficview.js';
 import { Herd } from './herd.js';
-import { Pack, Faces, faces, stack } from './pack.js';
+import { Pack, facing, Faces, faces, stack } from './pack.js';
 import { addDetails, streetKinds } from './details.js';
 import { SOFT, BULB, POOL, pool, blob } from './look.js';
 import { Sheet } from './rig.js';
@@ -489,7 +489,7 @@ export class City {
   }
   // turns the collected triangles into pieces: of every part of the square walls, roofs and, drawn only near the camera, the small things. A yield ends the work of this frame.
   *square(B, [i, j]) {
-    const S = this.S, subs = B.sub.filter(Boolean), want = [], take = (buf, from, to, kind, near, cast) => { if (to <= from) return; const q = []; faces(buf, from, to, (a, b, c, d) => q.push(a, b, c, d)); want.push({ buf, q, kind, near, cast }); };
+    const S = this.S, subs = B.sub.filter(Boolean), want = [], take = (buf, from, to, kind, near, cast) => { if (to <= from) return; const P = buf.p, H = near < 1e4 ? 50 : 100, by = new Map(); faces(buf, from, to, (a, b, c, d) => { const k = kind === 'ao' ? 0 : (Math.floor((P[a * 3] + P[c * 3]) / 2 / H) * 1000 + Math.floor((P[a * 3 + 2] + P[c * 3 + 2]) / 2 / H)) * 8 + facing(buf, a); let q = by.get(k); if (!q) by.set(k, q = []); q.push(a, b, c, d); }); for (const k of [...by.keys()].sort((a, b) => a - b)) want.push({ buf, q: by.get(k), kind, near, cast }); };   // small parts that look one way: what is out of sight or turned away is left out
     for (const k of SOLID) { const n = SOLID.indexOf(k); for (let e = 0; e < subs.length; e++) { take(B[k], subs[e].from[n], e + 1 < subs.length ? subs[e + 1].from[n] : B[k].size, k, 1e5, true); yield; } }
     for (const q of subs) { take(q.fine, 0, q.fine.size, 'plain', 215, true); take(q.ao, 0, q.ao.size, 'ao', 215, false); yield; }
     let n = 0; for (const w of want) n += w.q.length / 4; const F = new Faces(n), parts = []; n = 0;

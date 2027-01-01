@@ -4,7 +4,7 @@
 // A parcel is a square of ground with its pieces. It is copied into the buffers a little every frame when it comes near,
 // and its place is given to another one when it is far behind.
 import * as T from '../vendor/three.module.min.js';
-import { hyp } from './world.js';
+import { groundAt, hyp } from './world.js';
 
 // ---------- many pieces in one order ----------
 let job = null;
@@ -36,6 +36,8 @@ export function faces(b, from, to, out) {
     out(a, c1, c2, c2); t += 3;
   }
 }
+// Which way a face looks: 0 up or down or every way, 1 to 4 a quarter of the compass. Walls that all look away from the driver need not be sent at all.
+export const facing = (b, i) => { const x = b.n[i * 3], z = b.n[i * 3 + 2]; return x * x + z * z < .8 ? 0 : 1 + (Math.floor(Math.atan2(z, x) / (Math.PI / 2) + 4.25) & 3); };
 const clamp8 = v => v <= 0 ? 0 : v >= 1 ? 255 : Math.round(Math.sqrt(v) * 255);   // colours are kept as square roots: 8 bits are then as fine in the dark as in the light
 // room for n faces
 export class Faces {
@@ -44,6 +46,11 @@ export class Faces {
   put(k, v, b, j, a, uv) {
     const o = k * 4 + v, j3 = j * 3, p = o * 3, q = o * 4, u = o * 2; this.p[p] = b.p[j3]; this.p[p + 1] = b.p[j3 + 1]; this.p[p + 2] = b.p[j3 + 2]; this.m[q] = Math.round(b.n[j3] * 127); this.m[q + 1] = Math.round(b.n[j3 + 1] * 127); this.m[q + 2] = Math.round(b.n[j3 + 2] * 127);
     this.u[u] = b.u[j * 2] * uv; this.u[u + 1] = b.u[j * 2 + 1] * uv; this.c[q] = clamp8(b.c[j3]); this.c[q + 1] = clamp8(b.c[j3 + 1]); this.c[q + 2] = clamp8(b.c[j3 + 2]); this.c[q + 3] = a;
+  }
+  // the middle of the directions the faces look in (level), and the sine of the widest angle to it; null when they look all around
+  cone(a, n) {
+    const m = this.m; let x = 0, z = 0; for (let i = a * 16; i < (a + n) * 16; i += 16) { x += m[i]; z += m[i + 2]; } const l = Math.hypot(x, z); if (l < n * 30) return null; x /= l; z /= l; let w = 1;
+    for (let i = a * 16; i < (a + n) * 16; i += 16) w = Math.min(w, (m[i] * x + m[i + 2] * z) / (Math.hypot(m[i], m[i + 1], m[i + 2]) || 1)); return w < .3 ? null : [x, z, Math.sqrt(1 - w * w) + .02];
   }
   ball(a, n) { const p = this.p; let x0 = 1e9, y0 = 1e9, z0 = 1e9, x1 = -1e9, y1 = -1e9, z1 = -1e9; for (let i = a * 12; i < (a + n) * 12; i += 3) { const x = p[i], y = p[i + 1], z = p[i + 2]; if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; if (z < z0) z0 = z; if (z > z1) z1 = z; } return { x: (x0 + x1) / 2, y: (y0 + y1) / 2, z: (z0 + z1) / 2, r: Math.hypot(x1 - x0, y1 - y0, z1 - z0) / 2 }; }
 }
@@ -64,14 +71,14 @@ export class Pack {
   kind(name) { let k = this.kinds.get(name); if (!k) { const d = this.def[name], m = jobs(new T.Mesh(this.geo || undefined, d.mat)); m.receiveShadow = d.shadow !== false; m.renderOrder = d.mat.depthTest ? 0 : -100; m.userData.list = new List(); m.userData.kind = name; this.kinds.set(name, k = { name, mesh: m, lists: [], solid: !!d.solid, two: d.mat.side === T.DoubleSide }); this.scene.add(m); } return k; }
   // the list of one painting order; the ground has no depth, so what lies above is painted later
   list(name, order) { const k = this.kind(name); let l = k.lists.find(q => q.order === order); if (!l) { l = new List(); l.order = order; l.k = k; k.lists.push(l); k.lists.sort((a, b) => a.order - b.order); } return l; }
-  // cuts what was added into parcels
+  // cuts what was added into parcels, and each of them into smaller parts: the smaller a part, the less of it lies outside the picture or too far away
   seal() {
     const cells = new Map(), W = this.wait, made = []; this.wait = []; if (!W.length) return made;
     for (const w of W) {
-      const b = w.buf, P = b.p, d = this.def[w.kind], name = d.into || w.kind; let last = null, lk = NaN;
+      const b = w.buf, P = b.p, d = this.def[w.kind], name = d.into || w.kind; let last = null, lk = NaN, sk = 0;
       faces(b, 0, b.i.length, (a, c, e, f) => {
         const xa = P[a * 3], xe = P[e * 3], za = P[a * 3 + 2], ze = P[e * 3 + 2], big = Math.abs(xa - xe) > BIG || Math.abs(za - ze) > BIG || Math.abs(P[c * 3] - P[f * 3]) > BIG || Math.abs(P[c * 3 + 2] - P[f * 3 + 2]) > BIG, S = big ? 1600 : w.near < 1e4 ? CELL / 2 : CELL, i = Math.floor((xa + xe) / 2 / S), j = Math.floor((za + ze) / 2 / S), id = (i + 500) * 4000 + (j + 500) * 2 + big;
-        if (id !== lk) { lk = id; const key = w.near + ':' + id; let cell = cells.get(key); if (!cell) cells.set(key, cell = { near: w.near, parts: new Map() }); const pk = `${name}|${w.order}|${w.castShadow}`; last = cell.parts.get(pk); if (!last) cell.parts.set(pk, last = { name, order: w.order, cast: w.castShadow, from: [] }); }
+        const t = big ? 1 : w.near < 1e4 || name === 'ground' ? 2 : 3, sub = big ? 0 : (Math.floor((xa + xe) / 2 / S * t) * 7 + Math.floor((za + ze) / 2 / S * t)) * 8 + (d.solid && name !== 'deck' ? facing(b, a) : 0); if (id !== lk || sub !== sk) { lk = id; sk = sub; const key = w.near + ':' + id; let cell = cells.get(key); if (!cell) cells.set(key, cell = { near: w.near, parts: new Map() }); const pk = `${name}|${w.order}|${w.castShadow}|${sub}`; last = cell.parts.get(pk); if (!last) cell.parts.set(pk, last = { name, order: w.order, cast: w.castShadow, from: [] }); }
         const g = last.from; let r = g[g.length - 1]; if (!r || r.w !== w) g.push(r = { w, d, q: [] }); r.q.push(a, c, e, f);
       });
     }
@@ -79,7 +86,7 @@ export class Pack {
     for (const w of W) { const b = w.buf; b.p = []; b.n = []; b.u = []; b.c = []; b.i = []; }   // whoever filled it may still hold it: 65 MB of plain numbers
     this.parcels.push(...made); this.at = null; return made;
   }
-  part(F, a, n, name, order, near, cast) { return { ...F.ball(a, n), a, n, near, cast, list: this.list(name, order) }; }
+  part(F, a, n, name, order, near, cast) { const list = this.list(name, order); return { ...F.ball(a, n), a, n, near, cast, list, c: list.k.solid && !list.k.two ? F.cone(a, n) : null }; }
   parcel(F, parts, near) { const b = F.ball(0, F.n); return { ...b, F, parts, near, on: false, at: -1, keep: true }; }
   // ---------- room in the buffers ----------
   // no place: what is out of sight leaves first, because larger buffers have to be sent again as a whole, which is seen as a jerk
@@ -120,10 +127,13 @@ export class Pack {
     cam.updateMatrixWorld(); PV.multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse); const e = PV.elements, L = this.planes ||= new Float64Array(16), X = cam.position.x, Y = cam.position.y, Z = cam.position.z, D = this.deep; if (!this.geo) return;
     for (let i = 0; i < 4; i++) { const s = i & 1 ? -1 : 1, r = i >> 1, a = e[3] + s * e[r], b = e[7] + s * e[4 + r], c = e[11] + s * e[8 + r], d = e[15] + s * e[12 + r], l = Math.hypot(a, b, c); L[i * 4] = a / l; L[i * 4 + 1] = b / l; L[i * 4 + 2] = c / l; L[i * 4 + 3] = d / l; }
     for (const k of this.kinds.values()) for (const l of k.lists) l.n = 0; D.n = 0;
+    const flat = Math.max(280, (Y - groundAt(X, Z).y) * 110);
     for (const p of this.live) {
       if (p.sent < p.F.n) continue; const d = hyp(p.x - X, p.y - Y, p.z - Z) - p.r; if (d > far + more && p.near < Infinity || d > p.near) continue; let all = true, out = false; for (let i = 0; i < 16; i += 4) { const s = L[i] * p.x + L[i + 1] * p.y + L[i + 2] * p.z + L[i + 3]; if (s < -p.r) { out = true; break; } if (s < p.r) all = false; } if (out) continue;
       for (const q of p.parts) {
         if (d + 2 * p.r > far || q.near < 1e5) { const w = hyp(q.x - X, q.y - Y, q.z - Z) - q.r; if (w > q.near || q.near < Infinity && w > (q.list.k.solid ? far + more : far)) continue; } if (!all) { const r = -q.r; if (L[0] * q.x + L[1] * q.y + L[2] * q.z + L[3] < r || L[4] * q.x + L[5] * q.y + L[6] * q.z + L[7] < r || L[8] * q.x + L[9] * q.y + L[10] * q.z + L[11] < r || L[12] * q.x + L[13] * q.y + L[14] * q.z + L[15] < r) continue; }
+        if (q.list.k.name === 'ground' && q.near < Infinity && hyp(q.x - X, q.y - Y, q.z - Z) - q.r > flat) continue;   // painted ground that is a line of a few points at the horizon
+        const c = q.c; if (c) { const x = q.x - X, z = q.z - Z; if (c[0] * x + c[1] * z > c[2] * Math.hypot(x, q.y - Y, z) + q.r) continue; }   // all of it looks away
         q.list.add(q.first, q.n * 6); if (q.list.k.solid && hyp(q.x - X, q.y - Y, q.z - Z) - q.r < (q.near >= 1e5 ? 620 : 95)) D.add(q.first, q.n * 6);   // small things far away do not matter for the picture of distances
       }
     }
