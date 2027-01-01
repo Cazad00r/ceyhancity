@@ -111,7 +111,7 @@ outgoingLight+=diffuseColor.rgb*vec3(1.,.84,.6)*gGlass*uNight*1.15;
 float on=step(.56,hs)*gGlass*uNight; outgoingLight=mix(outgoingLight,mix(vec3(1.,.6,.24),vec3(1.,.82,.55),fract(hs*7.))*(.4+.7*fract(hs*13.)),on*.9);
 #endif
 #else
-outgoingLight=mix(outgoingLight,sk*.8,float(GLOSS)*(.14+.7*fr)); outgoingLight+=uGlow*sp*float(GLOSS)*2.;
+outgoingLight=mix(outgoingLight,sk*.8,min(.92,float(GLOSS)*(.14+.7*fr))); outgoingLight+=uGlow*sp*min(1.4,float(GLOSS))*2.;
 #endif
 }
 #endif
@@ -165,8 +165,8 @@ function noise(n = 256) {
 
 // sun height and direction (compass), then colours; the night is moonlight
 const TIMES = {
-  gunduz: { alt: 44, az: 236, sun: '#ffe9c4', si: 4.1, sky: '#9cc8f4', soil: '#b79c72', hi: 1.62, top: '#1668bd', mid: '#62aee6', hor: '#d9ebf2', glow: '#fff0c8', ground: '#9a917c', night: 0, cloud: .55, exp: 1.43 },
-  aksam: { alt: 12, az: 262, sun: '#ffaa64', si: 4, sky: '#bdbccb', soil: '#cb9c70', hi: 1.55, top: '#3d5fa8', mid: '#d99a8e', hor: '#ffc083', glow: '#ffac58', ground: '#8f7a63', night: 0, cloud: .45, exp: 1.38 },
+  gunduz: { alt: 44, az: 236, sun: '#ffe2b2', si: 4.45, sky: '#93c2f4', soil: '#bd9f70', hi: 1.5, top: '#0f62bd', mid: '#58a9e6', hor: '#e2edee', glow: '#ffecbc', ground: '#9c907a', night: 0, cloud: .55, exp: 1.4 },
+  aksam: { alt: 12, az: 262, sun: '#ffa552', si: 4.5, sky: '#b3c2da', soil: '#c99a68', hi: 1.52, top: '#2565c4', mid: '#b4cbdc', hor: '#ffb768', glow: '#ff9d3e', ground: '#8f7a63', night: 0, cloud: .45, exp: 1.38 },
   gece: { alt: 42, az: 150, sun: '#8fb0ff', si: .6, sky: '#6677a4', soil: '#4c4a50', hi: 1.05, top: '#060d22', mid: '#111f40', hor: '#2c3a5c', glow: '#9fb4e8', ground: '#20242e', night: 1, cloud: .2, exp: 1.7 },
 };
 
