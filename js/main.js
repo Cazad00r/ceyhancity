@@ -88,7 +88,7 @@ const till = new Till({ sound: k => sound.money(k), paid: o => { hear(o.kind ===
 function desk(dt) { const d = trip.desk; if (d.now && v.kmh > 5) { const n = d.settle(); if (n) hud.say(n > 1 ? `${n} ödemenin üstünü yolda verdin` : 'Para üstünü yolda verdin'); } till.step(dt); }
 // what the people say (talk.js): who is there, what is going on, and the line that is due
 const voice = p => p.voice ??= voiceOf(looks(p.look)), farEnd = /hastane/i;
-function hear(on, who = trip?.aboard, off = false) { if (on && who?.length && running && save.voices && talk.any) talk.hear(on, who.map(voice), { off, hospital: !!trip && farEnd.test(title.toLocaleLowerCase('tr')), night: U.uNight.value > .5, rain: weather.rain > .2, radio: sound.radio.on }); }
+function hear(on, who = trip?.aboard, off = false) { return !!(on && who?.length && running && save.voices && talk.any) && talk.hear(on, who.map(voice), { off, hospital: !!trip && farEnd.test(title.toLocaleLowerCase('tr')), night: U.uNight.value > .5, rain: weather.rain > .2, radio: sound.radio.on }); }
 let stood = 0, lifeT = 0, nextLife = 70, lastEzan = -1e9;
 // the sounds of the neighbourhood: birds and streets by day, crickets at night, cicadas in the heat; now and then a melon seller or a wedding, and near a mosque the call to prayer
 function around(dt) {
@@ -104,7 +104,16 @@ function chatter(dt) {
   }
   const l = talk.step(dt); if (l) sound.say(l.file, s => { talk.talking(s); if (s) hud.say(`${CAST[l.who].name}: ${l.text}`, s + .8, 'info'); });
 }
+// "Müsait bir yerde": the words on the screen when there is no recording of them
+const WISH = { old: ['Evladım, müsait bir yerde iniver beni.', 'Yavrum, müsait bir yerde inecek var.', 'Evladım şurada, müsait bir yerde...'], young: ['Kaptan, müsait bir yerde inebilir miyim?', 'Müsait bir yerde inecek var kaptan!', 'Abi müsait bir yerde alalım.', 'Ustam, müsait bir yerde lütfen.'], stop: ['Kaptan, durakta inecek var!', 'İlk durakta alalım kaptan.'], thanks: ['Eyvallah kaptan, tam yerinde.', 'Allah razı olsun evladım.', 'Ellerine sağlık kaptan.'], no: ['Neyse kaptan, durakta inerim.', 'Geçtik be kaptan, yürürüz artık.'] };
+function mutter(l, p) { const n = CAST[voice(p)].name, old = /Dede|Amca|Teyze|Nine/.test(n); if (l === 'wish') l = WISH[old ? 'old' : 'young']; hud.say(`${n}: ${l[Math.floor(Math.random() * l.length)]}`, 4.5, 'info'); }
+function wish(k, a) {
+  if (k === 'wish') { trip.asked = trip.stop.i; if (!hear('ask', [a.p], a.off)) mutter(a.off ? 'wish' : WISH.stop, a.p); if (a.off && !save.wishTip) { save.wishTip = 1; hud.later = ['Sağa yanaş, yeşil yanınca dur ve kapıyı aç. İstersen durağa devam et', 7, 'info']; } }
+  else if (k === 'unwished') { if (!hear('grumble', [a])) mutter(WISH.no, a); }
+  else if (a.why) hud.say(a.why === 'Sağa yanaş' ? 'Yol ortasında indirdin, tehlikeli!' : `${a.why}: burada indirmek tehlikeli!`, 3.5, 'bad'); else if (!hear('thanks', [a.p])) mutter(WISH.thanks, a.p);
+}
 function event(k, a) {
+  if (k === 'wish' || k === 'wished' || k === 'unwished') return wish(k, a);
   if (k === 'on') hear(a.pupil && Math.random() < .5 ? 'pupil' : Math.random() < .3 ? 'pay' : 'on', [a]); else if (k === 'off') hear('off', [a]); else if (k === 'crash' || k === 'missed') hear(k);
   if (k === 'on') { if (trip.line.def.kind !== 'servis' && !(save.change === 'ben' && trip.desk.add(a.pupil))) sound.cash(); }
   else if (k === 'crash') { eco.crash(a); sound.crash(a); navigator.vibrate?.(Math.min(90, 20 + a * 10)); hud.say('Dikkat, çarptın!'); }
@@ -117,7 +126,7 @@ function event(k, a) {
 }
 function result(t) {
   $('#rTitle').replaceChildren(t.line.def.name.split(' – ').join(', '), Object.assign(document.createElement('small'), { textContent: `${Math.floor(t.t / 60)} dk ${Math.floor(t.t % 60)} sn` })); stars(t);
-  rows('#rRows', [['Taşınan yolcu', t.carried], ['Bilet', tl(t.cash)], ...(t.tips ? [['Bahşiş', `${tl(t.tips)}${t.desk.best > 1 ? `, seri ${t.desk.best}` : ''}`]] : []), ['Kaçan yolcu', t.missed], ['Konfor primi', `${t.bonus} TL`], ['Konfor', `%${Math.round(t.comfort)}`], ...(t.prize ? [['Günün görevi', `${t.prize} TL`]] : []), ['Toplam para', tl(save.total)]]);
+  rows('#rRows', [['Taşınan yolcu', t.carried], ['Bilet', tl(t.cash)], ...(t.tips ? [['Bahşiş', `${tl(t.tips)}${t.desk.best > 1 ? `, seri ${t.desk.best}` : ''}`]] : []), ...(t.wish.asked ? [['Müsait bir yerde', `${t.wish.kept}/${t.wish.asked}`]] : []), ['Kaçan yolcu', t.missed], ['Konfor primi', `${t.bonus} TL`], ['Konfor', `%${Math.round(t.comfort)}`], ...(t.prize ? [['Günün görevi', `${t.prize} TL`]] : []), ['Toplam para', tl(save.total)]]);
   const back = $('#rBack'), serv = t.line.def.kind === 'servis'; back.textContent = serv ? 'Tekrar sür' : 'Dönüş seferine çık'; back.onclick = () => start(t.line.def, serv ? false : !t.line.back); sheet('result');
 }
 

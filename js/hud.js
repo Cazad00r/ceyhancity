@@ -39,8 +39,10 @@ export class Hud {
     this.hint(v, trip);
   }
   hint(v, trip) {
-    const open = v.doorOpen ? (!trip || trip.ready || !trip.at) : !!trip?.at && v.kmh < 2 && trip.served !== trip.at; this.flag('#bDoor', 'ask', open); this.text('#bDoor span', open ? v.doorOpen ? 'Kapıyı kapat' : 'Kapıyı aç' : 'Kapı');
-    const o = this.nav.info, hint = !trip || open ? '' : trip.at ? v.doorOpen ? 'Yolcu bekle' : trip.served === trip.at ? '' : 'Dur' : o.stop < 70 && !o.lost && o.kind !== 'wrong' ? 'Sağa yanaş' : ''; this.show('#hint', hint); if (hint) this.text('#hint', hint);
+    // somebody wants to get off on the way (wish.js): green where that is safe, red with the reason where not
+    const want = trip && !trip.at && trip.wish.sign, here = want && v.kmh < 2; this.flag('#hint', 'ok', want?.[1] > 0); this.flag('#hint', 'no', want?.[1] < 0);
+    const open = v.doorOpen ? !want && (!trip || trip.ready || !trip.at) : here && want[1] > 0 || !!trip?.at && v.kmh < 2 && trip.served !== trip.at; this.flag('#bDoor', 'ask', open); this.text('#bDoor span', open ? v.doorOpen ? 'Kapıyı kapat' : 'Kapıyı aç' : 'Kapı');
+    const o = this.nav.info, hint = want ? want[0] : !trip || open ? '' : trip.at ? v.doorOpen ? 'Yolcu bekle' : trip.served === trip.at ? '' : 'Dur' : o.stop < 70 && !o.lost && o.kind !== 'wrong' ? 'Sağa yanaş' : ''; this.show('#hint', hint); if (hint) this.text('#hint', hint);
   }
   values(v, trip, save, tank) {
     const serv = trip?.line.def.kind === 'servis', fuel = Math.ceil(save.fuel / tank * 100), c = trip ? Math.round(trip.comfort) : 0; this.text('#cash b', `${(serv || !trip ? save.total : trip.cash + trip.tips).toLocaleString('tr')} TL`); this.show('#time', serv); if (serv) { this.text('#time b', clockOf(trip.left)); this.flag('#time', 'low', trip.left < 60); }
@@ -48,7 +50,7 @@ export class Hud {
     const sick = save.health < 30; this.text('#fuel b', sick ? `Araç %${Math.ceil(save.health)}` : `%${fuel}`); this.flag('#fuel', 'low', sick || fuel < 15); this.level('#fuel i', fuel); this.flag('#kmh', 'fast', v.kmh > 52);
     if (!v.auto) { this.level('#rpm', Math.round(Math.min(1, v.rpm) * 50) * 2); this.flag('#rpm', 'hot', v.rpm > .86); }
     // somebody on board wants to get off at the next stop
-    this.show('#stopLamp', trip && !trip.at && !trip.done && this.nav.info.stop < 260 && trip.aboard.some(p => p.to === trip.stop?.i));
+    this.show('#stopLamp', trip && !trip.wish.now && !trip.at && !trip.done && this.nav.info.stop < 260 && trip.aboard.some(p => p.to === trip.stop?.i));
   }
   guide(o, trip) {
     const kind = o.kind, mirror = o.a < 0 && ['slight', 'turn', 'sharp', 'back', 'wrong'].includes(kind), key = kind + mirror + (kind === 'round' ? o.a.toFixed(1) : ''); if (key !== this.ik) { this.ik = key; const s = $('#navIcon'); s.firstElementChild.setAttribute('d', kind === 'round' ? roundabout(o.a) : ARROW[kind]); s.style.transform = mirror ? 'scaleX(-1)' : ''; }

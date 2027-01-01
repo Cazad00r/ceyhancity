@@ -1,5 +1,5 @@
 // Lines, stops, passengers and the cash box. Pure rules; people and shelters are drawn by stopview.js.
-import { Flow } from './boarding.js';
+import { Flow } from './boarding.js'; import { Wish, wishes } from './wish.js';
 import { W, route, groundAt, buildingAt, hoodAt, openAt } from './world.js';
 
 const FARE = 25, PUPIL = 17.5;   // TL
@@ -67,10 +67,11 @@ export class Trip {
     const last = line.stops.length - 1;
     for (const s of line.stops) {
       const n = s.i === last ? 0 : line.def.kind === 'servis' ? Math.min(2, seats - sum) : s.i === 0 ? 4 : Math.floor(rnd(0, 4.6));
-      sum += n; for (let k = 0; k < n; k++) s.wait.push({ id: Math.random(), to: line.def.kind === 'servis' ? last : Math.min(last, s.i + 1 + Math.floor(rnd(1, Math.max(2, last - s.i)))), look: Math.random(), pupil: line.def.kind !== 'servis' && Math.random() < .28 });
+      sum += n; for (let k = 0; k < n; k++) s.wait.push({ id: Math.random(), to: line.def.kind === 'servis' ? last : Math.min(last, s.i + 1 + Math.floor(rnd(1, Math.max(2, last - s.i)))), look: Math.random(), pupil: line.def.kind !== 'servis' && Math.random() < .28, wishes: line.def.kind !== 'servis' && wishes() });
     }
-    this.flow = new Flow(line, spec, places);
+    this.flow = new Flow(line, spec, places); this.wish = new Wish(this);
   }
+  spot(s) { return spot(this.line, s); }
   get stop() { return this.line.stops[this.next]; }
   get left() { return this.line.def.time ? this.line.def.time - this.t : null; }
   step(dt, v) {
@@ -79,9 +80,10 @@ export class Trip {
     this.track(v);
     const along = dx * s.dx + dz * s.dz, side = Math.abs(dx * s.rx + dz * s.rz); this.near = Math.hypot(dx, dz);
     const here = Math.abs(along) < 11 && side < 3.6 && Math.abs(this.along(v, s)) > .7;
-    this.at = here ? s : null; this.flow.step(dt, v, this);
+    this.at = here ? s : null; this.flow.step(dt, v, this); this.wish.step(dt, v);
     // comfort: hard braking, hard turns and crashes
-    const rough = Math.min(5, Math.max(0, Math.abs(v.acc) - 4.4)) + Math.max(0, Math.abs(v.lat) - 3.3) + Math.min(3, Math.max(0, Math.abs(v.jerk) - 16) * .07) + Math.min(4, Math.max(0, Math.abs(v.hv) - .3) * 9);   // also sudden changes, and kerbs taken too fast if (this.aboard.length) this.comfort = Math.max(0, this.comfort - rough * dt * 2.2 * (this.soft ?? 1));
+    const rough = Math.min(5, Math.max(0, Math.abs(v.acc) - 4.4)) + Math.max(0, Math.abs(v.lat) - 3.3) + Math.min(3, Math.max(0, Math.abs(v.jerk) - 16) * .07) + Math.min(4, Math.max(0, Math.abs(v.hv) - .3) * 9);   // also sudden changes, and kerbs taken too fast
+    if (this.aboard.length) this.comfort = Math.max(0, this.comfort - rough * dt * 2.2 * (this.soft ?? 1));
     if (v.hit) { this.crashes = (this.crashes || 0) + 1; if (this.aboard.length) this.comfort = Math.max(0, this.comfort - v.hit * 2); this.emit('crash', v.hit); v.hit = 0; }
     if (here && v.door > .95 && v.kmh < 1) {
       // one at a time through the door: first everybody who leaves, then the queue
