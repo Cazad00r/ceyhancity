@@ -15,7 +15,7 @@ S.opaque_fragment = '#ifdef RIG\nif(vRig.r+vRig.g>0.) outgoingLight=diffuseColor
 
 const root = v => v <= 0 ? 0 : v >= 1 ? 255 : Math.round(Math.sqrt(v) * 255), A = new T.Matrix4(), B = new T.Matrix4(), ZERO = new T.Matrix4().makeScale(0, 0, 0);
 const DEFS = { RIG: '', PACKED: '1.' }, still = m => { m.frustumCulled = false; m.matrixAutoUpdate = false; return m; };
-const depth = () => { const d = new T.MeshDepthMaterial(); d.defines = { RIG: '' }; return d; };
+const depth = () => { const d = new T.MeshDepthMaterial(); d.colorWrite = false; d.defines = { RIG: '' }; return d; };
 export class Rig {
   // top: what belongs to the vehicle; body: the part of it that everything is measured from. A mesh with userData.moves is moved by someone,
   // one with userData.also (a list) changes between several geometries.

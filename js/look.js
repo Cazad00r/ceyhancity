@@ -152,7 +152,9 @@ const TIMES = {
 
 const GREY = new T.Color(), quadGeo = new T.BufferGeometry(); quadGeo.setAttribute('position', new T.Float32BufferAttribute([-1, -1, 0, 3, -1, 0, -1, 3, 0], 3));
 const pass = (frag, uniforms, defines = {}) => new T.RawShaderMaterial({ glslVersion: T.GLSL3, depthTest: false, depthWrite: false, uniforms, defines, vertexShader: 'in vec3 position; out vec2 uv; void main(){ uv=position.xy*.5+.5; gl_Position=vec4(position.xy,0.,1.); }', fragmentShader: 'precision highp float; in vec2 uv; out vec4 o;\n' + frag });
-const DEPTH = 'uniform highp sampler2D tDepth; uniform vec2 uCam; float dist(vec2 p){ float z=texture(tDepth,p).r*2.-1.; return 2.*uCam.x*uCam.y/(uCam.y+uCam.x-z*(uCam.y-uCam.x)); }\nuniform vec4 uFocus; float coc(float d){ return max(smoothstep(uFocus.y,uFocus.z,d)*step(d,2500.), 1.-smoothstep(uFocus.x*.35,uFocus.x,d)); }\n';
+const DEPTH = 'uniform highp sampler2D tDepth; uniform vec2 uCam; float dist(vec2 p){ float z=texture(tDepth,p).r*2.-1.; return 2.*uCam.x*uCam.y/(uCam.y+uCam.x-z*(uCam.y-uCam.x)); } float far(float d){ return d>2500.?90.:d; }\n';
+// tAo: red how open a place is, green how far the nearest thing there is (the sky counts as near, it stays sharp)
+const FOCUS = 'uniform sampler2D tAo; uniform vec4 uFocus; float coc(float d){ return max(smoothstep(uFocus.y,uFocus.z,d), 1.-smoothstep(uFocus.x*.35,uFocus.x,d)); }\n';
 
 // Can this chip draw into 32 bit floating point pixels (11, 11 and 10 bits)? They are half the size of the usual ones, and moving pixels is what heats a phone.
 function thin(r) {
@@ -169,6 +171,8 @@ export class Look {
     // picture. three.js does this on one headset only; a phone otherwise writes some 100 MB a frame to memory for nothing.
     const gl = renderer.getContext(), blit = gl.blitFramebuffer.bind(gl); this.drop = true;
     gl.blitFramebuffer = (...a) => { blit(...a); if (this.drop && a[8] & gl.COLOR_BUFFER_BIT && this.inside) gl.invalidateFramebuffer(gl.READ_FRAMEBUFFER, [gl.COLOR_ATTACHMENT0, gl.DEPTH_ATTACHMENT]); };
+    // the distances are a picture of their own (layer 4, half as wide, no colours): keeping the depth of four samples for every pixel cost an iPhone 13 three milliseconds
+    this.solid = new T.MeshDepthMaterial({ side: T.DoubleSide }); this.solid.colorWrite = false; scene.userData.solid = this.solid;
     sm.render = (l, sc) => { if (!sm.enabled || !sm.autoUpdate && !sm.needsUpdate || !l.length) return; draw.call(sm, l, sc, only); const m = this.sun.shadow.map; if (!m || !this.drop) return; const was = renderer.getRenderTarget(); renderer.setRenderTarget(m); gl.invalidateFramebuffer(gl.FRAMEBUFFER, [gl.COLOR_ATTACHMENT0]); renderer.setRenderTarget(was); };
     const s = this.sun.shadow; s.camera.near = 10; s.camera.far = 420; for (const [k, v] of [['left', -75], ['right', 75], ['top', 75], ['bottom', -75]]) s.camera[k] = v; s.bias = -.0005; s.normalBias = .1; s.radius = 2.4;
     this.dome = new T.Mesh(new T.SphereGeometry(4000, 32, 20), new T.ShaderMaterial({ side: T.BackSide, depthWrite: false, depthTest: false, fog: false, uniforms: { ...U }, vertexShader: 'varying vec3 vD; void main(){ vD=position; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.); }',
@@ -188,36 +192,37 @@ void main(){ vec3 d=normalize(vD); vec3 c=skyAt(d); float s=dot(d,uSun);
  #include <colorspace_fragment>
 }` }));
     this.dome.renderOrder = -500; this.dome.frustumCulled = false; scene.add(this.dome);
-    // the painted ground writes no depth; this invisible floor does, so that the blur knows how far it is
-    this.floor = new T.Mesh(new T.PlaneGeometry(9000, 9000).rotateX(-Math.PI / 2), new T.MeshBasicMaterial({ colorWrite: false })); this.floor.renderOrder = 900; this.floor.position.y = -.05; scene.add(this.floor);
+    // the painted ground writes no depth; this floor stands for it in the picture of distances
+    this.floor = new T.Mesh(new T.PlaneGeometry(9000, 9000).rotateX(-Math.PI / 2), this.solid); this.floor.layers.set(4); this.floor.matrixAutoUpdate = true; this.floor.position.y = -.05; scene.add(this.floor);
     // after drawing
     this.cam2 = new T.Camera(); this.sc2 = new T.Scene(); this.q = new T.Mesh(quadGeo, null); this.q.frustumCulled = false; this.sc2.add(this.q); const t = () => ({ value: null }), px = () => ({ value: new T.Vector2() });
     this.uCam = { value: new T.Vector2() }; this.uFocus = { value: new T.Vector4(3, 120, 520, 1) };
-    this.pDown = pass(DEPTH + 'uniform sampler2D tMap; uniform vec2 uPx; void main(){ vec4 s=vec4(0.); for(int i=0;i<4;i++){ vec2 p=uv+(vec2(i&1,i>>1)-.5)*2.*uPx; vec3 c=clamp(texture(tMap,p).rgb,0.,12.); float w=.02+coc(dist(p)); s+=vec4(c*w,w); } o=s*.25; }', { tMap: t(), tDepth: t(), uPx: px(), uCam: this.uCam, uFocus: this.uFocus });
+    this.pDown = pass(FOCUS + 'uniform sampler2D tMap; uniform vec2 uPx; void main(){ vec4 s=vec4(0.); for(int i=0;i<4;i++){ vec2 p=uv+(vec2(i&1,i>>1)-.5)*2.*uPx; vec3 c=clamp(texture(tMap,p).rgb,0.,12.); float w=.02+coc(texture(tAo,p).g); s+=vec4(c*w,w); } o=s*.25; }', { tMap: t(), tAo: t(), uPx: px(), uFocus: this.uFocus });
     this.pBlur = pass('uniform sampler2D tMap; uniform vec2 uPx; void main(){ vec4 s=texture(tMap,uv)*.2042; s+=(texture(tMap,uv+uPx*1.407)+texture(tMap,uv-uPx*1.407))*.304; s+=(texture(tMap,uv+uPx*3.294)+texture(tMap,uv-uPx*3.294))*.0939; o=s; }', { tMap: t(), uPx: px() });
     this.pBright = pass('uniform sampler2D tMap; uniform vec2 uPx; uniform float uCut; void main(){ vec3 s=vec3(0.); for(int i=0;i<4;i++){ vec4 c=texture(tMap,uv+(vec2(i&1,i>>1)-.5)*2.*uPx); vec3 k=c.rgb/max(c.a,1e-3); float l=max(k.r,max(k.g,k.b)); s+=k*smoothstep(uCut,uCut*2.2,l); } o=vec4(min(s*.25,vec3(6.)),1.); }', { tMap: t(), uPx: px(), uCut: { value: 1.05 } });
     // (the turn of the looks repeats every 4 x 4 pixels, which the 4 x 4 blur after it removes completely)
     // darker where surfaces meet: how much of the half sphere above a point is covered by something near
     this.pAo = pass(DEPTH + `uniform vec2 uPx, uTan; vec3 at(vec2 p){ float d=dist(p); return vec3((p*2.-1.)*uTan*d,d); }
-void main(){ vec3 P=at(uv); if(P.z>90.){ o=vec4(1.,P.z,0.,1.); return; } vec3 r=at(uv+vec2(uPx.x,0.))-P, l=P-at(uv-vec2(uPx.x,0.)), t=at(uv+vec2(0.,uPx.y))-P, b=P-at(uv-vec2(0.,uPx.y)); vec3 N=normalize(cross(abs(r.z)<abs(l.z)?r:l, abs(t.z)<abs(b.z)?t:b)); if(N.z>0.) N=-N;
+void main(){ vec3 P=at(uv); if(P.z>90.){ o=vec4(1.,far(P.z),0.,1.); return; } vec3 r=at(uv+vec2(uPx.x,0.))-P, l=P-at(uv-vec2(uPx.x,0.)), t=at(uv+vec2(0.,uPx.y))-P, b=P-at(uv-vec2(0.,uPx.y)); vec3 N=normalize(cross(abs(r.z)<abs(l.z)?r:l, abs(t.z)<abs(b.z)?t:b)); if(N.z>0.) N=-N;
  ivec2 q4=ivec2(gl_FragCoord.xy); int x4=q4.x^q4.y; float n=(float((x4&1)*8+(q4.y&1)*4+(x4>>1&1)*2+(q4.y>>1&1))+.5)/16., R=clamp(P.z*.28,.12,1.5), s=0.; vec2 k=R/(uTan*P.z*2.); k=min(k,vec2(.12,.2));
  for(int i=0;i<8;i++){ float a=(float(i)+n)*2.39996+n*6.283, q=sqrt((float(i)+.5)/8.); vec3 v=at(uv+vec2(cos(a),sin(a))*q*k)-P; float d2=dot(v,v); s+=max(dot(v,N)-.02*R-.004*P.z,0.)*R*.667/(d2+.027*R*R)*smoothstep(R*R*2.,R*R*.3,d2); }
- o=vec4(mix(clamp(1.-s*.3*mix(.45,1.,smoothstep(1.,7.,P.z)),.25,1.),1.,smoothstep(45.,90.,P.z)),P.z,0.,1.); }`, { tDepth: t(), uPx: px(), uTan: px(), uCam: this.uCam, uFocus: this.uFocus });
-    this.pAoBlur = pass('uniform sampler2D tMap; uniform vec2 uPx; void main(){ vec2 c=texture(tMap,uv).rg; float s=0., w=0.; for(int y=-1;y<3;y++) for(int x=-1;x<3;x++){ vec2 q=texture(tMap,uv+(vec2(x,y)-.5)*uPx).rg; float k=step(abs(q.g-c.g),.15+c.g*.04)+.001; s+=q.r*k; w+=k; } o=vec4(s/w,c.g,0.,1.); }', { tMap: t(), uPx: px() });
+ o=vec4(mix(clamp(1.-s*.3*mix(.45,1.,smoothstep(1.,7.,P.z)),.25,1.),1.,smoothstep(45.,90.,P.z)),P.z,0.,1.); }`, { tDepth: t(), uPx: px(), uTan: px(), uCam: this.uCam });
+    this.pAoBlur = pass('uniform sampler2D tMap; uniform vec2 uPx; void main(){ vec2 c=texture(tMap,uv).rg; float s=0., w=0., n=c.g; for(int y=-1;y<3;y++) for(int x=-1;x<3;x++){ vec2 q=texture(tMap,uv+(vec2(x,y)-.5)*uPx).rg; float k=step(abs(q.g-c.g),.15+c.g*.04)+.001; s+=q.r*k; w+=k; if(x<2&&y<2) n=min(n,q.g); } o=vec4(s/w,n,0.,1.); }', { tMap: t(), uPx: px() });
+    this.pFar = pass(DEPTH + 'void main(){ o=vec4(1.,far(dist(uv)),0.,1.); }', { tDepth: t(), uCam: this.uCam });   // only the distances, when corners are not darkened
     // the inner picture may have fewer pixels than the screen: a smooth curve through 16 of them (Catmull-Rom), then careful sharpening
-    this.pOut = pass(DEPTH + `uniform sampler2D tMap, tBlur, tGlow, tAo; uniform vec2 uSize; uniform float uExp, uBloom, uDof, uAo, uNight, uVig, uSharp; uniform vec3 uWarm;
+    this.pOut = pass(FOCUS + `uniform sampler2D tMap, tBlur, tGlow; uniform vec2 uSize; uniform float uExp, uBloom, uDof, uAo, uNight, uVig, uSharp, uFull; uniform vec3 uWarm;
 vec3 tone(vec3 c){ c*=uExp; float a=.22,b=.30,cc=.10,d=.20,e=.01,f=.30; c*=1.9; vec3 x=((c*(a*c+cc*b)+d*e)/(c*(a*c+b)+d*f))-e/f; float w=7.; float ww=((w*(a*w+cc*b)+d*e)/(w*(a*w+b)+d*f))-e/f; return x/ww; }
 vec3 px(vec2 p){ vec3 c=min(max(texture(tMap,p).rgb,0.),vec3(200.)); return c/(1.+max(c.r,max(c.g,c.b))); }
 vec3 sharp(){ vec2 s=1./uSize, q=uv*uSize, m=floor(q-.5)+.5, f=q-m; vec2 w0=f*(-.5+f*(1.-.5*f)), w1=1.+f*f*(-2.5+1.5*f), w2=f*(.5+f*(2.-1.5*f)), w3=f*f*(-.5+.5*f), w=w1+w2, p=(m+w2/w)*s, p0=(m-1.)*s, p3=(m+2.)*s;
- vec3 c=px(p)*w.x*w.y+px(vec2(p0.x,p.y))*w0.x*w.y+px(vec2(p3.x,p.y))*w3.x*w.y+px(vec2(p.x,p0.y))*w.x*w0.y+px(vec2(p.x,p3.y))*w.x*w3.y; c/=w.x*w.y+(w0.x+w3.x)*w.y+w.x*(w0.y+w3.y);
+ vec3 c; if(uFull>.5) c=px(uv); else { c=px(p)*w.x*w.y+px(vec2(p0.x,p.y))*w0.x*w.y+px(vec2(p3.x,p.y))*w3.x*w.y+px(vec2(p.x,p0.y))*w.x*w0.y+px(vec2(p.x,p3.y))*w.x*w3.y; c/=w.x*w.y+(w0.x+w3.x)*w.y+w.x*(w0.y+w3.y); }
  vec3 a=px(uv+vec2(s.x,0.)), b=px(uv-vec2(s.x,0.)), d=px(uv+vec2(0.,s.y)), e=px(uv-vec2(0.,s.y)), mn=min(c,min(min(a,b),min(d,e))), mx=max(c,max(max(a,b),max(d,e))); vec3 k=sqrt(clamp(min(mn,1.-mx)/max(mx,1e-3),0.,1.))*-uSharp;
  c=clamp((c+(a+b+d+e)*k)/(1.+4.*k),mn*.9,min(mx*1.05,vec3(.992))); return c/(1.-max(c.r,max(c.g,c.b))); }
 void main(){ vec3 c=sharp();
- if(uAo>0.) c*=mix(1.,texture(tAo,uv).r,uAo);
- if(uDof>0.){ float k=coc(dist(uv))*uDof; if(k>.003){ vec4 b=texture(tBlur,uv); vec3 bc=b.rgb/max(b.a,1e-3); c=mix(c,bc,smoothstep(0.,.55,k)*min(1.,uDof+.25)); } }
+ vec2 near=texture(tAo,uv).rg; c*=mix(1.,near.r,uAo);
+ if(uDof>0.){ float k=coc(near.g)*uDof; if(k>.003){ vec4 b=texture(tBlur,uv); vec3 bc=b.rgb/max(b.a,1e-3); c=mix(c,bc,smoothstep(0.,.55,k)*min(1.,uDof+.25)); } }
  if(uBloom>0.) c+=texture(tGlow,uv).rgb*uBloom; vec2 q=uv-.5; c*=1.-uVig*smoothstep(.25,1.05,dot(q,q)*2.6);
  c=tone(c); float l=dot(c,vec3(.2126,.7152,.0722)); c=mix(vec3(l),c,1.2); c=mix(c*vec3(.975,.99,1.03),c*uWarm,smoothstep(.1,.7,l)); c=clamp(c,0.,1.); c=mix(c,c*c*(3.-2.*c),.22);
- c=mix(12.92*c,1.055*pow(max(c,vec3(1e-5)),vec3(1./2.4))-.055,step(.0031308,c)); float n=fract(52.98*fract(dot(gl_FragCoord.xy,vec2(.0671,.00584)))); o=vec4(c+(n-.5)/255.,1.); }`, { tMap: t(), tBlur: t(), tGlow: t(), tAo: t(), tDepth: t(), uSize: px(), uCam: this.uCam, uFocus: this.uFocus, uExp: { value: 1 }, uBloom: { value: .55 }, uDof: { value: 1 }, uAo: { value: 0 }, uSharp: { value: .12 }, uNight: U.uNight, uVig: { value: .36 }, uWarm: { value: V(1.02, 1, .97) } });
+ c=mix(12.92*c,1.055*pow(max(c,vec3(1e-5)),vec3(1./2.4))-.055,step(.0031308,c)); float n=fract(52.98*fract(dot(gl_FragCoord.xy,vec2(.0671,.00584)))); o=vec4(c+(n-.5)/255.,1.); }`, { tMap: t(), tBlur: t(), tGlow: t(), tAo: t(), uSize: px(), uFocus: this.uFocus, uExp: { value: 1 }, uBloom: { value: .55 }, uDof: { value: 1 }, uAo: { value: 0 }, uSharp: { value: .12 }, uFull: { value: 0 }, uNight: U.uNight, uVig: { value: .36 }, uWarm: { value: V(1.02, 1, .97) } });
     this.set('gunduz');
   }
   // one of the names in TIMES, or "akan" for a day that passes while you drive
@@ -236,16 +241,16 @@ void main(){ vec3 c=sharp();
   }
   quality(q) {
     const x = this.r.extensions; this.hdr = x.has('EXT_color_buffer_half_float') || x.has('EXT_color_buffer_float'); this.small ??= thin(this.r); this.dof = q.dof || 0; this.glow = q.light > 0; this.ao = q.light > 1; this.range(q.view); const on = q.shadow > 0, s = this.sun.shadow;
-    if (this.r.shadowMap.enabled !== on) { this.r.shadowMap.enabled = on; this.scene.traverse(o => o.material && (o.material.needsUpdate = true)); } this.sun.castShadow = on; if (on && s.mapSize.x !== q.shadow) { s.mapSize.set(q.shadow, q.shadow); s.map?.dispose(); s.map = null; }
+    if (this.r.shadowMap.enabled !== on) { this.r.shadowMap.enabled = on; this.scene.traverse(o => o.material && (o.material.needsUpdate = true)); } this.sun.castShadow = on; if (on && s.mapSize.x !== q.shadow) { s.mapSize.set(q.shadow, q.shadow); s.map?.depthTexture?.dispose(); s.map?.dispose(); const m = s.map = new T.WebGLRenderTarget(q.shadow, q.shadow, { format: T.RedFormat, generateMipmaps: false }), d = m.depthTexture = new T.DepthTexture(q.shadow, q.shadow, T.UnsignedShortType); d.compareFunction = T.LessEqualCompare; d.minFilter = d.magFilter = T.LinearFilter; s.camera.updateProjectionMatrix(); }   // 16 bits are 6 mm here and half of the memory traffic
   }
   range(view) { this.view = view; const f = this.scene.fog ||= new T.Fog("#fff", 1, 2), k = U.uRain.value; f.near = view * .35 * (1 - .6 * k); f.far = view * 1.02 * (1 - .25 * k); }
   // a second look at the scene for the mirrors
-  rear(rt, cam) { const r = this.r, sh = r.shadowMap.autoUpdate; cam.updateMatrixWorld(); this.dome.position.copy(cam.position); this.dome.scale.setScalar(cam.far / 4200); this.dome.updateMatrixWorld(); this.floor.visible = false; r.shadowMap.autoUpdate = false; r.toneMapping = T.NoToneMapping; r.setRenderTarget(rt); for (const s of this.sets) s.pick(cam, cam.far, 0, true); r.render(this.scene, cam); r.shadowMap.autoUpdate = sh; }
+  rear(rt, cam) { const r = this.r, sh = r.shadowMap.autoUpdate; cam.updateMatrixWorld(); this.dome.position.copy(cam.position); this.dome.scale.setScalar(cam.far / 4200); this.dome.updateMatrixWorld(); r.shadowMap.autoUpdate = false; r.toneMapping = T.NoToneMapping; r.setRenderTarget(rt); for (const s of this.sets) s.pick(cam, cam.far, 0, true); r.render(this.scene, cam); r.shadowMap.autoUpdate = sh; }
   // w, h: pixels of the inner picture; part: how much of the screen's own resolution that is
   size(w, h, part = 1) {
-    w = Math.round(w); h = Math.round(h); U.uBias.value = Math.max(-1, Math.log2(part) * .8 - .2); this.pOut.uniforms.uSharp.value = part > .99 ? .09 : .15; if (this.rt && this.w === w && this.h === h) return; this.part = part;
-    this.w = w; this.h = h; for (const k of ['rt', 'a', 'b', 'c', 'd', 'e', 'f']) { const t = this[k]; if (!t) continue; t.depthTexture?.dispose(); t.dispose(); this[k] = null; } if (!this.hdr) return; const o = { type: T.HalfFloatType, depthBuffer: false, generateMipmaps: false }, pix = this.small ? { format: T.RGBFormat, type: T.UnsignedInt101111Type } : { type: T.HalfFloatType }, mk = k => new T.WebGLRenderTarget(Math.max(2, w / k | 0), Math.max(2, h / k | 0), o);
-    this.rt = new T.WebGLRenderTarget(w, h, { ...pix, samples: this.msaa ?? 4, ...(this.plain ? {} : { depthTexture: new T.DepthTexture(w, h, T.UnsignedIntType) }) }); this.a = mk(4); this.b = mk(4); this.c = mk(8); this.d = mk(8); this.e = mk(2); this.f = mk(2);   // storage is made on first use
+    w = Math.round(w); h = Math.round(h); U.uBias.value = Math.max(-1, Math.log2(part) * .8 - .2); this.pOut.uniforms.uSharp.value = part > .99 ? .09 : .15; this.pOut.uniforms.uFull.value = part > .99 ? 1 : 0; if (this.rt && this.w === w && this.h === h) return; this.part = part;
+    this.w = w; this.h = h; for (const k of ['rt', 'far', 'a', 'b', 'c', 'd', 'e', 'f']) { const t = this[k]; if (!t) continue; t.depthTexture?.dispose(); t.dispose(); this[k] = null; } if (!this.hdr) return; const o = { type: T.HalfFloatType, depthBuffer: false, generateMipmaps: false }, pix = this.small ? { format: T.RGBFormat, type: T.UnsignedInt101111Type } : { type: T.HalfFloatType }, mk = (k, more) => new T.WebGLRenderTarget(Math.max(2, w / k | 0), Math.max(2, h / k | 0), { ...o, ...more });
+    this.rt = new T.WebGLRenderTarget(w, h, { ...pix, samples: this.msaa ?? 4, resolveDepthBuffer: false }); const W = Math.max(2, w / 2 | 0), H = Math.max(2, h / 2 | 0); this.far = new T.WebGLRenderTarget(W, H, { format: T.RedFormat, generateMipmaps: false, minFilter: T.NearestFilter, magFilter: T.NearestFilter, depthTexture: new T.DepthTexture(W, H, T.UnsignedIntType) }); this.a = mk(4); this.b = mk(4); this.c = mk(8); this.d = mk(8); this.e = mk(2, { format: T.RGFormat }); this.f = mk(2, { format: T.RGFormat });   // storage is made on first use
   }
   renew() { const { w, h, part } = this; this.w = 0; this.size(w, h, part); }
   // the shadow picture moves in whole pixels of itself, otherwise every edge crawls while driving
@@ -257,14 +262,15 @@ void main(){ vec3 c=sharp();
   // builds every shader before the first drive, so that none has to be built on the road
   async warm(cam) { const r = this.r; if (!this.rt) return; r.toneMapping = T.NoToneMapping; r.setRenderTarget(this.rt); const p = r.compileAsync(this.scene, cam); r.setRenderTarget(null); await Promise.race([p, new Promise(k => setTimeout(k, 8000))]).catch(() => 0); }
   render(cam, dt, focus) {
-    this.t += dt; U.uTime.value = this.t; if (this.time === 'akan') this.flow(dt); this.dome.position.copy(cam.position); this.dome.scale.setScalar(Math.min(1, cam.far / 4200)); this.dome.updateMatrixWorld(); this.floor.position.x = cam.position.x; this.floor.position.z = cam.position.z; this.floor.visible = !!this.rt && (this.dof > 0 || this.ao); const r = this.r; for (const s of this.sets) { s.pick(cam, this.view * 1.03, 250); if (r.shadowMap.enabled && this.right) s.shadows(this.sun.target.position, 75, this.right, this.up); }
+    this.t += dt; U.uTime.value = this.t; if (this.time === 'akan') this.flow(dt); this.dome.position.copy(cam.position); this.dome.scale.setScalar(Math.min(1, cam.far / 4200)); this.dome.updateMatrixWorld(); this.floor.position.x = cam.position.x; this.floor.position.z = cam.position.z; const r = this.r; for (const s of this.sets) { s.pick(cam, this.view * 1.03, 250); if (r.shadowMap.enabled && this.right) s.shadows(this.sun.target.position, 75, this.right, this.up); }
     if (!this.rt) { r.toneMapping = T.ACESFilmicToneMapping; r.toneMappingExposure = this.exp * .82; r.setRenderTarget(null); r.render(this.scene, cam); return; }
     r.toneMapping = T.NoToneMapping; r.setRenderTarget(this.rt); this.inside = true; r.render(this.scene, cam); this.inside = false; const auto = r.autoClear, sh = r.shadowMap.autoUpdate; r.autoClear = false; r.shadowMap.autoUpdate = false;
-    const D = this.rt.depthTexture, M = this.rt.texture, { a, b, c, d, e, f } = this, far = this.dof < 1 ? 1.8 : 1; this.uCam.value.set(cam.near, cam.far); if (focus) this.uFocus.value.set(focus[0], focus[1] * far, focus[2] * far, 1);
-    if (this.ao) { const t = Math.tan(cam.fov * Math.PI / 360); this.run(this.pAo, e, { tDepth: D, uPx: [1 / this.w, 1 / this.h], uTan: [t * cam.aspect, t] }); this.run(this.pAoBlur, f, { tMap: e.texture, uPx: [1 / e.width, 1 / e.height] }); }
-    if (this.dof || this.glow) this.run(this.pDown, a, { tMap: M, tDepth: D, uPx: [1 / this.w, 1 / this.h] });
+    const D = this.far.depthTexture, M = this.rt.texture, { a, b, c, d, e, f } = this, far = this.dof < 1 ? 1.8 : 1; this.uCam.value.set(cam.near, cam.far); if (focus) this.uFocus.value.set(focus[0], focus[1] * far, focus[2] * far, 1);
+    if (this.ao || this.dof) { const was = cam.layers.mask; cam.layers.set(4); r.setRenderTarget(this.far); r.clear(false, true, false); r.render(this.scene, cam); const gl = r.getContext(); gl.invalidateFramebuffer(gl.FRAMEBUFFER, [gl.COLOR_ATTACHMENT0]); cam.layers.mask = was; }
+    if (this.ao) { const t = Math.tan(cam.fov * Math.PI / 360); this.run(this.pAo, e, { tDepth: D, uPx: [1 / this.far.width, 1 / this.far.height], uTan: [t * cam.aspect, t] }); this.run(this.pAoBlur, f, { tMap: e.texture, uPx: [1 / e.width, 1 / e.height] }); } else if (this.dof) this.run(this.pFar, f, { tDepth: D });
+    if (this.dof || this.glow) this.run(this.pDown, a, { tMap: M, tAo: f.texture, uPx: [1 / this.w, 1 / this.h] });
     if (this.glow) { this.run(this.pBright, c, { tMap: a.texture, uPx: [.5 / a.width, .5 / a.height], uCut: this.night > .5 ? .8 : 1.5 }); for (const k of [1, 2.4]) { this.run(this.pBlur, d, { tMap: c.texture, uPx: [k / c.width, 0] }); this.run(this.pBlur, c, { tMap: d.texture, uPx: [0, k / c.height] }); } }
     if (this.dof) { this.run(this.pBlur, b, { tMap: a.texture, uPx: [1 / a.width, 0] }); this.run(this.pBlur, a, { tMap: b.texture, uPx: [0, 1 / a.height] }); }
-    this.run(this.pOut, null, { tMap: M, tBlur: a.texture, tGlow: c.texture, tAo: f.texture, tDepth: D, uSize: [this.w, this.h], uExp: this.exp, uBloom: this.glow ? .4 + this.night * .6 : 0, uDof: this.dof, uAo: this.ao ? .9 : 0 }); r.autoClear = auto; r.shadowMap.autoUpdate = sh;
+    this.run(this.pOut, null, { tMap: M, tBlur: a.texture, tGlow: c.texture, tAo: f.texture, uSize: [this.w, this.h], uExp: this.exp, uBloom: this.glow ? .4 + this.night * .6 : 0, uDof: this.dof, uAo: this.ao ? .9 : 0 }); r.autoClear = auto; r.shadowMap.autoUpdate = sh;
   }
 }
