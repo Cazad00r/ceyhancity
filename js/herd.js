@@ -1,7 +1,7 @@
 // Many copies of a few models: trees, posts, cars, people, dark spots below things, pools of light. All models of a herd lie in one set of
 // buffers and all places of its copies in one picture, so a whole herd costs one order to the chip, however many models and copies there are.
 // Every frame (or only when the camera has moved) a list says which copies are drawn: roll() in the shader reads it.
-// Layers: 0 everything, 1 only the shadow picture, 2 only the driver's view, 3 only the mirrors, 4 only the picture of distances.
+// Layers: 0 everything, 1 only the shadow picture, 2 only the driver's view, 3 only the mirrors, 4 only the picture of distances, 5 only the shadow picture of what stands still.
 import * as T from '../vendor/three.module.min.js';
 import { jobs, Holes } from './pack.js';
 
@@ -41,7 +41,7 @@ function join(models) {
   const g = new T.BufferGeometry(), set = (k, ...a) => g.setAttribute(k, new T.BufferAttribute(...a)); set('position', P, 3); set('normal', N, 4, true); set('color', K, 4, true); set('grp', G, 1); if (models.some(m => m.attributes.uv)) set('uv', V, 2); if (models.some(m => m.attributes.part)) set('part', Q, 4); g.setIndex(new T.BufferAttribute(I, 1)); g.boundingSphere = new T.Sphere(new T.Vector3(), 1e5); return { g, first, count };
 }
 
-const PV = new T.Matrix4(), F = new T.Frustum(), B = new T.Sphere();
+const ROLLS = ['view', 'dark', 'run', 'back'], PV = new T.Matrix4(), F = new T.Frustum(), B = new T.Sphere();
 export class Herd {
   // models: [level][kind], all kinds in every level. items (they stay where they are): { k, x, y, z, m: Matrix4, c: Color }
   // steps: metres where the next level starts, size: radius of a copy, flat: it lies on the ground, room: how many moving copies, cells: pixels for each copy (3 place, 1 colour, more)
@@ -51,7 +51,7 @@ export class Herd {
     items.forEach((t, i) => { const id = room + i; this.matrix(id, t.m.elements); if (t.c) this.extra(id, 3, t.c.r, t.c.g, t.c.b, 1); const key = (Math.floor(t.x / C) + 500) * 1000 + Math.floor(t.z / C) + 500; let c = this.cells.get(key); if (!c) this.cells.set(key, c = { l: [] }); c.l.push([id, t]); });
     for (const c of this.cells.values()) { const q = c.l; c.n = q.length; c.id = Uint32Array.from(q, e => e[0]); c.k = Uint8Array.from(q, e => e[1].k); c.p = Float32Array.from(q.flatMap(e => [e[1].x, e[1].m.elements[13], e[1].z])); c.l = null; }
     const groups = kinds * models.length, D = { PACKED: '2.', HERD: cells, ...defines }, own = m0 => { const m = m0.clone(); m0.twins?.push(m); m.visible = m0.visible; m.defines = { ...m0.defines, ...D }; m.own = { tHerd: { value: this.tex }, tRoll: { value: null } }; return m; }, mk = (key, layer, m, castShadow) => { const r = new Roll(groups), o = jobs(new T.Mesh(all.g, own(m))); r.u = o.material.own.tRoll; r.u.value = r.tex; o.layers.set(layer); o.renderOrder = order; o.receiveShadow = receive; o.visible = false; o.userData.list = r.list; o.castShadow = castShadow; if (castShadow) { const d = new T.MeshDepthMaterial(); d.defines = { ...mat.defines, ...D }; d.colorWrite = false; delete d.defines.PACKED; delete d.defines.WIND; d.own = o.material.own; o.customDepthMaterial = d; } r.o = o; scene.add(o); this[key] = r; return o; };
-    this.mat = mk('view', 2, mat).material; if (casts) mk('dark', 1, mat, true); if (mirror) mk('back', 3, mat); if (deep) { const o = jobs(new T.Mesh(all.g, own(deep))); o.material.defines = { ...mat.defines, ...D }; delete o.material.defines.PACKED; delete o.material.defines.WIND; o.material.own = this.mat.own; o.layers.set(4); this.near = deepTo * kinds; this.nearList = o.userData.list = { s: new Int32Array(groups), c: new Int32Array(groups), i: new Int32Array(groups), n: 0 }; scene.add(o); this.far = o; } (scene.userData.sets ||= []).push(this);
+    this.mat = mk('view', 2, mat).material; if (casts) { mk('dark', 5, mat, true); if (room) mk('run', 1, mat, true); } if (mirror) mk('back', 3, mat); if (deep) { const o = jobs(new T.Mesh(all.g, own(deep))); o.material.defines = { ...mat.defines, ...D }; delete o.material.defines.PACKED; delete o.material.defines.WIND; o.material.own = this.mat.own; o.layers.set(4); this.near = deepTo * kinds; this.nearList = o.userData.list = { s: new Int32Array(groups), c: new Int32Array(groups), i: new Int32Array(groups), n: 0 }; scene.add(o); this.far = o; } (scene.userData.sets ||= []).push(this);
   }
   matrix(id, e) { const D = this.data, o = id * this.K * 4; for (let r = 0; r < 3; r++) for (let c = 0; c < 4; c++) D[o + r * 4 + c] = e[c * 4 + r]; }
   extra(id, k, a, b, c, d) { const D = this.data, o = (id * this.K + k) * 4; D[o] = a; D[o + 1] = b; D[o + 2] = c; D[o + 3] = d; }
@@ -83,8 +83,11 @@ export class Herd {
     if (fresh || this.room) { r.n = r.fixed; this.movers(r, true); this.end(r); }
   }
   // everything whose shadow can fall near the middle t of the shadow picture; also behind the camera
-  shadows(t, h) {
-    const r = this.dark; if (!r) return; const P = this.cast0 ||= { x: 1e9, z: 0 }; let fresh = false; if (this.cells.size && Math.hypot(P.x - t.x, P.z - t.z) > 6) { fresh = true; P.x = t.x; P.z = t.z; r.n = 0; const Q = h * 1.44, l = this.shade * this.kinds; this.around(t.x, t.z, Q, c => { const p = c.p; for (let i = 0; i < c.n; i++) if (this.cast[c.k[i]] && (p[i * 3] - t.x) ** 2 + (p[i * 3 + 2] - t.z) ** 2 < Q * Q) r.add(l + c.k[i], c.id[i]); }); r.fixed = r.n; }
-    if (fresh || this.room) { r.n = r.fixed; this.movers(r, false, this.levels > 1 ? this.shade : undefined); this.end(r); }
+  shadows(t, h) {   // only what stands still; called again when the shadow picture has moved
+    const r = this.dark, Q = h * 1.44, l = this.shade * this.kinds; if (!r) return; r.n = 0; this.around(t.x, t.z, Q, c => { const p = c.p; for (let i = 0; i < c.n; i++) if (this.cast[c.k[i]] && (p[i * 3] - t.x) ** 2 + (p[i * 3 + 2] - t.z) ** 2 < Q * Q) r.add(l + c.k[i], c.id[i]); }); this.end(r);
   }
+  // the moving ones, every frame
+  casts() { const r = this.run; if (!r) return; r.n = 0; this.movers(r, false, this.levels > 1 ? this.shade : undefined); this.end(r); }
+  // sends what has changed, before anything is drawn
+  ready(r) { r.initTexture(this.tex); for (const k of ROLLS) { const q = this[k]; if (q && q.o.visible) r.initTexture(q.tex); }  }
 }

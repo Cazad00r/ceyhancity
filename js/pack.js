@@ -58,7 +58,7 @@ export class Holes {
 const PV = new T.Matrix4(), CELL = 200, BIG = 150, PIECE = 5000;   // PIECE: faces sent to the chip in one frame
 export class Pack {
   // kinds: name -> { mat, layer (place in the picture stack of the ground), uv, solid: throws shadows and hides things }
-  constructor(scene, kinds) { this.scene = scene; this.def = kinds; this.kinds = new Map(); this.wait = []; this.parcels = []; this.live = []; this.cap = 0; this.holes = new Holes(); this.queue = []; this.geo = null; this.at = null; this.shade = new List(); this.shade2 = new List(); this.deep = new List(); }
+  constructor(scene, kinds) { this.scene = scene; this.def = kinds; this.kinds = new Map(); this.wait = []; this.parcels = []; this.live = []; this.cap = 0; this.mark = 0; this.holes = new Holes(); this.queue = []; this.geo = null; this.at = null; this.shade = new List(); this.shade2 = new List(); this.deep = new List(); }
   // static things, given as a Buf. near: metres from where on it is not drawn (1e5: as far as one can see, Infinity: always)
   add(kind, buf, { order = 0, near = 1e5, cast = false } = {}) { if (!buf.size) return null; const o = { kind, buf, order: this.def[kind].into ? order : 0, near, castShadow: cast }; this.wait.push(o); return o; }
   kind(name) { let k = this.kinds.get(name); if (!k) { const d = this.def[name], m = jobs(new T.Mesh(this.geo || undefined, d.mat)); m.receiveShadow = d.shadow !== false; m.renderOrder = d.mat.depthTest ? 0 : -100; m.userData.list = new List(); m.userData.kind = name; this.kinds.set(name, k = { name, mesh: m, lists: [], solid: !!d.solid, two: d.mat.side === T.DoubleSide }); this.scene.add(m); } return k; }
@@ -105,10 +105,10 @@ export class Pack {
     }
     if (all) { this.whole(); return; } if (!this.queue.length && this.come?.length) { const p = this.come.pop(); if (!p.on) this.load(p); } this.send();
   }
-  whole() { const A = this.geo.attributes; for (const k in A) { A[k].clearUpdateRanges(); A[k].needsUpdate = true; } this.sent = false; this.queue = []; for (const p of this.live) p.sent = p.F.n; }
+  whole() { const A = this.geo.attributes; for (const k in A) { A[k].clearUpdateRanges(); A[k].needsUpdate = true; } this.sent = false; this.queue = []; this.mark++; for (const p of this.live) p.sent = p.F.n; }
   send() {
     if (!this.queue.length) return; if (!this.sent) { this.whole(); return; }   // everything is on its way already: a range would cut it short
-    let left = PIECE; const A = this.geo.attributes; while (left > 0 && this.queue.length) { const p = this.queue[0], n = Math.min(left, p.F.n - p.sent), a = p.at + p.sent; for (const [k, w] of [['position', 12], ['normal', 16], ['uv', 8], ['color', 16]]) { A[k].addUpdateRange(a * w, n * w); A[k].needsUpdate = true; } p.sent += n; left -= n; if (p.sent >= p.F.n) this.queue.shift(); }
+    let left = PIECE; const A = this.geo.attributes; while (left > 0 && this.queue.length) { const p = this.queue[0], n = Math.min(left, p.F.n - p.sent), a = p.at + p.sent; for (const [k, w] of [['position', 12], ['normal', 16], ['uv', 8], ['color', 16]]) { A[k].addUpdateRange(a * w, n * w); A[k].needsUpdate = true; } p.sent += n; left -= n; if (p.sent >= p.F.n) { this.queue.shift(); this.mark++; } }
   }
   // ---------- what is in the picture ----------
   // far: where the haze has swallowed the ground; buildings still stand out as pale shapes for another `more` metres
@@ -130,8 +130,8 @@ export class Pack {
     const A = this.shade, B = this.shade2; A.n = B.n = 0; if (!this.geo) return; const a = t.dot(R), b = t.dot(P), hit = q => Math.abs(q.x * R.x + q.y * R.y + q.z * R.z - a) < h + q.r && Math.abs(q.x * P.x + q.y * P.y + q.z * P.z - b) < h + q.r;
     for (const p of this.live) { if (p.sent < p.F.n || !hit(p)) continue; for (const q of p.parts) if (q.cast && hit(q)) (q.list.k.two ? B : A).add(q.first, q.n * 6); } for (const m of this.extra || []) if (m.castShadow) m.visible = m.userData.list.n > 0;
   }
-  // stand-ins without colour: layer 1 throws the shadows, layer 4 is for the picture of distances
-  proxies(mats) { const mk = (list, mat, layer, cast) => { const m = jobs(new T.Mesh(this.geo || undefined, mat)); m.userData.list = list; m.layers.set(layer); m.castShadow = cast; if (cast) { m.customDepthMaterial = new T.MeshDepthMaterial(); m.customDepthMaterial.colorWrite = false; } this.scene.add(m); return m; }; this.extra = [mk(this.shade, mats.one, 1, true), mk(this.shade2, mats.two, 1, true)]; if (mats.deep) this.extra.push(mk(this.deep, mats.deep, 4, false)); }
+  // stand-ins without colour: layer 5 throws the shadows, layer 4 is for the picture of distances
+  proxies(mats) { const mk = (list, mat, layer, cast) => { const m = jobs(new T.Mesh(this.geo || undefined, mat)); m.userData.list = list; m.layers.set(layer); m.castShadow = cast; if (cast) { m.customDepthMaterial = new T.MeshDepthMaterial(); m.customDepthMaterial.colorWrite = false; } this.scene.add(m); return m; }; this.extra = [mk(this.shade, mats.one, 5, true), mk(this.shade2, mats.two, 5, true)]; if (mats.deep) this.extra.push(mk(this.deep, mats.deep, 4, false)); }
 }
 
 // several pictures in one: every kind of ground takes its own layer. Small ones are repeated, so their corners have to be scaled by the returned factor.

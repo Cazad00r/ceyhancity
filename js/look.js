@@ -152,6 +152,9 @@ const TIMES = {
   gece: { alt: 42, az: 150, sun: '#8fb0ff', si: .55, sky: '#4a63a0', soil: '#3a3a4a', hi: .75, top: '#060d22', mid: '#111f40', hor: '#2c3a5c', glow: '#9fb4e8', ground: '#20242e', night: 1, cloud: .2, exp: 1.7 },
 };
 
+// pictures of signs, screens and dashboards that were painted again since the last frame
+const PAINT = new Set(), NEW = Object.getOwnPropertyDescriptor(T.Texture.prototype, 'needsUpdate').set; Object.defineProperty(T.CanvasTexture.prototype, 'needsUpdate', { set(v) { NEW.call(this, v); if (v) PAINT.add(this); } });
+const SIDE = 78;   // half the width of the square with shadows, metres
 const GREY = new T.Color(), quadGeo = new T.BufferGeometry(); quadGeo.setAttribute('position', new T.Float32BufferAttribute([-1, -1, 0, 3, -1, 0, -1, 3, 0], 3));
 const pass = (frag, uniforms, defines = {}) => new T.RawShaderMaterial({ glslVersion: T.GLSL3, depthTest: false, depthWrite: false, uniforms, defines, vertexShader: 'in vec3 position; out vec2 uv; void main(){ uv=position.xy*.5+.5; gl_Position=vec4(position.xy,0.,1.); }', fragmentShader: 'precision highp float; in vec2 uv; out vec4 o;\n' + frag });
 const DEPTH = 'uniform highp sampler2D tDepth; uniform vec2 uCam; float dist(vec2 p){ float z=texture(tDepth,p).r*2.-1.; return 2.*uCam.x*uCam.y/(uCam.y+uCam.x-z*(uCam.y-uCam.x)); } float far(float d){ return d>2500.?90.:d; }\n';
@@ -166,18 +169,24 @@ function thin(r) {
 
 export class Look {
   constructor(renderer, scene) {
-    this.r = renderer; this.scene = scene; hook(renderer); this.sets = scene.userData.sets ||= []; U.tNoise.value = noise(); this.time = 'gunduz'; this.t = 0; this.cur = null;
+    this.r = renderer; this.scene = scene; hook(renderer); this.sets = scene.userData.sets ||= []; U.tNoise.value = noise(); this.time = 'gunduz'; this.t = 0; this.cur = null; this.stale = true;
     this.sun = new T.DirectionalLight('#fff', 3); this.hemi = new T.HemisphereLight('#fff', '#888', 1.5); scene.add(this.sun, this.sun.target, this.hemi); this.sun.layers.enable(4); this.hemi.layers.enable(4);   // the same lights in every picture, or three.js looks up all its shaders again each time
     // the shadow picture sees layer 1 as well (simple stand-ins that only throw shadows), never the layers of a view
-    const only = new T.Camera(); only.layers.enable(1); // Tell the chip what it may forget: the four samples of every pixel once they are mixed, and the unused colours of the shadow
+    const only = new T.Camera(); only.layers.enable(1);
+    // What stands still (layer 5: houses, trees, parked cars) is drawn into a shadow picture of its own, only when the middle has moved some metres.
+    // Every frame that picture is laid down first and only what moves is drawn over it.
+    const town = this.town = new T.Camera(); town.layers.set(5); this.copy = new T.Mesh(quadGeo, new T.MeshBasicMaterial({ side: T.DoubleSide })); this.copy.frustumCulled = false; this.copy.castShadow = true; this.copy.layers.set(1);
+    const cm = this.copy.customDepthMaterial = new T.RawShaderMaterial({ glslVersion: T.GLSL3, side: T.DoubleSide, depthFunc: T.AlwaysDepth, colorWrite: false, uniforms: { tHold: { value: null } }, vertexShader: 'in vec3 position; void main(){ gl_Position=vec4(position.xy,0.,1.); }', fragmentShader: 'precision highp float; uniform highp sampler2D tHold; out vec4 o; void main(){ gl_FragDepth=texelFetch(tHold,ivec2(gl_FragCoord.xy),0).r; o=vec4(1.); }' }); scene.add(this.copy); scene.children.unshift(scene.children.pop());   // first of all
+    // Tell the chip what it may forget: the four samples of every pixel once they are mixed, and the unused colours of the shadow
     // picture. three.js does this on one headset only; a phone otherwise writes some 100 MB a frame to memory for nothing.
     const gl = renderer.getContext(), blit = gl.blitFramebuffer.bind(gl); this.drop = true;
     gl.blitFramebuffer = (...a) => { blit(...a); if (this.drop && a[8] & gl.COLOR_BUFFER_BIT && this.inside) gl.invalidateFramebuffer(gl.READ_FRAMEBUFFER, [gl.COLOR_ATTACHMENT0, gl.DEPTH_ATTACHMENT]); };
     // the distances are a picture of their own (layer 4, a third as wide, no colours): keeping the depth of four samples for every pixel cost an iPhone 13 three milliseconds
     this.solid = new T.MeshDepthMaterial({ side: T.DoubleSide }); this.solid.colorWrite = false; scene.userData.solid = this.solid;
     // three.js makes a new one after the chip was taken away and given back
-    const wrap = () => { const sm = renderer.shadowMap, draw = sm.render; sm.render = (l, sc) => { if (!sm.enabled || !sm.autoUpdate && !sm.needsUpdate || !l.length) return; draw.call(sm, l, sc, only); const m = this.sun.shadow.map; if (!m || !this.drop) return; const was = renderer.getRenderTarget(); renderer.setRenderTarget(m); gl.invalidateFramebuffer(gl.FRAMEBUFFER, [gl.COLOR_ATTACHMENT0]); renderer.setRenderTarget(was); }; }; wrap(); renderer.domElement.addEventListener('webglcontextrestored', wrap);
-    const s = this.sun.shadow; s.camera.near = 10; s.camera.far = 420; for (const [k, v] of [['left', -75], ['right', 75], ['top', 75], ['bottom', -75]]) s.camera[k] = v; s.bias = -.0005; s.normalBias = .1; s.radius = 2.4;
+    const wrap = () => { const sm = renderer.shadowMap, draw = sm.render; sm.render = (l, sc) => { if (!sm.enabled || !sm.autoUpdate && !sm.needsUpdate || !l.length) return; const s = this.sun.shadow, m = s.map, was = renderer.getRenderTarget(), once = (to, who) => { s.map = to; draw.call(sm, l, sc, who); if (this.drop) { renderer.setRenderTarget(to); gl.invalidateFramebuffer(gl.FRAMEBUFFER, [gl.COLOR_ATTACHMENT0]); } };
+      if (this.stale) { this.stale = false; this.copy.visible = false; once(this.hold, town); this.copy.visible = true; s.map = m; } cm.uniforms.tHold.value = this.hold.depthTexture; once(m, only); renderer.setRenderTarget(was); }; }; wrap(); renderer.domElement.addEventListener('webglcontextrestored', () => { wrap(); this.stale = true; });
+    const s = this.sun.shadow; s.camera.near = 10; s.camera.far = 420; for (const [k, v] of [['left', -SIDE], ['right', SIDE], ['top', SIDE], ['bottom', -SIDE]]) s.camera[k] = v; s.bias = -.0005; s.normalBias = .1; s.radius = 2.4;
     this.dome = new T.Mesh(new T.SphereGeometry(4000, 32, 20), new T.ShaderMaterial({ side: T.BackSide, depthWrite: false, depthTest: false, fog: false, uniforms: { ...U }, vertexShader: 'varying vec3 vD; void main(){ vD=position; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.); }',
       fragmentShader: 'varying vec3 vD;\n' + DECL + `
 void main(){ vec3 d=normalize(vD); vec3 c=skyAt(d); float s=dot(d,uSun);
@@ -244,11 +253,11 @@ void main(){ vec3 c=sharp();
   }
   quality(q) {
     const x = this.r.extensions; this.hdr = x.has('EXT_color_buffer_half_float') || x.has('EXT_color_buffer_float'); this.small ??= thin(this.r); this.dof = q.dof || 0; this.glow = q.light > 0; this.ao = q.light > 1; this.range(q.view); const on = q.shadow > 0, s = this.sun.shadow;
-    if (this.r.shadowMap.enabled !== on) { this.r.shadowMap.enabled = on; this.scene.traverse(o => o.material && (o.material.needsUpdate = true)); } this.sun.castShadow = on; if (on && s.mapSize.x !== q.shadow) { s.mapSize.set(q.shadow, q.shadow); s.map?.depthTexture?.dispose(); s.map?.dispose(); const m = s.map = new T.WebGLRenderTarget(q.shadow, q.shadow, { format: T.RedFormat, generateMipmaps: false }), d = m.depthTexture = new T.DepthTexture(q.shadow, q.shadow, T.UnsignedShortType); d.compareFunction = T.LessEqualCompare; d.minFilter = d.magFilter = T.LinearFilter; s.camera.updateProjectionMatrix(); }   // 16 bits are 6 mm here and half of the memory traffic
+    if (this.r.shadowMap.enabled !== on) { this.r.shadowMap.enabled = on; this.scene.traverse(o => o.material && (o.material.needsUpdate = true)); } this.sun.castShadow = on; if (on && s.mapSize.x !== q.shadow) { s.mapSize.set(q.shadow, q.shadow); const mk = old => { old?.depthTexture?.dispose(); old?.dispose(); const m = new T.WebGLRenderTarget(q.shadow, q.shadow, { format: T.RedFormat, generateMipmaps: false }); m.depthTexture = new T.DepthTexture(q.shadow, q.shadow, T.UnsignedShortType); return m; }; s.map = mk(s.map); const d = s.map.depthTexture; d.compareFunction = T.LessEqualCompare; d.minFilter = d.magFilter = T.LinearFilter; this.hold = mk(this.hold); this.hold.depthTexture.minFilter = this.hold.depthTexture.magFilter = T.NearestFilter; this.held = null; s.camera.updateProjectionMatrix(); }   // 16 bits are 6 mm here and half of the memory traffic
   }
   range(view) { this.view = view; const f = this.scene.fog ||= new T.Fog("#fff", 1, 2), k = U.uRain.value; f.near = view * .35 * (1 - .6 * k); f.far = view * 1.02 * (1 - .25 * k); }
   // a second look at the scene for the mirrors
-  rear(rt, cam) { const r = this.r, sh = r.shadowMap.autoUpdate; cam.updateMatrixWorld(); this.dome.position.copy(cam.position); this.dome.scale.setScalar(cam.far / 4200); this.dome.updateMatrixWorld(); r.shadowMap.autoUpdate = false; r.toneMapping = T.NoToneMapping; r.setRenderTarget(rt); for (const s of this.sets) s.pick(cam, cam.far, 0, true); r.render(this.scene, cam); r.shadowMap.autoUpdate = sh; }
+  rear(rt, cam) { const r = this.r, sh = r.shadowMap.autoUpdate; cam.updateMatrixWorld(); this.dome.position.copy(cam.position); this.dome.scale.setScalar(cam.far / 4200); this.dome.updateMatrixWorld(); r.shadowMap.autoUpdate = false; r.toneMapping = T.NoToneMapping; for (const s of this.sets) { s.pick(cam, cam.far, 0, true); s.ready?.(r); } r.setRenderTarget(rt); this.inside = true; r.render(this.scene, cam); this.inside = false; r.shadowMap.autoUpdate = sh; }
   // w, h: pixels of the inner picture; part: how much of the screen's own resolution that is
   size(w, h, part = 1) {
     w = Math.round(w); h = Math.round(h); U.uBias.value = Math.max(-1, Math.log2(part) * .8 - .2); this.pOut.uniforms.uSharp.value = part > .99 ? .09 : .15; this.pOut.uniforms.uFull.value = part > .99 ? 1 : 0; if (this.rt && this.w === w && this.h === h) return; this.part = part;
@@ -256,20 +265,24 @@ void main(){ vec3 c=sharp();
     this.rt = new T.WebGLRenderTarget(w, h, { ...pix, samples: this.msaa ?? 4, resolveDepthBuffer: false }); const W = Math.max(2, w / 3 | 0), H = Math.max(2, h / 3 | 0); this.far = new T.WebGLRenderTarget(W, H, { format: T.RedFormat, generateMipmaps: false, minFilter: T.NearestFilter, magFilter: T.NearestFilter, depthTexture: new T.DepthTexture(W, H, T.UnsignedIntType) }); this.a = mk(4); this.b = mk(4); this.c = mk(8); this.d = mk(8); this.e = mk(3, { format: T.RGFormat }); this.f = mk(3, { format: T.RGFormat });   // storage is made on first use
   }
   renew() { const { w, h, part } = this; this.w = 0; this.size(w, h, part); }
-  // the shadow picture moves in whole pixels of itself, otherwise every edge crawls while driving
+  // The shadow picture stays where it is until its middle is 8 m away from where it should be, then it jumps a little ahead, in whole pixels of
+  // itself (otherwise every edge crawls). On the day that passes, the sun goes on in steps of a sixth of a degree.
   follow(x, y, z, fx, fz) {
-    const t = this.sun.target.position, d = U.uSun.value, px = 150 / (this.sun.shadow.mapSize.x || 1024), R = this.right ||= V(), P = this.up ||= V(); t.set(x + fx * 30, y, z + fz * 30); R.set(0, 1, 0).cross(d).normalize(); P.copy(d).cross(R);
+    const t = this.sun.target.position, d = U.uSun.value, px = 2 * SIDE / (this.sun.shadow.mapSize.x || 1024), R = this.right ||= V(), P = this.up ||= V(), h = this.held, X = x + fx * 30, Z = z + fz * 30, dx = h ? X - h.x : 0, dz = h ? Z - h.z : 0, D = Math.hypot(dx, dz); if (h && D < 8 && Math.abs(y - h.y) < 3 && h.d.dot(d) > .999996) return; const k = D > 7 && D < 30 ? 5 / D : 0; this.held = { x: X + dx * k, y, z: Z + dz * k, d: d.clone() }; this.stale = true; t.set(X + dx * k, y, Z + dz * k); R.set(0, 1, 0).cross(d).normalize(); P.copy(d).cross(R);
     const a = t.dot(R), b = t.dot(P); t.addScaledVector(R, Math.round(a / px) * px - a).addScaledVector(P, Math.round(b / px) * px - b); this.sun.position.copy(t).addScaledVector(d, 195);
   }
-  run(m, to, set) { for (const k in set) { const u = m.uniforms[k]; if (u.value?.isVector2) u.value.set(...set[k]); else u.value = set[k]; } this.q.material = m; this.r.setRenderTarget(to); this.r.render(this.sc2, this.cam2); }
+  run(m, to, set) { for (const k in set) { const u = m.uniforms[k]; if (u.value?.isVector2) u.value.set(...set[k]); else u.value = set[k]; } this.q.material = m; this.r.setRenderTarget(to); this.r.clear(true, false, false); this.r.render(this.sc2, this.cam2); }
   // builds every shader before the first drive, so that none has to be built on the road
   async warm(cam) { const r = this.r; if (!this.rt) return; r.toneMapping = T.NoToneMapping; r.setRenderTarget(this.rt); const p = r.compileAsync(this.scene, cam); r.setRenderTarget(null); await Promise.race([p, new Promise(k => setTimeout(k, 8000))]).catch(() => 0); }
   render(cam, dt, focus) {
-    this.t += dt; U.uTime.value = this.t; if (this.time === 'akan') this.flow(dt); this.dome.position.copy(cam.position); this.dome.scale.setScalar(Math.min(1, cam.far / 4200)); this.dome.updateMatrixWorld(); this.floor.position.x = cam.position.x; this.floor.position.z = cam.position.z; const r = this.r; for (const s of this.sets) { s.pick(cam, this.view * 1.03, 250); if (r.shadowMap.enabled && this.right) s.shadows(this.sun.target.position, 75, this.right, this.up); }
+    this.t += dt; U.uTime.value = this.t; if (this.time === 'akan') this.flow(dt); this.dome.position.copy(cam.position); this.dome.scale.setScalar(Math.min(1, cam.far / 4200)); this.dome.updateMatrixWorld(); this.floor.position.x = cam.position.x; this.floor.position.z = cam.position.z; const r = this.r; let mark = 0; for (const s of this.sets) mark += s.mark || 0; if (mark !== this.mark) { this.mark = mark; this.stale = true; } const dark = r.shadowMap.enabled && this.right, still = dark && this.stale && r.shadowMap.autoUpdate;
+    // Every list and picture that has changed goes to the chip before the first stroke: an upload in the middle of a picture makes a phone put the
+    // whole unfinished picture away and fetch it again, four samples for every pixel.
+    for (const s of this.sets) { s.pick(cam, this.view * 1.03, 250); if (still) s.shadows(this.sun.target.position, SIDE, this.right, this.up); if (dark) s.casts?.(); s.ready?.(r); } for (const t of PAINT) if (r.properties.get(t).__version) r.initTexture(t); PAINT.clear();
     if (!this.rt) { r.toneMapping = T.ACESFilmicToneMapping; r.toneMappingExposure = this.exp * .82; r.setRenderTarget(null); r.render(this.scene, cam); return; }
     r.toneMapping = T.NoToneMapping; r.setRenderTarget(this.rt); this.inside = true; r.render(this.scene, cam); this.inside = false; const auto = r.autoClear, sh = r.shadowMap.autoUpdate; r.autoClear = false; r.shadowMap.autoUpdate = false;
     const D = this.far.depthTexture, M = this.rt.texture, { a, b, c, d, e, f } = this, far = this.dof < 1 ? 1.8 : 1; this.uCam.value.set(cam.near, cam.far); if (focus) this.uFocus.value.set(focus[0], focus[1] * far, focus[2] * far, 1);
-    if ((this.ao || this.dof) && !this.skip) { const was = cam.layers.mask; cam.layers.set(4); r.setRenderTarget(this.far); r.clear(false, true, false); r.render(this.scene, cam); const gl = r.getContext(); gl.invalidateFramebuffer(gl.FRAMEBUFFER, [gl.COLOR_ATTACHMENT0]); cam.layers.mask = was; }
+    if ((this.ao || this.dof) && !this.skip) { const was = cam.layers.mask; cam.layers.set(4); r.setRenderTarget(this.far); r.clear(true, true, false); r.render(this.scene, cam); const gl = r.getContext(); gl.invalidateFramebuffer(gl.FRAMEBUFFER, [gl.COLOR_ATTACHMENT0]); cam.layers.mask = was; }
     if (this.ao) { const t = Math.tan(cam.fov * Math.PI / 360); this.run(this.pAo, e, { tDepth: D, uPx: [1 / this.far.width, 1 / this.far.height], uTan: [t * cam.aspect, t] }); this.run(this.pAoBlur, f, { tMap: e.texture, uPx: [1 / e.width, 1 / e.height] }); } else if (this.dof) this.run(this.pFar, f, { tDepth: D });
     if (this.dof || this.glow) this.run(this.pDown, a, { tMap: M, tAo: f.texture, uPx: [1 / this.w, 1 / this.h] });
     if (this.glow) { this.run(this.pBright, c, { tMap: a.texture, uPx: [.5 / a.width, .5 / a.height], uCut: this.night > .5 ? .8 : 1.5 }); for (const k of [1, 2.4]) { this.run(this.pBlur, d, { tMap: c.texture, uPx: [k / c.width, 0] }); this.run(this.pBlur, c, { tMap: d.texture, uPx: [0, k / c.height] }); } }
