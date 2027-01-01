@@ -123,7 +123,7 @@ export class Pack {
   update(x, z, view, all) {
     this.seal(); const V = view * 1.02, W = this.at ||= { x: 1e9, z: 0, v: 0 }; if (all || Math.hypot(W.x - x, W.z - z) > 8 || W.v !== V) {
       W.x = x; W.z = z; W.v = V; const come = []; let n = 0; for (const p of this.parcels) { if (!p.keep) continue; const d = Math.hypot(p.x - x, p.z - z) - p.r, lim = p.near === Infinity ? 1e9 : Math.min(V, p.near); if (!p.on && d < lim + 40) { come.push(p); n += p.F.n; p.d = d; } else if (p.on && d > lim + 260) this.drop(p); }
-      if (all) { const need = this.live.reduce((s, p) => s + p.F.n, 0) + n; if (this.cap < need) this.grow(Math.max(430000, Math.ceil(need * 1.5))); for (const p of come) this.load(p, true); this.come = []; } else this.come = come.sort((a, b) => b.d - a.d);
+      if (all) { const need = this.live.reduce((s, p) => s + p.F.n, 0) + n; if (this.cap < need) this.grow(Math.max(490000, Math.ceil(need * 1.5))); for (const p of come) this.load(p, true); this.come = []; } else this.come = come.sort((a, b) => b.d - a.d);
       this.live.sort((a, b) => hyp(a.x - x, a.z - z) - a.r - hyp(b.x - x, b.z - z) + b.r);
     }
     if (all) { this.whole(); return; } if (!this.queue.length && this.come?.length) { const p = this.come.pop(); if (!p.on) this.load(p); } this.send();

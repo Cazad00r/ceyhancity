@@ -81,7 +81,7 @@ export class Trip {
     const here = Math.abs(along) < 11 && side < 3.6 && Math.abs(this.along(v, s)) > .7;
     this.at = here ? s : null; this.flow.step(dt, v, this);
     // comfort: hard braking, hard turns and crashes
-    const rough = Math.min(5, Math.max(0, Math.abs(v.acc) - 4.4)) + Math.max(0, Math.abs(v.lat) - 3.4); if (this.aboard.length) this.comfort = Math.max(0, this.comfort - rough * dt * 2.2 * (this.soft ?? 1));
+    const rough = Math.min(5, Math.max(0, Math.abs(v.acc) - 4.4)) + Math.max(0, Math.abs(v.lat) - 3.3) + Math.min(3, Math.max(0, Math.abs(v.jerk) - 16) * .07) + Math.min(4, Math.max(0, Math.abs(v.hv) - .3) * 9);   // also sudden changes, and kerbs taken too fast if (this.aboard.length) this.comfort = Math.max(0, this.comfort - rough * dt * 2.2 * (this.soft ?? 1));
     if (v.hit) { this.crashes = (this.crashes || 0) + 1; if (this.aboard.length) this.comfort = Math.max(0, this.comfort - v.hit * 2); this.emit('crash', v.hit); v.hit = 0; }
     if (here && v.door > .95 && v.kmh < 1) {
       // one at a time through the door: first everybody who leaves, then the queue

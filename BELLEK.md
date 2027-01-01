@@ -23,6 +23,13 @@
 - **Odak:** Cumhuriyet ve Namık Kemal. Teknikler burada olgunlaşır, sonra diğer mahallelere uygulanır. Şehir merkezi proje sahibinin kararıyla şimdilik kapalı.
 - **Ses:** Yalnız ticari kullanıma izin veren kayıtlar (CC0, CC BY). NonCommercial kullanılmaz. Liste `sound/KAYNAKLAR.md`.
 
+## Temel ilkeler (Patron, 1-2 Ocak 2027 gecesi)
+- **Türk ezgileri ve motifleri oyunun temel ilkesidir:** şehir yapısı, binalar, insanlar, sesler, çevre, doğa ve müzik Ceyhan'dan olmalı.
+- Odak iki mahalle (Cumhuriyet, Namık Kemal) ve tek araç (klasik dolmuş). Gerisi hesaba girmez, kodu silinmez.
+- 60 kare her şeyden önce gelir, ama görüntü bulanık olamaz. Her adımda `tools/load.mjs` ile yük ölçülür.
+- Robot gibi, yapay duran ses ve müzik yasak. Kayıt yoksa özellik gizli kalır.
+- Büyük fikirler fikir havuzuna, küçük ve tatlı olanlar doğrudan oyuna. Patron'a teknik soru sorulmaz.
+
 ## Grafik ve sürüş notları (Sürüm 0.6)
 - Ortak gölgelendirici ekleri `js/look.js` içinde `T.ShaderChunk` üzerinden yapılır; malzeme `defines` ile seçer (GLASS, GLOSS, WIND, LEAF, GROUNDED, PEOPLE). Lambert kurucusu `defines` almaz, sonradan atanır.
 - Duvar resimlerinde alfa anlam taşır: 1 = duvar rengine boyanır, .8 = kendi rengi kalır, .5 = cam.

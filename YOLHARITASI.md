@@ -55,21 +55,34 @@ Bir iş bu dört maddeden birine hizmet etmiyorsa sıraya girmez.
 | 37 | Yüksek ayarda hâlâ 40 kare; her zaman en az 60 olsun, görünmeyen yerler çizilmesin, geride kalanlar bellekten silinsin | Sürüyor: 0.11 hız testi telefonda asıl ağır parçayı ölçecek |
 | 38 | Üç farklı menü ve arayüz tasarımı yapılsın, bir yapıtta gösterilsin, seçilen oyuna eklensin | Yapıldı: Kaptan Köşkü (0.14) |
 | 39 | Görüntüdeki siyah noktalar ve üçgenler gitsin | Yapıldı (0.13), iPhone'da bakılacak |
-| 40 | Teknik Şef: sürüş hissi, direksiyon, vites, çarpma, diğer araçlar, yayalar, yol tepkisi, yükseklik, aynalar, kapılar, sinyaller, farlar baştan aşağı gözden geçirilsin | Sırada, akıcılıktan sonra |
-| 41 | Görünüm Şefi: oyun dünyası, kaplama, ayrıntı, ışık baştan incelenip güzelleştirilsin | Sırada |
+| 40 | Teknik Şef: sürüş hissi, direksiyon, vites, çarpma, diğer araçlar, yayalar, yol tepkisi, yükseklik, aynalar, kapılar, sinyaller, farlar baştan aşağı gözden geçirilsin | Büyük bölümü yapıldı (0.19), sürüyor |
+| 41 | Görünüm Şefi: oyun dünyası, kaplama, ayrıntı, ışık baştan incelenip güzelleştirilsin | İlk bölüm yapıldı (0.19), sürüyor (istek 65) |
 | 42 | Yan aynalar hafif bulanık olabilir (hız için), iç dikiz aynası içeriyi ve yolcuları göstersin | Yapıldı (0.15) |
 | 43 | Para üstü verme: kasa gibi yuvalara dokunarak; daha bizden fikirler de tasarımıyla gösterilsin; tatlı, heyecanlı ve keyifli olsun | Yapıldı: Bozukluk Kasası (0.18) |
 | 44 | Telefonda ve tarayıcıda akıcı oyun her şeyin önünde, kasma ve donma olmasın | Sürüyor |
 | 45 | İki şef ve koordinatör; biten her iş beklemeden yayınlansın; her ilerlemede kim ne yaptı, ne fark etti raporu; internetten araştırma ve ücretsiz kaynak serbest | Kalıcı kural |
 | 46 | Ekranda beliren dikey siyah çizgiler yok edilsin | Yapıldı (0.14), iPhone'da bakılacak |
 | 47 | Sabah 07.00'ye kadar geliştirmeye devam; bütün kod taransın, yanlış kaplama, yola taşma, model hatası kalmasın; telefon ısınmasın, pil boşa gitmesin | Sürüyor |
-| 48 | Oyunun yapısını büyük oranda değiştirecek fikirler fikir havuzu yapıtına eklensin, Patron seçsin; hız ve deneyim işleri sorulmadan yapılsın | Yapıt hazırlanacak, kalıcı kural |
+| 48 | Oyunun yapısını büyük oranda değiştirecek fikirler fikir havuzu yapıtına eklensin, Patron seçsin; hız ve deneyim işleri sorulmadan yapılsın | Yapıldı: https://claude.ai/artifact/2s42ZdbDvg1vnenMx7FTPM (Patron'a özel). Veri `ideas`: pool, picked, working, added. Patron'un seçtikleri (picked) yapılır, yayınlanınca sürüm adıyla added olur |
 | 49 | Direksiyon görünümlü direksiyon geri gelsin, gaz ve fren ilk hâlindeki gibi düz olsun | Yapıldı (0.16) |
 | 50 | Dikey ekranda da oynanabilsin: kabin açısı genişlesin, göstergeler küçülsün | Yapıldı (0.17) |
 | 51 | Yükün bir bölümü telefonun işlemcisine verilsin | Durağan gölge ve veri düzeni yapıldı (0.17), sürüyor |
 | 52 | Dış kamera seçilen açıda kalsın, kendiliğinden düzelmesin; 1 2 3 gibi üstten ve geniş hazır açılar olsun | Yapıldı (0.18) |
 | 53 | İ B G yerine küçük otomatik vites kolu görünümünde D N R | Yapıldı (0.18) |
 | 54 | Direksiyon varsayılanı: her yana 180 derece, parmağı birebir izler, ortası yumuşak, hızlanınca teker açısı azalır, giderken çabuk toparlanır | Yapıldı (0.18) |
+| 55 | Güncelleme notları ana menüde kendi düğmesiyle dursun, bütün sürümler adıyla ve notuyla görünsün | Yapıldı (0.19) |
+| 56 | Direksiyon daha gerçekçi: dönüş açısı büyüsün (her yana yaklaşık 270 derece), ağırlığı hissedilsin, sürmesi keyifli olsun | Sıradaki sürüm |
+| 57 | Yollar, kavşaklar ve kaldırımlar düzgün olsun: taşma, anlamsız çizim ve düzensizlik kalmasın (oyunda ve navigasyonda) | Sıradaki sürüm |
+| 58 | Odak Cumhuriyet ve Namık Kemal. Kapalı mahalleler yüklenmesin, hesaba hiç katılmasın; çitin ötesinde en çok ucuz bir ufuk çizimi | Sıradaki sürüm |
+| 59 | Yalnız klasik dolmuş oynanır. Midibüs ve servis garajda kilitli görünür, yüklenmez ve hesaba girmez; dolmuş onlara örnek olacak | Sıradaki sürüm |
+| 60 | Ses: menü müziği, yolcu konuşmaları, efektler. Türkçe, kaliteli, gerçek ses; robot veya yapay duran hiçbir ses olmaz | Altyapı 0.19'da (oyunda gizli), kayıtlar ayrı işte hazırlanıyor |
+| 61 | Açılıp kapanan radyo: düğmesi kamera düğmesinin yanında, kabinde orta panelde küçük radyo | Sürüyor, müzikle aynı sürümde çıkar |
+| 62 | Camdaki tespih kalksın, daha güzel bir tespih vites koluna takılı dursun | Sırada |
+| 63 | Türk ezgileri ve motifleri: şehir, binalar, insanlar, sesler, çevre, doğa, müzik | Temel ilke (BELLEK.md) |
+| 64 | "Müsait bir yerde": yolcu bazen durakta bazen durak dışında inmek ister, durak dışında karar oyuncunun | Sırada |
+| 65 | Grafik listesi, hepsi onaylı, bu sırayla: pişirilmiş ışık, Akdeniz renk tonu, yaşanmış cepheler, canlı yollar, dolmuş boya ve krom, dolmuş içi, ıslak yol, gece, çevre (ağaç, kedi, güvercin). Işın izleme yok | Sürüyor, her adımda yük ölçülür |
+| 66 | Büyük fikirler havuza, oyunu tatlılaştıran küçük fikirler sorulmadan oyuna | Kalıcı kural |
+| 67 | Her adım denenerek gidilsin, akıcılık bozulmasın; yapılan her kalem ayrıntısıyla dosyalara yazılsın | Kalıcı kural |
 | 36 | Söylenen, yapılan ve yapılacak her şey GitHub'daki dosyalarda güncel dursun | Kalıcı kural |
 
 ## Sıradaki aşamalar

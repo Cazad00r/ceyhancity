@@ -1,6 +1,15 @@
 // What changed in each version, newest first, in the player's words. Shown once after an update and from the menu.
 // Every published version gets an entry here (rule in AGENTS.md).
 export const NEWS = [
+  { name: 'Sürüm 0.19', date: '2 Ocak 2027', items: [
+    'Dört teker yaylandı: kaldırımı, rögarı, yamayı ve rayı hissediyorsun. Gövde virajda dışa yatıyor, fren yapınca öne eğiliyor, yolcular da sallanıyor.',
+    'Yokuşta araç geri kaçmıyor, otomatik vites daha sakin, ıslak yolda tutuş azalıyor, lastik sesi geldi.',
+    'Diğer araçlar dönen dolmuşu bekliyor, dar sokakta sağda kalıyor, daha az korna çalıyor.',
+    'Gece kapı açılınca iç lamba yanıyor, göstergelere ikaz ışıkları geldi.',
+    'Evler yenilendi: kapılı balkonlar, tenteler, asılı çamaşırlar, kiremit çatılar, damda depo ve güneş enerjisi.',
+    'Refüjlere çiçek, caddelere çeşit çeşit ağaç, kanala beton kıyı ve yansıma geldi. Bulutlar, gündüz ve akşam ışığı yenilendi.',
+    'Güncelleme notları ana menüde, bütün sürümler burada.',
+  ] },
   { name: 'Sürüm 0.18', date: '1 Ocak 2027', items: [
     'Bozukluk Kasası: binen yolcunun para üstünü sen veriyorsun. Doğru ve hızlı verdikçe seri uzar, bahşiş gelir. İstersen Ayarlar > Oyun\'dan kendiliğinden yapabilirsin.',
     'Direksiyon her yana 180 derece döner, parmağını birebir izler. Ortası yumuşak, hız arttıkça tekerler daha az döner, bırakınca toparlanır.',
@@ -85,6 +94,11 @@ export const NEWS = [
   ] },
   { name: 'Sürüm 0.7', date: '1 Ocak 2027', items: ['Oyunun adı "Müsait Bir Yerde" oldu.', 'Ana ekrana uygulama olarak eklenebiliyor, internetsiz açılıyor.', 'İki anaokulu, 8 okul ve 5 park yapıldı.'] },
   { name: 'Sürüm 0.6', date: '1 Ocak 2027', items: ['Yeni ışık, gökyüzü ve gece.', 'Yeni ağaçlar, insanlar, yollar ve bina cepheleri.', 'Gerçekçi debriyaj, fren ve direksiyon.'] },
+  { name: 'Sürüm 0.5', date: '1 Ocak 2027', items: ['Gerçek bina tabanları, dükkân cepheleri, balkonlar, bahçeler ve ağaçlar.', 'Sokakların gerçek adları.', 'Üç aracın kendine özgü sesleri.'] },
+  { name: 'Sürüm 0.4', date: '1 Ocak 2027', items: ['Refüjler, cepheler ve sokak ayrıntıları.', 'Çalışan trafik ışıkları.', 'Üç araç, kabinleri ve garajda araç seçimi.', 'Yakıt, tamir ve günün görevi.'] },
+  { name: 'Sürüm 0.3', date: '1 Ocak 2027', items: ['Diğer araçlar, yayalar, park etmiş araçlar ve yaya geçitleri.', 'Mahalle düzeni: Cumhuriyet ve Namık Kemal açık, yeni hatlar.'] },
+  { name: 'Sürüm 0.2', date: '1 Ocak 2027', items: ['Dolmuşun sürüşü ve vitesi, dokunarak ve klavyeyle kullanım.', 'Hatlar, duraklar, yolcular, ücretler ve gösterge paneli.'] },
+  { name: 'Sürüm 0.1', date: '1 Ocak 2027', items: ['Ceyhan\'ın gerçek haritasından kurulan ilk şehir.', 'Aranabilen şehir haritası.'] },
 ];
 export function news(done, sheet) {
   const q = s => document.querySelector(s), el = (t, s, ...k) => { const e = document.createElement(t); if (s) e.textContent = s; e.append(...k); return e; };
