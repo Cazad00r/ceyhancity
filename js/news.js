@@ -1,6 +1,16 @@
 // What changed in each version, newest first, in the player's words. Shown once after an update and from the menu.
 // Every published version gets an entry here (rule in AGENTS.md).
 export const NEWS = [
+  { name: 'Sürüm 0.21', date: '2 Ocak 2027', items: [
+    '"Müsait bir yerde!" Bazı yolcular durakta, bazıları durak dışında inmek istiyor. Güvenli yer yeşil, tehlikeli yer kırmızı görünür. İndirip indirmemek senin kararın.',
+    'Dolmuşun içi yenilendi: kilim desenli koltuklar, dantel, ip sarılı direksiyon, ışıklı göstergeler, gece mavi ışık, nazar boncuğu.',
+    'Tespih artık vites kolunda, 33 kehribar tane, sürerken sallanıyor.',
+    'Orta panelde küçük bir radyo var, çalan türkünün adı ekranında kayıyor. Dokununca açılıp kapanıyor.',
+    'Dolmuşun boyası, kromu ve camları daha canlı, arka camında güzel bir söz var.',
+    'Evlerin arasındaki gölge ve duvardan yola vuran ışık önceden hesaplanıyor. Görüntü güzelleşti, telefonun yükü azaldı.',
+    'Güneş daha sıcak, akşam gökyüzü turuncu ve mavi.',
+    'Lastik sesi artık gerçek kayıt.',
+  ] },
   { name: 'Sürüm 0.20', date: '2 Ocak 2027', items: [
     'Direksiyon ağırlaştı: her yana 270 derece döner, dururken dirençlidir, yol alınca hafifler, sona yaklaşınca sertleşir, giderken bırakınca toparlanır.',
     'Bütün kavşaklar yeniden çizildi: yuvarlak köşeler, alçalan kaldırımlar, şerit çizgileri, oklar, yaya geçitleri, ağaçlı göbekler. Kanal köprüsü düzeldi.',

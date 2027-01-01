@@ -76,11 +76,11 @@ Bir iş bu dört maddeden birine hizmet etmiyorsa sıraya girmez.
 | 58 | Odak Cumhuriyet ve Namık Kemal. Kapalı mahalleler yüklenmesin, hesaba hiç katılmasın; çitin ötesinde en çok ucuz bir ufuk çizimi | Yapıldı (0.20) |
 | 59 | Yalnız klasik dolmuş oynanır. Midibüs ve servis garajda kilitli görünür, yüklenmez ve hesaba girmez; dolmuş onlara örnek olacak | Yapıldı (0.20) |
 | 60 | Ses: menü müziği, yolcu konuşmaları, efektler. Türkçe, kaliteli, gerçek ses; robot veya yapay duran hiçbir ses olmaz | Müzik, sokak ve araç sesleri yapıldı (0.20), yolcu konuşmaları Patron'un dinlemesini bekliyor |
-| 61 | Açılıp kapanan radyo: düğmesi kamera düğmesinin yanında, kabinde orta panelde küçük radyo | Düğme ve müzik yapıldı (0.20), kabindeki radyo sıradaki sürümde |
-| 62 | Camdaki tespih kalksın, daha güzel bir tespih vites koluna takılı dursun | Sırada |
+| 61 | Açılıp kapanan radyo: düğmesi kamera düğmesinin yanında, kabinde orta panelde küçük radyo | Yapıldı (0.20 düğme ve müzik, 0.21 kabindeki radyo) |
+| 62 | Camdaki tespih kalksın, daha güzel bir tespih vites koluna takılı dursun | Yapıldı (0.21) |
 | 63 | Türk ezgileri ve motifleri: şehir, binalar, insanlar, sesler, çevre, doğa, müzik | Temel ilke (BELLEK.md) |
-| 64 | "Müsait bir yerde": yolcu bazen durakta bazen durak dışında inmek ister, durak dışında karar oyuncunun | Sırada |
-| 65 | Grafik listesi, hepsi onaylı, bu sırayla: pişirilmiş ışık, Akdeniz renk tonu, yaşanmış cepheler, canlı yollar, dolmuş boya ve krom, dolmuş içi, ıslak yol, gece, çevre (ağaç, kedi, güvercin). Işın izleme yok | Sürüyor, her adımda yük ölçülür |
+| 64 | "Müsait bir yerde": yolcu bazen durakta bazen durak dışında inmek ister, durak dışında karar oyuncunun | Yapıldı (0.21), gerçek sesler onay bekliyor |
+| 65 | Grafik listesi, hepsi onaylı, bu sırayla: pişirilmiş ışık, Akdeniz renk tonu, yaşanmış cepheler, canlı yollar, dolmuş boya ve krom, dolmuş içi, ıslak yol, gece, çevre (ağaç, kedi, güvercin). Işın izleme yok | Pişirilmiş ışık, Akdeniz tonu, dolmuşun boyası ve içi yapıldı (0.21); kalanı sürüyor, her adımda yük ölçülür |
 | 66 | Büyük fikirler havuza, oyunu tatlılaştıran küçük fikirler sorulmadan oyuna | Kalıcı kural |
 | 67 | Her adım denenerek gidilsin, akıcılık bozulmasın; yapılan her kalem ayrıntısıyla dosyalara yazılsın | Kalıcı kural |
 | 36 | Söylenen, yapılan ve yapılacak her şey GitHub'daki dosyalarda güncel dursun | Kalıcı kural |
