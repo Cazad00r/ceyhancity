@@ -45,6 +45,7 @@ class Grid {
   at(x, z) { return this.m.get(this.key(Math.floor(x / this.s), Math.floor(z / this.s))) || EMPTY; }
 }
 
+W.Grid = Grid;
 function prepare(raw) {
   const meta = raw.meta[0], nd = raw.nodes.flat(), n = nd.length / 2;
   W.meta = meta;
@@ -110,6 +111,10 @@ function prepare(raw) {
   for (const l of W.lights) for (const q of l.ins) post(q.px, q.pz, .15);
   for (const q of W.posts) post(q.x, q.z, q.k === 'box' ? .4 : .15); for (const q of W.boards) post(q.x, q.z, .3);
   for (const y of W.yards) for (let i = 1; i < 4; i++) { const [ax, az] = y.p[i - 1], [bx, bz] = y.p[i]; W.fence.add(Math.min(ax, bx) - 3, Math.min(az, bz) - 3, Math.max(ax, bx) + 3, Math.max(az, bz) + 3, [ax, az, bx, bz]); }
+  // no tree stands in the way of a vehicle that turns at a crossing
+  { const deg = new Map(), at = new Grid(20); for (const r of W.roads) if (!/^(service|track|footway|path|steps|pedestrian)$/.test(r.c)) r.n.forEach((n, i) => { const k = (i ? 1 : 0) + (i < r.n.length - 1 ? 1 : 0), q = deg.get(n); if (q) { q.k += k; q.w = Math.max(q.w, r.w); } else deg.set(n, { k, w: r.w }); });
+    for (const [n, q] of deg) if (q.k > 2) { const d = q.w * .71 + 1.8; at.add(W.nx[n] - d, W.nz[n] - d, W.nx[n] + d, W.nz[n] + d, [W.nx[n], W.nz[n], d]); }
+    W.trees = W.trees.map(t => t.filter(p => !at.at(p[0], p[1]).some(q => hyp(p[0] - q[0], p[1] - q[1]) < q[2]))); }
   for (const t of W.trees) for (const p of t) W.trunk.add(p[0] - 2, p[1] - 2, p[0] + 2, p[1] + 2, p);
 
   // Neighbourhoods are opened one by one (tools/zones.json). A site fence stands around the open part.

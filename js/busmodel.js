@@ -33,10 +33,10 @@ export class StopView {
   // draws everybody where boarding.js says they are: at the stops, in the doorway, on the seats
   update(trip, bus, v, cam, cabin) {
     const x = cam.x, z = cam.z;
-    const all = trip?.flow.people || [], seen = this.seen; seen.clear(); const lean = Math.max(-.07, Math.min(.07, v.lat * .016)), nod = Math.max(-.06, Math.min(.06, v.acc * .012));
+    const all = trip?.flow.people || [], seen = this.seen; seen.clear(); const lean = v.lean || 0, nod = v.nod || 0;
     for (const p of all) {
       const b = p.b, d = b.bus ? 0 : Math.hypot(b.x - x, b.z - z); if (d > 170 || p.does === 'gone') continue; let m = this.who.get(p); if (!m) this.who.set(p, m = person(p.look)); seen.add(p);
-      const home = b.bus ? bus.body : this.scene; if (m.parent !== home) home.add(m); m.position.set(b.x, b.y, b.z); m.rotation.set(0, b.yaw, 0, 'YXZ'); if (b.bus) { m.rotation.x = nod; m.rotation.z = lean; } m.castShadow = !b.bus || b.x > .5; m.near(b.bus ? cabin || b.x > .5 && Math.hypot(v.x - x, v.z - z) < 16 : d < 16); m.pose(b.phase, b.swing, b.sit || -(b.lean || 0));
+      const home = b.bus ? bus.body : this.scene; if (m.parent !== home) home.add(m); m.position.set(b.x, b.y, b.z); m.rotation.set(0, b.yaw, 0, 'YXZ'); if (b.bus) { const c = Math.cos(b.yaw), s = Math.sin(b.yaw), k = (b.sit ? .7 : 1) * (.75 + (p.look || 0) * .5); m.rotation.x = (nod * c - lean * s) * k; m.rotation.z = (nod * s + lean * c) * k; } m.castShadow = !b.bus || b.x > .5; m.near(b.bus ? cabin || b.x > .5 && Math.hypot(v.x - x, v.z - z) < 16 : d < 16); m.pose(b.phase, b.swing, b.sit || -(b.lean || 0));
     }
     for (const [p, m] of this.who) if (!seen.has(p)) { give(m); this.who.delete(p); }
   }

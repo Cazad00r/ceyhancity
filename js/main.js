@@ -168,7 +168,7 @@ function camera(dt) {
   if (!running && stage) { lens[0] = 0; pose(stage); look.follow(v.x, v.y, v.z, 0, 0); const L2 = v.spec.length / 2; U.uHeadP.value.set(v.x + v.fx * L2, v.y + .9, v.z + v.fz * L2); U.uHeadD.value.set(v.fx, -.07, v.fz).normalize(); U.uHeadI.value = stage === 'settings' ? 0 : .6; return; }
   const L = ctl.look;
   if (mode === 'cabin') {
-    bus.body.updateWorldMatrix(true, false); const up = cam.aspect < 1, e = bus.k.eye; cam.position.set(e[0] + (up ? .06 : 0), e[1] + (up ? .05 : 0), e[2] + (up ? .06 : 0)).applyMatrix4(bus.body.matrixWorld); L.x = Math.max(-2.6, Math.min(2.6, L.x)); cam.rotation.set(0, 0, 0);
+    bus.body.updateWorldMatrix(true, false); const up = cam.aspect < 1, e = bus.k.eye; cam.position.set(e[0] + (up ? .06 : 0) - v.lean * .3, e[1] + (up ? .05 : 0), e[2] + (up ? .06 : 0) + v.nod * .3).applyMatrix4(bus.body.matrixWorld); L.x = Math.max(-2.6, Math.min(2.6, L.x)); cam.rotation.set(0, 0, 0);
     cam.quaternion.setFromRotationMatrix(bus.body.matrixWorld).multiply(HQ.setFromEuler(HE.set((up ? -.2 : -.315) - L.y * .8, -L.x - v.steer * .16 - (up ? .2 : 0), 0))); cam.near = .12; cam.fov = Math.min(104, (up ? tall(.56, 88, 102) : 66) * Math.max(.6, Math.min(1.2, L.z)));   // upright: a wide view from a little further back, so that road, dashboard, hands and the inside mirror fit
   } else {
     const q = seen(), a = v.yaw - L.x, up = cam.aspect < 1, p = q.p * L.z * (up ? 1.13 : 1), h = Math.max(.6, q.h * (1 + L.y * (q.h > 12 ? .9 : 1.75)) * L.z); tgt.set(v.x + v.fx * q.ahead, v.y + (up ? .1 : .7), v.z + v.fz * q.ahead); let d = p;
@@ -178,7 +178,7 @@ function camera(dt) {
   }
   // a blow shakes the picture for a moment
   if (v.shock > .02) { const k = v.shock * v.shock * (mode === 'cabin' ? .05 : .22), t = clock * 61; cam.position.x += Math.sin(t) * k; cam.position.y += Math.sin(t * 1.37 + 2) * k * .8; cam.rotateZ(Math.sin(t * .83 + 1) * k * .12); }
-  if (cam.fov !== lens[0] || cam.near !== lens[1] || cam.aspect !== lens[2]) { lens[0] = cam.fov; lens[1] = cam.near; lens[2] = cam.aspect; cam.updateProjectionMatrix(); } const A = mode === 'cabin' ? 0 : ctl.look.x, ca = Math.cos(A), sa = Math.sin(A); look.follow(v.x, v.y, v.z, v.fx * ca + v.fz * -sa, v.fz * ca + v.fx * sa); const n = U.uNight.value, L2 = v.spec.length / 2; U.uHeadP.value.set(v.x + v.fx * L2, v.y + .9, v.z + v.fz * L2); U.uHeadD.value.set(v.fx, -.07, v.fz).normalize(); U.uHeadI.value = v.lights ? .12 + n * 1.5 : 0; if (n > .5 && !nightWas) v.lights = true; nightWas = n > .5;
+  if (cam.fov !== lens[0] || cam.near !== lens[1] || cam.aspect !== lens[2]) { lens[0] = cam.fov; lens[1] = cam.near; lens[2] = cam.aspect; cam.updateProjectionMatrix(); } const A = mode === 'cabin' ? 0 : ctl.look.x, ca = Math.cos(A), sa = Math.sin(A); look.follow(v.x, v.y, v.z, v.fx * ca + v.fz * -sa, v.fz * ca + v.fx * sa); const n = U.uNight.value, L2 = v.spec.length / 2; U.uHeadP.value.set(v.x + v.fx * L2, v.y + .9, v.z + v.fz * L2); U.uHeadD.value.set(v.fx, -.07 + v.dive, v.fz).normalize(); U.uHeadI.value = v.lights ? .12 + n * 1.5 : 0; if (n > .5 && !nightWas) v.lights = true; nightWas = n > .5;
 }
 
 // ---------- rain ----------
@@ -202,14 +202,14 @@ function step(dt) {
   v.step(dt, inp); if (trip) { trip.step(dt, v); desk(dt); } else if (v.hit) { eco.crash(v.hit); sound.crash(v.hit); v.hit = 0; } traffic.flow = trip?.flow; if (trip) trip.flow.passers = traffic.walkers; traffic.step(dt, v);
   wetT = v.wet ? wetT + dt : 0; if (wetT > .8) { wetT = 0; rescue(); } if (v.edge && !v.ew) hud.say('Bu bölge geliştiriliyor'); v.ew = v.edge; return inp;
 }
-let jamT = 0, blinkWas = false, inp = { gas: 0, brake: 0 };
+let skid = 0, jamT = 0, blinkWas = false, inp = { gas: 0, brake: 0 };
 export function frame(now) {
   if (gone) return; if (asked) size();
   const real = Math.max(0, (now - last) / 1000 || 0), dt = Math.min(.1, real); last = now; clock += dt;
   if (running) { const n = Math.max(1, Math.ceil(dt * 60 - .1)); if (dt > .0005) for (let i = 0; i < n; i++) inp = step(dt / n); }
   const blink = clock % .8 < .4, sig = v.signal || v.hazard; if (running && sig && blink !== blinkWas) sound.tick(blink); blinkWas = blink;
   v.load = trip ? trip.aboard.length : 0; const inside = running && mode === 'cabin', lit = v.lights; if (!running && stage && stage !== 'settings') v.lights = true; bus.update(v, blink, inp.brake > .05, inside, dt); v.lights = lit; stops.update(trip, bus, v, cam.position, inside); cars.crowd.eye = cam.position; cars.update(traffic, blink); city.details.update(traffic.clock); camera(dt); rainy(dt); city.update(cam.position.x, cam.position.z); city.look(); sound.engine(v.rpm, running ? inp.gas : 0, v.horn, running, v.v);
-  if (running) { if (v.gear !== gearWas) sound.gear(); const sp = Math.abs(v.v); if (sp < 2.2 && spWas >= 2.2 && inp.brake > .25) sound.brake(Math.min(1, .4 + inp.brake * .6)); spWas = sp; } gearWas = v.gear;
+  if (running) { if (v.gear !== gearWas) sound.gear(); const sp = Math.abs(v.v); if (sp < 2.2 && spWas >= 2.2 && inp.brake > .25) sound.brake(Math.min(1, .4 + inp.brake * .6)); spWas = sp; if (v.slide > .3 && sp > 6 && !v.off && now - skid > 420) { skid = now; sound.skid(Math.min(1, v.slide)); } } gearWas = v.gear;
   if (running) { hud.update(dt, v, trip, blink, save, eco.tank); till.draw(dt, !!trip && !trip.done && v.kmh < 5, !!trip?.at && v.doorOpen && !trip.ready); hud.screen(bus, mode === 'cabin', dt, v); } MIRROR.render(look, bus, inside, pace.level > 1 ? 5 : pace.level ? 4 : 2, weather.list, cam); look.render(cam, dt, inside ? CABIN : running ? CHASE : STILL);
   if (running) { const jam = inp.gas > .4 && v.kmh < 1 && v.gear && !v.hand && !v.doorOpen && !v.limp; jamT = jam ? jamT + dt : v.off ? Math.min(4, jamT + dt * .6) : Math.max(0, jamT - dt * 2); const r = $('#rescueBtn'), show = jamT > 2.5; if (r.hidden === show) r.hidden = !show; }
   if (running) pace.tick(real); if (gfx.show) count(real);

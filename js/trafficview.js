@@ -78,11 +78,11 @@ export class TrafficView {
   update(tr, blink) {
     const { cars, spots, pools } = this.city, l = this.lamp, night = U.uNight.value > .3, eye = this.crowd.eye; l.count = 0; cars.begin(); spots.begin(); pools.begin();
     for (const c of tr.cars) {
-      e.set(c.pitch || 0, c.yaw, 0); m.compose(p.set(c.x, c.y + .01, c.z), q.setFromEuler(e), one); const id = cars.put(((c.x - eye.x) ** 2 + (c.z - eye.z) ** 2 < 3600 ? 0 : 5) + c.kind, m.elements); if (id >= 0) { tint.set(c.color); cars.extra(id, 3, tint.r, tint.g, tint.b, 1); } if (c.kind === 4) continue;
+      e.set((c.pitch || 0) + c.nod, c.yaw, c.lean); m.compose(p.set(c.x, c.y + .01, c.z), q.setFromEuler(e), one); const id = cars.put(((c.x - eye.x) ** 2 + (c.z - eye.z) ** 2 < 3600 ? 0 : 5) + c.kind, m.elements); if (id >= 0) { tint.set(c.color); cars.extra(id, 3, tint.r, tint.g, tint.b, 1); } if (c.kind === 4) continue;
       if (c.y < 1) spots.put(0, m3.multiplyMatrices(m, m2.makeScale(1.25, 1, c.len * .62).setPosition(0, .03, 0)).elements);
       const L = c.len / 2, lamp = (x, y, z, w, h, col, front) => { m2.compose(p.set(x, y, z), q.setFromEuler(e.set(0, front ? Math.PI : 0, 0)), big.set(w, h, 1)); this.set(l, m3.multiplyMatrices(m, m2), col); }, X = c.kind === 2 ? .7 : .6, Y = c.kind === 2 ? .86 : c.kind === 1 ? .76 : .72;
-      if (night) for (const s of [-1, 1]) { lamp(s * X, Y, -L - .05, .3, .14, HEAD, true); if (!(c.a < -.8 || c.v < .2)) lamp(s * X, Y, L + .05, .26, .12, TAIL); pools.put(0, m3.multiplyMatrices(m, m2.makeScale(1.7, 1, 5.5).setPosition(s * .7, .06, -L - 5.5)).elements); }
-      if (c.a < -.8 || c.v < .2) for (const s of [-1, 1]) lamp(s * X, Y, L + .05, .28, .13, '#ff3422'); if (blink && (c.halt > 0 || c.turn)) for (const s of [-1, 1]) if (c.halt > 0 || c.turn === s) { lamp(s * (X + .2), Y - .1, L + .06, .13, .13, '#ffa51f'); lamp(s * (X + .2), Y - .1, -L - .06, .13, .13, '#ffa51f', true); }
+      if (night) for (const s of [-1, 1]) { lamp(s * X, Y, -L - .05, .3, .14, HEAD, true); if (!c.stop) lamp(s * X, Y, L + .05, .26, .12, TAIL); pools.put(0, m3.multiplyMatrices(m, m2.makeScale(1.7, 1, 5.5).setPosition(s * .7, .06, -L - 5.5)).elements); }
+      if (c.stop) for (const s of [-1, 1]) lamp(s * X, Y, L + .05, .28, .13, '#ff3422'); if (blink && (c.halt > 0 || c.turn)) for (const s of [-1, 1]) if (c.halt > 0 || c.turn === s) { lamp(s * (X + .2), Y - .1, L + .06, .13, .13, '#ffa51f'); lamp(s * (X + .2), Y - .1, -L - .06, .13, .13, '#ffa51f', true); }
     }
     this.crowd.begin();
     for (const w of tr.walkers) {

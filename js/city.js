@@ -23,6 +23,8 @@ const M = (x, y, z, sx = 1, sy = sx, sz = sx, ry = 0) => new T.Matrix4().compose
 
 // a picture that holds 2 x 2 tiles
 const half = t => { t.repeat.set(.5, .5); return t; };
+// what the tyres feel (vehicle.js): strips with a height, in a grid
+const rough = (x0, z0, x1, z1, half, h) => { const m = half + .3; (W.rough ||= new W.Grid(8)).add(Math.min(x0, x1) - m, Math.min(z0, z1) - m, Math.max(x0, x1) + m, Math.max(z0, z1) + m, [x0, z0, x1, z1, half, h]); };
 export class City {
   constructor(scene, opt) {
     this.scene = scene; this.opt = opt; this.chunks = new Map(); this.far = [];
@@ -76,6 +78,7 @@ export class City {
     const rb = new Buf(), rs = new Buf();
     for (const r of W.rails) {
       const p = r.p.map(q => [q[0], 0, q[1]]); this.ribbon(rb, p, 2.4, rgb(r.building ? '#a08f74' : '#857b6d'), 1.2, true);
+      if (!r.building) for (let i = 1; i < p.length; i++) { const a = p[i - 1], b = p[i], L = Math.hypot(b[0] - a[0], b[2] - a[2]), n = Math.ceil(L / 8), ux = (b[0] - a[0]) / L, uz = (b[2] - a[2]) / L; if (L > .1) for (let k = 0; k < n; k++) { const at = t => [a[0] + (b[0] - a[0]) * t, a[2] + (b[2] - a[2]) * t], A = at(k / n), B = at((k + 1) / n); if (nearAt(A[0], A[1])) for (const o of [-.75, .75]) rough(A[0] - uz * o, A[1] + ux * o, B[0] - uz * o, B[1] + ux * o, .04, .03); } }
       if (!r.building) for (const o of [-.75, .75]) this.ribbon(rs, p, .07, rgb('#55504b'), 1, false, o);
     }
     this.add(rb, 'rail', 20); this.add(rs, 'line', 21);
@@ -96,7 +99,7 @@ export class City {
     for (const q of W.kerbs) {
       const p = q.map(k => [k[0], 0, k[1]]), s = this.sides(p); let run = 0;
       for (let i = 1; i < p.length; i++) {
-        const a = p[i - 1], b = p[i], L = Math.hypot(a[0] - b[0], a[2] - b[2]); if (L < .05) continue;
+        const a = p[i - 1], b = p[i], L = Math.hypot(a[0] - b[0], a[2] - b[2]); if (L < .05) continue; rough(a[0] + s[i - 1][0] * .12, a[2] + s[i - 1][1] * .12, b[0] + s[i][0] * .12, b[2] + s[i][1] * .12, .1, .13);
         const at = (n, m, o, y) => [n[0] + m[0] * o, y, n[2] + m[1] * o], A = s[i - 1], B = s[i], col = run++ % 2 ? a1 : a2, lo = shade(col, .62);
         c.b.quad(at(a, A, .03, H), at(a, A, W1, H), at(b, B, W1, H), at(b, B, .03, H), col); c.b.quad(at(a, A, 0, 0), at(a, A, .03, H), at(b, B, .03, H), at(b, B, 0, 0), [lo, col, col, lo]); c.b.quad(at(b, B, W1, 0), at(b, B, W1, H), at(a, A, W1, H), at(a, A, W1, 0), shade(col, .85));
         const e = [.55, .55, .55], o = [1, 1, 1]; c.a.quad(at(b, B, -.45, .02), at(a, A, -.45, .02), at(a, A, 0, .02), at(b, B, 0, .02), [o, o, e, e]);
@@ -209,7 +212,7 @@ export class City {
   // lids, gratings and patches of the streets one can drive on
   mend(r, pts, deg, c, buf) {
     const { L, J, P } = this.trace(pts, deg), w = r.w / 2, e = .006, free = (s, d) => s > d && s < L - d && !J.some(j => Math.abs(s - j) < 7 + d);
-    const put = ([i, j], s, o, len, wide, turn = false) => { const a = P(s - len / 2), b = P(s + len / 2); if (a[1] > .05 || b[1] > .05) return; const q = (p, d) => [p[0] + p[3] * d, 0, p[2] + p[4] * d], u0 = i / 2 + e, u1 = i / 2 + .5 - e, v0 = j / 2 + e, v1 = j / 2 + .5 - e; buf.quad(q(a, o - wide / 2), q(a, o + wide / 2), q(b, o + wide / 2), q(b, o - wide / 2), c, turn ? [u0, v0, u0, v1, u1, v1, u1, v0] : [u0, v0, u1, v0, u1, v1, u0, v1]); };
+    const put = ([i, j], s, o, len, wide, turn = false) => { const a = P(s - len / 2), b = P(s + len / 2); if (a[1] > .05 || b[1] > .05) return; { const k = len / 2 - Math.min(len, wide) / 2, x = (a[0] + b[0]) / 2 + (a[3] + b[3]) / 2 * o, z = (a[2] + b[2]) / 2 + (a[4] + b[4]) / 2 * o, dx = a[4], dz = -a[3], m = Math.min(len, wide) / 2, l = Math.hypot(dx, dz) || 1, K = wide > len ? [-dz / l, dx / l, (wide - len) / 2] : [dx / l, dz / l, k]; rough(x - K[0] * K[2], z - K[1] * K[2], x + K[0] * K[2], z + K[1] * K[2], m - .1, i === X.COVER.lid[0] && j === X.COVER.lid[1] ? -.02 : turn ? -.025 : .016); } const q = (p, d) => [p[0] + p[3] * d, 0, p[2] + p[4] * d], u0 = i / 2 + e, u1 = i / 2 + .5 - e, v0 = j / 2 + e, v1 = j / 2 + .5 - e; buf.quad(q(a, o - wide / 2), q(a, o + wide / 2), q(b, o + wide / 2), q(b, o - wide / 2), c, turn ? [u0, v0, u0, v1, u1, v1, u1, v0] : [u0, v0, u1, v0, u1, v1, u0, v1]); };
     for (let s = 6, i = 0; s < L - 2; i++) {
       const a = hash(r.n[0] + 11, i), b = hash(r.n[0] + 29, i), d = hash(r.n[0] + 53, i), g = b < .5 ? -1 : 1;
       if (a < .30) { if (free(s, .6)) put(X.COVER.lid, s, (b - .5) * w * .9, 1.15, 1.15); }

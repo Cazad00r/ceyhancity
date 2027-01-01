@@ -5,7 +5,7 @@ import * as T from '../vendor/three.module.min.js';
 import { Buf, rgb, shade } from './buf.js';
 import { textTexture } from './busmodel.js';
 import { Driver } from './driver.js';
-import { blob } from './look.js';
+import { blob, U } from './look.js';
 import { Screen, Mirror } from './weather.js';
 import { wheelAngle } from './controls.js';
 import { Rig, Sheet } from './rig.js';
@@ -248,11 +248,25 @@ function dialFace(g, x, y, r, k, top, marks, ink = '#e9eef0') {
   for (let i = 0; i <= marks; i++) { const a = lerp(a0, a1, i / marks), c = Math.cos(a), s = Math.sin(a); g.strokeStyle = ink; g.lineWidth = 2.5; g.beginPath(); g.moveTo(x + c * r * .98, y + s * r * .98); g.lineTo(x + c * r * .84, y + s * r * .84); g.stroke(); if (i % 2 === 0) g.fillText(Math.round(top * i / marks), x + c * r * .64, y + s * r * .64); }
   const a = lerp(a0, a1, clamp(k, 0, 1)); g.strokeStyle = '#ff4a35'; g.lineWidth = 5; g.lineCap = 'round'; g.beginPath(); g.moveTo(x, y); g.lineTo(x + Math.cos(a) * r * .84, y + Math.sin(a) * r * .84); g.stroke(); g.fillStyle = '#22272a'; g.beginPath(); g.arc(x, y, r * .13, 0, 7); g.fill();
 }
+// small lamps of the instrument panel; on: 1 left, 2 right, 4 lights, 8 hand brake, 16 door
+const SPOTS = { classic: [[.41, .16], [.57, .16], [.92, .3], [.92, .52], [.92, .74]], digital: [[.06, .5], [.94, .5], [.1, .22], [.1, .78], [.92, .8]], twin: [[.405, .17], [.595, .17], [.42, .88], [.5, .88], [.58, .88]] };
+function telltales(g, w, h, style, on) {
+  const at = SPOTS[style], s = h * .075; g.lineWidth = s * .28; g.textAlign = 'center'; g.textBaseline = 'middle';
+  for (let i = 0; i < 5; i++) {
+    const x = at[i][0] * w, y = at[i][1] * h, lit = on & 1 << i, c = lit ? ['#35e36a', '#35e36a', '#43d17c', '#ff4433', '#ff4433'][i] : '#2b3135'; g.fillStyle = g.strokeStyle = c; g.beginPath();
+    if (i < 2) { const d = i ? 1 : -1; g.moveTo(x + d * s, y); g.lineTo(x, y - s); g.lineTo(x, y - s * .4); g.lineTo(x - d * s, y - s * .4); g.lineTo(x - d * s, y + s * .4); g.lineTo(x, y + s * .4); g.lineTo(x, y + s); g.fill(); }
+    else if (i === 2) { g.arc(x + s * .2, y, s * .75, -1.57, 1.57); g.fill(); g.beginPath(); for (const k of [-.5, 0, .5]) { g.moveTo(x - s * .1, y + k * s); g.lineTo(x - s, y + k * s + s * .2); } g.stroke(); }
+    else if (i === 3) { g.arc(x, y, s * .85, 0, 6.3); g.stroke(); g.fillRect(x - s * .12, y - s * .5, s * .24, s * .6); g.fillRect(x - s * .12, y + s * .28, s * .24, s * .24); }
+    else { g.strokeRect(x - s * .6, y - s * .9, s * 1.2, s * 1.8); g.beginPath(); g.moveTo(x, y - s * .9); g.lineTo(x, y + s * .9); g.stroke(); }
+  }
+}
 const CLUSTER = {
   classic(g, w, h, v, gear) { g.fillStyle = '#191c1e'; g.fillRect(0, 0, w, h); dialFace(g, w * .3, h * .56, h * .44, v.kmh / 140, 140, 7); dialFace(g, w * .68, h * .56, h * .44, v.rpm, 6, 6); g.fillStyle = '#ffb02e'; g.font = `700 30px ${FONT}`; g.fillText(gear, w * .49, h * .5); g.fillStyle = '#3e4346'; g.fillRect(w * .87, h * .15, w * .1, h * .7); },
-  digital(g, w, h, v, gear) { g.fillStyle = '#05080d'; g.fillRect(0, 0, w, h); const c = (x, r, k, col) => { g.lineWidth = r * .16; g.strokeStyle = '#13283d'; g.beginPath(); g.arc(x, h * .52, r, 2.3, 7.1); g.stroke(); g.strokeStyle = col; g.beginPath(); g.arc(x, h * .52, r, 2.3, 2.3 + 4.8 * clamp(k, .01, 1)); g.stroke(); }; c(w * .4, h * .4, v.kmh / 120, '#3aa8ff'); c(w * .74, h * .27, v.rpm, v.rpm > .86 ? '#ff4a35' : '#56d3ff'); g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = '#fff'; g.font = `700 64px ${FONT}`; g.fillText(Math.round(v.kmh), w * .4, h * .46); g.font = `500 22px ${FONT}`; g.fillText('km/sa', w * .4, h * .72); g.fillStyle = '#ffb02e'; g.font = `700 42px ${FONT}`; g.fillText(gear, w * .74, h * .53); g.fillStyle = '#e0392c'; for (const [x, y] of [[.1, .2], [.1, .75], [.92, .2], [.92, .78]]) g.fillRect(w * x - 9, h * y - 7, 18, 14); },
+  digital(g, w, h, v, gear) { g.fillStyle = '#05080d'; g.fillRect(0, 0, w, h); const c = (x, r, k, col) => { g.lineWidth = r * .16; g.strokeStyle = '#13283d'; g.beginPath(); g.arc(x, h * .52, r, 2.3, 7.1); g.stroke(); g.strokeStyle = col; g.beginPath(); g.arc(x, h * .52, r, 2.3, 2.3 + 4.8 * clamp(k, .01, 1)); g.stroke(); }; c(w * .4, h * .4, v.kmh / 120, '#3aa8ff'); c(w * .74, h * .27, v.rpm, v.rpm > .86 ? '#ff4a35' : '#56d3ff'); g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = '#fff'; g.font = `700 64px ${FONT}`; g.fillText(Math.round(v.kmh), w * .4, h * .46); g.font = `500 22px ${FONT}`; g.fillText('km/sa', w * .4, h * .72); g.fillStyle = '#ffb02e'; g.font = `700 42px ${FONT}`; g.fillText(gear, w * .74, h * .53); },
   twin(g, w, h, v, gear) { g.fillStyle = '#101315'; g.fillRect(0, 0, w, h); dialFace(g, w * .2, h * .55, h * .43, v.kmh / 160, 160, 8); dialFace(g, w * .8, h * .55, h * .43, v.rpm, 5, 5); const l = g.createLinearGradient(0, 0, 0, h); l.addColorStop(0, '#0c1b2c'); l.addColorStop(1, '#2f6fa8'); g.fillStyle = l; g.fillRect(w * .39, h * .08, w * .22, h * .84); g.fillStyle = '#fff'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = `700 50px ${FONT}`; g.fillText(Math.round(v.kmh), w * .5, h * .4); g.font = `600 30px ${FONT}`; g.fillText(gear, w * .5, h * .74); },
 };
+// lamps without and with power, linear colours
+const OFF = { head: [.74, .79, .79], tail: [.25, .011, .008], sign: [.39, .127, .012] }, ON = { head: [4, 3.8, 3.1], tail: [1.25, .06, .03], night: [3.2, .16, .08], sign: [1.9, .62, .03] };
 // ---------- the vehicle as the game uses it ----------
 export class Bus {
   constructor(car) {
@@ -269,7 +283,7 @@ export class Bus {
     const ex = k.eye[0], ez = k.eye[2]; seat(ex, ez - .04, k.seat[0]); k.seats.forEach(([x, z]) => seat(x, z, k.seat[1])); if (car.id === 'dolmus') { tube(i, [.45, .5, d0], [.45, 2.5, d0], .02, '#c9ced0'); tube(i, [-.06, 2.3, -1], [-.06, 2.3, 2.6], .018, '#c9ced0'); }
     for (const s of [-1, 1]) for (const z of [zf, zr]) i.geo(new T.BoxGeometry(.24, .34, .9), M(s * .84, .66, z), rgb(fl));
     for (const z of [-.2, 1.1, 2.1]) for (const s of [-1, 1]) { const y = k.roof - .17; block(i, s * .36 - .07, s * .36 + .07, y, y + .03, z - .3, z + .3, '#f4f5f0'); }   // ceiling lamps
-    const col = k.cabin(i, this), IN = [q.inn, i].reduce((a, b) => { const n = a.p.length / 3; for (const c of ['p', 'n', 'u', 'c']) for (const v of b[c]) a[c].push(v); for (const v of b.i) a.i.push(v + n); return a; }); this.inside = mesh(IN, lam, false); // one mesh for everything inside
+    const col = k.cabin(i, this), IN = [q.inn, i].reduce((a, b) => { const n = a.p.length / 3; for (const c of ['p', 'n', 'u', 'c']) for (const v of b[c]) a[c].push(v); for (const v of b.i) a.i.push(v + n); return a; }); this.inside = mesh(IN, lam, false); this.inside.userData.inside = true; // one mesh for everything inside
     const sw = new Buf(); col.make(sw); const hold = new T.Group(); this.wheel = new T.Mesh(sw.build(), lam); this.wheel.userData.moves = true; hold.add(this.wheel); hold.position.set(...col.at); hold.rotation.x = col.tilt; body.add(hold); const st = new Buf(); tube(st, [col.at[0], col.at[1], col.at[2]], [col.at[0], col.at[1] - .16, col.at[2] - .24], .035, '#26292c'); mesh(st, lam, false);
     // ---------- doors ----------
     const slide = car.id === 'servis', leaf = (z0, z1) => { const b = new Buf(), gl = new Buf(), y0 = k.ys.includes(.36) ? .36 : .5, y1 = slide ? 2.16 : 2.2, x = y => W(y) + .012, cell = (za, zb, ya, yb, c, to = b) => { to.quad([x(ya), ya, zb], [x(ya), ya, za], [x(yb), yb, za], [x(yb), yb, zb], rgb(c)); }, Z = [z0, z0 + .07, z1 - .07, z1];
@@ -277,7 +291,7 @@ export class Bus {
       if (slide) { const w = '#f7f7f5'; strip(.46, .56, () => '#3a3d40'); strip(.56, .655, () => w); strip(.655, .745, () => '#32363a'); strip(.745, 1.3, () => w); strip(1.3, 1.36, () => K); strip(1.36, 2.02, n => n === 1 ? 'glass' : K); strip(2.02, 2.08, () => K); strip(2.08, 2.16, () => w); b.geo(new T.BoxGeometry(.03, .05, .18), M(x(1.1) + .01, 1.1, z0 + .16), rgb('#2b2e31')); }
       else if (car.id === 'midibus') { strip(.36, .44, () => K); strip(.44, 2.14, n => n === 1 ? 'glass' : K); strip(2.14, 2.26, () => K); } else { const t = '#1fa3ae'; strip(.5, .78, n => n === 1 ? t : K); strip(.78, 1.06, n => n === 1 ? t : K); strip(1.06, 1.2, n => n === 1 ? '#e2922f' : K); strip(1.2, 1.36, n => n === 1 ? '#f5f4ef' : K); strip(1.36, 2.1, n => n === 1 ? 'glass' : K); strip(2.1, 2.2, () => K); }
       return [b, gl]; };
-    this.leaves = (slide ? [[d0, d1, 0]] : [[d0, (d0 + d1) / 2, -1], [(d0 + d1) / 2, d1, 1]]).map(([a, b, h]) => { const hz = h > 0 ? b : a, p = new T.Group(), px = slide ? 0 : W(1.2), [s, w] = leaf(a, b); for (const [f, m, n] of [[s, paint, 0], [w, GLASS.side, 62]]) { const e = new T.Mesh(f.build(), m === GLASS.side ? (this.doorGlass ||= new T.MeshLambertMaterial({ vertexColors: true, transparent: true, opacity: .5, side: T.DoubleSide, depthWrite: false })) : m); e.position.set(-px, 0, -hz); e.renderOrder = n; e.castShadow = e.receiveShadow = !n; p.add(e); } p.position.set(px, 0, hz); p.userData.moves = true; body.add(p); return { p, h, px, hz }; });
+    this.leaves = (slide ? [[d0, d1, 0]] : [[d0, (d0 + d1) / 2, -1], [(d0 + d1) / 2, d1, 1]]).map(([a, b, h]) => { const hz = h > 0 ? b : a, p = new T.Group(), px = slide ? 0 : W(1.2), [s, w] = leaf(a, b); for (const [f, m, n] of [[s, paint, 0], [w, GLASS.side, 62]]) { const e = new T.Mesh(f.build(), m === GLASS.side ? (this.doorGlass ||= new T.MeshLambertMaterial({ vertexColors: true, transparent: true, opacity: .5, side: T.DoubleSide, depthWrite: false })) : m); e.position.set(-px, 0, -hz); e.renderOrder = n; e.castShadow = e.receiveShadow = !n; p.add(e); } p.position.set(px, 0, hz); p.userData.moves = true; body.add(p); return { p, h, px, hz }; }); this.glow = [0, 0, 0, 0, 0];   // how far each lamp is lit: head, tail, left, right, ceiling
     if (k.ramp) { const b = new Buf(); block(b, .5, .99, .48, .52, d0 + .08, d1 - .08, '#b53a2c'); mesh(b, lam, false); }
     pane(q.back, GLASS.inner, 0); pane(q.side, GLASS.side, 1); pane(q.front, GLASS.front, 2);
     // ---------- lamps, plates ----------
@@ -295,13 +309,18 @@ export class Bus {
   cluster({ w, h, m, style }) { this.ctex = textTexture(512, Math.round(512 * h / w), () => { }); this.cstyle = style; quadTex(this.ctex, w, h, m, this.body); }
   screen({ w, h, m }) { const t = this.glass = textTexture(384, Math.round(384 * h / w), (g, w, h) => { g.fillStyle = '#0d1822'; g.fillRect(0, 0, w, h); }); t.generateMipmaps = false; t.minFilter = T.LinearFilter; quadTex(t, w, h, m, this.body); }   // the navigation (hud.js) draws on it
   board(s) { for (const q of this.signs) { const c = q.img, g = c.getContext('2d'); if (q.clear) g.clearRect(0, 0, c.width, c.height); else { g.fillStyle = q.bg; g.fillRect(0, 0, c.width, c.height); } g.fillStyle = q.ink; g.font = `700 46px ${FONT}`; g.textAlign = 'center'; g.fillText(q.clear ? `CEYHAN-${s}` : s, c.width / 2, 48, c.width - 14); this.sheet.paint(c); } }
-  dash(v) { const gear = v.gear === 'R' ? 'R' : !v.gear ? 'N' : v.auto ? 'D' : String(v.gear), k = [Math.round(v.kmh), Math.round(v.rpm * 24), gear].join(); if (k === this.dk) return; this.dk = k; const c = this.ctex.image; CLUSTER[this.cstyle](c.getContext('2d'), c.width, c.height, v, gear); this.ctex.needsUpdate = true; }
+  dash(v) { const s = this.told?.blink, t = (s && (v.hazard || v.signal < 0) ? 1 : 0) + (s && (v.hazard || v.signal > 0) ? 2 : 0) + (v.lights ? 4 : 0) + (v.hand ? 8 : 0) + (v.doorOpen || v.door > .05 ? 16 : 0), gear = v.gear === 'R' ? 'R' : !v.gear ? 'N' : v.auto ? 'D' : String(v.gear), k = [Math.round(v.kmh), Math.round(v.rpm * 24), gear, t].join(); if (k === this.dk) return; this.dk = k; const c = this.ctex.image; CLUSTER[this.cstyle](c.getContext('2d'), c.width, c.height, v, gear); telltales(c.getContext('2d'), c.width, c.height, this.cstyle, t); this.ctex.needsUpdate = true; }
   update(v, blink, braking, cabin, dt = .016) { this.rig.within(cabin);
     this.g.position.set(v.x, v.y, v.z); this.g.rotation.set(v.pitch, v.yaw, 0, 'YXZ'); this.body.rotation.set(v.dive, 0, v.sway); this.body.position.y = -v.bump * .06 + v.heave;
-    const d = v.door; for (const l of this.leaves) if (l.h) l.p.rotation.y = -l.h * d * 1.45; else l.p.position.set(l.px + .07 * Math.min(1, d * 4), 0, l.hz + d * (this.car.door[1] - this.car.door[0] - .04));
-    const turn = -wheelAngle(v.steer); this.wheel.rotation.z = turn; this.driver.update(dt, turn, v.gear, cabin, v.signal * -.3); this.wheels.forEach((w, i) => { w.rotation.y = i < 2 ? -(v.ang || 0) : 0; w.w.rotation.x = -v.spin; });
-    if (v.lights) this.head.material.color.setRGB(4, 3.8, 3.1); else this.head.material.color.set('#dfe6e6'); this.tail.material.color.set(braking ? '#ff3020' : v.lights ? '#c3241c' : '#8a1a16');
-    this.left.material.color.set(blink && (v.hazard || v.signal < 0) ? '#ffa51f' : '#a8641c'); this.right.material.color.set(blink && (v.hazard || v.signal > 0) ? '#ffa51f' : '#a8641c');
+    // folding leaves start and end gently, the rear one a little later; a sliding door first comes out of the side, then runs back and settles
+    const d = v.door, ease = t => t <= 0 ? 0 : t >= 1 ? 1 : t * t * (3 - 2 * t); for (const l of this.leaves) if (l.h) l.p.rotation.y = -l.h * ease(d * 1.14 - (l.h > 0 ? .14 : 0)) * 1.45; else l.p.position.set(l.px + .07 * ease(d * 5), 0, l.hz + ease((d - .1) / .9) * (this.car.door[1] - this.car.door[0] - .04));
+    const turn = -wheelAngle(v.steer); this.wheel.rotation.z = turn; this.driver.update(dt, turn, v.gear, cabin, v.signal * -.3); this.wheels.forEach((w, i) => { w.rotation.y = i < 2 ? -(v.ang || 0) : 0; w.position.y = this.k.wheel + (v.wy ? v.wy[i] : 0); w.w.rotation.x = -v.spin; });
+    // lamps warm up and cool down like bulbs
+    const n = U.uNight.value, L = this.glow, to = (i, on, up, down) => L[i] += (on - L[i]) * Math.min(1, dt * (on > L[i] ? up : down)), mix = (m, k, a, b) => m.material.color.setRGB(a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k, a[2] + (b[2] - a[2]) * k);
+    mix(this.head, to(0, v.lights ? 1 : 0, 16, 10), OFF.head, ON.head); mix(this.tail, to(1, braking ? 1 : v.lights ? .3 : 0, 26, 14), OFF.tail, n > .3 ? ON.night : ON.tail);
+    mix(this.left, to(2, blink && (v.hazard || v.signal < 0) ? 1 : 0, 26, 16), OFF.sign, ON.sign); mix(this.right, to(3, blink && (v.hazard || v.signal > 0) ? 1 : 0, 26, 16), OFF.sign, ON.sign);
+    this.rig.dome(to(4, n > .15 && v.door > .05 ? 1 : 0, 9, 1.6) * .85);   // the ceiling lamps come on with the door
+    this.told = { blink, braking };
     if (cabin && (this.t = (this.t + 1) % 5) === 0) this.dash(v);
   }
   dispose() { this.driver.free(); this.g.removeFromParent(); const keep = new Set([lam, two, paint, ...Object.values(GLASS)]); this.g.traverse(m => { m.geometry?.dispose(); if (m.userData.mirror) return; if (m.material && !keep.has(m.material) && m.material.map) { m.material.map.dispose(); m.material.dispose(); } }); }
