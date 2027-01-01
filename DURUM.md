@@ -2,7 +2,7 @@
 
 Yeni bir oturum veya başka bir yapay zekâ [AGENTS.md](AGENTS.md) ile başlar. İstekler ve hedefler [YOLHARITASI.md](YOLHARITASI.md), kalıcı kararlar [BELLEK.md](BELLEK.md) dosyasında. Her adımda hepsi güncellenir ve kaydedilir.
 
-**Son güncelleme:** 1 Ocak 2027, 22:10. **Sürüm:** 0.14. `main` dalı çalışan son sürümdür.
+**Son güncelleme:** 1 Ocak 2027, 22:55. **Sürüm:** 0.15. `main` dalı çalışan son sürümdür.
 
 ### Devralan için: tam olarak nerede kaldık
 
@@ -13,6 +13,7 @@ Yeni bir oturum veya başka bir yapay zekâ [AGENTS.md](AGENTS.md) ile başlar. 
 
 ### Yapılan işin günlüğü (en yenisi üstte)
 
+- **Sürüm 0.15:** Teknik Şef bütün kodu taradı: `pace.js` geç kalan telefonu 30 Hz ekran sanıyordu (60 kareye hiç çıkamamasının bir sebebi), grafik belleği kaybından sonra şehir kayboluyordu, yolcular kilitlenebiliyordu, menü arkasında ses ve çizim sürüyordu. Ayrı derinlik resmi kalktı, belleğe yazım hesapla kare başına 74'ten 30 MB'a indi. Aynalar açık: iki karede bir küçük ayna. Görünüm Şefi yola taşan nesneleri temizledi (`tools/tidy.py`, her `details.py` sonrasında çalıştırılır), refüjler, yeni insan ve trafik aracı gövdeleri. Kalan: 44 bina çifti üst üste, hastane köşesi servis yoluna 4,8 m² taşıyor. **iPhone 13 hız testi (0.14):** 2532×1170 tam çözünürlükte bir kare 25,8 ms, gerçek oyun 25 kare; yarım piksel 11,7 ms kazandırıyor, ışık efektleri 5,0, yol ve zemin 4,3, araç ve insan 3,3. Yalnız gökyüzü kalınca bile 12 ms. Yani artık sınır piksel başına iş ve geçişler; sıradaki iş bunu yarıya indirmek.
 - **Gece çalışması (1-2 Ocak, 07.00'ye kadar, Patron'un isteği):** Oyun telefonda 60 kareyle akıcı ve güzel olacak. Teknik ve hız işleri sorulmadan yapılır. Oyunun yapısını büyük oranda değiştirecek fikirler eklenmez, "fikir havuzu" yapıtına yazılır. Bütün kod baştan sona taranacak.
 - **Sürüm 0.14 (istek 37, 38, 46):** Çizim komutu 300'den 50'ye indi: `js/pack.js` şehir parçalarını tek büyük modelde toplayıp `WEBGL_multi_draw` ile çizer (yoksa yedeği var), `js/herd.js` sürüleri (ağaç, araç, insan), `js/rig.js` aracın parçalarını birleştirir; `js/scatter.js` kalktı. Çizim kodu 6,2 ms yerine 1,2 ms. Arayüz Kaptan Köşkü oldu (`css/`, yazı tipleri OFL). Dikey çizgiler: güneşin yalayıp geçtiği duvarda gölge basamakları, `look.js` içinde giderildi. iPhone'da resmin 1170×1170 (kare) çizilmesi: telefon dönerken eski ölçü kalıyordu, artık tuvalin kendi ölçüsü izlenir. Robot 4 hat, 7 sefer bitti, 5 hafif çarpma.
 - **Sürüm 0.13, siyah noktalar (istek 39):** Gölge kenarı dönen nokta deseni yerine düzgün dört örnekli süzgeçle çizilir; şehir modellerindeki sıfır boylu normaller, kenardan görünen yapraklar ve kaldırımla bahçe arasındaki ince boşluklar onarıldı. `tools/specks.mjs` 12 yerde ince nokta sayar: 94.963'ten 59.858'e indi, kalan gerçek ayrıntı. iPhone'da henüz görülmedi.

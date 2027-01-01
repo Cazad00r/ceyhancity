@@ -1,6 +1,15 @@
 // What changed in each version, newest first, in the player's words. Shown once after an update and from the menu.
 // Every published version gets an entry here (rule in AGENTS.md).
 export const NEWS = [
+  { name: 'Sürüm 0.15', date: '1 Ocak 2027', items: [
+    'Oyun geç kalan telefonu yavaş ekran sanıp 30 karede bırakıyordu, düzeltildi. Artık 60 kareye çıkana kadar yükü kendisi ayarlar.',
+    'İç dikiz aynası içeriyi ve yolcuları gösteriyor, yan aynalar da çalışıyor.',
+    'İnsanlar yeniden yapıldı: omuz, kol, el ve yüzler daha düzgün.',
+    'Trafikteki araçların gövdesi, camları, lambaları ve tekerlekleri yenilendi.',
+    'Yola, durağa ve duvara taşan ağaç, levha ve dükkânlar temizlendi. Yolların ortasındaki boş şeritler çimli refüj oldu.',
+    'Menü açıkken oyun boşuna çizim yapmıyor, telefon daha az ısınır.',
+    'İki yolcunun birbirini bekleyip kilitlenmesi giderildi.',
+  ] },
   { name: 'Sürüm 0.14', date: '1 Ocak 2027', items: [
     'Yeni arayüz: Kaptan Köşkü. Işıklı tabela, DURACAK lambası, kontağı çevirerek başlama, garajda parçaların üstünde fiyatlar.',
     'Oyun çok daha hafif: şehir, araçlar ve insanlar 300 yerine yaklaşık 50 çizim komutuyla çiziliyor.',

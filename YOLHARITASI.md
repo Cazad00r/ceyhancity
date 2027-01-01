@@ -57,7 +57,7 @@ Bir iş bu dört maddeden birine hizmet etmiyorsa sıraya girmez.
 | 39 | Görüntüdeki siyah noktalar ve üçgenler gitsin | Yapıldı (0.13), iPhone'da bakılacak |
 | 40 | Teknik Şef: sürüş hissi, direksiyon, vites, çarpma, diğer araçlar, yayalar, yol tepkisi, yükseklik, aynalar, kapılar, sinyaller, farlar baştan aşağı gözden geçirilsin | Sırada, akıcılıktan sonra |
 | 41 | Görünüm Şefi: oyun dünyası, kaplama, ayrıntı, ışık baştan incelenip güzelleştirilsin | Sırada |
-| 42 | Yan aynalar hafif bulanık olabilir (hız için), iç dikiz aynası içeriyi ve yolcuları göstersin | Sırada |
+| 42 | Yan aynalar hafif bulanık olabilir (hız için), iç dikiz aynası içeriyi ve yolcuları göstersin | Yapıldı (0.15) |
 | 43 | Para üstü verme: kasa gibi yuvalara dokunarak; daha bizden fikirler de tasarımıyla gösterilsin; tatlı, heyecanlı ve keyifli olsun | Tasarım hazırlanacak |
 | 44 | Telefonda ve tarayıcıda akıcı oyun her şeyin önünde, kasma ve donma olmasın | Sürüyor |
 | 45 | İki şef ve koordinatör; biten her iş beklemeden yayınlansın; her ilerlemede kim ne yaptı, ne fark etti raporu; internetten araştırma ve ücretsiz kaynak serbest | Kalıcı kural |
