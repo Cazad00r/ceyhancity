@@ -4,7 +4,7 @@ import * as T from '../vendor/three.module.min.js';
 import { W, hillAt, inCity, nearAt, buildingAt, groundAt } from './world.js';
 import { Buf, rgb, shade } from './buf.js';
 import * as X from './textures.js';
-import { CAR_GEO, CAR_FAR, carMat } from './trafficview.js';
+import { LEVELS as CARS, carMat } from './trafficview.js';
 import { Herd } from './herd.js';
 import { Pack, facing, Faces, faces, stack } from './pack.js';
 import { addDetails, streetKinds } from './details.js';
@@ -570,7 +570,7 @@ export class City {
   }
   // room: for the cars that drive, see trafficview.js
   parked(list) {
-    const c = new T.Color(), wild = ANIMAL.map(f => f()), full = [...CAR_GEO.map(f => f()), ...wild], far = [...CAR_FAR.map(f => f()), full[3], full[4], ...wild]; this.cars = new Herd(this.scene, { models: [full, far], items: list.map(t => ({ k: t.kind, x: t.x, z: t.z, m: M(t.x, .06, t.z, 1, 1, 1, t.yaw), c: c.set(t.color).clone() })), mat: carMat, cells: 4, defines: { HERD_TINT: '' }, steps: [60], casts: () => true, size: 2.6, room: 190 });
+    const c = new T.Color(), wild = ANIMAL.map(f => f()), levels = CARS.map(f => [...f(), ...wild]); this.cars = new Herd(this.scene, { models: levels, shade: 2, items: list.map(t => ({ k: t.kind, x: t.x, z: t.z, m: M(t.x, .06, t.z, 1, 1, 1, t.yaw), c: c.set(t.color).clone() })), mat: carMat, cells: 4, defines: { HERD_TINT: '' }, steps: [22, 60], casts: () => true, size: 2.6, room: 190 });
     this.spots = new Herd(this.scene, { models: [[blob()]], items: [...this.dots, ...list.map(t => ({ k: 0, x: t.x, z: t.z, m: M(t.x, .035, t.z, 1.25, 1, 2.75, t.yaw) }))], mat: SOFT, size: 2.6, flat: true, room: 230, order: 2 }); this.dots = null;
   }
   near(cells, S, x, z, R, tag, all, make) {

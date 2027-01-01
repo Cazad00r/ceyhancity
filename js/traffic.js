@@ -8,8 +8,9 @@ const SPEED = { motorway: 27, motorway_link: 14, trunk: 20, trunk_link: 12, prim
 const RANK = { motorway: 9, trunk: 8, primary: 7, secondary: 6, tertiary: 5, unclassified: 3, residential: 3, living_street: 2 };
 const rank = r => RANK[r.c.replace('_link', '')] ?? 1;
 const NOCAR = new Set(['service', 'track', 'road', 'footway', 'path', 'steps', 'pedestrian']);
-export const KINDS = [{ n: 'sedan', len: 4.4 }, { n: 'hatch', len: 3.9 }, { n: 'van', len: 5 }, { n: 'taxi', len: 4.4 }, { n: 'tractor', len: 3.5, max: 7 }];
+export const KINDS = [{ n: 'sedan', len: 4.4 }, { n: 'hatch', len: 3.9 }, { n: 'van', len: 5 }, { n: 'taxi', len: 4.4 }, { n: 'tractor', len: 3.5, max: 7 }, { n: 'pickup', len: 4.8 }, { n: 'old', len: 4.3, max: 15 }, { n: 'trailer', len: 7.6, max: 6 }, { n: 'moto', len: 2, wide: .36 }, { n: 'bicycle', len: 1.8, max: 4.6, wide: .34 }];
 const PAINT = ['#e9e9e6', '#e9e9e6', '#c3c7ca', '#8d9499', '#3c4247', '#22272c', '#7d2b2b', '#2f4d73', '#d8cdb4', '#4d6650'];
+const TINTS = { 3: ['#f0b91c'], 4: ['#b5392c', '#2f66a3', '#3d7a43'], 5: ['#eeeeea', '#eeeeea', '#3d6ea3', '#a9382d', '#c9ccce'], 6: ['#efe9d8', '#efe9d8', '#7d2b2b', '#33553f', '#8fb0c4', '#c9a25c'], 7: ['#b5392c', '#2f66a3'], 8: ['#b8322a', '#26292d', '#2f4d73'], 9: ['#2f66a3', '#7d2b2b', '#33553f', '#26292d'] };
 const R = Math.random, pick = a => a[Math.floor(R() * a.length)], clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const hash = (a, b) => { let h = Math.imul(a | 0, 374761393) + Math.imul(b | 0, 668265263); h = Math.imul(h ^ (h >>> 13), 1274126177); return ((h ^ (h >>> 16)) >>> 0) / 4294967296; };
 
@@ -45,8 +46,8 @@ export function prepareTraffic(stops) {
       if (nearJ(x, z) || stops.some(q => hyp(q.px - x, q.pz - z) < 17) || W.zebras.some(q => hyp(q.x - x, q.z - z) < 11)) continue;
       if ([-1.5, 0, 1.5].some(u => collide(x + dx * u, z + dz * u, .95, 0) || groundAt(x - dz * .95 + dx * u, z + dx * .95 + dz * u, 0).road)) continue;
       if ([-1.9, 0, 1.9].some(u => asphaltAt(x + dx * u, z + dz * u)) || W.medians.some(m => Math.abs(m.p[0][0] - x) < 300 && inRing(m.p, x, z))) continue;
-      const kind = h < .02 ? 2 : h < .12 ? 0 : 1; W.parked.push({ x, z, yaw: Math.atan2(-dx, -dz), kind, color: PAINT[Math.floor(hash(a + k, g * 77 + b) * PAINT.length)] });
-      for (const u of [-1.15, 1.15]) W.post.add(x + dx * u - 3, z + dz * u - 3, x + dx * u + 3, z + dz * u + 3, [x + dx * u, z + dz * u, .86]);
+      const kind = h < .016 ? 2 : h < .03 ? 5 : h < .07 ? 6 : h < .125 ? 0 : h < .138 ? 8 : h < .15 ? 9 : 1, C = TINTS[kind] || PAINT; W.parked.push({ x, z, yaw: Math.atan2(-dx, -dz), kind, color: C[Math.floor(hash(a + k, g * 77 + b) * C.length)] });
+      for (const u of kind > 7 ? [0] : [-1.15, 1.15]) W.post.add(x + dx * u - 3, z + dz * u - 3, x + dx * u + 3, z + dz * u + 3, [x + dx * u, z + dz * u, .86]);
     }
   }
 }
@@ -96,9 +97,9 @@ export class Traffic {
     }
   }
   addCar(n, e) {
-    const rural = !e.r.city && /tertiary|unclassified|residential/.test(e.r.c), kind = rural && R() < .22 ? 4 : R() < .13 ? 3 : R() < .2 ? 2 : R() < .55 ? 0 : 1, K = KINDS[kind], lane = R() < .5 ? 1 : -1;
-    const off = r => r.one ? (r.w >= 8 ? lane * r.w / 4 : 0) : r.w / 4;
-    const c = { kind, len: K.len, max: K.max || 99, color: kind === 3 ? '#f0b91c' : kind === 4 ? pick(['#b5392c', '#2f66a3', '#3d7a43']) : pick(PAINT), path: new Path(n, e, off), s: K.len * .6, v: 0, a: 0, lat: 0, latT: 0, style: .85 + R() * .3, hug: 0, nod: 0, lean: 0, stop: false, halt: 0, still: 0, ghost: 0, jt: 0, ox: 0, oz: 0, spin: 0, passing: null, honk: 0, seed: R() };
+    const rural = !e.r.city && /tertiary|unclassified|residential/.test(e.r.c), h = R(), kind = rural && R() < .2 ? R() < .5 ? 7 : 4 : h < .12 ? 3 : h < .25 ? 2 : h < .34 ? 5 : h < .46 ? 6 : h < .53 ? 8 : h < .56 && e.r.city && e.r.w >= 7 && rank(e.r) < 7 ? 9 : h < .78 ? 0 : 1, K = KINDS[kind], lane = R() < .5 ? 1 : -1;
+    const off = r => kind === 9 ? r.w / 2 - .6 : kind === 4 || kind === 7 ? Math.max(r.one ? 0 : r.w / 4, r.w / 2 - 1.2) : r.one ? (r.w >= 8 ? lane * r.w / 4 : 0) : r.w / 4;
+    const c = { kind, len: K.len, max: K.max || 99, wide: K.wide || .92, color: pick(TINTS[kind] || PAINT), path: new Path(n, e, off), s: K.len * .6, v: 0, a: 0, lat: 0, latT: 0, style: .85 + R() * .3, hug: 0, nod: 0, lean: 0, stop: false, halt: 0, still: 0, ghost: 0, jt: 0, ox: 0, oz: 0, spin: 0, passing: null, honk: 0, seed: R() };
     this.grow(c); c.v = (SPEED[e.r.c] || 8) * .6; if (c.path.last < 14) return; this.pose(c); this.cars.push(c);
   }
   exits(a, e) { return (W.drive.get(e.to) || []).filter(n => n.to !== a); }
@@ -129,11 +130,11 @@ export class Traffic {
       // the bus comes the other way: keep well to the right, and slowly where the street is narrow
       if (al < -.3 && f > -6 && f < 42 && Math.abs(-dx * c.fz + dz * c.fx) < 7 && !c.road?.one) { c.hug = clamp(w / 4 - .97, 0, .9); if (w < 7.5 && f > 0 && f < 24) goal = Math.min(goal, 6.5); }
     }
-    for (const d of this.cars) if (d !== c && Math.abs(d.y - c.y) < 3 && !(c.ghost > 0)) see(d, .92, [-d.len * .28, d.len * .28], d.fx, d.fz, d.v);
+    for (const d of this.cars) if (d !== c && Math.abs(d.y - c.y) < 3 && !(c.ghost > 0)) see(d, d.wide, [-d.len * .28, d.len * .28], d.fx, d.fz, d.v);
     for (const w of this.walkers) if (w.onRoad || w.waiting && (w.x - c.x) * c.fx + (w.z - c.z) * c.fz > 4 + c.v * c.v / 6) see(w, w.waiting ? 1.5 : .55, [0], 0, 0, 0);
     if (near.length) scan: for (let d = half * .6; d < reach; d += 1.6) {
       P.at(c.s + d, C); const x = C.x - C.dz * c.lat, z = C.z + C.dx * c.lat;
-      for (const q of near) for (const k of q.pts) { const f = q.o.fx || 0, g = q.o.fz || 0; if (hyp(q.o.x + f * k - x, q.o.z + g * k - z) < q.r + .98) { gap = Math.max(.05, d - half - .6); lead = Math.max(0, q.sp); who = q.o === SOON ? v : q.o; break scan; } }
+      for (const q of near) for (const k of q.pts) { const f = q.o.fx || 0, g = q.o.fz || 0; if (hyp(q.o.x + f * k - x, q.o.z + g * k - z) < q.r + c.wide + .06) { gap = Math.max(.05, d - half - .6); lead = Math.max(0, q.sp); who = q.o === SOON ? v : q.o; break scan; } }
     }
     // giving way at junctions
     const J = P.p.find(q => q.node >= 0 && q.s > c.s - 2 && q.s < c.s + 26); c.yield = false;
@@ -228,7 +229,7 @@ export class Traffic {
     for (const c of this.cars) {
       if (Math.abs(c.x - v.x) > 7 || Math.abs(c.z - v.z) > 7 || Math.abs(c.y - v.y) > 2) continue;
       const e = v.spec.length / 2 - 1.1; for (const o of [e, 0, -e]) for (const k of [-c.len * .28, c.len * .28]) {
-        const dx = v.x + v.fx * o - c.x - c.fx * k, dz = v.z + v.fz * o - c.z - c.fz * k, d = hyp(dx, dz) || .01, m = 2 - d; if (m <= 0) continue; const nx = dx / d, nz = dz / d;
+        const dx = v.x + v.fx * o - c.x - c.fx * k, dz = v.z + v.fz * o - c.z - c.fz * k, d = hyp(dx, dz) || .01, m = 1.08 + c.wide - d; if (m <= 0) continue; const nx = dx / d, nz = dz / d;
         v.x += nx * m * .45; v.z += nz * m * .45; c.ox -= nx * m * .55; c.oz -= nz * m * .55; c.x -= nx * m * .55; c.z -= nz * m * .55;
         const into = (c.fx * c.v - v.fx * v.v) * nx + (c.fz * c.v - v.fz * v.v) * nz; if (into > .3) { const fwd = -(v.fx * nx + v.fz * nz) * Math.sign(v.v || 1); if (fwd > 0) v.v -= Math.sign(v.v) * Math.min(Math.abs(v.v), into * .6 * fwd); c.v *= .2; if (into > 1.2) { const again = c.halt > 0; c.halt = 3; if (!again && (Math.abs(v.v) > .8 || c.v > 2)) { v.hit = Math.max(v.hit || 0, into); const nf = v.fx * nx + v.fz * nz, side = v.fz * nx - v.fx * nz; v.kx += (nx - v.fx * nf) * into * .3; v.kz += (nz - v.fz * nf) * into * .3; v.kw += side * o * into * .03; v.knock(into, nf, side); c.knock = into * (k > 0 ? 1 : -1); } } }
       }
