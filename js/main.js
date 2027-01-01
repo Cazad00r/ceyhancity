@@ -31,7 +31,7 @@ document.body.classList.toggle('touch', touch);
 
 const renderer = new T.WebGLRenderer({ canvas: $('#view'), antialias: false, powerPreference: 'high-performance' });
 renderer.shadowMap.type = T.PCFShadowMap;
-const scene = new T.Scene(), cam = new T.PerspectiveCamera(60, 1, .12, 6000);
+const scene = new T.Scene(), cam = new T.PerspectiveCamera(60, 1, .12, 6000); cam.layers.enable(2);
 const look = new Look(renderer, scene), weather = new Weather(scene, look);
 
 const v = new Vehicle(), hud = new Hud(), sound = new Sound(); let city, traffic, cars, bus, stops, map, ctl, trip = null, lines = {}, mode = 'chase', running = false, last = 0, clock = 0, wetT = 0, revArm = true;
@@ -41,7 +41,7 @@ sound.on = save.sound; let gearWas = 0, spWas = 0; sound.id = carOf(save.car).id
 // empties it. How much is really drawn (pace.js) changes behind it, so the player never sees a black frame.
 const pace = new Pace(() => { gfx.rung = pace.rung; fit(); if (pace.low) hud.say('Telefon düşük güç modunda görünüyor. 60 kare için kapatabilirsin', 7); });
 let box = [0, 0, 0], asked = false;
-function fit() { const q = values(gfx, pace.level); if (city) Object.assign(city.opt, { view: q.view, trees: q.trees, grass: q.grass }); if (look.view !== q.view) look.range(q.view); const p = pixels(gfx, q, pace.scale); look.size(box[0] * p.screen * p.part, box[1] * p.screen * p.part, p.part); }
+function fit() { const q = values(gfx, pace.level); if (city) Object.assign(city.opt, { view: q.view, trees: q.trees, grass: q.grass, shadow: q.shadow }); if (look.view !== q.view) look.range(q.view); const p = pixels(gfx, q, pace.scale); look.size(box[0] * p.screen * p.part, box[1] * p.screen * p.part, p.part); }
 function size() {
   const w = innerWidth, h = Math.max(innerHeight, $('#view').clientHeight), q = values(gfx, pace.level), { screen } = pixels(gfx, q, 1); asked = false; if (!w || !h) return;
   if (box[0] !== w || box[1] !== h || box[2] !== screen) { box = [w, h, screen]; renderer.setPixelRatio(screen); renderer.setSize(w, h, false); cam.aspect = w / h; cam.updateProjectionMatrix(); pace.rest(); hud.refit(); } fit();
@@ -171,7 +171,7 @@ export function frame(now) {
   const real = (now - last) / 1000 || 0, dt = Math.min(.1, real); last = now; clock += dt;
   if (running) { const n = Math.max(1, Math.ceil(dt * 60 - .1)); if (dt > .0005) for (let i = 0; i < n; i++) inp = step(dt / n); }
   const blink = clock % .8 < .4, sig = v.signal || v.hazard; if (running && sig && blink !== blinkWas) sound.tick(blink); blinkWas = blink;
-  v.load = trip ? trip.aboard.length : 0; bus.update(v, blink, trip ? trip.aboard.length : 0, inp.brake > .05, mode === 'cabin', dt); stops.update(dt); cars.update(traffic, blink); city.details.update(traffic.clock); camera(dt); rainy(dt); city.update(cam.position.x, cam.position.z); sound.engine(v.rpm, running ? inp.gas : 0, v.horn, running, v.v);
+  v.load = trip ? trip.aboard.length : 0; bus.update(v, blink, trip ? trip.aboard.length : 0, inp.brake > .05, mode === 'cabin', dt); stops.update(dt, cam.position.x, cam.position.z); cars.crowd.eye = cam.position; cars.update(traffic, blink); city.details.update(traffic.clock); camera(dt); rainy(dt); city.update(cam.position.x, cam.position.z); city.look(cam, look.sun.target.position.x, look.sun.target.position.z); sound.engine(v.rpm, running ? inp.gas : 0, v.horn, running, v.v);
   if (running) { if (v.gear !== gearWas) sound.gear(); const sp = Math.abs(v.v); if (sp < 2.2 && spWas >= 2.2 && inp.brake > .25) sound.brake(Math.min(1, .4 + inp.brake * .6)); spWas = sp; } gearWas = v.gear;
   if (running) hud.update(dt, v, trip, blink, `Toplam ${save.total} TL`, `Yakıt %${Math.ceil(save.fuel / eco.tank * 100)}${save.health < 40 ? `, araç %${Math.ceil(save.health)}` : ''}`); if (running) { const low = save.fuel < eco.tank * .15 || save.health < 30; if (low !== frame.low) $('#fuel').classList.toggle('low', frame.low = low); } MIRROR.render(look, bus, v, mode === 'cabin', pace.level ? 6 : 3, weather.list); look.render(cam, dt, mode === 'cabin' ? CABIN : CHASE);
   if (running) { const jam = inp.gas > .4 && v.kmh < 1 && v.gear && !v.hand && !v.doorOpen && !v.limp; jamT = jam ? jamT + dt : v.off ? Math.min(4, jamT + dt * .6) : Math.max(0, jamT - dt * 2); const r = $('#rescueBtn'), show = jamT > 2.5; if (r.hidden === show) r.hidden = !show; }
@@ -185,7 +185,7 @@ let cn = 0, ct = 0, cw = 0; function count(dt) { cn++; ct += dt; cw = Math.max(c
 async function boot() {
   const bar = $('#bar'); await document.fonts?.load?.('700 20px "Barlow Semi Condensed"').catch(() => 0); await load(p => bar.style.width = p * 80 + '%'); $('#loadText').textContent = 'Ceyhan kuruluyor'; await new Promise(r => setTimeout(r, 30));
   city = new City(scene, { ...values(gfx), order: W.meta.areas }); bar.style.width = '92%'; await new Promise(r => setTimeout(r, 10));
-  prepareTraffic(LINES.flatMap(d => [getLine(d), getLine(d, true)]).flatMap(l => l ? l.stops : [])); city.parked(W.parked); city.details.zebras(); traffic = new Traffic(event, touch); traffic.level = save.traffic in LEVELS ? save.traffic : 'normal'; cars = new TrafficView(scene); bus = new Bus(v.spec); scene.add(bus.g); stops = new StopView(scene); map = new CityMap($('#map'), { go: p => { bus.used = true; free(p.x, p.z); } });
+  prepareTraffic(LINES.flatMap(d => [getLine(d), getLine(d, true)]).flatMap(l => l ? l.stops : [])); city.parked(W.parked); MIRROR.copies = [city.trees, city.cars]; city.details.zebras(); traffic = new Traffic(event, touch); traffic.level = save.traffic in LEVELS ? save.traffic : 'normal'; cars = new TrafficView(scene); bus = new Bus(v.spec); scene.add(bus.g); stops = new StopView(scene); map = new CityMap($('#map'), { go: p => { bus.used = true; free(p.x, p.z); } });
   ctl = new Controls({ press, gear, horn: on => v.horn = on && running, touch: () => sound.start() }); pace.reset(gfx.rung); graphics(); putOnRoad(190, 240); camera(.016); $('#loadText').textContent = 'Işıklar hazırlanıyor'; bar.style.width = '96%'; await look.warm(cam);
   for (const b of document.querySelectorAll('[data-k]')) b.onclick = () => { press(b.dataset.k); b.blur(); };
   const h = $('#bHorn'); h.onpointerdown = e => { h.setPointerCapture(e.pointerId); sound.start(); v.horn = running; h.classList.add('on'); }; h.onpointerup = h.onpointercancel = () => { v.horn = false; h.classList.remove('on'); };

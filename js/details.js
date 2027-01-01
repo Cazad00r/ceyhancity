@@ -107,7 +107,7 @@ export function addDetails(city, scene) {
     g.fillStyle = '#fff'; g.textAlign = 'center'; let f = 50; do g.font = `700 ${f}px ${FONT}`; while (g.measureText(q.name).width > 470 && (f -= 2) > 20); g.fillText(q.name, 256, y + 50 + f * .36);
   })) });
   { const m = city.add(shop, 'shop', 40); if (m) m.castShadow = true; city.add(board, 'board', 40); }
-  city.add(grass, 'earth', 11); city.add(line, 'line', 12.5); city.spread(kerb, 'plain', 40, false, 420); city.spread(solid, 'plain', 40, true, 520);
+  city.add(grass, 'earth', 11); city.add(line, 'line', 12.5); city.spread(solid.join(kerb), 'plain', 40, true, 520);
 
   const OFF = ['#3d1412', '#3d3110', '#123a1d'], ON = ['#ff3b2c', '#ffc22e', '#3dff6e']; let last = '';
   return {

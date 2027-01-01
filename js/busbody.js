@@ -270,7 +270,7 @@ export class Bus {
     const turn = -wheelAngle(v.steer); this.wheel.rotation.z = turn; this.driver.update(dt, turn, v.gear, cabin, v.signal * -.3); this.wheels.forEach((w, i) => { w.rotation.y = i < 2 ? -v.steer * .5 : 0; w.w.rotation.x = -v.spin; });
     if (v.lights) this.head.material.color.setRGB(4, 3.8, 3.1); else this.head.material.color.set('#dfe6e6'); this.tail.material.color.set(braking ? '#ff3020' : v.lights ? '#c3241c' : '#8a1a16');
     this.left.material.color.set(blink && (v.hazard || v.signal < 0) ? '#ffa51f' : '#a8641c'); this.right.material.color.set(blink && (v.hazard || v.signal > 0) ? '#ffa51f' : '#a8641c');
-    this.riders.forEach((r, i) => r.visible = i < riders); if (cabin && (this.t = (this.t + 1) % 5) === 0) this.dash(v);
+    this.riders.forEach((r, i) => { r.visible = i < riders; r.near(cabin); }); if (cabin && (this.t = (this.t + 1) % 5) === 0) this.dash(v);
   }
   dispose() { this.riders.forEach(give); this.driver.free(); this.g.removeFromParent(); const keep = new Set([lam, two, paint, ...Object.values(GLASS)]); this.g.traverse(m => { m.geometry?.dispose(); if (m.userData.mirror) return; if (m.material && !keep.has(m.material) && m.material.map) { m.material.map.dispose(); m.material.dispose(); } }); }
 }

@@ -2,7 +2,7 @@
 
 Yeni bir oturum veya başka bir yapay zekâ [AGENTS.md](AGENTS.md) ile başlar. İstekler ve hedefler [YOLHARITASI.md](YOLHARITASI.md), kalıcı kararlar [BELLEK.md](BELLEK.md) dosyasında. Her adımda hepsi güncellenir ve kaydedilir.
 
-**Son güncelleme:** 1 Ocak 2027, 19:45. **Sürüm:** Prototip 9. `main` dalı çalışan son sürümdür.
+**Son güncelleme:** 1 Ocak 2027, 20:05. **Sürüm:** Prototip 10. `main` dalı çalışan son sürümdür.
 
 ### Devralan için: tam olarak nerede kaldık
 
@@ -13,6 +13,7 @@ Yeni bir oturum veya başka bir yapay zekâ [AGENTS.md](AGENTS.md) ile başlar. 
 
 ### Yapılan işin günlüğü (en yenisi üstte)
 
+- **Prototip 10, hafifletme (istek 25):** Patron iPhone 13'te 40-45 kare ölçtü. Çözünürlük basamakları bunu düzeltmediğine göre sınır piksel değil, çizim sayısı ve üçgendi. Aynı üç yerde ölçüldü (`tools/load.mjs`): resim 950 binden 400 bin üçgene, gölge 270 binden 125 bin üçgene, toplam çizim 490'dan 365'e indi. Yöntem: `js/scatter.js` ağaç, direk ve park etmiş araçları tek tek seçer (kare içinde mi, uzaklığı ne); balkonun yanı, altı ve üstü, çatı kenarı, duvar dibi gölgesi yalnız 215 m içinde çizilir (`fine`); gölge resmi kendi basit modellerini görür (katman 1); insanların uzak hâli var; çimen ve binalar kare başına 1-2 ms'lik parçalarla kurulur (`tools/spike.mjs`); ana resim 64 yerine 32 bitlik piksel kullanır (`thin`, destek yoksa eskisi). Görüntü eski sürümle yan yana karşılaştırıldı, fark görülmedi. iPhone'da yeniden ölçülecek.
 - **Prototip 9, sürüş ekranı (istek 23, 24):** Ekran düzeni baştan yazıldı (`css/style.css`, "driving screen"). Her şey kenarda, orta boş. Solda navigasyon, sokak, direksiyon; sağda kamera, menü, hız, vites, pedallar; altta tek sıra düğme. İç kamerada hız saati ve yol resmi gizlenir, gösterge paneli ve ayna açık kalır. Otomatikte H kolu yerine İ/B/G düğmeleri. "Yola koy" yalnız takılınca çıkar. `tools/ui.mjs` altı ekran boyunda üst üste binme arar.
 - **Güncelleme notları:** `js/news.js`. Yeni sürüm ilk açılışta kendiliğinden gösterir, menüde düğmesi var. Menüdeki sürüm adı da oradan gelir.
 - **Yağmur, silecek, ayna (aşama 6):** `js/weather.js`. Hava: değişken (9 dakikada bir 3 dakika sağanak), açık, yağmurlu. Gök grileşir, yol ıslanıp göğü yansıtır ve kayganlaşır (`v.slick`), camda damla, sileceklerin sildiği yer temiz. Aynalar arkadan çekilen tek geniş görüntünün parçalarını gösterir; yükü olduğu için şimdilik yalnız "En yüksek" kalitede veya elle açılır.
@@ -36,7 +37,9 @@ Yeni bir oturum veya başka bir yapay zekâ [AGENTS.md](AGENTS.md) ile başlar. 
 - **Gerçek bina verisi:** Uydurma evler yerine Microsoft'un uydu görüntüsünden çıkardığı gerçek tabanlar (`map-meters/footprints.json`). Yer, yön ve ölçü gerçek, kat sayısı tabana göre tahmin. Uzun sıralar tek tek binalara bölünür.
 - **Mapillary taraması:** Bütün Ceyhan'da 40.647 fotoğraf ve 14.975 konumlu nesne listelendi (`map-meters/objects.json`). İki açık mahallede fotoğraf yalnız Uğur Mumcu, Orhan Ekinci bulvarları ve ana yolda var.
 
-**Sıradaki iş:** 1) Prototip 8'in iPhone denemesinden gelen sonuçlar. 2) Uğur Mumcu ve Orhan Ekinci bulvarlarındaki binaları fotoğrafla tek tek eşleştirip kat, renk ve dükkânı düzeltmek (`tools/details.json` içinde `houses`). 3) Adı hâlâ olmayan ara sokaklar (Patron'un bildikleri, liste günlükte). 4) Yalnız tabelası olan yerlerin binaları (liste BELLEK.md içinde). 5) Para üstü. 6) iPhone 13'te yüksek kalitede 60 kare (Patron 40-45 ölçtü).
+**Sıradaki iş:** 1) Prototip 8'in iPhone denemesinden gelen sonuçlar. 2) Uğur Mumcu ve Orhan Ekinci bulvarlarındaki binaları fotoğrafla tek tek eşleştirip kat, renk ve dükkânı düzeltmek (`tools/details.json` içinde `houses`). 3) Adı hâlâ olmayan ara sokaklar (Patron'un bildikleri, liste günlükte). 4) Yalnız tabelası olan yerlerin binaları (liste BELLEK.md içinde). 5) Para üstü. 6) iPhone 13'te Prototip 10 ile yeni kare ölçümü.
+
+**Patron'un yeni istekleri (1 Ocak akşamı, sırayla yapılıyor):** YOLHARITASI.md istek 26-33: direksiyon ve dokunma, kol ve eller, yolcuların inip binmesi, fizik, GPS navigasyon, yeni bilgi alanları, araç modelleri, grafik fikirleri.
 
 **Açık mahalleler:** Cumhuriyet, Namık Kemal (2,4 km²). Diğerleri kapalı, "Geliştiriliyor".
 
@@ -81,6 +84,8 @@ Derleme adımı yok. `index.html` bir web sunucusundan açılır: `npx http-serv
 | `js/city.js`, `js/textures.js`, `js/buf.js` | Şehrin çizimi |
 | `tools/zones.json`, `tools/zones.py` | Hangi mahalle açık: `data/zones.json` dosyasını üretir |
 | `js/traffic.js`, `js/trafficview.js` | Araç ve yaya kuralları, çizimleri |
+| `js/scatter.js` | Çok sayıda aynı model (ağaç, direk, park etmiş araç): görünenleri ve ayrıntı düzeyini seçer |
+| `tools/load.mjs`, `tools/who.mjs`, `tools/spike.mjs` | Çizim yükünün dökümü, en ağır nesneler, en uzun kod parçaları |
 | `js/look.js` | Işık ve ambiyans: ortak gölgelendirici ekleri (pus, bulut gölgesi, cam yansıması, rüzgâr, gece pencereleri, far), gökyüzü, günün saatleri (`TIMES`), alan derinliği, parlama, renk ayarı |
 | `js/pace.js`, `js/settings.js` | Kareleri hedefte tutan basamaklar; kalite seviyeleri ve Ayarlar ekranı |
 | `js/weather.js`, `js/news.js` | Yağmur, silecek, ayna; güncelleme notları |
@@ -111,6 +116,8 @@ Ayrıntı eklemek: `tools/details.json` dosyasına yaz, `python3 tools/details.p
 Hat eklemek: `js/line.js` içindeki `LINES` listesine ad ve geçilecek noktaları yaz. Yol ve duraklar kendiliğinden bulunur.
 
 ## Son test
+
+Prototip 10: `screen.mjs` siyah kare 0; robot 4 hat, 7 sefer hepsi bitti, toplam 3 çarpma; `perf.mjs` en çok 507 bin üçgen, 314 çizim (gölge dahil değil).
 
 Prototip 8: `node tools/screen.mjs` siyah kare 0, bütün ayarlar çiziyor, bellek kaybından dönüyor. Robot normal trafikte 4 hat, 7 sefer: hepsi bitti, toplam 1 çarpma. En yoğun görüntü 1,08 milyon üçgen, 384 çizim. Gerçek iPhone'da kare sayısı ölçülmedi.
 

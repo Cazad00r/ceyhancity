@@ -27,7 +27,7 @@
 - Ortak gölgelendirici ekleri `js/look.js` içinde `T.ShaderChunk` üzerinden yapılır; malzeme `defines` ile seçer (GLASS, GLOSS, WIND, LEAF, GROUNDED, PEOPLE). Lambert kurucusu `defines` almaz, sonradan atanır.
 - Duvar resimlerinde alfa anlam taşır: 1 = duvar rengine boyanır, .8 = kendi rengi kalır, .5 = cam.
 - İnsan geometrileri ortaktır ve `give()` ile yeniden kullanılır; `dispose()` edilmez.
-- Uzaklık düzeyleri: ağaç 45 m ve 125 m'de, park etmiş araç 95 m'de basitleşir. Tek parça büyük çizimler `city.spread` ile karelere bölünür. Hedef: en çok 1,3 milyon üçgen, 500 çizim.
+- Uzaklık düzeyleri: ağaç 55 m ve 150 m'de, park etmiş araç 60 m'de, insan 14 m'de basitleşir. Katmanlar: 0 her şey, 1 yalnız gölge, 2 yalnız sürücünün gözü, 3 yalnız ayna (`js/scatter.js`). Tek parça büyük çizimler `city.spread` ile karelere bölünür. Hedef: resim en çok 550 bin üçgen ve 320 çizim, gölge 140 bin üçgen ve 70 çizim (`tools/load.mjs`).
 - Hedef 60 kare. Oyun sırasında tuval (`renderer.setSize`) yeniden boyutlandırılmaz, çünkü kareyi siyaha çevirir; yalnız `look.size` değişir. Sürerken gölgelendirici değiştiren ayar (gölgeyi aç/kapa, `toneMapping`) oynatılmaz, oyunu dondurur. Alan derinliği ve ışık kalır, hız için önce çizim çözünürlüğü, sonra uzak ayrıntı azalır.
 - Robot testinde çarpma görülebilir (sefer başına 0-2); eski sürümde de 713,-292 köşesinde aynıydı.
 

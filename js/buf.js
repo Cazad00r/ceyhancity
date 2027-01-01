@@ -5,6 +5,7 @@ export function rgb(hex) { let c = cache.get(hex); if (!c) { tmp.set(hex); cache
 export const shade = (c, f) => [c[0] * f, c[1] * f, c[2] * f];
 export class Buf {
   constructor() { this.p = []; this.n = []; this.u = []; this.c = []; this.i = []; }
+  join(b) { const n = this.p.length / 3; for (const k of ['p', 'n', 'u', 'c']) for (const v of b[k]) this[k].push(v); for (const i of b.i) this.i.push(i + n); return this; }
   get size() { return this.i.length; }
   v(x, y, z, nx, ny, nz, u, v, c) { this.p.push(x, y, z); this.n.push(nx, ny, nz); this.u.push(u, v); this.c.push(c[0], c[1], c[2]); return this.p.length / 3 - 1; }
   // corners counter-clockwise as seen from the front

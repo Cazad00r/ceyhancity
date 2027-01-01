@@ -24,14 +24,15 @@ const mat = new T.MeshLambertMaterial({ vertexColors: true, side: T.DoubleSide }
 const deep = new T.MeshDepthMaterial({ depthPacking: T.RGBADepthPacking, side: T.DoubleSide }); deep.defines = { PEOPLE: '' };
 const M = (x, y, z, rx = 0, ry = 0, rz = 0, sx = 1, sy = sx, sz = sx) => new T.Matrix4().compose(new T.Vector3(x, y, z), new T.Quaternion().setFromEuler(new T.Euler(rx, ry, rz)), new T.Vector3(sx, sy, sz));
 const g1 = k => [k, k, k], BODY = 0, HEAD = 9, FIX = 0, TOP = 1, LEG = 2, HAIR = 3, SKIN = 4;
+// lite: the same person with a third of the triangles, for more than a few metres away
 class Kit {
-  constructor() { this.b = new Buf(); this.q = []; }
+  constructor(lite) { this.b = new Buf(); this.q = []; this.lite = lite; }
   put(geo, m, part, slot, col = 1) { const n = this.b.p.length / 3; this.b.geo(geo, m, typeof col === 'number' ? g1(col) : typeof col === 'string' ? rgb(col) : col); for (let i = n; i < this.b.p.length / 3; i++) this.q.push(part, slot); }
   // a round solid along y from y0 to y1, both ends rounded
-  limb(x, z, y0, y1, r0, r1, part, slot, col = 1, rz = 0, n = 7) { const p = []; for (const a of [-1.5, -.8, 0]) p.push(new T.Vector2(Math.cos(a) * r0, y0 + Math.sin(a) * r0 * .8)); for (const a of [0, .8, 1.5]) p.push(new T.Vector2(Math.cos(a) * r1, y1 + Math.sin(a) * r1 * .8)); this.put(new T.LatheGeometry(p, n), M(x, 0, z, 0, 0, rz), part, slot, col); }
-  ball(x, y, z, r, part, slot, col = 1, sx = 1, sy = 1, sz = 1, w = 8, h = 6, rx = 0) { this.put(new T.SphereGeometry(r, w, h), M(x, y, z, rx, 0, 0, sx, sy, sz), part, slot, col); }
+  limb(x, z, y0, y1, r0, r1, part, slot, col = 1, rz = 0, n = 7) { if (this.lite) n = 5; const p = []; for (const a of this.lite ? [-1.5, 0] : [-1.5, -.8, 0]) p.push(new T.Vector2(Math.cos(a) * r0, y0 + Math.sin(a) * r0 * .8)); for (const a of this.lite ? [0, 1.5] : [0, .8, 1.5]) p.push(new T.Vector2(Math.cos(a) * r1, y1 + Math.sin(a) * r1 * .8)); this.put(new T.LatheGeometry(p, n), M(x, 0, z, 0, 0, rz), part, slot, col); }
+  ball(x, y, z, r, part, slot, col = 1, sx = 1, sy = 1, sz = 1, w = 8, h = 6, rx = 0) { if (this.lite) { if (r < .023 && slot !== FIX) return; w = Math.max(5, w * .6 | 0); h = r > .1 ? 5 : 3; } this.put(new T.SphereGeometry(r, w, h), M(x, y, z, rx, 0, 0, sx, sy, sz), part, slot, col); }
   // rings of the trunk [y, radius]; gap leaves the front open
-  trunk(rows, slot, col = 1, gap = 0, k = .7, n = 14, part = BODY) { this.put(new T.LatheGeometry(rows.map(([y, r]) => new T.Vector2(r, y)), n, Math.PI + gap, 6.2832 - gap * 2), M(0, 0, 0, 0, 0, 0, 1, 1, k), part, slot, col); }
+  trunk(rows, slot, col = 1, gap = 0, k = .7, n = 14, part = BODY) { if (this.lite) { n = 8; if (rows.length > 6) rows = rows.filter((r, i) => i !== 1 && i !== 5 && i !== 7); } this.put(new T.LatheGeometry(rows.map(([y, r]) => new T.Vector2(r, y)), n, Math.PI + gap, 6.2832 - gap * 2), M(0, 0, 0, 0, 0, 0, 1, 1, k), part, slot, col); }
   build() { const g = this.b.build(); g.setAttribute('part', new T.Float32BufferAttribute(this.q, 2)); g.deleteAttribute('uv'); return g; }
 }
 const TRUNK = [[.84, .02], [.85, .15], [.95, .165], [1.08, .152], [1.28, .184], [1.37, .182], [1.43, .15], [1.475, .095], [1.5, .05]];
@@ -73,7 +74,7 @@ const MAKE = [
   k => { const f = { shoe: '#26201c' }; legs(k, f); k.trunk(TRUNK.map(([y, r], i) => [y, r + (i > 1 && i < 4 ? .02 : .006)]), TOP); for (const s of [-1, 1]) { k.ball(s * .18, 1.39, 0, .068, BODY, TOP, 1, 1, .9, 1); k.put(new T.BoxGeometry(.07, .03, .05), M(s * .05, 1.475, -.065, .5, 0, s * -.35), BODY, TOP, 1.12); } k.put(new T.BoxGeometry(.055, .006, .03), M(-.09, 1.3, -.135), BODY, TOP, .75); k.trunk([[.865, .172], [.9, .174]], FIX, '#2e241c'); },
   k => { head(k, { short: 1, moustache: 1 }); },
 ];
-const shape = [], geo = k => shape[k] ||= (() => { const q = new Kit(); MAKE[k](q); return q.build(); })();
+const shape = [], geo = (k, lite) => shape[k * 2 + !!lite] ||= (() => { const q = new Kit(lite); MAKE[k](q); return q.build(); })();
 
 // what somebody looks like, from one number between 0 and 1
 const SK = ['#d9a982', '#c9946b', '#e6bd99', '#bd8a63'], TOPS = ['#8c2f38', '#2f5878', '#e9e2d0', '#4f7350', '#39424c', '#c8923c', '#8fa6b5', '#74507f', '#b85c3e', '#3f8d8a'], COAT = ['#5c4a63', '#3f5568', '#7a6650', '#54624f', '#73404a', '#8a8375'], LEGS = ['#2f3742', '#4a6285', '#6b5a48', '#23272d', '#7d8790'], HAIRS = ['#2a1d15', '#4b3221', '#17110e', '#6b4526'], SCARFS = ['#c9566a', '#e9dcc3', '#4b7f95', '#b98bb0', '#d99a4a', '#5f8f6a'], CAPS = ['#5d5a52', '#3c3f45', '#7a6a52'];
@@ -83,18 +84,18 @@ export function look(r) {
 }
 const tint = new T.Color(), COL = [['iTop', 'top'], ['iLeg', 'leg'], ['iHair', 'hair'], ['iSkin', 'skin']];
 function crowd(kind, n) {
-  const s = geo(kind), g = new T.BufferGeometry(); for (const k in s.attributes) g.setAttribute(k, s.attributes[k]); g.setIndex(s.index); g.boundingSphere = new T.Sphere(new T.Vector3(0, .9, 0), 1.1);
-  for (const [k] of COL) g.setAttribute(k, new T.InstancedBufferAttribute(new Float32Array(n * 3).fill(1), 3)); g.setAttribute('act', new T.InstancedBufferAttribute(new Float32Array(n * 4), 4));
-  const m = new T.InstancedMesh(g, mat, n); m.castShadow = true; m.customDepthMaterial = deep; m.people = kind; return m;
+  const own = { act: new T.InstancedBufferAttribute(new Float32Array(n * 4), 4) }; for (const [k] of COL) own[k] = new T.InstancedBufferAttribute(new Float32Array(n * 3).fill(1), 3);
+  const [full, lite] = [false, true].map(l => { const s = geo(kind, l), g = new T.BufferGeometry(); for (const k in s.attributes) g.setAttribute(k, s.attributes[k]); for (const k in own) g.setAttribute(k, own[k]); g.setIndex(s.index); g.boundingSphere = new T.Sphere(new T.Vector3(0, .9, 0), 1.1); return g; });
+  const m = new T.InstancedMesh(lite, mat, n); m.near = on => { const g = on ? full : lite; if (m.geometry !== g) m.geometry = g; }; m.castShadow = true; m.customDepthMaterial = deep; m.people = kind; return m;
 }
 function dress(m, i, l) { const a = m.geometry.attributes; for (const [k, c] of COL) { tint.set(l[c]); a[k].setXYZ(i, tint.r, tint.g, tint.b); a[k].needsUpdate = true; } }
 
 // everybody on the pavements
 export class Crowd {
-  constructor(scene, n) { this.m = [0, 1, 2, 3, 4, 5].map(k => { const m = crowd(k, n); m.frustumCulled = false; m.count = 0; scene.add(m); return m; }); this.who = new WeakMap(); }
+  constructor(scene, n) { const row = (n, near) => [0, 1, 2, 3, 4, 5].map(k => { const m = crowd(k, n); m.near(near); m.frustumCulled = false; m.count = 0; scene.add(m); return m; }); this.lite = row(n, false); this.full = row(8, true); this.m = [...this.lite, ...this.full]; this.who = new WeakMap(); this.eye = { x: 0, z: 0 }; }
   begin() { for (const m of this.m) m.count = 0; }
   look(w) { let l = this.who.get(w); if (!l) this.who.set(w, l = look(w.seed)); return l; }
-  add(w, mat4, phase, swing) { const l = this.look(w), m = this.m[l.kind], i = m.count; if (i >= m.instanceMatrix.count) return; m.setMatrixAt(i, mat4); dress(m, i, l); m.geometry.attributes.act.setXYZW(i, phase, swing, 0, l.seed); m.count = i + 1; }
+  add(w, mat4, phase, swing) { const l = this.look(w), near = (w.x - this.eye.x) ** 2 + (w.z - this.eye.z) ** 2 < 210, big = this.full[l.kind], m = near && big.count < big.instanceMatrix.count ? big : this.lite[l.kind], i = m.count; if (i >= m.instanceMatrix.count) return; m.setMatrixAt(i, mat4); dress(m, i, l); m.geometry.attributes.act.setXYZW(i, phase, swing, 0, l.seed); m.count = i + 1; }
   end() { for (const m of this.m) { m.visible = m.count > 0; m.instanceMatrix.needsUpdate = true; m.geometry.attributes.act.needsUpdate = true; } }
 }
 // one person as an object of its own, for the stops and the seats; give() puts it back for the next one
@@ -103,7 +104,7 @@ export function person(r, sit) {
   const l = look(r); if (sit && l.kind === 4) { l.kind = 3; l.hair = HAIRS[Math.floor(r * 97) % 4]; } return wear(l, sit);
 }
 function wear(l, sit) {
-  const m = (spare[l.kind] ||= []).pop() || crowd(l.kind, 1); dress(m, 0, l); m.setMatrixAt(0, I); m.scale.setScalar(sit ? 1 : l.h); m.visible = true; m.seed = l.seed; m.sit = sit ? 1 : 0; m.walk = (phase, swing) => { const a = m.geometry.attributes.act; a.setXYZW(0, phase, swing, m.sit, m.seed); a.needsUpdate = true; }; m.walk(0, 0); return m;
+  const m = (spare[l.kind] ||= []).pop() || crowd(l.kind, 1); dress(m, 0, l); m.setMatrixAt(0, I); m.scale.setScalar(sit ? 1 : l.h); m.visible = true; m.seed = l.seed; m.sit = sit ? 1 : 0; m.castShadow = !sit; /* the vehicle around them throws the shadow */ m.near(!sit); m.walk = (phase, swing) => { const a = m.geometry.attributes.act; a.setXYZW(0, phase, swing, m.sit, m.seed); a.needsUpdate = true; }; m.walk(0, 0); return m;
 }
 export function give(m) { m.removeFromParent(); m.position.set(0, 0, 0); m.rotation.set(0, 0, 0); (spare[m.people] ||= []).push(m); }
 
@@ -126,7 +127,7 @@ export class Driver {
     parts ||= { up: limbGeo(UPPER, .062, .05, SHIRT), fore: limbGeo(FORE, .046, .031, FLESH, b => b.geo(new T.CylinderGeometry(.054, .058, .06, 12), M(0, .03, 0), rgb('#7fa6ca'))), watch: (() => { const b = new Buf(); b.geo(new T.CylinderGeometry(.036, .037, .024, 12), M(0, FORE - .045, 0), rgb('#3a2a20')); b.geo(new T.CylinderGeometry(.019, .019, .012, 12), M(0, FORE - .045, .037, Math.PI / 2), rgb('#dfe3e4')); return b.build(); })(), hand: { '-1': hand(-1), 1: hand(1) } };
     const l = { seed: .4, skin: FLESH, top: SHIRT, leg: '#2f3742', hair: '#2a1d15', h: 1 }; this.body = wear({ ...l, kind: 6 }, true); this.head = wear({ ...l, kind: 7 }, true); const y = eye[1] - 1.665 + .32 - .02;
     this.body.position.set(eye[0], y, eye[2] - .06); this.head.position.set(eye[0], y, eye[2] - .03); body.add(this.body, this.head); this.w = wheel; this.lever = v3(...lever); this.rot = 0; this.q0 = new T.Quaternion().setFromEuler(new T.Euler(wheel.tilt, 0, 0)); this.at = v3(...wheel.at); this.busy = 0; this.gear = null; this.reach = 0;
-    this.arms = [-1, 1].map(s => { const g = new T.Group(), mk = q => { const m = new T.Mesh(q, lam); m.castShadow = true; m.shared = true; g.add(m); return m; }; const a = { s, g, up: mk(parts.up), fore: mk(parts.fore), hand: mk(parts.hand[s]), sh: v3(eye[0] + s * .195, y + 1.385 - .32, eye[2] - .075), base: s < 0 ? 2.72 : .42, grip: 0, t: 1, from: 0, to: 0 }; if (s < 0) { const w = mk(parts.watch); a.fore.add(w); } a.grip = a.base; body.add(g); return a; });
+    this.arms = [-1, 1].map(s => { const g = new T.Group(), mk = q => { const m = new T.Mesh(q, lam); m.shared = true; g.add(m); return m; }; const a = { s, g, up: mk(parts.up), fore: mk(parts.fore), hand: mk(parts.hand[s]), sh: v3(eye[0] + s * .195, y + 1.385 - .32, eye[2] - .075), base: s < 0 ? 2.72 : .42, grip: 0, t: 1, from: 0, to: 0 }; if (s < 0) { const w = mk(parts.watch); a.fore.add(w); } a.grip = a.base; body.add(g); return a; });
   }
   // turn: angle of the wheel, seen from the driver, left is +
   update(dt, turn, gear, cabin, lookAt = 0) {

@@ -1,6 +1,12 @@
 // What changed in each version, newest first, in the player's words. Shown once after an update and from the menu.
 // Every published version gets an entry here (rule in AGENTS.md).
 export const NEWS = [
+  { name: 'Prototip 10', date: '1 Ocak 2027', items: [
+    'Oyun çok daha hafif: aynı görüntü için telefona binen çizim yükü yarıdan aza indi.',
+    'Ağaçlar, park etmiş araçlar ve insanlar tek tek seçiliyor, yalnız gördüklerin çiziliyor.',
+    'Sürerken yeni sokaklar daha küçük parçalarla kuruluyor, takılma azaldı.',
+    'Renkler telefonda daha az bellekle taşınıyor, telefon daha az ısınır.',
+  ] },
   { name: 'Prototip 9', date: '1 Ocak 2027', items: [
     'Yatay ekran baştan düzenlendi: yol ve araç ortada açık kalıyor.',
     'İç ve dış kameranın düğme düzeni ayrı. İçeride gösterge paneli ve ayna açık kalıyor.',

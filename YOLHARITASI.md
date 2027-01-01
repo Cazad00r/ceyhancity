@@ -41,7 +41,15 @@ Bir iş bu dört maddeden birine hizmet etmiyorsa sıraya girmez.
 | 22 | Telefonda bulanıklık, siyah ekran ve takılma giderilsin; iPhone 13 ve 18 Pro Max öncelikli, hedef her zaman 60 kare; Ayarlar'a kalite ve akıcılık seçenekleri gelsin; ışık, alan derinliği ve ayrıntılar çok güzel görünsün | Yapıldı (Prototip 8), iPhone'da denenecek |
 | 23 | Yatay ekranda düğmeler iç içe girmesin, ekranı kapatmasın; iç ve dış kameranın kendi düzeni olsun | Yapıldı (Prototip 9) |
 | 24 | Her güncelleme oyunda duyuru paneliyle güncelleme notu olarak gösterilsin | Yapıldı, kalıcı kural |
-| 25 | iPhone 13'te yüksek grafikte kare sayısı 60'ın altına inmesin, telefona gereksiz yük binmesin, takılma ve bulanıklık olmasın (ölçüm: 40-45) | Sürüyor |
+| 25 | iPhone 13'te yüksek grafikte kare sayısı 60'ın altına inmesin, telefona gereksiz yük binmesin, takılma ve bulanıklık olmasın (ölçüm: 40-45) | Yapıldı (Prototip 10), iPhone'da yeniden ölçülecek |
+| 26 | Dokunma hassasiyeti, direksiyon açısı ve hassasiyeti, oynanışı etkileyen temel şeyler iyileşsin | Sırada |
+| 27 | Grafikler her zaman çok güzel dursun (ışık, gölge, kaplama), en az 60 kare; motorla ilgili yeni fikirler eklensin, her konuda Patron'a sorulmasın | Kalıcı hedef |
+| 28 | Navigasyon gerçek GPS gibi çalışsın: sıradaki duraklar yol boyunca işaretli, yön ve kalan metre doğru, panel şık | Sırada |
+| 29 | Kasa, konfor, yolcu, durak adı ve uyarı alanlarının tasarımı baştan yenilensin | Sırada |
+| 30 | Kabinde eller direksiyonu düzgün kavrasın; sağ el vites topuna uzanıp atsın, direksiyona dönsün | Sırada |
+| 31 | Araç modellerinin kaplama ve biçim hataları gerçek araçlara bakılarak onarılsın, daha ayrıntılı ve estetik olsun | Sırada |
+| 32 | Sürüş, yaya, yolcu, adım, kol, iskelet ve çarpışma yeni yöntemlerle gerçekçi ve göze hoş hâle gelsin | Sırada |
+| 33 | Yolcular araç gövdesinden geçmeden, sırayla, iç içe durmadan, gerçek hayattaki gibi binip insin | Sırada |
 
 ## Sıradaki aşamalar
 

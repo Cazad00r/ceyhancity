@@ -34,7 +34,9 @@ export class StopView {
   board(p, s, v) { const i = s.people.findIndex(m => m.pid === p.id); if (i >= 0) { const m = s.people.splice(i, 1)[0]; this.scene.attach(m); this.walk.push({ m, t: 0, from: m.position.clone(), to: this.doorAt(v), end: true }); } }
   alight(p, v) { const m = person(p.look), a = this.doorAt(v), b = a.clone(); b.x += Math.cos(v.yaw) * 2.6 - v.fx * -3; b.z += -Math.sin(v.yaw) * 2.6 + v.fz * 3; this.scene.add(m); this.walk.push({ m, t: 0, from: a, to: b, end: false }); }
   doorAt(v) { const d = -(v.spec.door[0] + v.spec.door[1]) / 2; return new T.Vector3(v.x + Math.cos(v.yaw) * 1.15 + v.fx * d, 0, v.z - Math.sin(v.yaw) * 1.15 + v.fz * d); }
-  update(dt) {
+  // stops far away are not drawn, people a few metres away are simpler
+  update(dt, x = 0, z = 0) {
+    for (const s of this.line?.stops || []) { const d = Math.hypot(s.x - x, s.z - z); s.h.visible = d < 420; if (d < 420) for (const m of s.people) { m.visible = d < 170; m.near(d < 16); } }
     for (let i = this.walk.length - 1; i >= 0; i--) { const w = this.walk[i]; w.t += dt; const L = Math.max(.1, w.from.distanceTo(w.to)) / 2.6, k = Math.min(1, w.t / L); w.m.position.lerpVectors(w.from, w.to, k); w.m.walk(w.t * 9, k < 1 ? 1 : 0); w.m.position.y = Math.abs(Math.cos(w.t * 9)) * .03 * (k < 1) + (w.end ? Math.max(0, k - .8) * 2 : 0); if (k < 1) w.m.rotation.y = Math.atan2(w.from.x - w.to.x, w.from.z - w.to.z); if (w.t > L + (w.end ? 0 : 25)) { give(w.m); this.walk.splice(i, 1); } }
   }
 }

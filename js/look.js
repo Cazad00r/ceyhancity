@@ -16,6 +16,7 @@ T.Material.prototype.onBeforeCompile = function (s) { Object.assign(s.uniforms, 
 
 const S = T.ShaderChunk, DECL = `
 uniform float uTime, uNight, uCloud, uHeadI, uBias, uRain, uWet; uniform vec3 uSun, uSunCol, uTop, uMid, uHor, uGlow, uGround, uHeadP, uHeadD; uniform sampler2D tNoise;
+vec3 grain(){ return 1.+(fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))))-.5)*vec3(.011,.011,.02); }   // hides the steps of the 32 bit picture
 vec3 skyAt(vec3 d){ float h=max(d.y,0.); vec3 c=mix(uHor,uMid,smoothstep(0.,.22,h)); c=mix(c,uTop,smoothstep(.12,.8,h)); float s=max(dot(d,uSun),0.); return c+uGlow*(pow(s,6.)*.16+pow(s,48.)*.3)*(1.-uNight); }
 `;
 S.fog_pars_vertex = '#ifdef USE_FOG\nvarying float vFogDepth; varying vec3 vRay;\n#endif\n#ifdef WIND\nuniform float uTime;\n#endif';
@@ -94,7 +95,7 @@ float fogFactor=1.-exp(-fogDensity*fogDensity*vFogDepth*vFogDepth);
 #else
 float fogFactor=smoothstep(fogNear,fogFar,vFogDepth); fogFactor=max(fogFactor,(1.-exp(-vFogDepth*.00075))*.75);
 #endif
-{ vec3 d=normalize(vRay); vec3 fc=mix(uHor,uMid,.12); float s=max(dot(d,uSun),0.); fc+=uGlow*(pow(s,6.)*.16+pow(s,48.)*.2)*(1.-uNight); gl_FragColor.rgb=mix(gl_FragColor.rgb,fc,fogFactor); }
+{ vec3 d=normalize(vRay); vec3 fc=mix(uHor,uMid,.12); float s=max(dot(d,uSun),0.); fc+=uGlow*(pow(s,6.)*.16+pow(s,48.)*.2)*(1.-uNight); gl_FragColor.rgb=mix(gl_FragColor.rgb,fc,fogFactor)*grain(); }
 #endif`;
 
 // dark soft patches that multiply what lies under them
@@ -130,10 +131,18 @@ const GREY = new T.Color(), quadGeo = new T.BufferGeometry(); quadGeo.setAttribu
 const pass = (frag, uniforms, defines = {}) => new T.RawShaderMaterial({ glslVersion: T.GLSL3, depthTest: false, depthWrite: false, uniforms, defines, vertexShader: 'in vec3 position; out vec2 uv; void main(){ uv=position.xy*.5+.5; gl_Position=vec4(position.xy,0.,1.); }', fragmentShader: 'precision highp float; in vec2 uv; out vec4 o;\n' + frag });
 const DEPTH = 'uniform highp sampler2D tDepth; uniform vec2 uCam; float dist(vec2 p){ float z=texture(tDepth,p).r*2.-1.; return 2.*uCam.x*uCam.y/(uCam.y+uCam.x-z*(uCam.y-uCam.x)); }\nuniform vec4 uFocus; float coc(float d){ return max(smoothstep(uFocus.y,uFocus.z,d)*step(d,2500.), 1.-smoothstep(uFocus.x*.35,uFocus.x,d)); }\n';
 
+// Can this chip draw into 32 bit floating point pixels (11, 11 and 10 bits)? They are half the size of the usual ones, and moving pixels is what heats a phone.
+function thin(r) {
+  const g = r.getContext(); if (!r.extensions.has('EXT_color_buffer_float')) return false; const f = g.createFramebuffer(), b = g.createRenderbuffer(); g.bindRenderbuffer(g.RENDERBUFFER, b); g.renderbufferStorageMultisample(g.RENDERBUFFER, 4, g.R11F_G11F_B10F, 16, 16); g.bindFramebuffer(g.FRAMEBUFFER, f); g.framebufferRenderbuffer(g.FRAMEBUFFER, g.COLOR_ATTACHMENT0, g.RENDERBUFFER, b);
+  const ok = g.checkFramebufferStatus(g.FRAMEBUFFER) === g.FRAMEBUFFER_COMPLETE; g.bindFramebuffer(g.FRAMEBUFFER, null); g.bindRenderbuffer(g.RENDERBUFFER, null); g.deleteFramebuffer(f); g.deleteRenderbuffer(b); g.getError(); r.resetState(); return ok;
+}
+
 export class Look {
   constructor(renderer, scene) {
     this.r = renderer; this.scene = scene; U.tNoise.value = noise(); this.time = 'gunduz'; this.t = 0; this.cur = null;
     this.sun = new T.DirectionalLight('#fff', 3); this.hemi = new T.HemisphereLight('#fff', '#888', 1.5); scene.add(this.sun, this.sun.target, this.hemi);
+    // the shadow picture sees layer 1 as well (simple stand-ins that only throw shadows), never the layers of a view
+    const sm = renderer.shadowMap, draw = sm.render, only = new T.Camera(); only.layers.enable(1); sm.render = (l, sc) => draw.call(sm, l, sc, only);
     const s = this.sun.shadow; s.camera.near = 10; s.camera.far = 420; for (const [k, v] of [['left', -75], ['right', 75], ['top', 75], ['bottom', -75]]) s.camera[k] = v; s.bias = -.0005; s.normalBias = .1; s.radius = 2.4;
     this.dome = new T.Mesh(new T.SphereGeometry(4000, 32, 20), new T.ShaderMaterial({ side: T.BackSide, depthWrite: false, depthTest: false, fog: false, uniforms: { ...U }, vertexShader: 'varying vec3 vD; void main(){ vD=position; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.); }',
       fragmentShader: 'varying vec3 vD;\n' + DECL + `
@@ -147,7 +156,7 @@ void main(){ vec3 d=normalize(vD); vec3 c=skyAt(d); float s=dot(d,uSun);
  // two layers of round summer clouds, lit from the sun's side
  if(d.y>.015){ vec2 p=d.xz/(d.y+.3)*1.25; vec2 w=uTime*vec2(.0016,.0007); vec2 l=normalize(uSun.xz+1e-4)*.035; float a=fbm(p*.12+w), b=fbm(p*.12+w+l*.5); float k=smoothstep(.5-uRain*.3,.575-uRain*.16,a)*smoothstep(.02,.12,d.y); float li=clamp((a-b)*7.+.62,0.,1.); vec3 lit=mix(mix(uSunCol,vec3(1.),.6)*1.08+uGlow*pow(max(s,0.),5.)*.5,vec3(.045,.06,.11),uNight), sh=mix(mix(uMid,uHor,.55)*.9,vec3(.02,.03,.06),uNight); lit=mix(lit,mix(uMid,uHor,.7),uRain*.85*(1.-uNight)); sh=mix(sh,uMid*.82,uRain*(1.-uNight)); c=mix(c,mix(sh,lit,li),k*.93);
   float h=smoothstep(.52,.78,fbm(p*vec2(.03,.055)+w*.5+.4)); c=mix(c,mix(uHor,lit,.5),h*.3*smoothstep(.05,.3,d.y)); }
- gl_FragColor=vec4(c,1.);
+ gl_FragColor=vec4(c*grain(),1.);
  #include <tonemapping_fragment>
  #include <colorspace_fragment>
 }` }));
@@ -198,7 +207,7 @@ void main(){ vec3 c=sharp();
     c('sun', U.uSunCol.value); c('top', U.uTop.value); c('mid', U.uMid.value); c('hor', U.uHor.value); c('glow', U.uGlow.value); c('ground', U.uGround.value); U.uNight.value = n('night'); U.uCloud.value = n('cloud'); this.exp = n('exp'); this.night = n('night'); const k = Math.max(0, this.night * 1.4 - .4); POOL.visible = BULB.visible = k > 0; POOL.color.setScalar(.55 * k); BULB.color.setRGB(6 * k, 4.4 * k, 2.4 * k); this.cloudy(U.uRain.value);
   }
   quality(q) {
-    const x = this.r.extensions; this.hdr = x.has('EXT_color_buffer_half_float') || x.has('EXT_color_buffer_float'); this.dof = q.dof || 0; this.glow = q.light > 0; this.ao = q.light > 1; this.range(q.view); const on = q.shadow > 0, s = this.sun.shadow;
+    const x = this.r.extensions; this.hdr = x.has('EXT_color_buffer_half_float') || x.has('EXT_color_buffer_float'); this.small ??= thin(this.r); this.dof = q.dof || 0; this.glow = q.light > 0; this.ao = q.light > 1; this.range(q.view); const on = q.shadow > 0, s = this.sun.shadow;
     if (this.r.shadowMap.enabled !== on) { this.r.shadowMap.enabled = on; this.scene.traverse(o => o.material && (o.material.needsUpdate = true)); } this.sun.castShadow = on; if (on && s.mapSize.x !== q.shadow) { s.mapSize.set(q.shadow, q.shadow); s.map?.dispose(); s.map = null; }
   }
   range(view) { this.view = view; const f = this.scene.fog ||= new T.Fog("#fff", 1, 2), k = U.uRain.value; f.near = view * .35 * (1 - .6 * k); f.far = view * 1.02 * (1 - .25 * k); }
@@ -207,8 +216,8 @@ void main(){ vec3 c=sharp();
   // w, h: pixels of the inner picture; part: how much of the screen's own resolution that is
   size(w, h, part = 1) {
     w = Math.round(w); h = Math.round(h); U.uBias.value = Math.max(-1, Math.log2(part) * .8 - .2); this.pOut.uniforms.uSharp.value = part > .99 ? .09 : .15; if (this.rt && this.w === w && this.h === h) return;
-    this.w = w; this.h = h; for (const k of ['rt', 'a', 'b', 'c', 'd', 'e', 'f']) { const t = this[k]; if (!t) continue; t.depthTexture?.dispose(); t.dispose(); this[k] = null; } if (!this.hdr) return; const o = { type: T.HalfFloatType, depthBuffer: false, generateMipmaps: false }, mk = k => new T.WebGLRenderTarget(Math.max(2, w / k | 0), Math.max(2, h / k | 0), o);
-    this.rt = new T.WebGLRenderTarget(w, h, { type: T.HalfFloatType, samples: 4, depthTexture: new T.DepthTexture(w, h, T.UnsignedIntType) }); this.a = mk(4); this.b = mk(4); this.c = mk(8); this.d = mk(8); this.e = mk(2); this.f = mk(2);   // storage is made on first use
+    this.w = w; this.h = h; for (const k of ['rt', 'a', 'b', 'c', 'd', 'e', 'f']) { const t = this[k]; if (!t) continue; t.depthTexture?.dispose(); t.dispose(); this[k] = null; } if (!this.hdr) return; const o = { type: T.HalfFloatType, depthBuffer: false, generateMipmaps: false }, pix = this.small ? { format: T.RGBFormat, type: T.UnsignedInt101111Type } : { type: T.HalfFloatType }, mk = k => new T.WebGLRenderTarget(Math.max(2, w / k | 0), Math.max(2, h / k | 0), o);
+    this.rt = new T.WebGLRenderTarget(w, h, { ...pix, samples: 4, depthTexture: new T.DepthTexture(w, h, T.UnsignedIntType) }); this.a = mk(4); this.b = mk(4); this.c = mk(8); this.d = mk(8); this.e = mk(2); this.f = mk(2);   // storage is made on first use
   }
   // the shadow picture moves in whole pixels of itself, otherwise every edge crawls while driving
   follow(x, y, z, fx, fz) {
