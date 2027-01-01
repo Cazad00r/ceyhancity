@@ -13,7 +13,7 @@ import * as ART from './busart.js';
 import { pad, wheel, shape, round, rim, pane as win, seam, frame, handle, band, bowl, frit, cooler } from './bodyparts.js';
 
 const M = (x, y, z, rx = 0, ry = 0, rz = 0) => new T.Matrix4().compose(new T.Vector3(x, y, z), new T.Quaternion().setFromEuler(new T.Euler(rx, ry, rz)), new T.Vector3(1, 1, 1));
-const FONT = '"Barlow Semi Condensed",Arial', K = '#17191c', lerp = (a, b, t) => a + (b - a) * t, clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+const FONT = '"Barlow Semi Condensed",Arial', K = '#282d31', lerp = (a, b, t) => a + (b - a) * t, clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const lam = new T.MeshLambertMaterial({ vertexColors: true }), two = new T.MeshLambertMaterial({ vertexColors: true, side: T.DoubleSide });
 const glassOut = o => new T.MeshLambertMaterial({ vertexColors: true, transparent: true, opacity: o, depthWrite: false });
 const paint = new T.MeshLambertMaterial({ vertexColors: true, side: T.DoubleSide }); paint.defines = { GLOSS: '.42' };
@@ -106,7 +106,7 @@ export const MODELS = {
       const c = '#c9d1d4', t = '#14747d', g = '#e4e3dc', d = '#2b3134';
       // face: chrome framed grille between twin round lamps, white bumper with fog lamps, bonnet lines
       frit(k, b, 1.28, 2.1, y => { const r = k.row(y); return r[3] - r[4] + .783 * r[4]; });
-      k.patch(b, 'f', F(-.5, .5, .71, 1), c, .012); k.patch(b, 'f', F(-.478, .478, .733, .977), '#121517', .02); for (let i = 0; i < 5; i++) k.patch(b, 'f', F(-.47, .47, .753 + i * .045, .772 + i * .045), i % 2 ? '#7f8b90' : '#a7b2b6', .032, 10, 1); k.patch(b, 'f', F(-.016, .016, .733, .977), c, .036, 1, 1);
+      k.patch(b, 'f', F(-.5, .5, .71, 1), c, .012); k.patch(b, 'f', F(-.478, .478, .733, .977), '#414a50', .02); for (let i = 0; i < 5; i++) k.patch(b, 'f', F(-.47, .47, .751 + i * .045, .774 + i * .045), i % 2 ? '#7f8b90' : '#98a3a8', .032, 10, 1); k.patch(b, 'f', F(-.016, .016, .733, .977), c, .036, 1, 1);
       k.pair(b, 'f', [[.965, .78], [.53, .7], [.545, 1.005], [.91, 1.045]], c, .01); k.pair(b, 'f', [[.95, .795], [.545, .72], [.56, .988], [.9, 1.025]], '#1c2226', .015); for (const s of [-1, 1]) { bowl(k, b, 'f', s * .675, .865, .092); bowl(k, b, 'f', s * .835, .895, .058); }
       k.pair(b, 'f', F(.74, .748, 1.05, 1.26), t, .005, 1, 2); k.patch(b, 'f', F(-.74, .74, 1.05, 1.058), t, .005, 10, 1); k.patch(b, 'f', F(-.3, .3, 1.16, 1.19), t, .008, 4, 1); k.patch(b, 'f', F(-.28, .28, 1.166, 1.184), '#0f2f33', .012, 4, 1);
       band(k, b, 'f', .3, .6, .085, g); band(k, b, 'f', .5, .535, .1, '#3a4145', [[0, 0], [.5, 1], [1, 0]]); k.patch(b, 'f', F(-.42, .42, .315, .38), d, .09); for (const s of [-1, 1]) { bowl(k, b, 'f', s * .66, .435, .05, c); k.disc(b, 'f', s * .66, .435, .046, '#9fb3bb', .1, '#eef4f4'); }

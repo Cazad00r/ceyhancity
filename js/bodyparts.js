@@ -1,7 +1,7 @@
 // Parts of the vehicles' bodies: rounded boxes, wheels, lamps, bumpers, window rubbers. They are laid on the skin of a body (busbody.js).
 import * as T from '../vendor/three.module.min.js';
 import { Buf, rgb, shade } from './buf.js';
-const lerp = (a, b, t) => a + (b - a) * t, TAU = Math.PI * 2, kept = new Map(), K = '#15181b';
+const lerp = (a, b, t) => a + (b - a) * t, TAU = Math.PI * 2, kept = new Map(), K = '#2c3236';
 export const M = (x, y, z, rx = 0, ry = 0, rz = 0) => new T.Matrix4().compose(new T.Vector3(x, y, z), new T.Quaternion().setFromEuler(new T.Euler(rx, ry, rz)), new T.Vector3(1, 1, 1));
 // box with soft edges: 108 triangles, smooth light on the edges
 export function soft(w, h, d, r) {
@@ -15,7 +15,7 @@ export function wheel(r, { rim, holes = 8, band, cap }) {
   const b = new Buf(), R = [[-.11, .6], [-.11, .9], [-.09, 1], [.11, 1], [.145, .955], [.152, .84], [.14, .735], [.15, .715], [.15, .675], [.134, .65], [.122, .6], [.12, .52], [.135, .3], [.138, .27], [.136, .2], [.152, .17], [.152, .001]];
   const g = new T.LatheGeometry(R.map(([x, q]) => new T.Vector2(q * r, x)), 22), m = new T.Matrix4().makeRotationZ(-Math.PI / 2), light = rgb(rim), dark = shade(light, .55), tyre = rgb('#1d1f21'), wall = rgb('#26282a'), side = band ? rgb(band) : wall, hub = cap ? rgb(cap) : shade(light, .8);
   b.geo(g, m, (x, y, z) => { const q = Math.hypot(y, z) / r; return q > .97 ? tyre : q > .74 ? (x > .09 && q < .9 ? side : wall) : q > .69 ? light : q > .58 ? dark : q > .28 ? light : q > .19 ? shade(light, .8) : hub; });
-  for (let i = 0; i < holes; i++) { const a = i / holes * TAU, o = new T.CircleGeometry(r * .062, 8); o.scale(.75, 1.25, 1); b.geo(o, new T.Matrix4().makeRotationX(a).multiply(M(.129, r * .43, 0, 0, Math.PI / 2, 0)).multiply(M(0, 0, 0)), rgb('#131517')); }
+  for (let i = 0; i < holes; i++) { const a = i / holes * TAU, o = new T.CircleGeometry(r * .062, 8); o.scale(.75, 1.25, 1); b.geo(o, new T.Matrix4().makeRotationX(a).multiply(M(.129, r * .43, 0, 0, Math.PI / 2, 0)).multiply(M(0, 0, 0)), shade(light, .3)); }
   for (let i = 0; i < 6; i++) { const a = (i + .5) / 6 * TAU; b.geo(new T.ConeGeometry(.015, .024, 6, 1, true), M(.15, Math.cos(a) * r * .235, Math.sin(a) * r * .235, 0, 0, -Math.PI / 2), rgb('#73797d')); } return b.build();
 }
 // Everything below works on a skin k: face 'f' front, 'r' rear, 1 right, -1 left.
