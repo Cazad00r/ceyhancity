@@ -4,6 +4,7 @@ import { groundAt, collide, push, inWater, W, openAt } from './world.js';
 
 // top speed (m/s) and pull (m/s²) of each gear; index 0 is neutral, 'R' is reverse
 const GEAR = { R: [5, 2.3], 1: [6.5, 2.9], 2: [11.5, 2.1], 3: [17.5, 1.5], 4: [24, 1.1], 5: [31, .8] };
+const CREEP = 1.45;   // m/s, walking pace
 const go = (x, to, d) => x + Math.max(-d, Math.min(d, to - x));
 // what the tyres feel of the road itself: kerb stones, lids, mended holes, rails. Every entry is a strip (ends, half width, height);
 // a tyre climbs onto it over some centimetres, as it is round
@@ -24,7 +25,7 @@ export class Vehicle {
   get fx() { return -Math.sin(this.yaw); }
   get fz() { return -Math.cos(this.yaw); }
   get kmh() { return Math.abs(this.v) * 3.6; }
-  setGear(g) { if (g === this.gear) return; if (g === 'R' && this.v > 1.5 || g !== 'R' && this.v < -1.5) return false; this.gear = g; this.shiftT = this.auto ? .42 : .3; this.rest = .9; return true; }
+  setGear(g) { if (g === this.gear) return; if (g === 'R' && this.v > 1.5 || g !== 'R' && this.v < -1.5) return false; this.gear = g; this.shiftT = this.auto ? .36 : .3; this.rest = .9; return true; }
   shift(d) { const o = ['R', 0, 1, 2, 3, 4, 5], i = clamp(o.indexOf(this.gear) + d, 0, 6); return this.setGear(o[i]); }
 
   // input: { steer -1..1 (right is +), gas 0..1, brake 0..1 }
@@ -47,6 +48,8 @@ export class Vehicle {
       }
       if (sp > .3) a -= Math.sign(this.v) * (1 - Math.min(1, thr * 4)) * this.clutch * (.16 + (1.5 - (this.gear === 'R' ? 0 : this.gear) * .17) * Math.min(1.2, n)) / mass; else if (n > 1) a -= dir;
       if (n > 1.02) a -= Math.sign(this.v) * (n - 1) * 9;
+      // rolling in D without a pedal: the idling engine keeps a walking pace, so that the last metres to a stop are done with the brake alone. Once it stands, it stands
+      if (this.auto && !open && low === 1 && thr < .06 && pr0 < .04 && !this.hand && !this.doorOpen && sp > .3 && sp < CREEP) a += dir * (Math.min(1, (CREEP - sp) * 2) * .5 + .32);
       if (this.auto && !open && this.gear > 1 && sp < 1.5) this.setGear(1); else if (this.auto && !open && this.gear !== 'R' && !(this.rest > (pr0 > .2 ? .45 : 0))) {
         if (n > .6 + .28 * thr + (this.pitch > .03 ? .08 : 0) && this.gear < 5 && thr > .05 && Math.abs(this.lat || 0) < 2.6) this.setGear(this.gear + 1);   // not in the middle of a bend, later on a slope
         else if (this.gear > 1 && n < .24 + .2 * thr && this.v < GEAR[this.gear - 1][0] * .84) this.setGear(this.gear - 1);
@@ -55,7 +58,9 @@ export class Vehicle {
     a -= Math.sin(this.pitch) * 9.8 * .55;                        // slopes
     const drag = .1 * Math.sign(this.v) + this.v * sp * .0011 + (off ? this.v * .16 : 0);
     // the pedal is gentle at first and bites deeper down; full buses need longer
-    this.press = go(this.press, input.brake, dt * (input.brake > this.press ? 5.5 : 9)); const pr = this.press; let stop = pr * (.52 + .48 * pr) * 7.8 / (1 + this.load * .007) * (1 - .2 * (this.slick || 0)) + (this.hand ? 5 : 0);
+    this.press = go(this.press, input.brake, dt * (input.brake > this.press ? 5.5 : 9)); const pr = this.press; let stop = pr * (.52 + .48 * pr) * 7.8 / (1 + this.load * .007) * (1 - .2 * (this.slick || 0));
+    // a practised foot: just before a halt it lets go a little, so nobody nods; and braking gently towards a stop, it ends at the sign and not two metres beside it
+    if (pr > .04 && pr < .8) { if (this.aim > .4 && sp > 1.5) { const d = sp * sp / (2 * stop + .01), q = d / this.aim; if (q > .75 && q < 1.3) stop *= clamp(q, .84, 1.16); } stop *= .5 + .5 * Math.min(1, sp / 1.3); } if (this.hand) stop += 5;
     // standing on a slope: the brakes stay on for a moment after the pedal is let go, until the engine pulls
     if (this.v === 0 && pr > .15) this.hold = 1.7; else if (this.hold > 0) this.hold = thr > .12 && a * dir > .35 ? 0 : this.hold - dt; if (this.hold > 0) stop += 3;
     this.v += a * dt;
@@ -66,7 +71,10 @@ export class Vehicle {
     // The faster, the less the front wheels turn: at full lock the tyres are then just past their limit, so the wheel feels the same at every speed
     const reach = Math.min(this.spec.lock, Math.atan(this.spec.grip * 1.25 * this.spec.base * (1 + sp * sp * .0016) / (sp * sp + .1)) + .015), ang = this.ang = this.steer * reach;
     let w = -this.v * Math.tan(ang) / (this.spec.base * (1 + sp * sp * .0016)); const grip = this.spec.grip * (1 - .18 * (this.slick || 0)) * Math.sqrt(1 - Math.min(.6, (stop / 12) ** 2)) * (off ? .8 : 1) / Math.max(1, sp), ask = Math.abs(w) / grip; this.slide = Math.max(0, ask - 1); w = Math.sign(w) * grip * (ask < .7 ? ask : .7 + .3 * Math.tanh((ask - .7) / .3));
-    this.turn += (w - this.turn) * Math.min(1, dt * (sp < 3 ? 30 : 17)); w = this.turn;
+    // hands at rest on a wheel that is nearly straight: the vehicle follows the street by itself, a few degrees and no more. Any turn of the wheel ends it at once
+    const g1 = gr.seg, easy = this.help !== false && g1 && !off && sp > 4 && Math.abs(input.steer) < .022 && !this.signal; this.rested = easy ? Math.min(1, (this.rested || 0) + dt * 1.6) : 0;
+    if (this.rested > .5) { const dx = W.nx[g1.b] - W.nx[g1.a], dz = W.nz[g1.b] - W.nz[g1.a], l = Math.hypot(dx, dz) || 1, c = (this.fx * dx + this.fz * dz) / l, s = (this.fx * dz - this.fz * dx) / l * Math.sign(c); if (Math.abs(s) < .16 && l > 8) w -= clamp(s * 1.1, -.07, .07) * (this.rested * 2 - 1); }
+    this.turn += (w - this.turn) * Math.min(1, dt * (sp < 3 ? 30 : 17 + Math.min(5, sp * .4))); w = this.turn;
     this.yaw += w * dt;
     // the yaw point is the rear axle
     const back = this.spec.base * .5; this.x += this.fx * this.v * dt - Math.cos(this.yaw) * w * back * dt; this.z += this.fz * this.v * dt + Math.sin(this.yaw) * w * back * dt;

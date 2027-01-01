@@ -5,11 +5,12 @@ const SLOT = { 1: [0, 0], 2: [0, 1], 3: [1, 0], 4: [1, 1], 5: [2, 0], R: [2, 1],
 // middle to full lock, the same on the screen and in the cabin; sens: how much a movement of the finger counts; pedal: soft or full
 export const DRIVE = { way: 'teker', lock: 270, sens: 1, pedal: 'tam', cam: 1, step: 4 };
 // From the steering wheel (0 to 1) to the road wheels: soft but alive in the middle, growing to the ends, and the way back for the wheel in the cabin
-const MILD = .6; export const bend = t => t * (MILD + (1 - MILD) * Math.abs(t)), full = () => DRIVE.lock * Math.PI / 180, wheelAngle = s => Math.sign(s) * (Math.sqrt(MILD * MILD + 4 * (1 - MILD) * Math.abs(s)) - MILD) / (2 * (1 - MILD)) * full();
+const MILD = .7; export const bend = t => t * (MILD + (1 - MILD) * Math.abs(t)), full = () => DRIVE.lock * Math.PI / 180, wheelAngle = s => Math.sign(s) * (Math.sqrt(MILD * MILD + 4 * (1 - MILD) * Math.abs(s)) - MILD) / (2 * (1 - MILD)) * full();
 export function driveSettings(save, done) {
   if (save.drive) { const o = save.drive.step || 0; if (o < 2) { delete save.drive.way; delete save.drive.pedal; } if (o < 3) { delete save.drive.lock; delete save.drive.sens; } if (o < 4 && save.drive.lock === 180) delete save.drive.lock; } Object.assign(DRIVE, save.drive, { step: 4 }); DRIVE.lock = { 100: 120, 150: 180, 210: 180 }[DRIVE.lock] || DRIVE.lock;   // three quarters of a turn to each side, one to one with the finger, is the normal way; who chose another angle keeps it
   save.drive = DRIVE; for (const [id, k] of [['#dWay', 'way'], ['#dLock', 'lock'], ['#dSens', 'sens'], ['#dPedal', 'pedal'], ['#dCam', 'cam']]) { const e = $(id); e.value = DRIVE[k]; e.onchange = () => { DRIVE[k] = isNaN(e.value) ? e.value : +e.value; done(); }; }
 }
+const CALM = .62;   // as hard as nobody on board minds: 4 m/s²
 export class Controls {
   constructor(on) {
     this.on = on; this.steer = 0; this.gas = 0; this.brake = 0; this.keys = new Set(); this.turn = 0; this.hand = 0; this.tv = 0; this.ped = { gas: 0, brake: 0 }; this.look = { x: 0, y: 0, z: 1 }; this.held = null;
@@ -103,7 +104,9 @@ export class Controls {
     this.steer = bend(this.turn);
     const up = this.down('KeyW', 'ArrowUp'), dn = this.down('KeyS', 'ArrowDown');
     this.kg = go(this.kg || 0, up ? 1 : 0, up ? 2.2 : 6); this.kb = go(this.kb || 0, dn ? 1 : 0, dn ? 1 : 7); if (dn) this.kb = Math.max(this.kb, .35);
-    for (const k of ['gas', 'brake']) this.soft[k] = go(this.soft[k], this.ped[k], this.ped[k] > this.soft[k] ? (DRIVE.pedal === 'tam' ? 4 : 7) : 12);   // a foot, not a switch
+    // A foot, not a switch. A full brake pedal first brakes as one does with people on board and only then, when it stays down, with all there is: sooner the faster one drives
+    const tam = DRIVE.pedal === 'tam', sp = Math.abs(v.v); this.firm = this.ped.brake ? (this.firm || 0) + dt : 0; const calm = tam && this.soft.brake >= CALM && this.firm < (sp > 9 ? .7 : 1.5);
+    this.soft.gas = go(this.soft.gas, this.ped.gas, this.ped.gas > this.soft.gas ? (tam ? 4 : 7) : 12); this.soft.brake = calm && this.ped.brake ? Math.min(this.soft.brake, Math.max(CALM, this.soft.brake)) : go(this.soft.brake, this.ped.brake, this.ped.brake > this.soft.brake ? (tam ? this.soft.brake < CALM ? 4 : 1.6 : 7) : 12); if (tam && this.firm < .3) this.soft.brake = Math.min(this.soft.brake, CALM);
     this.gas = Math.max(this.soft.gas, this.kg); this.brake = Math.max(this.soft.brake, this.kb); if (this.down('Space')) this.brake = 1;
     this.wel.style.transform = `rotate(${(this.turn * full()).toFixed(3)}rad)`;
     const k = this.gas.toFixed(2) + this.brake.toFixed(2); if (k !== this.pk) { this.pk = k; $('#gas').style.setProperty('--p2', this.gas.toFixed(2)); $('#brake').style.setProperty('--p2', this.brake.toFixed(2)); }
