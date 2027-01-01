@@ -13,6 +13,7 @@ Yeni bir oturum veya başka bir yapay zekâ [AGENTS.md](AGENTS.md) ile başlar. 
 
 ### Yapılan işin günlüğü (en yenisi üstte)
 
+- **Ara sokak adları:** 24 sokak ve cadde daha işletme adreslerinden adlandırıldı (İbrahim Karaoğlanoğlu Caddesi, Muhammed Salih, Vatan, Bakü, Şehit Gökmen Göğebakan sokakları ve numaralı sokaklar). Yalnız adres noktası yolun üzerinde veya hemen yanında olanlar yazıldı. Fazıl Güleç Caddesi batıya uzatıldı. Kalan adsız sokaklar için yayımlanmış veri yok; belirsiz bulunanlar: 55, 61, 65, 69, 78, 80, 83, 105, 109, 112, 115, 148. sokaklar, Ahmet Ural Sokak, Sait Akman Caddesi.
 - **Prototip 8, görüntü ve akıcılık (istek 22):** Eski sürümde iki hata bulundu ve ölçüldü. 1) Kalite her değiştiğinde tuval yeniden boyutlanıyor ve o kare simsiyah gidiyordu (5 değişimin 5'i siyah). 2) Hız 50 karenin altına inince çözünürlük ekranın üçte birine kadar düşüyor, telefon düşük güç modunda (30 kare) ise hep orada kalıyordu. Artık tuval hep ekranın tam çözünürlüğünde, yalnız arkadaki çizim küçülür (`js/pace.js`), en alt basamak iPhone'da ekranın yaklaşık yarısı, sonuç yumuşak büyütülüp keskinleştirilir (`pOut`). Küçülmek işe yaramazsa (düşük güç modu) net görüntü geri gelir. Gölgelendiriciler yükleme ekranında hazırlanır, karede en çok bir şehir karesi kurulur, gölge kenarları titremez, köşe gölgesi (`pAo`) eklendi. Grafik belleği geri alınırsa "Görüntü yenileniyor" çıkar ve oyun toparlanır. Ayarlar ayrı ekran: kalite, akıcılık (30/60/120), netlik, gölge, görüş uzaklığı, alan derinliği, ışık efektleri, kare sayısı (`js/settings.js`).
 - Devir için bütün dosyalar gözden geçirildi, ekran görüntüsü ve hız ölçüm araçları depoya eklendi.
 - Prototip 7: oyunun adı Müsait Bir Yerde oldu, ana ekrana eklenen uygulama dosyaları eklendi (simge, tam ekran, internetsiz çalışma). GitHub Pages açılması bekleniyor.
@@ -32,7 +33,7 @@ Yeni bir oturum veya başka bir yapay zekâ [AGENTS.md](AGENTS.md) ile başlar. 
 - **Gerçek bina verisi:** Uydurma evler yerine Microsoft'un uydu görüntüsünden çıkardığı gerçek tabanlar (`map-meters/footprints.json`). Yer, yön ve ölçü gerçek, kat sayısı tabana göre tahmin. Uzun sıralar tek tek binalara bölünür.
 - **Mapillary taraması:** Bütün Ceyhan'da 40.647 fotoğraf ve 14.975 konumlu nesne listelendi (`map-meters/objects.json`). İki açık mahallede fotoğraf yalnız Uğur Mumcu, Orhan Ekinci bulvarları ve ana yolda var.
 
-**Sıradaki iş:** 1) Prototip 8'in iPhone denemesinden gelen sonuçlar. 2) Uğur Mumcu ve Orhan Ekinci bulvarlarındaki binaları fotoğrafla tek tek eşleştirip kat, renk ve dükkânı düzeltmek (`tools/details.json` içinde `houses`). 3) Kalan ara sokakların adları. 4) Yalnız tabelası olan yerlerin binaları (liste BELLEK.md içinde). 5) Yağmur ve çalışan silecek, aynalarda görüntü. 6) Para üstü.
+**Sıradaki iş:** 1) Prototip 8'in iPhone denemesinden gelen sonuçlar. 2) Uğur Mumcu ve Orhan Ekinci bulvarlarındaki binaları fotoğrafla tek tek eşleştirip kat, renk ve dükkânı düzeltmek (`tools/details.json` içinde `houses`). 3) Adı hâlâ olmayan ara sokaklar (Patron'un bildikleri, liste günlükte). 4) Yalnız tabelası olan yerlerin binaları (liste BELLEK.md içinde). 5) Yağmur ve çalışan silecek, aynalarda görüntü. 6) Para üstü.
 
 **Açık mahalleler:** Cumhuriyet, Namık Kemal (2,4 km²). Diğerleri kapalı, "Geliştiriliyor".
 
@@ -58,7 +59,7 @@ Yeni bir oturum veya başka bir yapay zekâ [AGENTS.md](AGENTS.md) ile başlar. 
 - Dikiz aynaları görüntü göstermez (aşama 6).
 - Yaya geçitleri, park etmiş araçlar ve trafik haritada yok, oyun için üretildi.
 - Namık Kemal sınırının yalnız kuzeydoğu kenarı OSM'de var. Kuzeyde demiryolu, batıda Uğur Mumcu Bulvarı, güneyde kanal kabul edildi, 1 Ocak 2027'de onaylandı.
-- Ara sokakların çoğunun adı OSM'de yok, bazı duraklar bu yüzden numaralı (Namık Kemal 2 gibi).
+- Ara sokakların bir bölümünün adı hiçbir açık kaynakta yok, bazı duraklar bu yüzden numaralı.
 - Ova düz kabul edildi. Yalnız Yılankale ve Ada Tepesi yükseltili, çünkü haritada yükseklik verisi yok.
 - Binaların yeri ve ölçüsü gerçek, kat sayısı ve rengi fotoğraf olmayan sokaklarda tahmindir.
 - Gerçek telefonda kare hızı henüz ölçülmedi.
