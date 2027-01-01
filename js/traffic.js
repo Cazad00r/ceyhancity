@@ -200,7 +200,7 @@ export class Traffic {
       const e = v.spec.length / 2 - 1.1; for (const o of [e, 0, -e]) for (const k of [-c.len * .28, c.len * .28]) {
         const dx = v.x + v.fx * o - c.x - c.fx * k, dz = v.z + v.fz * o - c.z - c.fz * k, d = Math.hypot(dx, dz) || .01, m = 2 - d; if (m <= 0) continue; const nx = dx / d, nz = dz / d;
         v.x += nx * m * .45; v.z += nz * m * .45; c.ox -= nx * m * .55; c.oz -= nz * m * .55; c.x -= nx * m * .55; c.z -= nz * m * .55;
-        const into = (c.fx * c.v - v.fx * v.v) * nx + (c.fz * c.v - v.fz * v.v) * nz; if (into > .3) { const fwd = -(v.fx * nx + v.fz * nz) * Math.sign(v.v || 1); if (fwd > 0) v.v -= Math.sign(v.v) * Math.min(Math.abs(v.v), into * .6 * fwd); c.v *= .2; if (into > 1.2) { const again = c.halt > 0; c.halt = 3; if (!again && (Math.abs(v.v) > .8 || c.v > 2)) { v.hit = Math.max(v.hit || 0, into); v.bump = Math.min(1, into / 6); } } }
+        const into = (c.fx * c.v - v.fx * v.v) * nx + (c.fz * c.v - v.fz * v.v) * nz; if (into > .3) { const fwd = -(v.fx * nx + v.fz * nz) * Math.sign(v.v || 1); if (fwd > 0) v.v -= Math.sign(v.v) * Math.min(Math.abs(v.v), into * .6 * fwd); c.v *= .2; if (into > 1.2) { const again = c.halt > 0; c.halt = 3; if (!again && (Math.abs(v.v) > .8 || c.v > 2)) { v.hit = Math.max(v.hit || 0, into); const nf = v.fx * nx + v.fz * nz, side = v.fz * nx - v.fx * nz; v.kx += (nx - v.fx * nf) * into * .3; v.kz += (nz - v.fz * nf) * into * .3; v.kw += side * o * into * .03; v.knock(into, nf, side); c.knock = into * (k > 0 ? 1 : -1); } } }
       }
     }
   }

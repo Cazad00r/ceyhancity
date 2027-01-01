@@ -10,11 +10,13 @@ S.uv_pars_vertex += `
 #ifdef PEOPLE
 attribute vec2 part; attribute vec4 act; attribute vec3 iTop, iLeg, iHair, iSkin; uniform float uTime;
 void bend(inout vec3 p, inout vec3 n, float y, float z, float a){ float c=cos(a), s=sin(a); vec2 q=p.yz-vec2(y,z); p.yz=vec2(q.x*c-q.y*s+y, q.x*s+q.y*c+z); n.yz=vec2(n.y*c-n.z*s, n.y*s+n.z*c); }
-void pose(inout vec3 p, inout vec3 n){ float j=part.x, sit=act.z, w=act.y*(1.-sit), o=mod(j,2.)>.5?0.:3.1416, ph=act.x+o;
- if(j>.5&&j<4.5){ if(j>2.5) bend(p,n,.49,0.,mix(-w*(.12+.95*max(0.,cos(ph))),-1.38,sit)); bend(p,n,.9,0.,mix(sin(ph)*.52*w+.06*w,1.42,sit)); }
+void pose(inout vec3 p, inout vec3 n){ float j=part.x, sit=max(act.z,0.), duck=max(-act.z,0.), w=act.y*(1.-sit), o=mod(j,2.)>.5?0.:3.1416, ph=act.x+o;
+ if(j>.5&&j<4.5){ if(j>2.5) bend(p,n,.49,0.,mix(-w*(.12+.95*max(0.,cos(ph))),-1.38,sit)); bend(p,n,.9,0.,mix(sin(ph)*.46*w+.06*w+duck*.7*max(0.,sin(ph)),1.42,sit)); }
  else if(j>4.5&&j<8.5){ if(j>6.5) bend(p,n,1.13,0.,mix(.16+w*(.35+.25*sin(ph+3.14)),1.05,sit)); bend(p,n,1.4,0.,mix(sin(ph+3.1416)*.46*w+sin(uTime*1.1+act.w*9.)*.03,.42,sit)); }
  else if(j>8.5){ float a=sin(uTime*.37+act.w*40.)*.55*smoothstep(.1,.9,abs(sin(uTime*.19+act.w*17.)))*(1.-w*.8), c=cos(a), s=sin(a); p.xz=vec2(p.x*c+p.z*s,p.z*c-p.x*s); n.xz=vec2(n.x*c+n.z*s,n.z*c-n.x*s); }
- if(j<.5||j>4.5) p.z-=(p.y-.9)*.06*w; else if(j<.5) p.xz*=1.+sin(uTime*1.7+act.w*20.)*.008; p.y-=.32*sit; }
+ if(j<.5||j>4.5) p.z-=(p.y-.9)*.06*w; else if(j<.5) p.xz*=1.+sin(uTime*1.7+act.w*20.)*.008; p.y-=.32*sit+.065*w*pow(sin(act.x),2.);
+ // leans forward to get through the door
+ if(duck>0.&&(j<.5&&p.y>.86||j>4.5)) bend(p,n,.9,0.,-.42*duck*(j<.5?smoothstep(.86,1.05,p.y):1.)); p.y-=.07*duck; }
 #endif`;
 S.beginnormal_vertex += '\n#ifdef PEOPLE\n{ vec3 pp=position; pose(pp,objectNormal); }\n#endif';
 S.begin_vertex += '\n#ifdef PEOPLE\n{ vec3 pn=vec3(0.,1.,0.); pose(transformed,pn); }\n#endif';
@@ -101,10 +103,10 @@ export class Crowd {
 // one person as an object of its own, for the stops and the seats; give() puts it back for the next one
 const spare = {}, I = new T.Matrix4();
 export function person(r, sit) {
-  const l = look(r); if (sit && l.kind === 4) { l.kind = 3; l.hair = HAIRS[Math.floor(r * 97) % 4]; } return wear(l, sit);
+  return wear(look(r), sit);
 }
 function wear(l, sit) {
-  const m = (spare[l.kind] ||= []).pop() || crowd(l.kind, 1); dress(m, 0, l); m.setMatrixAt(0, I); m.scale.setScalar(sit ? 1 : l.h); m.visible = true; m.seed = l.seed; m.sit = sit ? 1 : 0; m.castShadow = !sit; /* the vehicle around them throws the shadow */ m.near(!sit); m.walk = (phase, swing) => { const a = m.geometry.attributes.act; a.setXYZW(0, phase, swing, m.sit, m.seed); a.needsUpdate = true; }; m.walk(0, 0); return m;
+  const m = (spare[l.kind] ||= []).pop() || crowd(l.kind, 1); dress(m, 0, l); m.setMatrixAt(0, I); m.scale.setScalar(sit ? 1 : l.h); m.visible = true; m.seed = l.seed; m.sit = sit ? 1 : 0; m.castShadow = !sit; /* the vehicle around them throws the shadow */ m.near(!sit); m.walk = (phase, swing) => { const a = m.geometry.attributes.act; a.setXYZW(0, phase, swing, m.sit, m.seed); a.needsUpdate = true; }; m.pose = (phase, swing, sit) => { m.sit = sit; m.walk(phase, swing); }; m.walk(0, 0); return m;
 }
 export function give(m) { m.removeFromParent(); m.position.set(0, 0, 0); m.rotation.set(0, 0, 0); (spare[m.people] ||= []).push(m); }
 

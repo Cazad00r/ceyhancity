@@ -1,4 +1,5 @@
 // Lines, stops, passengers and the cash box. Pure rules; people and shelters are drawn by stopview.js.
+import { Flow } from './boarding.js';
 import { W, route, groundAt, buildingAt, hoodAt, openAt } from './world.js';
 
 const FARE = 25;
@@ -60,36 +61,39 @@ function nameFor(s, used) {
 
 // One trip along a line.
 export class Trip {
-  constructor(line, emit, seats = 14) {
-    this.seats = seats; let sum = 0;
-    Object.assign(this, { line, emit, next: 0, aboard: [], cash: 0, carried: 0, missed: 0, comfort: 100, t: 0, clock: 0, at: null, done: false, s: 0, off: 0, near: 1e9 });
+  constructor(line, emit, spec, places) {
+    const seats = this.seats = spec.seats; for (const s of line.stops) s.wait = []; let sum = 0;
+    Object.assign(this, { line, emit, next: 0, aboard: [], cash: 0, carried: 0, missed: 0, comfort: 100, t: 0, at: null, done: false, s: 0, off: 0, near: 1e9 });
     const last = line.stops.length - 1;
     for (const s of line.stops) {
       const n = s.i === last ? 0 : line.def.kind === 'servis' ? Math.min(2, seats - sum) : s.i === 0 ? 4 : Math.floor(rnd(0, 4.6));
       sum += n; for (let k = 0; k < n; k++) s.wait.push({ id: Math.random(), to: line.def.kind === 'servis' ? last : Math.min(last, s.i + 1 + Math.floor(rnd(1, Math.max(2, last - s.i)))), look: Math.random() });
     }
+    this.flow = new Flow(line, spec, places);
   }
   get stop() { return this.line.stops[this.next]; }
   get left() { return this.line.def.time ? this.line.def.time - this.t : null; }
   step(dt, v) {
-    if (this.done) return;
+    if (this.done) { this.flow.step(dt, v, this); return; }
     this.t += dt; const s = this.stop, dx = v.x - s.px, dz = v.z - s.pz;
     this.track(v);
     const along = dx * s.dx + dz * s.dz, side = Math.abs(dx * s.rx + dz * s.rz); this.near = Math.hypot(dx, dz);
     const here = Math.abs(along) < 11 && side < 3.6 && Math.abs(this.along(v, s)) > .7;
-    this.at = here ? s : null;
+    this.at = here ? s : null; this.flow.step(dt, v, this);
     // comfort: hard braking, hard turns and crashes
     const rough = Math.min(5, Math.max(0, Math.abs(v.acc) - 4.4)) + Math.max(0, Math.abs(v.lat) - 3.4); if (this.aboard.length) this.comfort = Math.max(0, this.comfort - rough * dt * 2.2 * (this.soft ?? 1));
     if (v.hit) { this.crashes = (this.crashes || 0) + 1; if (this.aboard.length) this.comfort = Math.max(0, this.comfort - v.hit * 2); this.emit('crash', v.hit); v.hit = 0; }
     if (here && v.door > .95 && v.kmh < 1) {
-      this.served = s; this.clock -= dt;
-      if (this.clock <= 0) {
-        const off = this.aboard.findIndex(p => p.to === s.i);
-        if (off >= 0) { const p = this.aboard.splice(off, 1)[0]; this.carried++; this.clock = .7; this.emit('off', p); }
-        else if (s.wait.length && this.aboard.length < this.seats) { const p = s.wait.shift(); this.aboard.push(p); this.clock = .95; if (this.line.def.kind !== 'servis') this.cash += FARE; this.emit('on', p); }
+      // one at a time through the door: first everybody who leaves, then the queue
+      this.served = s; const F = this.flow, off = this.aboard.filter(p => p.to === s.i); this.ready = false;
+      if (F.empty) {
+        const p = off.length && F.nextOff(off);
+        if (p) { this.aboard.splice(this.aboard.indexOf(p), 1); this.carried++; F.leave(p); this.emit('off', p); }
+        else if (off.length || !F.still) { /* somebody is still on the way to the door */ }
+        else if (s.wait.length && this.aboard.length < this.seats) { const q = F.head(s, v); if (q) { s.wait.splice(s.wait.indexOf(q), 1); this.aboard.push(q); if (this.line.def.kind !== 'servis') this.cash += FARE; F.enter(q, v); this.emit('on', q); } }
         else this.ready = true;
       }
-    } else { this.ready = false; this.clock = .35; }
+    } else this.ready = false;
     if (this.ready && this.next === this.line.stops.length - 1 && !this.aboard.length) return this.finish();
     // the stop is behind us: served, or driven past
     if (!here && (this.served === s && v.door < .05 || this.s > s.s + 45 && this.near > 40)) {

@@ -10,7 +10,7 @@ const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 export class Vehicle {
   constructor() { this.spec = carOf(); this.auto = true; this.gear = 1; this.v = 0; this.lights = false; this.wipers = false; this.hazard = false; this.signal = 0; this.horn = false; this.load = 0; }
   reset(x, z, yaw) {
-    Object.assign(this, { x, z, yaw, v: 0, vy: 0, steer: 0, gear: 1, rpm: .15, hand: false, door: 0, doorOpen: false, pitch: 0, roll: 0, sway: 0, dive: 0, spin: 0, acc: 0, road: null, bump: 0, odo: 0, shiftT: 0, rest: 0, thr: 0, press: 0, clutch: 1, turn: 0, slide: 0, heave: 0, rv: 0, pv: 0, hv: 0, t: 0, off: undefined });
+    Object.assign(this, { x, z, yaw, v: 0, vy: 0, steer: 0, gear: 1, rpm: .15, hand: false, door: 0, doorOpen: false, pitch: 0, roll: 0, sway: 0, dive: 0, spin: 0, acc: 0, road: null, bump: 0, odo: 0, shiftT: 0, rest: 0, thr: 0, press: 0, clutch: 1, turn: 0, slide: 0, kx: 0, kz: 0, kw: 0, shock: 0, ang: 0, heave: 0, rv: 0, pv: 0, hv: 0, t: 0, off: undefined });
     const g = groundAt(x, z, 50); this.y = g.y; this.road = g.road;
   }
   // yaw 0 looks north (-z); positive yaw turns left
@@ -55,12 +55,15 @@ export class Vehicle {
 
     // steering: heavy while standing, lighter when rolling; the front wheels push wide when the turn is too fast
     const k = (input.steer - this.steer) * Math.min(1, dt * 14), most = (2.4 + Math.min(2.6, sp * .9)) * dt; this.steer += clamp(k, -most, most);
-    const ang = this.steer * this.spec.lock / (1 + sp * .03);
+    // The faster, the less the front wheels turn: at full lock the tyres are then just past their limit, so the wheel feels the same at every speed
+    const reach = Math.min(this.spec.lock, Math.atan(this.spec.grip * 1.25 * this.spec.base * (1 + sp * sp * .0016) / (sp * sp + .1)) + .015), ang = this.ang = this.steer * reach;
     let w = -this.v * Math.tan(ang) / (this.spec.base * (1 + sp * sp * .0016)); const grip = this.spec.grip * (1 - .12 * (this.slick || 0)) * Math.sqrt(1 - Math.min(.6, (stop / 12) ** 2)) * (off ? .8 : 1) / Math.max(1, sp), ask = Math.abs(w) / grip; this.slide = Math.max(0, ask - 1); w = Math.sign(w) * grip * (ask < .7 ? ask : .7 + .3 * Math.tanh((ask - .7) / .3));
     this.turn += (w - this.turn) * Math.min(1, dt * (sp < 3 ? 30 : 15)); w = this.turn;
     this.yaw += w * dt;
     // the yaw point is the rear axle
     const back = this.spec.base * .5; this.x += this.fx * this.v * dt - Math.cos(this.yaw) * w * back * dt; this.z += this.fz * this.v * dt + Math.sin(this.yaw) * w * back * dt;
+    // what is left of a knock: the body slides and turns a little further
+    this.x += this.kx * dt; this.z += this.kz * dt; this.yaw += this.kw * dt; const calm = Math.exp(-dt * 5.5); this.kx *= calm; this.kz *= calm; this.kw *= calm; this.shock *= Math.exp(-dt * 7);
     this.contact(dt);
 
     const b = W.bounds; this.edge = false;
@@ -88,9 +91,12 @@ export class Vehicle {
       const x = this.x + this.fx * o, z = this.z + this.fz * o;
       if (!collide(x, z, 1.08, this.y - 0)) continue;
       const dx = push.x - x, dz = push.z - z; this.x += dx; this.z += dz;
-      const side = -(this.fx * push.nz - this.fz * push.nx); this.yaw += side * o * .004 * Math.min(6, Math.abs(this.v));
-      const into = -(this.fx * push.nx + this.fz * push.nz) * this.v;
-      if (into > .4) { if (into > 1.5) { this.bump = Math.min(1, into / 6); this.hit = Math.max(this.hit || 0, into); } this.v -= Math.sign(this.v) * Math.min(Math.abs(this.v), into * 1.15); }
+      // the blow splits: the part against the wall bounces back a little, the part along it slides on
+      const nx = push.nx, nz = push.nz, nf = this.fx * nx + this.fz * nz, into = -(nf * this.v + nx * this.kx + nz * this.kz); if (into <= .05) continue;
+      const J = into * 1.12, side = this.fz * nx - this.fx * nz; this.v += J * nf; this.v *= 1 - Math.min(.3, into * .035) * (1 - nf * nf); this.kx += (nx - this.fx * nf) * J * .55; this.kz += (nz - this.fz * nf) * J * .55; this.kw = clamp(this.kw + side * o * J * .045, -1.6, 1.6);
+      if (into > .4) this.knock(into, nf, side); if (into > 1.5) this.hit = Math.max(this.hit || 0, into);
     }
   }
+  // body and camera feel a blow: nf < 0 from the front, side > 0 from one side
+  knock(into, nf, side) { const k = Math.min(7, into); this.shock = Math.max(this.shock, k / 7); this.pv += nf * k * .09; this.rv += side * k * .11; this.hv += k * .07; this.bump = Math.max(this.bump, Math.min(1, into / 9)); }
 }
