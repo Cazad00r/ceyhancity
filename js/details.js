@@ -5,6 +5,7 @@ import * as T from '../vendor/three.module.min.js';
 import { W, lightOf } from './world.js';
 import { Buf, rgb } from './buf.js';
 import { addSites } from './sites.js';
+import { EDGE } from './textures.js';
 import { addLife } from './life.js';
 
 const at = (x, y, z, rx = 0, ry = 0, rz = 0) => new T.Matrix4().compose(new T.Vector3(x, y, z), new T.Quaternion().setFromEuler(new T.Euler(rx, ry, rz)), new T.Vector3(1, 1, 1));
@@ -76,21 +77,22 @@ export function addDetails(city, scene) {
     });
   }
   // ---------- garden walls ----------
-  const wallC = ['#e6dcc6', '#d9d0c0', '#efe7d6', '#cfc6b6', '#e2cdb2'].map(rgb), cap = rgb('#b9b1a2'), green = ['#7f9d52', '#8aa65c', '#94a564'].map(rgb), bushes = [];
+  const wallC = ['#e6dcc6', '#d9d0c0', '#efe7d6', '#cfc6b6', '#e2cdb2'].map(rgb), cap = rgb('#b9b1a2'), green = ['#7f9d52', '#8aa65c', '#94a564'].map(rgb), bushes = [], vine = new Buf();
   W.yards.forEach((y, i) => {
     const p = y.p, c = wallC[i * 7 % 5], low = y.big ? .45 : .95; city.poly(grass, [p], 0, green[i % 3], 5);
     for (let k = 1; k < 4; k++) {
-      const a = p[k - 1], b = p[k], L = Math.hypot(b[0] - a[0], b[1] - a[1]); if (L < .6) continue; const ang = Math.atan2(a[1] - b[1], b[0] - a[0]), part = (s, e) => { const m = (s + e) / 2 / L, x = a[0] + (b[0] - a[0]) * m, z = a[1] + (b[1] - a[1]) * m, h = (e - s) / 2; if (h < .15) return; solid.box(x, 0, low, z, h, .1, ang, c); fine.box(x, low, low + .07, z, h + .03, .14, ang, cap); if (y.big || i % 3 === 0) { fine.box(x, low + .55, low + .6, z, h, .025, ang, steel); fine.box(x, low + .3, low + .34, z, h, .02, ang, steel); } };
+      const a = p[k - 1], b = p[k], L = Math.hypot(b[0] - a[0], b[1] - a[1]); if (L < .6) continue; if (i % 5 === 1 && !y.big && L > 2.5) for (const g of [-.13, .13]) { const o = [-(b[1] - a[1]) / L * g, (b[0] - a[0]) / L * g], r = (i * 37 % 100) / 100, w = k === 2 ? Math.min(.24, .5 - .8 / L) : .5, A = [a[0] + o[0], a[1] + o[1]], m = 2 * w, B = [A[0] + (b[0] - a[0]) * m, A[1] + (b[1] - a[1]) * m]; city.strip(vine, A, B, low - .62, low + .16, EDGE.hang, r, r + L * m / 9); } const ang = Math.atan2(a[1] - b[1], b[0] - a[0]), part = (s, e) => { const m = (s + e) / 2 / L, x = a[0] + (b[0] - a[0]) * m, z = a[1] + (b[1] - a[1]) * m, h = (e - s) / 2; if (h < .15) return; solid.box(x, 0, low, z, h, .1, ang, c); fine.box(x, low, low + .07, z, h + .03, .14, ang, cap); if (y.big || i % 3 === 0) { fine.box(x, low + .55, low + .6, z, h, .025, ang, steel); fine.box(x, low + .3, low + .34, z, h, .02, ang, steel); } };
       if (k === 2 && L > 4) { const g = L * (i % 2 ? .3 : .7); part(0, g - .7); part(g + .7, L); for (const e of [-.78, .78]) { const m = (g + e) / L; solid.box(a[0] + (b[0] - a[0]) * m, 0, 1.55, a[1] + (b[1] - a[1]) * m, .16, .16, ang, c); } const m = g / L; solid.box(a[0] + (b[0] - a[0]) * m, .08, 1.35, a[1] + (b[1] - a[1]) * m, .66, .03, ang, rgb(['#4a6a58', '#5b4a3c', '#3f5a75'][i % 3])); } else part(0, L);
     }
   });
+  city.add(vine, 'edge', 32, 260);
   // ---------- street objects at their real places ----------
   const plates = [];
   for (const q of W.posts) {
     const c = Math.cos(q.a), s = Math.sin(q.a), P = (u, v) => [q.x + c * u + s * v, q.z - s * u + c * v];   // u along the street, v to the right
     if (q.k === 'bin') { fine.geo(new T.CylinderGeometry(.2, .16, .6, 8), at(q.x, .75, q.z), rgb('#3f7d4f')); fine.box(q.x, 0, 1.15, q.z, .03, .03, q.a, steel); }
     else if (q.k === 'bench') { for (const v of [-.18, 0, .18]) { const p = P(0, v); fine.box(p[0], .42, .47, p[1], .8, .07, q.a, rgb('#a4703f'), true); } for (const u of [-.6, .6]) { const p = P(u, 0); fine.box(p[0], 0, .42, p[1], .04, .2, q.a, rgb('#3f4549')); } const b = P(0, .28); fine.box(b[0], .55, .85, b[1], .8, .03, q.a, rgb('#a4703f'), true); }
-    else if (q.k === 'box') { solid.box(q.x, 0, 1.25, q.z, .42, .2, q.a, rgb('#b9bdb8')); solid.box(q.x, 1.25, 1.31, q.z, .47, .25, q.a, rgb('#8f9592')); }
+    else if (q.k === 'box') { solid.box(q.x, 0, 1.25, q.z, .42, .2, q.a, rgb('#2f7f8a')); solid.box(q.x, 1.25, 1.31, q.z, .47, .25, q.a, rgb('#e9dcc0')); solid.box(q.x, 0, .16, q.z, .45, .23, q.a, rgb('#a5543c')); for (const g of [-1, 1]) { const p = P(0, g * .205); for (const [u, w, h, c] of [[0, .24, .24, '#f4ecd8'], [0, .15, .15, '#b5322b'], [0, .06, .06, '#e0b04a']]) { const d = .003 * (c === '#f4ecd8' ? 0 : c === '#b5322b' ? 1 : 2), y = .72, n = [s * g, c * g], e = [Math.cos(q.a) * g, -Math.sin(q.a) * g], at = (x, v) => [p[0] + e[0] * x + n[0] * d, y + v, p[1] + e[1] * x + n[1] * d]; fine.quad(at(0, -h * 1.3), at(w * 1.3, 0), at(0, h * 1.3), at(-w * 1.3, 0), rgb(c)); } } }
     else if (q.k === 'pole') { solid.geo(new T.CylinderGeometry(.09, .15, 8.4, 7), at(q.x, 4.2, q.z), rgb('#9b9a94')); solid.box(q.x, 7.7, 7.82, q.z, .05, .8, q.a, rgb('#7f858a'), true); }
     else { const big = q.k === 'direction', y = big ? 4.2 : 2.35; for (const u of big ? [-1.1, 1.1] : [0]) { const p = P(0, u); solid.geo(new T.CylinderGeometry(.04, .04, y, 6, 1, true), at(p[0], y / 2, p[1]), steel); } plates.push({ k: q.k, x: q.x - c * .06, z: q.z + s * .06, y, ry: Math.atan2(-c, s), big }); }
   }

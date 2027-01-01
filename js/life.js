@@ -5,7 +5,7 @@ import { W, nearAt, asphaltAt, buildingAt } from './world.js';
 import { Buf, rgb, shade } from './buf.js';
 import { OWN } from './herd.js';
 import { U } from './look.js';
-import { signColor } from './textures.js';
+import { signColor, EDGE } from './textures.js';
 
 const hash = (a, b = 0) => { let h = Math.imul(a | 0, 374761393) + Math.imul(b | 0, 668265263); h = Math.imul(h ^ (h >>> 13), 1274126177); return ((h ^ (h >>> 16)) >>> 0) / 4294967296; };
 const at = (x, y, z, ry = 0, sx = 1, sy = 1, sz = 1, rx = 0, rz = 0) => new T.Matrix4().compose(new T.Vector3(x, y, z), new T.Quaternion().setFromEuler(new T.Euler(rx, ry, rz, 'YXZ')), new T.Vector3(sx, sy, sz));
@@ -50,6 +50,12 @@ export function addLife(city, solid, fine) {
     if ([1.3, 4, 7].some(o => [-.35, 0, .35].some(u => { const q = X(o); return buildingAt(q[0] + e.ux * e.L * u, q[1] + e.uz * e.L * u); })) || city.shopBy(...X(0), e.L / 2)) continue; b.blind = e.i;
     { const score = MURAL.map((f, k) => done.reduce((s, q) => s + (q.k === k ? 1 / (60 + Math.hypot(q.x - b.x, q.z - b.z)) : 0), hash(b.id, 70 + k) * .004)), k = score.indexOf(Math.min(...score)); done.push({ k, x: b.x, z: b.z }); const w = Math.min(8.4, e.L - 1.3), h = w * .75, top = b.h, y = Math.min(top - h / 2 - .7, 3.2 + h / 2 + hash(b.id, 63) * 1.5), q = X(.09); poster(MURAL[k](), flat, at(q[0], y, q[1], Math.atan2(e.nx, e.nz), w, h), 330); }
   }
+  // ---------- bougainvillea climbs up other plain end walls ----------
+  const climb = new Buf(); for (const b of W.buildings) {
+    if (!b.rect || b.site || b.blind !== undefined || !nearAt(b.x, b.z) || b.k !== 'fill' && b.k !== 'house' || hash(b.id, 65) > .3) continue; const E = city.fronts(b), e = E.find((q, i) => q.i % 2 && (i > 0 || E.length < 3) && q.L >= 5); if (!e) continue;
+    const at = (t, o = .1) => [e.p[0] + e.ux * e.L * t + e.nx * o, e.p[1] + e.uz * e.L * t + e.nz * o], r = hash(b.id, 66), w = Math.min(.5, 4.5 / e.L), t = r > .5 ? .02 : .98 - w; if ([.1, .5, .9].some(k => { const q = at(t + w * k, .7); return buildingAt(...q) || asphaltAt(...q); }) || city.shopBy(...at(.5), e.L / 2)) continue; const h = Math.min((b.h || 6) - .6, 3 + r * 2.4); city.strip(climb, at(t), at(t + w), h, 0, EDGE.hang, r, r + .2); city.strip(climb, at(t + w * .1, .24), at(t + w * .8, .24), h * .7, 0, EDGE.hang, r + .4, r + .53);
+  }
+  city.add(climb, 'edge', 32, 320);
   // ---------- a band of tiles around public buildings: schools, the health centre ----------
   const ring = (b, E, y) => { const belt = new Buf(); for (const e of E) { const k = Math.max(1, Math.round(e.L / 4)), P = (u, h) => [e.p[0] + e.ux * u + e.nx * .07, h, e.p[1] + e.uz * u + e.nz * .07]; for (let i = 0; i < k; i++) { const a = (e.g > 0 ? i : i + 1) * e.L / k, c = (e.g > 0 ? i + 1 : i) * e.L / k; belt.quad(P(a, y), P(c, y), P(c, y + .55), P(a, y + .55), [1, 1, 1]); } } poster(tiles(), belt.build(), at(0, 0, 0), 260); };
   for (const b of W.buildings) if (b.site && !b.blind && nearAt(b.x, b.z) && b.h > 5) ring(b, city.fronts(b).filter(e => e.L > 3), b.h - .72);
