@@ -19,6 +19,8 @@ class List {
   add(first, count) { const n = this.n; if (n && this.s[n - 1] + this.c[n - 1] * 4 === first) { this.c[n - 1] += count; return; } if (n === this.s.length) for (const k of ['s', 'c']) { const a = new Int32Array(n * 2); a.set(this[k]); this[k] = a; } this.s[n] = first; this.c[n] = count; this.n = n + 1; }
 }
 // three.js draws the whole set; here the order is replaced by the pieces that are needed (and, for herd.js, how many copies of each)
+// while the shaders are being finished (look.js, touch) everything is one triangle
+export const TINY = { on: false };
 export const jobs = m => { const on = () => job = m.userData.list, off = () => job = null; m.onBeforeRender = m.onBeforeShadow = on; m.onAfterRender = m.onAfterShadow = off; m.frustumCulled = false; m.matrixAutoUpdate = false; return m; };
 export function hook(r) {
   const gl = r.getContext(), one = gl.drawElements.bind(gl), get = () => gl.getExtension('WEBGL_multi_draw'); let many = get(); r.domElement.addEventListener('webglcontextrestored', () => many = get());   // what was got before the chip was taken away draws nothing any more
@@ -29,8 +31,9 @@ export function hook(r) {
     if (to !== gl.ARRAY_BUFFER || !ArrayBuffer.isView(a) || a.byteLength < 1e6 || !n) return sub(to, at, a, from, n); const B = a.BYTES_PER_ELEMENT;
     gl.bindBuffer(gl.COPY_READ_BUFFER, step ||= gl.createBuffer()); gl.bufferData(gl.COPY_READ_BUFFER, a, gl.STREAM_DRAW, from, n); gl.copyBufferSubData(gl.COPY_READ_BUFFER, to, 0, at, n * B); gl.bindBuffer(gl.COPY_READ_BUFFER, null);
   };
+  const many1 = gl.drawElementsInstanced.bind(gl), plain = gl.drawArrays.bind(gl), plain1 = gl.drawArraysInstanced.bind(gl); gl.drawElementsInstanced = (mode, n, type, at, k) => TINY.on ? many1(mode, 3, type, 0, 1) : many1(mode, n, type, at, k); gl.drawArrays = (mode, a, n) => plain(mode, a, TINY.on ? Math.min(n, 3) : n); gl.drawArraysInstanced = (mode, a, n, k) => TINY.on ? plain1(mode, a, Math.min(n, 3), 1) : plain1(mode, a, n, k);
   gl.drawElements = (mode, n, type, at) => {
-    const j = job; if (!j) return one(mode, n, type, at); if (!j.n) return;
+    const j = job; if (TINY.on) return j?.i ? gl.drawElementsInstanced(mode, 3, type, 0, 1) : one(mode, 3, type, 0); if (!j) return one(mode, n, type, at); if (!j.n) return;
     if (j.i) { if (many) many.multiDrawElementsInstancedWEBGL(mode, j.c, 0, type, j.s, 0, j.i, 0, j.n); else for (let k = 0; k < j.n; k++) gl.drawElementsInstanced(mode, j.c[k], type, j.s[k], j.i[k]); }
     else if (many) many.multiDrawElementsWEBGL(mode, j.c, 0, type, j.s, 0, j.n); else for (let k = 0; k < j.n; k++) one(mode, j.c[k], type, j.s[k]);
   };

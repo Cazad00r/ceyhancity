@@ -53,15 +53,19 @@ export class City {
     const S = [() => this.ground(), () => this.roads(), () => this.plan(), () => this.hills(), () => this.lines(), () => this.kerbs(), () => this.border(), () => this.beyond(), () => this.treeKinds(), () => this.sort(), () => this.details = addDetails(this, this.scene), () => this.lampLight(this.lamps)];
     for (let i = 0; i < S.length; i++) { S[i](); tell((i + 1) / S.length); await breathe(); } return this;
   }
-  // the squares around a place, in slices; update() finds them ready
-  async surround(x, z) {
-    const V = this.opt.view, S = this.S, n = Math.ceil(V / S), ci = Math.floor(x / S), cj = Math.floor(z / S); this.pack.update(x, z, V, true);
-    for (let i = ci - n; i <= ci + n; i++) for (let j = cj - n; j <= cj + n; j++) {
-      const key = i + ',' + j, l = this.cells.get(key), cx = (i + .5) * S, cz = (j + .5) * S; if (!l || this.chunks.has('b' + key) || Math.hypot(cx - x, cz - z) > V + S * .7) continue;
-      let B = l.B; if (!B) for (let k = 0; k < l.length || !k; k += 5) { B = this.block(l.slice(k, k + 5), B); await breathe(); }
-      const J = this.square(B, [i, j]); let r; while (!(r = J.next()).done) await breathe(); this.pack.put(r.value, true); this.chunks.set('b' + key, { parcel: r.value, x: cx, z: cz, tag: 'b' });
-    }
+  // the squares around a place, in slices; update() finds them ready. First those up to `near` metres, the others behind the menu: fill()
+  async surround(x, z, near) { if (this.posters) this.hang(); this.pack.update(x, z, this.opt.view, true); for (const q of this.missing(x, z, near)) this.pack.put(await this.whole(q), true); }
+  missing(x, z, near = 1e9) {
+    const V = this.opt.view, S = this.S, n = Math.ceil(V / S), ci = Math.floor(x / S), cj = Math.floor(z / S), out = [];
+    for (let i = ci - n; i <= ci + n; i++) for (let j = cj - n; j <= cj + n; j++) { const key = i + ',' + j, l = this.cells.get(key), cx = (i + .5) * S, cz = (j + .5) * S, d = Math.hypot(cx - x, cz - z); if (l && !this.chunks.has('b' + key) && d < Math.min(near, V) + S * .7) out.push({ l, i, j, key, cx, cz, d }); }
+    return out.sort((a, b) => a.d - b.d);
   }
+  async whole({ l, i, j, key, cx, cz }, go = () => true) {
+    let B = l.B; if (!B) for (let k = 0; k < l.length || !k; k += 5) { B = this.block(l.slice(k, k + 5), B); await breathe(); if (!go()) return null; }
+    const J = this.square(B, [i, j]); let r; while (!(r = J.next()).done) { await breathe(); if (!go()) return null; } this.chunks.set('b' + key, { parcel: r.value, x: cx, z: cz, tag: 'b' }); return r.value;
+  }
+  // goes on as long as go() says so; update() does the rest while driving
+  async fill(x, z, go, came) { this.filling = true; for (const q of this.missing(x, z)) { await breathe(true); const p = go() && await this.whole(q, go); if (!p) break; this.pack.put(p); came(); } this.filling = false; }
   // a picture that hangs somewhere: a sign, a name, a flag. near: metres from where on it is not drawn
   poster(img, geo, m, o = {}) { (this.posters ||= []).push([img, geo, m, o]); }
   hang() {
@@ -578,14 +582,15 @@ export class City {
   }
 
   // ---------- loading around the camera ----------
-  update(x, z, all) {
-    if (this.posters) this.hang(); const L = this.at ||= [1e9, 1e9, 0], o = this.opt; this.pack.update(x, z, o.view, all); if (!all && !this.busy && !this.job && L[2] === o.view && Math.hypot(L[0] - x, L[1] - z) < 4) return; L[0] = x; L[1] = z; L[2] = o.view;
+  // lim: houses only up to there, the others are on their way (fill)
+  update(x, z, all, lim = 1e9) {
+    if (this.posters) this.hang(); const L = this.at ||= [1e9, 1e9, 0], o = this.opt; this.pack.update(x, z, o.view, all); if (this.filling && !all) return; if (!all && !this.busy && !this.job && L[2] === o.view && Math.hypot(L[0] - x, L[1] - z) < 4) return; L[0] = x; L[1] = z; L[2] = o.view;
     const V = o.view; this.busy = false;
     // what is left far behind gives its graphics memory back; three.js loads it again should we return
     for (const c of this.far) { const d = Math.hypot(c.x - x, c.z - z) - Math.min(V, c.near || V) - c.r; c.g.visible = d < 0; if (d < 0) c.used = true; else if (c.used && d > 350) { c.used = false; c.g.traverse(m => m.geometry?.dispose()); } }
     // a block of the city is built over several frames, so that driving never stutters
     const J = this.job; if (J) { if (all) this.job = null; else if (J.i < J.l.length) { const end = performance.now() + 1; do { J.B = this.block(J.l.slice(J.i, J.i + 5), J.B); J.i += 5; } while (J.i < J.l.length && performance.now() < end); } }
-    this.near(this.cells, this.S, x, z, V, 'b', all, (l, key) => {
+    this.near(this.cells, this.S, x, z, Math.min(V, lim), 'b', all, (l, key) => {
       if (all) { const j = this.square(l.B || this.block(l), key.split(',')); let r; do r = j.next(); while (!r.done); this.pack.put(r.value, true); return { parcel: r.value }; }
       const j = this.job; if (j?.key !== key) { if (!j || j.i >= j.l.length) this.job = { key, l, i: 0 }; return null; } if (j.i < l.length) return null;
       j.j ||= this.square(j.B, key.split(',')); const end = performance.now() + 1.2; let r; do r = j.j.next(); while (!r.done && performance.now() < end); if (!r.done) return null; this.job = null; this.pack.put(r.value); return { parcel: r.value };

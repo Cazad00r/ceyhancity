@@ -5,7 +5,7 @@
 // 3. the picture after drawing: depth of field, glow, colour and soft corners.
 // A material opts in with defines: GLASS (map alpha .5 is glass, .8 keeps its own colour on a tinted wall), GLOSS (amount), GROUNDED, WIND (metres), MACRO.
 import * as T from '../vendor/three.module.min.js';
-import { hook } from './pack.js';
+import { hook, TINY } from './pack.js';
 
 const V = (x, y, z) => new T.Vector3(x, y, z), C = h => new T.Color(h);
 export const U = {
@@ -265,7 +265,9 @@ void main(){ vec3 c=sharp();
     this.set('gunduz');
   }
   // the light that stands still, made once the town is known
-  bake(field) { this.field = field; U.tField.value = field.tex; U.uField.value.copy(field.at); field.sun(U.uSun.value, true); }
+  bake(field) { this.field = field; U.tField.value = field.tex; U.uField.value.copy(field.at); }
+  // where the sun stands at one of the TIMES
+  stand(name) { const { alt, az } = TIMES[name] || TIMES.gunduz, D = Math.PI / 180; return V(Math.sin(az * D) * Math.cos(alt * D), Math.sin(alt * D), -Math.cos(az * D) * Math.cos(alt * D)); }
   get grain() { return U.tNoise.value.image; }
   // one of the names in TIMES, or "akan" for a day that passes while you drive
   set(name) { this.time = name; if (name !== 'akan') this.mix(TIMES[name] || TIMES.gunduz, null, 0); else this.flow(0); }
@@ -304,14 +306,26 @@ void main(){ vec3 c=sharp();
   // where the sun and the middle of its picture are, or puts them there
   place(p) { const a = this.sun.position, b = this.sun.target.position; if (!p) return [a.clone(), b.clone()]; a.copy(p[0]); b.copy(p[1]); this.sun.updateMatrixWorld(true); this.sun.target.updateMatrixWorld(true); }
   run(m, to, set) { for (const k in set) { const u = m.uniforms[k]; if (u.value?.isVector2) u.value.set(...set[k]); else u.value = set[k]; } this.q.material = m; this.r.setRenderTarget(to); this.r.clear(true, false, false); this.r.render(this.sc2, this.cam2); }
-  // builds every shader before the first drive, so that none has to be built on the road
-  // All shaders are made while the game loads. A phone finishes each one only when something is drawn with it, once for every kind of picture it is drawn into:
-  // so everything there is, also what is hidden now (rain, lamps, open doors), is drawn once into two tiny pictures. Otherwise the first rain or the first lighter level stops the game for a moment.
+  // Every shader is made before the first drive, so that none has to be made on the road. ahead() asks for them early, while the town is still being built; the chip works beside us
+  ahead(cam) { const r = this.r; if (!this.rt) return; r.toneMapping = T.NoToneMapping; r.setRenderTarget(this.rt); try { r.compile(this.scene, cam); } catch (e) { console.warn(e); } r.setRenderTarget(null); }
   async warm(cam) {
     const r = this.r; if (!this.rt) return; r.toneMapping = T.NoToneMapping; r.setRenderTarget(this.rt); const p = r.compileAsync(this.scene, cam); r.setRenderTarget(null); await Promise.race([p, new Promise(k => setTimeout(k, 8000))]).catch(() => 0);
-    this.render(cam, 0); await new Promise(k => setTimeout(k, 0)); const off = [], auto = r.shadowMap.autoUpdate; this.scene.traverse(o => { if (!o.visible) { o.visible = true; off.push(o); } }); r.shadowMap.autoUpdate = false; r.toneMapping = T.NoToneMapping;
-    for (const o of [{ type: T.HalfFloatType }, this.small && { format: T.RGBFormat, type: T.UnsignedInt101111Type }]) if (o) { const t = new T.WebGLRenderTarget(16, 8, { ...o, samples: this.msaa ?? 4, generateMipmaps: false }); r.setRenderTarget(t); try { r.render(this.scene, cam); } catch (e) { console.warn(e); } r.setRenderTarget(null); t.dispose(); await new Promise(k => setTimeout(k, 0)); }
-    for (const o of off) o.visible = false; r.shadowMap.autoUpdate = auto;
+    this.render(cam, 0); this.todo = this.others(cam);
+  }
+  // A phone finishes a shader only when something is drawn with it, once for every kind of picture it is drawn into: so one thing of each kind, also what is
+  // hidden now (rain, lamps, open doors), is drawn once into tiny pictures, with a single triangle. Otherwise the first rain stops the game for a moment.
+  // It is done while the menu stands there; rest(ms) goes on with it, rest() finishes it. True: there is more
+  rest(ms = 1e9) { if (!this.todo) return false; const t = performance.now() + ms; do if (this.todo.next().done) { this.todo = null; return false; } while (performance.now() < t); return true; }
+  *others(from) {
+    const r = this.r, cam = from.clone(false), kinds = new Map(); cam.layers.set(9); const key = o => [o.isInstancedMesh ? 1 : 0, o.receiveShadow ? 1 : 0, Object.keys(o.geometry.attributes)].join(); this.scene.traverse(o => { if (o.material && o.geometry && o.layers.mask & 29) for (const m of [o.material].flat()) { const k = m.uuid + key(o); if (!kinds.has(k)) kinds.set(k, o); } });
+    const all = [...new Set(kinds.values())], types = [{ type: T.HalfFloatType }, this.small && { format: T.RGBFormat, type: T.UnsignedInt101111Type }].filter(Boolean); if (this.small && !this.wide) types.reverse();
+    for (const t of types) for (let i = 0; i < all.length; i += 3) { this.touch(cam, all.slice(i, i + 3), t); yield; }
+  }
+  touch(cam, list, type) {
+    const r = this.r, off = [], had = [this.sun, this.hemi, ...list].map(o => [o, o.layers.mask, o.frustumCulled, o.count]), auto = r.shadowMap.autoUpdate, tone = r.toneMapping, was = r.getRenderTarget(), t = new T.WebGLRenderTarget(16, 8, { ...type, samples: this.msaa ?? 4, generateMipmaps: false });
+    for (const [o] of had) { o.layers.enable(9); o.frustumCulled = false; if (o.count === 0) o.count = 1; for (let p = o; p; p = p.parent) if (!p.visible) { p.visible = true; off.push(p); } }
+    r.shadowMap.autoUpdate = false; r.toneMapping = T.NoToneMapping; r.setRenderTarget(t); TINY.on = true; try { r.render(this.scene, cam); } catch (e) { console.warn(e); } TINY.on = false;
+    for (const o of off) o.visible = false; for (const [o, m, f, n] of had) { o.layers.mask = m; o.frustumCulled = f; if (n !== undefined) o.count = n; } r.shadowMap.autoUpdate = auto; r.toneMapping = tone; r.setRenderTarget(was); t.dispose();
   }
   render(cam, dt, focus) {
     this.t += dt; U.uTime.value = this.t; if (this.time === 'akan') this.flow(dt); this.dome.position.copy(cam.position); this.dome.scale.setScalar(Math.min(1, cam.far / 4200)); this.dome.updateMatrixWorld(); const r = this.r; let mark = 0; for (const s of this.sets) mark += s.mark || 0; if (mark !== this.mark) { if (!this.held || this.mark === undefined || !this.hold) { this.mark = mark; this.stale = true; } else if (!this.phase && !this.stale && this.t - (this.again || 0) > .4) { this.mark = mark; this.again = this.t; this.goal = this.place(); this.phase = 1; } } const dark = r.shadowMap.enabled && this.right, still = dark && (this.stale || this.phase === 1) && r.shadowMap.autoUpdate, mid = this.stale || !this.goal ? this.sun.target.position : this.goal[1];

@@ -176,6 +176,7 @@ function taxi(b) {
 // what traffic.js calls by number (KINDS), then what trafficview.js adds to them: trailer, riders, drivers behind the glass
 const MAKE = [b => car(b, SEDAN), b => car(b, HATCH), b => car(b, VAN), taxi, b => tractor(b), pickup, b => car(b, OLD), b => tractor(b, -1.75), moto, bicycle, trailer, courier, cyclist, b => driver(b, SEDAN), b => driver(b, HATCH), b => driver(b, VAN), b => driver(b, PICK), b => driver(b, OLD)];
 export const TRAILER = 10, RIDER = { 8: 11, 9: 12 }, GLASS = { 0: 13, 1: 14, 2: 15, 3: 13, 5: 16, 6: 17 };
-export const LEVELS = [0, 1, 2].map(l => () => MAKE.map(f => { const b = new Buf(); lod = l; f(b); lod = 0; return b.build(); })), COUNT = MAKE.length;
+const KEPT = [];   // asked for twice, by the parked ones and by the traffic
+export const LEVELS = [0, 1, 2].map(l => () => { const q = KEPT[l]; KEPT[l] = q ? null : MAKE.map(f => { const b = new Buf(); lod = l; f(b); lod = 0; return b.build(); }); return q || KEPT[l]; }), COUNT = MAKE.length;
 // lamps: x of the pair (0: only one in the middle), height in front, height at the back, seen from traffic's length
 const at5 = (x, y, t = y, tx = x, w = 1) => ({ x, y, t, tx, w }); export const LAMPS = [at5(.56, .635, .76), at5(.54, .65, .84, .62), at5(.66, .78, 1, .74), at5(.56, .635, .76), at5(.17, 1.1, 1.28, .86, .45), at5(.6, .74, .72, .78), at5(.6, .68, .72), at5(.17, 1.1, .76, .68, .45), at5(0, .88, .74, 0, .7), null];
