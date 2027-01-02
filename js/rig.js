@@ -58,12 +58,14 @@ export class Rig {
 // Many small pictures on one sheet, so that all boards that use them are drawn with one order. Each is laid down twice, first a little larger:
 // so nothing of its neighbour shows at its edge from far away.
 export class Sheet {
-  constructor(w, h) { const c = this.c = document.createElement('canvas'); c.width = w; c.height = h; this.g = c.getContext('2d'); this.w = w; this.h = h; this.x = this.y = this.row = 0; this.had = new Map(); const t = this.tex = new T.CanvasTexture(c); t.colorSpace = T.SRGBColorSpace; t.anisotropy = 8; }
+  constructor(w, h) { const c = this.c = document.createElement('canvas'); c.width = w; c.height = h; this.g = c.getContext('2d'); this.w = w; this.h = h; this.rows = []; this.had = new Map(); const t = this.tex = new T.CanvasTexture(c); t.colorSpace = T.SRGBColorSpace; t.anisotropy = 8; }
+  // a picture goes into the first row that is high enough and has room left. Rows: [x, y, height]
+  static spot(R, W, H, w) { let q = R.find(r => r[2] >= H && r[0] + W <= w); if (!q) R.push(q = [0, R.length ? R.at(-1)[1] + R.at(-1)[2] : 0, H]); const at = [q[0], q[1]]; q[0] += W; return at; }
   // how high a sheet of this width has to be for these pictures
-  static need(list, w, pad = 4) { let x = 0, y = 0, row = 0; for (const i of list) { const W = i.width + 2 * pad; if (x + W > w) { x = 0; y += row; row = 0; } x += W; row = Math.max(row, i.height + 2 * pad); } return y + row; }
+  static need(list, w, pad = 4) { const R = []; for (const i of list) Sheet.spot(R, i.width + 2 * pad, i.height + 2 * pad, w); return R.at(-1)[1] + R.at(-1)[2]; }
   // returns [u0, v0, u1, v1]
   place(img, pad = 4) {
-    let r = this.had.get(img); if (r) return r.uv; const w = img.width, h = img.height, W = w + 2 * pad, H = h + 2 * pad; if (this.x + W > this.w) { this.x = 0; this.y += this.row; this.row = 0; } if (this.y + H > this.h) console.warn('sheet is full'); const x = this.x + pad, y = this.y + pad; this.x += W; this.row = Math.max(this.row, H);
+    let r = this.had.get(img); if (r) return r.uv; const w = img.width, h = img.height, [X, Y] = Sheet.spot(this.rows, w + 2 * pad, h + 2 * pad, this.w), x = X + pad, y = Y + pad; if (Y + h + 2 * pad > this.h) console.warn('sheet is full');
     this.had.set(img, r = { x, y, pad, uv: [x / this.w, 1 - (y + h) / this.h, (x + w) / this.w, 1 - y / this.h] }); this.paint(img); return r.uv;
   }
   // after a change of the small picture

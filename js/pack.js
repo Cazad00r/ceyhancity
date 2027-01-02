@@ -4,6 +4,7 @@
 // A parcel is a square of ground with its pieces. It is copied into the buffers a little every frame when it comes near,
 // and its place is given to another one when it is far behind.
 import * as T from '../vendor/three.module.min.js';
+import { pass } from './textures.js';
 import { groundAt, hyp } from './world.js';
 
 // ---------- many pieces in one order ----------
@@ -77,6 +78,8 @@ export class Holes {
   give(a, n) { const H = this.l; let i = 0; while (i < H.length && H[i].a < a) i++; H.splice(i, 0, { a, n }); for (const j of [i, i - 1]) if (j >= 0 && H[j + 1] && H[j].a + H[j].n === H[j + 1].a) { H[j].n += H[j + 1].n; H.splice(j + 1, 1); } }
 }
 
+// faces that are near at the same time, for a view of so many metres, and a little more
+const ROOM = v => v > 1100 ? 490000 : v > 900 ? 450000 : v > 600 ? 410000 : 340000;
 const NONE = new Uint32Array(0), PV = new T.Matrix4(), CELL = 200, BIG = 150, PIECE = 5000;   // PIECE: faces sent to the chip in one frame
 export class Pack {
   // kinds: name -> { mat, layer (place in the picture stack of the ground), uv, solid: throws shadows and hides things }
@@ -127,8 +130,8 @@ export class Pack {
   // what is near comes in, what is far behind goes out
   update(x, z, view, all) {
     this.seal(); const V = view * 1.02, W = this.at ||= { x: 1e9, z: 0, v: 0 }; if (all || Math.hypot(W.x - x, W.z - z) > 8 || W.v !== V) {
-      W.x = x; W.z = z; W.v = V; const come = []; let n = 0; for (const p of this.parcels) { if (!p.keep) continue; const d = Math.hypot(p.x - x, p.z - z) - p.r, lim = p.near === Infinity ? 1e9 : Math.min(V, p.near); if (!p.on && d < lim + 40) { come.push(p); n += p.F.n; p.d = d; } else if (p.on && d > lim + 260) this.drop(p); }
-      if (all) { const need = this.live.reduce((s, p) => s + p.F.n, 0) + n; if (this.cap < need) this.grow(Math.max(490000, Math.ceil(need * 1.5))); for (const p of come) this.load(p, true); this.come = []; } else this.come = come.sort((a, b) => b.d - a.d);
+      W.x = x; W.z = z; W.v = V; const come = []; let n = 0; for (const p of this.parcels) { if (!p.keep) continue; const d = Math.hypot(p.x - x, p.z - z) - p.r, lim = p.near === Infinity ? 1e9 : Math.min(V, p.near); if (!p.on && d < lim + 40) { come.push(p); n += p.F.n; p.d = d; } else if (p.on && d > lim + 160) this.drop(p); }
+      if (all) { const need = this.live.reduce((s, p) => s + p.F.n, 0) + n; if (this.cap < need) this.grow(Math.max(ROOM(view), Math.ceil(need * 1.12))); for (const p of come) this.load(p, true); this.come = []; } else this.come = come.sort((a, b) => b.d - a.d);
       this.live.sort((a, b) => hyp(a.x - x, a.z - z) - a.r - hyp(b.x - x, b.z - z) + b.r);
     }
     if (all) { this.whole(); return; } if (!this.queue.length && this.come?.length) { const p = this.come.pop(); if (!p.on) this.load(p); } this.send();
@@ -168,7 +171,10 @@ export class Pack {
 
 // several pictures in one: every kind of ground takes its own layer. Small ones are repeated, so their corners have to be scaled by the returned factor.
 export function stack(list, size = 512) {
-  const data = new Uint8Array(size * size * 4 * list.length), c = document.createElement('canvas'), uv = []; c.width = c.height = size; const g = c.getContext('2d', { willReadFrequently: true });
-  list.forEach((t, i) => { const q = t.image, n = size / q.width; uv.push(1 / n); for (let x = 0; x < n; x++) for (let y = 0; y < n; y++) g.drawImage(q, x * q.width, y * q.height); const d = g.getImageData(0, 0, size, size).data, o = size * size * 4 * i, w = size * 4; for (let y = 0; y < size; y++) data.set(d.subarray((size - 1 - y) * w, (size - y) * w), o + y * w); t.dispose(); });
-  const t = new T.DataArrayTexture(data, size, size, list.length); t.colorSpace = T.SRGBColorSpace; t.wrapS = t.wrapT = T.RepeatWrapping; t.magFilter = T.LinearFilter; t.minFilter = T.LinearMipmapLinearFilter; t.generateMipmaps = true; t.anisotropy = 4; t.needsUpdate = true; return { map: t, uv };
+  const uv = list.map(t => t.image.width / size), make = pics => {
+    const data = new Uint8Array(size * size * 4 * list.length), c = document.createElement('canvas'); c.width = c.height = size; const g = c.getContext('2d', { willReadFrequently: true });
+    pics.forEach((q, i) => { const n = size / q.width; for (let x = 0; x < n; x++) for (let y = 0; y < n; y++) g.drawImage(q, x * q.width, y * q.height); const d = g.getImageData(0, 0, size, size).data, o = size * size * 4 * i, w = size * 4; for (let y = 0; y < size; y++) data.set(d.subarray((size - 1 - y) * w, (size - y) * w), o + y * w); q.width = q.height = 0; }); return data;
+  };
+  const again = list.map(t => t.again), t = new T.DataArrayTexture(make(list.map(t => t.image)), size, size, list.length); for (const q of list) q.dispose(); t.colorSpace = T.SRGBColorSpace; t.wrapS = t.wrapT = T.RepeatWrapping; t.magFilter = T.LinearFilter; t.minFilter = T.LinearMipmapLinearFilter; t.generateMipmaps = true; t.anisotropy = 4; t.needsUpdate = true;
+  return { map: pass(t, () => ({ data: make(again.map(f => f())), width: size, height: size, depth: list.length })), uv };
 }

@@ -64,12 +64,14 @@ export class City {
     let B = l.B; if (!B) for (let k = 0; k < l.length || !k; k += 5) { B = this.block(l.slice(k, k + 5), B); await breathe(); if (!go()) return null; }
     const J = this.square(B, [i, j]); let r; while (!(r = J.next()).done) { await breathe(); if (!go()) return null; } this.chunks.set('b' + key, { parcel: r.value, x: cx, z: cz, tag: 'b' }); return r.value;
   }
+  // the large pictures leave the phone's memory, one after the other
+  async putAway(go, nap) { for (const t of [this.mat.poster.map, this.mat.board?.map]) if (t && go()) { await X.file(t); await nap(); } }
   // goes on as long as go() says so; update() does the rest while driving
   async fill(x, z, go, came) { this.filling = true; for (const q of this.missing(x, z)) { await breathe(true); const p = go() && await this.whole(q, go); if (!p) break; this.pack.put(p); came(); } this.filling = false; }
   // a picture that hangs somewhere: a sign, a name, a flag. near: metres from where on it is not drawn
   poster(img, geo, m, o = {}) { (this.posters ||= []).push([img, geo, m, o]); }
   hang() {
-    const L = this.posters, all = [...new Set(L.map(p => p[0]))].sort((a, b) => b.height - a.height), w = 2064, s = new Sheet(w, Sheet.need(all, w)); this.posters = null; for (const i of all) s.place(i); this.mat.poster.map = s.tex;
+    const L = this.posters, all = [...new Set(L.map(p => p[0]))].sort((a, b) => b.height - a.height), w = 2064, s = new Sheet(w, Sheet.need(all, w)); this.posters = null; for (const i of all) s.place(i); this.mat.poster.map = X.later(s.tex);
     for (const [img, geo, m, { near = 700, both = false, cast = false }] of L) { const b = new Buf(); s.put(b, geo, m, img, both); this.add(b, 'poster', 0, near, cast); }
   }
   // hands static triangles to pack.js. order: place in the stack of painted ground

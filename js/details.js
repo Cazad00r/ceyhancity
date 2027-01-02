@@ -5,7 +5,7 @@ import * as T from '../vendor/three.module.min.js';
 import { W, lightOf, buildingAt, asphaltAt } from './world.js';
 import { Buf, rgb } from './buf.js';
 import { addSites, addClinics } from './sites.js';
-import { EDGE } from './textures.js';
+import { EDGE, later } from './textures.js';
 import { addLife } from './life.js';
 
 const at = (x, y, z, rx = 0, ry = 0, rz = 0) => new T.Matrix4().compose(new T.Vector3(x, y, z), new T.Quaternion().setFromEuler(new T.Euler(rx, ry, rz)), new T.Vector3(1, 1, 1));
@@ -111,10 +111,10 @@ export function addDetails(city, scene) {
     board.quad(P(-w, y0, .06), P(w, y0, .06), P(w, y1, .06), P(-w, y1, .06), [1, 1, 1], [0, v + e * .03, 1, v + e * .03, 1, v + e * .97, 0, v + e * .97]);
     solid.quad(P(w, y0, -.02), P(-w, y0, -.02), P(-w, y1, -.02), P(w, y1, -.02), steel); for (const u of [-1.6, 1.6]) { const p = P(u, 0, .02); solid.box(p[0], 0, y1 + .05, p[2], .05, .05, q.a, steel); }
   });
-  city.mat.board = new T.MeshLambertMaterial({ vertexColors: true, map: paint(512, rows * 100, (g) => W.boards.forEach((q, i) => {
+  city.mat.board = new T.MeshLambertMaterial({ vertexColors: true, map: later(paint(512, rows * 100, (g) => W.boards.forEach((q, i) => {
     const y = i * 100, c = { school: '#1d4f91', park: '#2f7a45', mosque: '#1f6f66', office: '#9c2a2a' }[q.k] || '#1d4f91'; g.fillStyle = c; g.fillRect(0, y, 512, 100); g.strokeStyle = '#fff'; g.lineWidth = 4; g.strokeRect(6, y + 6, 500, 88);
     g.fillStyle = '#fff'; g.textAlign = 'center'; let f = 50; do g.font = `700 ${f}px ${FONT}`; while (g.measureText(q.name).width > 470 && (f -= 2) > 20); g.fillText(q.name, 256, y + 50 + f * .36);
-  })) });
+  }))) });
   city.mat.board.defines = { PACKED: '1.' }; city.add(shop, 'shop', 40, undefined, true); city.add(board, 'board', 40);
   city.add(grass, 'earth', 11); city.add(stone, 'walk', 11); city.add(line, 'line', 12.5); city.add(solid.join(kerb), 'plain', 40, 560, true); city.add(fine, 'plain', 40, 230, true);
 

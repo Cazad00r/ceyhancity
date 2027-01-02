@@ -5,7 +5,7 @@
 // 3. the picture after drawing: depth of field, glow, colour and soft corners.
 // A material opts in with defines: GLASS (map alpha .5 is glass, .8 keeps its own colour on a tinted wall), GLOSS (amount), GROUNDED, WIND (metres), MACRO.
 import * as T from '../vendor/three.module.min.js';
-import { hook, TINY } from './pack.js';
+import { reborn } from './textures.js'; import { hook, TINY } from './pack.js';
 
 const V = (x, y, z) => new T.Vector3(x, y, z), C = h => new T.Color(h);
 export const U = {
@@ -224,7 +224,7 @@ export class Look {
       if (this.stale) { this.stale = false; this.phase = 0; this.copy.visible = false; once(this.hold, town); this.copy.visible = true; s.map = m; }
       else if (this.phase) {
         const at = this.place(); this.place(this.goal); this.copy.visible = false; if (this.phase === 1) { once(this.next, walls); this.place(at); this.phase = 2; } else { const clear = renderer.clear; renderer.clear = () => { }; try { once(this.next, herds); } finally { renderer.clear = clear; } [this.hold, this.next] = [this.next, this.hold]; this.phase = 0; } this.copy.visible = true; s.map = m;
-      } cm.uniforms.tHold.value = this.hold.depthTexture; once(m, only); renderer.setRenderTarget(was); }; }; wrap(); renderer.domElement.addEventListener('webglcontextrestored', () => { wrap(); this.stale = true; });
+      } cm.uniforms.tHold.value = this.hold.depthTexture; once(m, only); renderer.setRenderTarget(was); }; }; wrap(); renderer.domElement.addEventListener('webglcontextrestored', () => { wrap(); reborn(); this.stale = true; });
     const s = this.sun.shadow; s.camera.near = 10; s.camera.far = 420; for (const [k, v] of [['left', -SIDE], ['right', SIDE], ['top', SIDE], ['bottom', -SIDE]]) s.camera[k] = v; s.bias = -.0005; s.normalBias = .1; s.radius = 2.4;
     this.dome = new T.Mesh(new T.SphereGeometry(4000, 32, 20), new T.ShaderMaterial({ side: T.BackSide, depthWrite: false, depthTest: false, fog: false, uniforms: { ...U }, vertexShader: 'varying vec3 vD; void main(){ vD=position; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.); }',
       fragmentShader: 'varying vec3 vD;\n' + DECL + `
@@ -285,7 +285,7 @@ void main(){ vec3 c=sharp();
   }
   quality(q) {
     const x = this.r.extensions; this.hdr = x.has('EXT_color_buffer_half_float') || x.has('EXT_color_buffer_float'); this.small ??= thin(this.r); this.dof = q.dof || 0; this.glow = q.light > 0; this.rich = q.light > 1; if (this.rt && this.wide !== this.dof > 0) this.renew(); if (this.view !== q.view) this.range(q.view); const on = q.shadow > 0, s = this.sun.shadow;
-    if (this.r.shadowMap.enabled !== on) { this.r.shadowMap.enabled = on; this.scene.traverse(o => o.material && (o.material.needsUpdate = true)); } this.sun.castShadow = on; if (on && s.mapSize.x !== q.shadow) { s.mapSize.set(q.shadow, q.shadow); const mk = old => { old?.depthTexture?.dispose(); old?.dispose(); const m = new T.WebGLRenderTarget(q.shadow, q.shadow, { format: T.RedFormat, generateMipmaps: false }); m.depthTexture = new T.DepthTexture(q.shadow, q.shadow, T.UnsignedShortType); return m; }; s.map = mk(s.map); const d = s.map.depthTexture; d.compareFunction = T.LessEqualCompare; d.minFilter = d.magFilter = T.LinearFilter; for (const k of ['hold', 'next']) { this[k] = mk(this[k]); this[k].depthTexture.minFilter = this[k].depthTexture.magFilter = T.NearestFilter; } this.held = null; this.phase = 0; s.camera.updateProjectionMatrix(); }   // 16 bits are 6 mm here and half of the memory traffic
+    if (this.r.shadowMap.enabled !== on) { this.r.shadowMap.enabled = on; this.scene.traverse(o => o.material && (o.material.needsUpdate = true)); } this.sun.castShadow = on; if (on && s.mapSize.x !== q.shadow) { s.mapSize.set(q.shadow, q.shadow); const mk = old => { old?.depthTexture?.dispose(); old?.dispose(); const m = new T.WebGLRenderTarget(q.shadow, q.shadow, { format: T.RedFormat, generateMipmaps: false }); m.depthTexture = new T.DepthTexture(q.shadow, q.shadow, T.UnsignedShortType); return m; }; s.map = mk(s.map); const d = s.map.depthTexture; d.compareFunction = T.LessEqualCompare; d.minFilter = d.magFilter = T.LinearFilter; for (const k of ['hold', 'next']) { this[k] = mk(this[k]); this[k].textures[0] = s.map.texture; this[k].depthTexture.minFilter = this[k].depthTexture.magFilter = T.NearestFilter; } this.held = null; this.phase = 0; s.camera.updateProjectionMatrix(); }   // 16 bits are 6 mm here and half of the memory traffic
   }
   range(view) { this.view = view; const f = this.scene.fog ||= new T.Fog("#fff", 1, 2), k = U.uRain.value; f.near = view * .35 * (1 - .6 * k); f.far = view * 1.02 * (1 - .25 * k); }
   // a second look at the scene for the mirrors
