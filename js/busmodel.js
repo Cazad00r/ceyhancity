@@ -20,7 +20,7 @@ export class StopView {
   constructor(scene, pack) {
     this.scene = scene; this.pack = pack; this.parcels = []; this.who = new Map(); this.seen = new Set();
     const c = textTexture(128, 512, (g, w, h) => { g.strokeStyle = '#ffd257'; g.lineWidth = 9; g.strokeRect(6, 6, w - 12, h - 12); g.save(); g.translate(w / 2, h / 2); g.rotate(-Math.PI / 2); g.fillStyle = '#ffd257'; g.font = '700 74px "Barlow Semi Condensed",Arial'; g.textAlign = 'center'; g.fillText('DOLMUŞ', 0, 26); g.restore(); });
-    this.bay = new T.Mesh(new T.PlaneGeometry(2.6, 16), new T.MeshBasicMaterial({ map: c, alphaTest: .4, depthTest: false, depthWrite: false })); this.bay.rotation.order = 'YXZ'; this.bay.renderOrder = -86; this.bay.visible = false; scene.add(this.bay);
+    this.bay = new T.Mesh(new T.PlaneGeometry(2.6, 16), new T.MeshBasicMaterial({ map: c, alphaTest: .4, depthWrite: false })); this.bay.material.defines = { FLOOR: '' }; this.bay.rotation.order = 'YXZ'; this.bay.renderOrder = .85; this.bay.visible = false; scene.add(this.bay);
   }
   show(line) {
     this.clear();

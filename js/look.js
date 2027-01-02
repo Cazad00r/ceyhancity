@@ -30,7 +30,7 @@ vGive=0.;
 if(uFocus.w>0.){ vec2 k=(GIVE)[int(grp+.5)%KINDS]*length(herdM[0].xyz), o=herdM[3].xz-cameraPosition.xz, l=uHeadP.xz-uHeadD.xz*3.5-cameraPosition.xz; float t=clamp(dot(o,l)/dot(l,l),0.,.8); vGive=(1.-smoothstep(0.,.2,length(o-l*t)-k.x-.9))*step(mix(cameraPosition.y,uHeadP.y,t),herdM[3].y+k.y+.4); if(vGive>=1.) gl_Position=vec4(2.,2.,2.,1.); }
 #endif
 #endif
-` + '#ifdef USE_FOG\nvFogDepth=-mvPosition.z; vRay=(vec4(mvPosition.xyz,0.)*viewMatrix).xyz;\n#endif\n#ifdef LAYERS\n{ int la=int(vColor.a*255.+.5); vKind=vec2(LM[la],LW[la]); }\n#endif';
+` + '#ifdef USE_FOG\nvFogDepth=-mvPosition.z; vRay=(vec4(mvPosition.xyz,0.)*viewMatrix).xyz;\n#endif\n#ifdef LAYERS\n{ int la=int(vColor.a*255.+.5); vKind=vec2(LM[la],LW[la]); }\n#endif\n#ifdef FLOOR\ngl_Position.z=gl_Position.w*.999999;\n#endif';   // FLOOR: painted ground, behind everything solid
 S.normal_fragment_begin = S.normal_fragment_begin.replace('float faceDirection = gl_FrontFacing ? 1.0 : - 1.0;', '#ifdef LEAF\nfloat faceDirection = 1.0;\n#else\nfloat faceDirection = gl_FrontFacing ? 1.0 : - 1.0;\n#endif');
 S.normal_fragment_begin = S.normal_fragment_begin.replace('vec3 normal = normalize( vNormal );', 'vec3 normal = normalize( vNormal + vec3(0.,0.,1e-6) );');   // never of length 0
 S.begin_vertex += `
@@ -232,7 +232,7 @@ export class Look {
         const at = this.place(); this.place(this.goal); this.copy.visible = false; if (this.phase === 1) { once(this.next, walls); this.place(at); this.phase = 2; } else { const clear = renderer.clear; renderer.clear = () => { }; try { once(this.next, herds); } finally { renderer.clear = clear; } [this.hold, this.next] = [this.next, this.hold]; this.phase = 0; } this.copy.visible = true; s.map = m;
       } cm.uniforms.tHold.value = this.hold.depthTexture; once(m, only); renderer.setRenderTarget(was); }; }; wrap(); renderer.domElement.addEventListener('webglcontextrestored', () => { wrap(); reborn(); this.stale = true; });
     const s = this.sun.shadow; s.camera.near = 10; s.camera.far = 420; for (const [k, v] of [['left', -SIDE], ['right', SIDE], ['top', SIDE], ['bottom', -SIDE]]) s.camera[k] = v; s.bias = -.0005; s.normalBias = .1; s.radius = 2.4;
-    this.dome = new T.Mesh(new T.SphereGeometry(4000, 32, 20), new T.ShaderMaterial({ side: T.BackSide, depthWrite: false, depthTest: false, fog: false, uniforms: { ...U }, vertexShader: 'varying vec3 vD; void main(){ vD=position; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.); }',
+    this.dome = new T.Mesh(new T.SphereGeometry(4000, 32, 20), new T.ShaderMaterial({ side: T.BackSide, depthWrite: false, fog: false, stencilWrite: true, stencilFunc: T.NotEqualStencilFunc, stencilRef: 1, uniforms: { ...U }, vertexShader: 'varying vec3 vD; void main(){ vD=position; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.); gl_Position.z=gl_Position.w*.999999; }',
       fragmentShader: 'varying vec3 vD;\n' + DECL + `
 void main(){ vec3 d=normalize(vD); vec3 c=skyAt(d); float s=dot(d,uSun);
  if(uNight>0.){ vec2 q=d.xz/(1.2+d.y)*42.; vec2 id=floor(q); float h=fract(sin(dot(id,vec2(127.1,311.7)))*43758.5); vec2 pp=fract(q)-.5-(vec2(fract(h*17.),fract(h*53.))-.5)*.7; c+=uNight*step(.86,h)*smoothstep(.09,.0,length(pp))*(.5+.5*sin(uTime*2.+h*90.))*smoothstep(0.,.25,d.y)*1.1; }
@@ -248,7 +248,8 @@ void main(){ vec3 d=normalize(vD); vec3 c=skyAt(d); float s=dot(d,uSun);
  #include <tonemapping_fragment>
  #include <colorspace_fragment>
 }` }));
-    this.dome.renderOrder = -500; this.dome.frustumCulled = false; scene.add(this.dome);
+    this.dome.renderOrder = .9;   // last of all that is not seen through: it fills only what is still free
+    this.dome.frustumCulled = false; scene.add(this.dome);
     // after drawing
     this.cam2 = new T.Camera(); this.sc2 = new T.Scene(); this.q = new T.Mesh(quadGeo, null); this.q.frustumCulled = false; this.sc2.add(this.q); const t = () => ({ value: null }), px = () => ({ value: new T.Vector2() });
     this.pDown = pass('uniform sampler2D tMap; uniform vec2 uPx; void main(){ vec4 s=vec4(0.); for(int i=0;i<4;i++){ vec2 p=uv+(vec2(i&1,i>>1)-.5)*2.*uPx; vec4 m=texture(tMap,p); vec3 c=clamp(m.rgb,0.,12.); float w=.02+clamp(1.-m.a,0.,1.); s+=vec4(c*w,w); } o=s*.25; }', { tMap: t(), uPx: px() });
