@@ -17,6 +17,7 @@ Yeni bir oturum veya başka bir yapay zekâ [AGENTS.md](AGENTS.md) ile başlar. 
 
 ### Yapılan işin günlüğü (en yenisi üstte)
 
+- Yolcunun elindekiler: pazar filesi, karpuz, çiçek, saz kutusu; binerken elde, otururken kucakta. Okul çantası ve mevcut çantalar da oturunca kucağa alınır. Sokaktaki yürüyenler de taşır. Deneme: yakın ve otobüs içi görüntüler.
 - Yeni araçlar trafikte: belediye otobüsü, çöp kamyonu (arkasında işçisi), hurdacı kamyoneti, üç tekerli sepetli motor, pamuk yüklü römork. Uzun araçlar geniş yolda kalır. Deneme: 450 saniyelik trafik, takılan ve birbirine giren yok; yakın, orta, uzak görüntüler.
 - Yüz ifadesi: konuşanın ağzı oynar, sert frende ve çukurda yolcular irkilir sonra küser, teşekkürde ve binerken gülümser, sakin yolda bazıları uyuklar, herkes göz kırpar; iç aynada da görünür. Deneme: tools/mood.mjs ve yakın çekimler.
 - Yolcu çeşitleri: 10 yeni beden (genç, çiftçi, şakacı dede, neşeli nine, anne, öğretmen, üniversiteli, liseli, iki ilkokul çocuğu); her beden kendi sesiyle konuşur, aynı beden art arda gelmez, kısa etek otururken düzgün durur. Deneme: tools/talk.mjs, otobüs içi ve durak görüntüleri.

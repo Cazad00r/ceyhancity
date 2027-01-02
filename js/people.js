@@ -3,7 +3,7 @@
 // costs one draw call per kind. Every vertex knows its body part and which of the four colours of that person it takes.
 import * as T from '../vendor/three.module.min.js';
 import './look.js';
-import { Herd } from './herd.js'; import { model, MODELS, OF, KID, SMALL, isKid } from './bodies.js';
+import { Herd } from './herd.js'; import { model, MODELS, ITEMS, item, holds, OF, KID, SMALL, isKid } from './bodies.js';
 
 const S = T.ShaderChunk;
 S.uv_pars_vertex += `
@@ -27,10 +27,14 @@ void looks(inout vec3 p, inout float j, float chat){
 void pose(inout vec3 p, inout vec3 n){ float j=part.x, old=step(1.,act.w)*step(act.w,1.9999), tot=step(2.,act.w), id=old>.5?.3:fract(act.w*7.31+.13), az=act.z, ges=0., amt=0., face=0., pay=0.;
  if(az<-1.5){ ges=floor(-az*.5); amt=-az-2.*ges; az=0.; } else if(az>4.5){ pay=az-5.; az=1.; } else if(az>1.5){ face=az-3.; az=1.; }
  float idle=(1.-smoothstep(.05,.3,act.y))*(az==0.?1.:0.), still=idle*(1.-amt), look=id<.18?still:0., pock=id>.24&&id<.38?still:0., talk=id>.38&&id<.55?still:0., chat=max(talk,ges>3.5?amt:0.)*max(0.,sin(uTime*23.+act.w*60.+sin(uTime*7.3)*2.))*smoothstep(-.2,.5,sin(uTime*3.1+act.w*21.)), peer=id>.55&&id<.76?still*smoothstep(.15,.45,sin(uTime*.5+act.w*31.)):0., fan=id>.76&&id<.9?still*(1.-uNight)*(1.-step(.05,uRain))*smoothstep(-.3,0.,sin(uTime*.41+act.w*23.)):0.;
- if(j>12.5) looks(p,j,chat); else if(j>8.5&&j<9.5&&p.y<1.58&&p.z<-.03) p.y-=max(mood.x,chat)*.009*smoothstep(-.03,-.07,p.z)*smoothstep(1.58,1.55,p.y);
- if(j>11.5){ if(az>.5){ p=vec3(0.,.7,0.); return; } float d=p.y/.9, w=act.y, c=cos(act.x); p.z+=mix(-.5*step2(act.x)*w-.07*(1.-w),-(.34*sin(act.x)+.05)*w-.05,d); p.y+=.1*w*max(0.,c)*(1.-d*.5); return; }   // the stick goes with the left foot and stands still on the ground
- if(j>10.5){   // a bag hangs straight down from the left hand; who sits has put it away
-  if(az>.5){ p=vec3(0.,.7,0.); return; } vec3 q=vec3(0.,.84,0.), e=vec3(0.,1.,0.); float a=act.x; bend(q,e,1.13,0.,.16+act.y*(.35+.25*sin(a+3.14))+talk*.1+pock*.28); bend(q,e,1.4,0.,sin(a+3.1416)*.46*act.y+sin(uTime*1.1+act.w*9.)*.03-pock*.12); p.yz+=q.yz-vec2(.84,0.); j=7.; p.y-=.065*act.y*pow(sin(act.x),2.); return; }
+ if(j>12.5&&j<19.5) looks(p,j,chat); else if(j>8.5&&j<9.5&&p.y<1.58&&p.z<-.03) p.y-=max(mood.x,chat)*.009*smoothstep(-.03,-.07,p.z)*smoothstep(1.58,1.55,p.y);
+ if(j>11.5&&j<12.5){ if(az>.5){ p=vec3(0.,.7,0.); return; } float d=p.y/.9, w=act.y, c=cos(act.x); p.z+=mix(-.5*step2(act.x)*w-.07*(1.-w),-(.34*sin(act.x)+.05)*w-.05,d); p.y+=.1*w*max(0.,c)*(1.-d*.5); return; }   // the stick goes with the left foot and stands still on the ground
+ float lap=smoothstep(.35,.85,az);
+ if(j>23.5){ if(lap>.5){ p=vec3(0.,1.,0.); return; } j=0.; }   // its straps
+ if(j>22.5){ p.xz=mix(p.xz,vec2(-p.x,-p.z-.145),lap); p.y-=.345*lap; n.xz*=1.-2.*lap; if(lap>.5) return; j=0.; }   // a school bag: on the back, or on the knees
+ if(j>10.5){   // a bag hangs straight down from the left hand; who sits has it on the knees, a saz stands between them
+  if(lap>0.){ vec3 o=p-vec3(-.186,0.,0.); p=mix(p,j>21.5?vec3(o.y-.7,.47-o.z,-.5+o.x):j>20.5?vec3(o.x+.04,p.y-.07,o.z-.3):vec3(o.z,p.y+.085,-.3-o.x),lap); if(j>21.5) n=mix(n,vec3(n.y,-n.z,n.x),lap); else if(j<20.5) n=mix(n,vec3(n.z,n.y,-n.x),lap); if(az>=1.) return; }
+  vec3 q=vec3(0.,.84,0.), e=vec3(0.,1.,0.); float a=act.x; bend(q,e,1.13,0.,.16+act.y*(.35+.25*sin(a+3.14))+talk*.1+pock*.28); bend(q,e,1.4,0.,sin(a+3.1416)*.46*act.y+sin(uTime*1.1+act.w*9.)*.03-pock*.12); p.yz+=q.yz-vec2(.84,0.); j=7.; p.y-=.065*act.y*pow(sin(act.x),2.); return; }
  if(j>9.5){ if(look<.5){ p=vec3(0.,1.1,0.); return; } j=8.; }
  float sit=max(az,0.), duck=max(-az,0.), w=act.y*(1.-sit), o=mod(j,2.)>.5?0.:3.1416, ph=act.x+o, sw=sin(act.x)*w, tw=(.13-old*.05)*sw;
  if(j>.5&&j<4.5){ float leg=step2(ph)*(.46-.06*old)*w+.06*w; if(j>2.5){ if(p.y<.13) bend(p,n,.085,0.,smoothstep(.13,.08,p.y)*clamp(-cos(ph)*2.2,0.,1.)*(.12*w-leg)); bend(p,n,.49,0.,mix(-w*(.12+.95*max(0.,cos(ph))),-1.38,sit)); } bend(p,n,.9,0.,mix(leg+duck*.7*max(0.,sin(ph)),1.42,sit)); }
@@ -95,10 +99,11 @@ export const doing = (sit, face, g, k, lean) => sit >= 1 ? (g === 5 && k > .02 ?
 
 // everybody, drawn with one order: n walkers and the figures
 export class Crowd {
-  constructor(scene, n) { this.scene = scene; const K = Array.from({ length: MODELS }, (q, k) => k); this.K = MODELS; this.herd = new Herd(scene, { models: [K.map(k => model(k, 0)), K.map(k => model(k, 1)), K.map(k => model(k, 2))], shade: 2, mat, cells: 8, size: 1.1, room: n + 120, casts: () => true }); this.herd.least = 1; /* in the mirrors the simpler one is enough */ this.who = new WeakMap(); this.small = new WeakMap(); this.eye = { x: 0, z: 0 }; }
+  constructor(scene, n) { this.scene = scene; const K = Array.from({ length: MODELS }, (q, k) => k); this.K = MODELS + ITEMS; this.herd = new Herd(scene, { models: [0, 1, 2].map(l => [...K.map(k => model(k, l)), ...Array.from({ length: ITEMS }, (q, k) => item(k, l))]), shade: 2, mat, cells: 8, size: 1.1, room: n + 120, casts: () => true }); this.herd.least = 1; /* in the mirrors the simpler one is enough */ this.who = new WeakMap(); this.small = new WeakMap(); this.eye = { x: 0, z: 0 }; }
   begin() { this.herd.begin(); }
   look(w) { let l = this.who.get(w); if (!l) { this.who.set(w, l = look(w.seed)); if (l.kind === 2) w.pace *= .66; else if (l.kind === 5) w.pace *= 1.08; } return l; }
-  one(l, big, e, cast, phase, swing, sit, m) { const h = this.herd, id = h.put(big * this.K + (l.model ??= OF[l.kind][0]), e, cast); if (id < 0) return; const c = colors(l); h.extra(id, 3, phase, swing, sit, l.act ??= l.seed % 1 * .999 + (l.kind === 2 ? 1 : isKid(l.model) ? 2 : 0)); if (m) h.extra(id, 7, m[0], m[1], m[2], m[3]); else h.extra(id, 7, 0, 0, l.seed * 29 % 1 * .6 - .1, 0); for (let k = 0; k < 3; k++) h.extra(id, 4 + k, c[k * 4], c[k * 4 + 1], c[k * 4 + 2], c[k * 4 + 3]); }
+  one(l, big, e, cast, phase, swing, sit, m) { const it = holds(l); this.put(l, l.model ??= OF[l.kind][0], big, e, cast, phase, swing, sit, m); if (it >= 0 && big < 2) this.put(l, MODELS + it, big, e, cast, phase, swing, sit, m); }
+  put(l, k, big, e, cast, phase, swing, sit, m) { const h = this.herd, id = h.put(big * this.K + k, e, cast); if (id < 0) return; const c = colors(l); h.extra(id, 3, phase, swing, sit, l.act ??= l.seed % 1 * .999 + (l.kind === 2 ? 1 : isKid(l.model) ? 2 : 0)); if (m) h.extra(id, 7, m[0], m[1], m[2], m[3]); else h.extra(id, 7, 0, 0, l.seed * 29 % 1 * .6 - .1, 0); for (let k = 0; k < 3; k++) h.extra(id, 4 + k, c[k * 4], c[k * 4 + 1], c[k * 4 + 2], c[k * 4 + 3]); }
   // the model for this distance: every detail up to 9 m, the far one from 36 m on
   far(x, z) { const d = (x - this.eye.x) ** 2 + (z - this.eye.z) ** 2; return d < 90 ? 0 : d < 1300 ? 1 : 2; }
   add(w, mat4, phase, swing) { this.one(this.look(w), this.far(w.x, w.z), mat4.elements, 1, phase, swing, 0); }
