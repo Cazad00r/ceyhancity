@@ -58,30 +58,34 @@
   <div id="phBar"><button class="btn" id="phTime" aria-label="Günün saati"><span>Gündüz</span></button><button id="phTake" aria-label="Fotoğraf çek"><i></i></button><p class="small">Sürükle, çevir. İki parmakla yaklaş</p></div>
   <div id="phShot" hidden><img id="phImg" alt="Çektiğin fotoğraf"><div class="row"><button class="btn go" id="phShare">Paylaş</button><button class="btn" id="phSave">Kaydet</button></div><p class="small" id="phNote"></p></div></section>
 <section class="sheet page" id="settings" hidden><header><button class="b" id="setBack" aria-label="Menüye dön"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><h1 class="led">Ayarlar</h1></header>
-  <nav id="tabs"><button data-t="0" aria-pressed="true">Görüntü</button><button data-t="1" aria-pressed="false">Sürüş</button><button data-t="2" aria-pressed="false">Oyun</button></nav>
+  <nav id="tabs"><button data-t="0" aria-pressed="true">Görüntü</button><button data-t="1" aria-pressed="false">Sürüş</button><button data-t="2" aria-pressed="false">Oyun</button><button data-t="3" aria-pressed="false">Ses</button></nav>
   <div class="sets"><div class="set">
     <label>Kalite<select id="gPreset"><option value="oto">Otomatik</option><option value="dusuk">Düşük</option><option value="orta">Orta</option><option value="yuksek">Yüksek</option><option value="ultra">En yüksek</option></select></label>
     <label>Akıcılık<select id="gFps"><option value="30">30 kare</option><option value="60">60 kare</option><option value="120">120 kare</option></select></label>
+    <label class="tick"><input type="checkbox" id="gShow">Kare sayısını göster</label>
+    <button type="button" id="gMore" aria-expanded="false">Ayrıntılı ayarlar<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 9l7 7 7-7"/></svg></button>
+    <div id="gFine" hidden>
     <label>Netlik<select id="gRes"><option value="oto">Otomatik</option><option value="60">%60</option><option value="80">%80</option><option value="100">%100</option></select></label>
     <label>Gölgeler<select id="gShadow"><option value="0">Kapalı</option><option value="1024">Yumuşak</option><option value="2048">Keskin</option></select></label>
     <label>Görüş uzaklığı<select id="gView"><option value="480">Yakın</option><option value="800">Orta</option><option value="1000">Uzak</option><option value="1400">Çok uzak</option></select></label>
-    <label>Alan derinliği<select id="gDof"><option value="0">Kapalı</option><option value="0.5">Hafif</option><option value="1">Belirgin</option></select></label>
-    <label>Işık efektleri<select id="gLight"><option value="0">Sade</option><option value="1">Parlama</option><option value="2">En zengin</option></select></label>
+    <label>Uzak bulanıklığı<select id="gDof"><option value="0">Kapalı</option><option value="0.5">Hafif</option><option value="1">Belirgin</option></select></label>
+    <label>Işıklar<select id="gLight"><option value="0">Sade</option><option value="1">Parlak</option><option value="2">En zengin</option></select></label>
     <label>Aynalar<select id="gMirror"><option value="0">Sade</option><option value="1">Canlı</option></select></label>
-    <label class="tick"><input type="checkbox" id="gShow">Kare sayısını göster</label>
-    <p class="small">Otomatik kalitede oyun takılırsa netlik ve uzak ayrıntılar kendiliğinden azalır, rahatlayınca geri gelir.</p><p class="small" id="gOwn" hidden>Hazır kalite üzerinde kendi değişikliklerin var.</p>
-  </div><div class="set" hidden>
-    <label>Direksiyon<select id="dWay"><option value="teker">Çevirerek</option><option value="kaydir">Kaydırarak</option></select></label>
-    <label>Dönüş açısı<select id="dLock"><option value="120">Az, 120°</option><option value="180">Orta, 180°</option><option value="270">Önerilen, 270°</option><option value="360">Çok, 360°</option><option value="450">Gerçek, 450°</option></select></label>
-    <label>Hassasiyet<select id="dSens"><option value="0.75">Düşük</option><option value="1">Normal</option><option value="1.35">Yüksek</option></select></label>
-    <label>Pedallar<select id="dPedal"><option value="tam">Düz: bas ve bırak</option><option value="kademeli">Kademeli: yukarısı daha sert</option></select></label>
-    <label>Kamera dokunuşu<select id="dCam"><option value="0.6">Yavaş</option><option value="1">Normal</option><option value="1.6">Hızlı</option></select></label>
+    </div>
+    <p class="small">Otomatik kalitede oyun takılırsa görüntü biraz sadeleşir, rahatlayınca geri gelir.</p><p class="small" id="gOwn" hidden>Kalitenin bazı ayarlarını kendin değiştirdin.</p>
   </div><div class="set" hidden>
     <label>Vites<select id="sGear"><option value="oto">Otomatik</option><option value="duz">Düz</option></select></label>
+    <label>Direksiyon<select id="dWay"><option value="teker">Çevirerek</option><option value="kaydir">Kaydırarak</option></select></label>
+    <label>Dönüş açısı<select id="dLock"><option value="120">Az, 120°</option><option value="180">Orta, 180°</option><option value="270">Normal, 270°</option><option value="360">Çok, 360°</option><option value="450">Gerçek, 450°</option></select></label>
+    <label>Direksiyon hassaslığı<select id="dSens"><option value="0.75">Düşük</option><option value="1">Normal</option><option value="1.35">Yüksek</option></select></label>
+    <label>Pedallar<select id="dPedal"><option value="tam">Bas bırak</option><option value="kademeli">Kademeli</option></select></label>
+    <label>Kamera hızı<select id="dCam"><option value="0.6">Yavaş</option><option value="1">Normal</option><option value="1.6">Hızlı</option></select></label>
+  </div><div class="set" hidden>
     <label>Para üstü<select id="sCash"><option value="ben">Ben vereyim</option><option value="oto">Kendiliğinden</option></select></label>
     <label>Trafik<select id="sTraf"><option value="yok">Yok</option><option value="az">Az</option><option value="normal">Normal</option><option value="yogun">Yoğun</option></select></label>
     <label>Saat<select id="sTime"><option value="gunduz">Gündüz</option><option value="aksam">Akşamüstü</option><option value="gece">Gece</option><option value="akan">Akan zaman</option></select></label>
     <label>Hava<select id="sSky"><option value="degisken">Değişken</option><option value="acik">Açık</option><option value="yagmur">Yağmurlu</option></select></label>
+  </div><div class="set" hidden>
     <label>Ses<select id="sSound"><option value="acik">Açık</option><option value="kapali">Kapalı</option></select></label>
     <label>Menü müziği<select id="sMusic"><option value="acik">Açık</option><option value="kapali">Kapalı</option></select></label>
     <label>Konuşmalar<select id="sTalk"><option value="acik">Açık</option><option value="kapali">Kapalı</option></select></label>
