@@ -1,6 +1,17 @@
 // What changed in each version, newest first, in the player's words. Shown once after an update and from the menu.
 // Every published version gets an entry here (rule in AGENTS.md).
 export const NEWS = [
+  { name: 'Sürüm 0.36', date: '2 Ocak 2027', items: [
+    'Yolcular çeşitlendi: çiftçi, öğretmen, üniversiteli, neşeli nine, ilkokul çocukları. Konuşurken ağızları oynar, sert frende irkilir, teşekkür ederken gülümserler.',
+    'Yolcular eli dolu biner: pazar filesi, karpuz, çiçek, saz kutusu, okul çantası. Oturunca kucaklarına alırlar.',
+    'Trafiğe yeni araçlar katıldı: belediye otobüsü, çöp kamyonu, hurdacı kamyoneti, sepetli motor ve pamuk römorku.',
+    'Köşe başlarında gerçek adlarıyla mavi sokak levhaları var. Uğur Mumcu ve Orhan Ekinci bulvarlarında 16 binanın katı, rengi ve balkonu gerçeğine göre düzeldi.',
+    'Yollar yaşanmış duruyor: yamalar, çatlaklar, silinmiş çizgiler, çukurlar ve kasisler. Dolu dolmuş ağır yaylanır, boş dolmuş zıplar. Çukurun yanından geçmek konforu korur.',
+    'Parçalı bulutlu havada bulut gölgeleri şehrin üstünde gezer. Akşam pencereler tek tek yanar, balkonlarda çay içilir.',
+    'Toprak yolda toz kalkar, ağaç altında yapraklar savrulur, kebapçının ve fırının bacası tüter.',
+    'Oyunu kapatıp dönünce sefer kaldığı yerden sürer: aynı yer, aynı yolcular, aynı hava.',
+    'Görünmeyen yerler artık çizilmiyor, trafik telefonun ayrı bir çekirdeğinde hesaplanıyor, kaplamalar daha az yer tutuyor. Yol daha akıcı.',
+  ] },
   { name: 'Sürüm 0.35', date: '2 Ocak 2027', items: [
     'Direksiyon artık parmağınla birebir döner: ekranda ne kadar ve ne hızla çevirirsen kabindeki direksiyon da aynı anda o kadar döner. Eski ağırlık ve gecikme kalktı.',
     'Hızlı çevirince şoförün elleri direksiyonda daha çabuk yer değiştirir, bırakınca direksiyon daha çabuk toplanır.',

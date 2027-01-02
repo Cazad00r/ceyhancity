@@ -4,7 +4,7 @@ Oyunun yapısını değiştirecek büyük fikirler burada bekler, yalnız Patron
 
 Büyüklük: **orta** birkaç parçalı iş, **büyük** oyunun yapısına dokunan iş.
 
-## Patron'un seçmesini bekleyenler (59)
+## Patron'un seçmesini bekleyenler (42)
 
 Şu an seçilip başlanmamış fikir yok. Telefon: telefona yükü.
 
@@ -34,27 +34,19 @@ Büyüklük: **orta** birkaç parçalı iş, **büyük** oyunun yapısına dokun
 |---|---|---|---|
 | Altın saat | Gün batımına yakın güneş bulvar boyunca alçalır, uzun gölgeler ve turuncu kenar ışığı apartmanların arasından süzülür. Gün içinde ışık yavaşça oraya doğru kayar | Orta | ölçülerek |
 | Yaz pusu ve sıcak titremesi | Öğle sıcağında asfaltın ilerisi hafifçe titrer, uzaktaki binalar açık mavi pusa karışır. Derinlik artar, sıcak hissedilir | Küçük | ölçülerek |
-| Gezen bulut gölgeleri | Parçalı bulutlu havada yolun ve çatıların üstünden büyük, yumuşak bulut gölgeleri geçer | Küçük | az |
-| Pencerede akşam hayatı | Akşam pencereler tek tek yanar. Perde arkasında televizyon ışığı, mutfakta sarı lamba, balkonda oturan gölgeler | Orta | az |
-| Toz, yaprak ve duman | Toprak sokakta lastiğin arkasından toz kalkar, sonbaharda yaprak savrulur, kebapçının bacasından duman tüter | Orta | ölçülerek |
 | Ceyhan Nehri sisi | Serin sabahlarda ova sisi sokaklara çöker. Farlar sisin içinde ışık hüzmesi olur, güneş yükseldikçe dağılır | Orta | ölçülerek |
 
 ### Modeller
 
 | Fikir | Ne | Büyüklük | Telefon |
 |---|---|---|---|
-| Yirmi bir yolcuya yirmi bir beden | Yeni sesi gelen her yolcunun kendi görünüşü olur: kasketli çiftçi, gömlekli memur, öğretmen, çocuklar. Ses ile beden tam uyuşur | Büyük | ölçülerek |
-| Konuşan ve mimik yapan yüzler | Konuşan yolcunun ağzı oynar, sert frende gözleri açılır, teşekkür ederken gülümser. İç aynadan görünür | Orta | ölçülerek |
-| Trafiğe yeni araçlar | Belediye otobüsü, çöp kamyonu, hurdacı kamyoneti, üç tekerli sepetli motor, pamuk yüklü römork. Hepsi markasız ve çizim havasında | Büyük | ölçülerek |
 | Yaşlanan dolmuş | Kilometre yaptıkça tampon çizilir, çamurluk tozlanır. Yıkamada parlar, kaportacıda yenilenir | Orta | az |
-| Yolcunun elindekiler | Pazar filesi, saz kutusu, karpuz, çiçek, okul çantası. Binerken elindedir, otururken kucağına alır | Orta | ölçülerek |
 | Şoförünü seç | Kaptanın bıyığı, kasketi, gömleği ve gözlüğü seçilir. Kadın şoför de olur. Kabinde kolları, dışarıda kendisi değişir | Orta | az |
 
 ### Kaplama ve yüzeyler
 
 | Fikir | Ne | Büyüklük | Telefon |
 |---|---|---|---|
-| Yaşanmış asfalt | Gerçek sokaklardaki yamalar, çatlaklar, rögar kapakları ve silinmiş çizgiler. Her sokağın zemini ayrı olur, tekrar eden doku görünmez | Orta | az |
 | Sokağa göre duvar karakteri | Cumhuriyet ve Namık Kemal evlerinin sıvası, taş kaplaması, demir kapısı ve balkon korkuluğu fotoğraflardaki çeşitliliğe yaklaşır | Büyük | ölçülerek |
 | Gerçek kaldırım desenleri | Kilitli parke, kırmızı beyaz bordür, görme engelli şeridi ve karo kaldırım. Hangi sokakta hangisi varsa o | Orta | az |
 | Dolu vitrinler | Camın arkasında manav kasaları, berber koltuğu, fırın rafı, kumaş topları. Düz resim değil, derinliği varmış gibi görünür | Büyük | ölçülerek |
@@ -65,8 +57,6 @@ Büyüklük: **orta** birkaç parçalı iş, **büyük** oyunun yapısına dokun
 
 | Fikir | Ne | Büyüklük | Telefon |
 |---|---|---|---|
-| Bulvarı bina bina eşleştirme | Orhan Ekinci ve Uğur Mumcu bulvarlarında kat, renk ve balkonlar sokak fotoğraflarına göre tek tek düzeltilir. İlk binaların ölçüleri hazır bekliyor | Orta | az |
-| Sokak adı levhaları | Köşe başlarında mavi sokak levhaları, kapılarda bina numaraları. Haritadaki gerçek adlarla, yolunu levhaya bakarak bulursun | Orta | az |
 | Gar yönünden tren geçer | Kuzeydeki demiryolundan arada yük ve yolcu treni geçer, düdüğü mahalleden duyulur | Orta | ölçülerek |
 | Kanal boyu hayatı | Namık Kemal'in güneyindeki sulama kanalında akan su, kamış, balık tutanlar ve serinleyen çocuklar | Orta | ölçülerek |
 | Okul dağılma saati | Zil çalar, kapıda çocuklar toplanır, seyyar satıcı gelir, servisler sıraya girer. Yol yavaşlar, geçit görevlisi durdurur | Büyük | ölçülerek |
@@ -76,22 +66,15 @@ Büyüklük: **orta** birkaç parçalı iş, **büyük** oyunun yapısına dokun
 
 | Fikir | Ne | Büyüklük | Telefon |
 |---|---|---|---|
-| Uzaktaki sokaklar hafif çizilsin | Göz seçemeyecek kadar uzaktaki evler sadeleşir, yaklaşınca fark ettirmeden ayrıntı kazanır. Kazanılan pay yakındaki sokağa gider | Büyük | hafifletir |
-| Arkada kalan hiç çizilmesin | Önündeki binanın tamamen kapattığı sokaklar hesaptan çıkar. Dar sokaklarda telefon en çok bundan rahatlar | Büyük | hafifletir |
-| Kaplamalar telefonun kendi biçiminde | Resimler ekran kartının doğrudan okuduğu biçimde saklanır. Bellek ve ısınma azalır, sayfanın kendini yenileme ihtimali düşer | Orta | hafifletir |
-| Trafik hesabı ayrı kolda | Trafik ve yayalar telefonun başka bir çekirdeğinde hesaplanır. Kalabalık kavşakta bile çizim beklemez | Büyük | hafifletir |
 | Serin telefon modu | Uzun oyunda ısınmayı azaltan tek dokunuşluk ayar: gölge ve yansıma sadeleşir, akıcılık ve mahalle aynı kalır | Küçük | hafifletir |
-| Kaldığın yerden iki saniyede | Oyuna dönünce menü beklemeden son durağında, aynı hava ve saatte devam edersin | Orta | hafifletir |
 
 ### Sürüş hissi
 
 | Fikir | Ne | Büyüklük | Telefon |
 |---|---|---|---|
-| Kasiste yaylanan gövde | Yüklü dolmuş kasiste ve çukurda ağır, boşken zıp zıp yaylanır. Yolcular birlikte sallanır | Orta | az |
 | Telefon titreşimi | Vitese geçince, kaldırıma değince, motor bayılınca telefon kısa ve farklı titrer. iPhone tarayıcısı izin vermiyor, Android'de çalışır | Küçük | az |
 | Usta şoför modu | İsteyene gerçek debriyaj: yarım debriyajda kaldırma, rampada el freniyle kalkış, motoru bayıltma | Orta | az |
 | Son durakta geri park | Seferin sonunda iki dolmuşun arasına geri geri girersin. Aynalar ve kâhyanın el işareti yol gösterir | Orta | az |
-| Bozuk yolda yol seçmek | Çukurun yanından geçmek, kasiste yavaşlamak konforu korur. Hangi sokağın düzgün olduğunu zamanla öğrenirsin | Orta | az |
 
 ### Ses ve sohbet
 
@@ -133,3 +116,4 @@ Büyüklük: **orta** birkaç parçalı iş, **büyük** oyunun yapısına dokun
 | 0.21 | Açılıp kapanan radyo, vitese takılı tespih, pişirilmiş ışık, Akdeniz renk tonu, dolmuşta boya ve krom, dolmuşun iç mekânı |
 | 0.22 | Yaşanmış cepheler, canlı yollar, ıslak yol yansımaları, gece hayatı, ağaçlar, kediler, güvercinler, çay molası |
 | 0.23 | Unutulan eşya, fotoğraf modu |
+| 0.36 | Gezen bulut gölgeleri, Pencerede akşam hayatı, Toz, yaprak ve duman, Yirmi bir yolcuya yirmi bir beden, Konuşan ve mimik yapan yüzler, Trafiğe yeni araçlar, Yolcunun elindekiler, Yaşanmış asfalt, Bulvarı bina bina eşleştirme, Sokak adı levhaları, Uzaktaki sokaklar hafif çizilsin, Arkada kalan hiç çizilmesin, Kaplamalar telefonun kendi biçiminde, Trafik hesabı ayrı kolda, Kaldığın yerden iki saniyede, Kasiste yaylanan gövde, Bozuk yolda yol seçmek |

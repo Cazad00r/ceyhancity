@@ -123,59 +123,11 @@
     "telefon": "olc"
    },
    {
-    "id": "bulut-golgeleri",
-    "ad": "Gezen bulut gölgeleri",
-    "ne": "Parçalı bulutlu havada yolun ve çatıların üstünden büyük, yumuşak bulut gölgeleri geçer",
-    "boy": "Küçük",
-    "baslik": "Grafik ve ışık",
-    "telefon": "az"
-   },
-   {
-    "id": "pencere-hayati",
-    "ad": "Pencerede akşam hayatı",
-    "ne": "Akşam pencereler tek tek yanar. Perde arkasında televizyon ışığı, mutfakta sarı lamba, balkonda oturan gölgeler",
-    "boy": "Orta",
-    "baslik": "Grafik ve ışık",
-    "telefon": "az"
-   },
-   {
-    "id": "egzoz-toz",
-    "ad": "Toz, yaprak ve duman",
-    "ne": "Toprak sokakta lastiğin arkasından toz kalkar, sonbaharda yaprak savrulur, kebapçının bacasından duman tüter",
-    "boy": "Orta",
-    "baslik": "Grafik ve ışık",
-    "telefon": "olc"
-   },
-   {
     "id": "sis-sabahi",
     "ad": "Ceyhan Nehri sisi",
     "ne": "Serin sabahlarda ova sisi sokaklara çöker. Farlar sisin içinde ışık hüzmesi olur, güneş yükseldikçe dağılır",
     "boy": "Orta",
     "baslik": "Grafik ve ışık",
-    "telefon": "olc"
-   },
-   {
-    "id": "yolcu-cesitleri",
-    "ad": "Yirmi bir yolcuya yirmi bir beden",
-    "ne": "Yeni sesi gelen her yolcunun kendi görünüşü olur: kasketli çiftçi, gömlekli memur, öğretmen, çocuklar. Ses ile beden tam uyuşur",
-    "boy": "Büyük",
-    "baslik": "Modeller",
-    "telefon": "olc"
-   },
-   {
-    "id": "yuz-ifadesi",
-    "ad": "Konuşan ve mimik yapan yüzler",
-    "ne": "Konuşan yolcunun ağzı oynar, sert frende gözleri açılır, teşekkür ederken gülümser. İç aynadan görünür",
-    "boy": "Orta",
-    "baslik": "Modeller",
-    "telefon": "olc"
-   },
-   {
-    "id": "yeni-araclar",
-    "ad": "Trafiğe yeni araçlar",
-    "ne": "Belediye otobüsü, çöp kamyonu, hurdacı kamyoneti, üç tekerli sepetli motor, pamuk yüklü römork. Hepsi markasız ve çizim havasında",
-    "boy": "Büyük",
-    "baslik": "Modeller",
     "telefon": "olc"
    },
    {
@@ -187,27 +139,11 @@
     "telefon": "az"
    },
    {
-    "id": "bagaj-esyasi",
-    "ad": "Yolcunun elindekiler",
-    "ne": "Pazar filesi, saz kutusu, karpuz, çiçek, okul çantası. Binerken elindedir, otururken kucağına alır",
-    "boy": "Orta",
-    "baslik": "Modeller",
-    "telefon": "olc"
-   },
-   {
     "id": "sofor-sec",
     "ad": "Şoförünü seç",
     "ne": "Kaptanın bıyığı, kasketi, gömleği ve gözlüğü seçilir. Kadın şoför de olur. Kabinde kolları, dışarıda kendisi değişir",
     "boy": "Orta",
     "baslik": "Modeller",
-    "telefon": "az"
-   },
-   {
-    "id": "asfalt-yamalari",
-    "ad": "Yaşanmış asfalt",
-    "ne": "Gerçek sokaklardaki yamalar, çatlaklar, rögar kapakları ve silinmiş çizgiler. Her sokağın zemini ayrı olur, tekrar eden doku görünmez",
-    "boy": "Orta",
-    "baslik": "Kaplama ve yüzeyler",
     "telefon": "az"
    },
    {
@@ -251,22 +187,6 @@
     "telefon": "olc"
    },
    {
-    "id": "fotograftan-bulvar",
-    "ad": "Bulvarı bina bina eşleştirme",
-    "ne": "Orhan Ekinci ve Uğur Mumcu bulvarlarında kat, renk ve balkonlar sokak fotoğraflarına göre tek tek düzeltilir. İlk binaların ölçüleri hazır bekliyor",
-    "boy": "Orta",
-    "baslik": "Ceyhan ayrıntıları",
-    "telefon": "az"
-   },
-   {
-    "id": "sokak-adlari",
-    "ad": "Sokak adı levhaları",
-    "ne": "Köşe başlarında mavi sokak levhaları, kapılarda bina numaraları. Haritadaki gerçek adlarla, yolunu levhaya bakarak bulursun",
-    "boy": "Orta",
-    "baslik": "Ceyhan ayrıntıları",
-    "telefon": "az"
-   },
-   {
     "id": "tren-geciyor",
     "ad": "Gar yönünden tren geçer",
     "ne": "Kuzeydeki demiryolundan arada yük ve yolcu treni geçer, düdüğü mahalleden duyulur",
@@ -299,60 +219,12 @@
     "telefon": "olc"
    },
    {
-    "id": "uzak-sokak-resmi",
-    "ad": "Uzaktaki sokaklar hafif çizilsin",
-    "ne": "Göz seçemeyecek kadar uzaktaki evler sadeleşir, yaklaşınca fark ettirmeden ayrıntı kazanır. Kazanılan pay yakındaki sokağa gider",
-    "boy": "Büyük",
-    "baslik": "Performans ve açılış",
-    "telefon": "hafif"
-   },
-   {
-    "id": "gorunmeyeni-cizme",
-    "ad": "Arkada kalan hiç çizilmesin",
-    "ne": "Önündeki binanın tamamen kapattığı sokaklar hesaptan çıkar. Dar sokaklarda telefon en çok bundan rahatlar",
-    "boy": "Büyük",
-    "baslik": "Performans ve açılış",
-    "telefon": "hafif"
-   },
-   {
-    "id": "kaplama-sikistirma",
-    "ad": "Kaplamalar telefonun kendi biçiminde",
-    "ne": "Resimler ekran kartının doğrudan okuduğu biçimde saklanır. Bellek ve ısınma azalır, sayfanın kendini yenileme ihtimali düşer",
-    "boy": "Orta",
-    "baslik": "Performans ve açılış",
-    "telefon": "hafif"
-   },
-   {
-    "id": "hesap-ayri-kolda",
-    "ad": "Trafik hesabı ayrı kolda",
-    "ne": "Trafik ve yayalar telefonun başka bir çekirdeğinde hesaplanır. Kalabalık kavşakta bile çizim beklemez",
-    "boy": "Büyük",
-    "baslik": "Performans ve açılış",
-    "telefon": "hafif"
-   },
-   {
     "id": "pil-modu",
     "ad": "Serin telefon modu",
     "ne": "Uzun oyunda ısınmayı azaltan tek dokunuşluk ayar: gölge ve yansıma sadeleşir, akıcılık ve mahalle aynı kalır",
     "boy": "Küçük",
     "baslik": "Performans ve açılış",
     "telefon": "hafif"
-   },
-   {
-    "id": "hizli-baslat",
-    "ad": "Kaldığın yerden iki saniyede",
-    "ne": "Oyuna dönünce menü beklemeden son durağında, aynı hava ve saatte devam edersin",
-    "boy": "Orta",
-    "baslik": "Performans ve açılış",
-    "telefon": "hafif"
-   },
-   {
-    "id": "suspansiyon",
-    "ad": "Kasiste yaylanan gövde",
-    "ne": "Yüklü dolmuş kasiste ve çukurda ağır, boşken zıp zıp yaylanır. Yolcular birlikte sallanır",
-    "boy": "Orta",
-    "baslik": "Sürüş hissi",
-    "telefon": "az"
    },
    {
     "id": "titresim",
@@ -374,14 +246,6 @@
     "id": "park-dersi",
     "ad": "Son durakta geri park",
     "ne": "Seferin sonunda iki dolmuşun arasına geri geri girersin. Aynalar ve kâhyanın el işareti yol gösterir",
-    "boy": "Orta",
-    "baslik": "Sürüş hissi",
-    "telefon": "az"
-   },
-   {
-    "id": "eksik-tecrube",
-    "ad": "Bozuk yolda yol seçmek",
-    "ne": "Çukurun yanından geçmek, kasiste yavaşlamak konforu korur. Hangi sokağın düzgün olduğunu zamanla öğrenirsin",
     "boy": "Orta",
     "baslik": "Sürüş hissi",
     "telefon": "az"
@@ -529,6 +393,74 @@
    {
     "surum": "0.33",
     "ne": "Radyoda kendi müziğin"
+   },
+   {
+    "surum": "0.36",
+    "ne": "Gezen bulut gölgeleri"
+   },
+   {
+    "surum": "0.36",
+    "ne": "Pencerede akşam hayatı"
+   },
+   {
+    "surum": "0.36",
+    "ne": "Toz, yaprak ve duman"
+   },
+   {
+    "surum": "0.36",
+    "ne": "Yirmi bir yolcuya yirmi bir beden"
+   },
+   {
+    "surum": "0.36",
+    "ne": "Konuşan ve mimik yapan yüzler"
+   },
+   {
+    "surum": "0.36",
+    "ne": "Trafiğe yeni araçlar"
+   },
+   {
+    "surum": "0.36",
+    "ne": "Yolcunun elindekiler"
+   },
+   {
+    "surum": "0.36",
+    "ne": "Yaşanmış asfalt"
+   },
+   {
+    "surum": "0.36",
+    "ne": "Bulvarı bina bina eşleştirme"
+   },
+   {
+    "surum": "0.36",
+    "ne": "Sokak adı levhaları"
+   },
+   {
+    "surum": "0.36",
+    "ne": "Uzaktaki sokaklar hafif çizilsin"
+   },
+   {
+    "surum": "0.36",
+    "ne": "Arkada kalan hiç çizilmesin"
+   },
+   {
+    "surum": "0.36",
+    "ne": "Kaplamalar telefonun kendi biçiminde"
+   },
+   {
+    "surum": "0.36",
+    "ne": "Trafik hesabı ayrı kolda"
+   },
+   {
+    "surum": "0.36",
+    "ne": "Kaldığın yerden iki saniyede"
+   },
+   {
+    "surum": "0.36",
+    "ne": "Kasiste yaylanan gövde"
+   },
+   {
+    "surum": "0.36",
+    "ne": "Bozuk yolda yol seçmek"
    }
   ]
  }

@@ -2,21 +2,22 @@
 
 Yeni bir oturum veya başka bir yapay zekâ [AGENTS.md](AGENTS.md) ile başlar. İstekler ve hedefler [YOLHARITASI.md](YOLHARITASI.md), kalıcı kararlar [BELLEK.md](BELLEK.md) dosyasında. Her adımda hepsi güncellenir ve kaydedilir.
 
-**Son güncelleme:** 2 Ocak 2027, 09:10. **Sürüm:** 0.32. `main` dalı çalışan son sürümdür.
+**Son güncelleme:** 2 Ocak 2027, 12:45. **Sürüm:** 0.36. `main` dalı çalışan son sürümdür.
 
 ### Devralan için: tam olarak nerede kaldık
 
-- **Son biten işler:** 2 Ocak 0.33: Patron'un ses işaretleri uygulandı, radyoda "Kendi müziğim", yolcu kayıtları ses sayfasında. 0.31 ve 0.32: sürüm karışması ve ayar hafızası. 2 Ocak sabahı 0.30: yoldaki takılma, kaldırım boşlukları, yapıtlar. 1-2 Ocak gecesi 0.11'den 0.29'a: navigasyon, Kaptan Köşkü arayüzü, dikey ekran, 27'den 56 kareye (iPhone 13, 0.16), Bozukluk Kasası, 270 derece direksiyon, yeni kavşaklar, yalnız iki mahalle ve tek araç, radyo ve gerçek sesler, "müsait bir yerde" inişleri, pişirilmiş ışık, yeni kabin, ıslak yol ve gece, yeni insanlar ve araçlar, fotoğraf modu, iki kat çabuk açılış, bir kez boyanan zemin. Ayrıntı aşağıdaki günlükte.
+- **Son biten işler:** 2 Ocak 0.36: Patron'un havuzdan seçtiği 17 fikir tek pakette. 0.35: direksiyon parmakla birebir. 0.33: Patron'un ses işaretleri uygulandı, radyoda "Kendi müziğim", yolcu kayıtları ses sayfasında. 0.31 ve 0.32: sürüm karışması ve ayar hafızası. 2 Ocak sabahı 0.30: yoldaki takılma, kaldırım boşlukları, yapıtlar. 1-2 Ocak gecesi 0.11'den 0.29'a: navigasyon, Kaptan Köşkü arayüzü, dikey ekran, 27'den 56 kareye (iPhone 13, 0.16), Bozukluk Kasası, 270 derece direksiyon, yeni kavşaklar, yalnız iki mahalle ve tek araç, radyo ve gerçek sesler, "müsait bir yerde" inişleri, pişirilmiş ışık, yeni kabin, ıslak yol ve gece, yeni insanlar ve araçlar, fotoğraf modu, iki kat çabuk açılış, bir kez boyanan zemin. Ayrıntı aşağıdaki günlükte.
 - **Yayın:** GitHub Pages açıldı ve kuruldu: https://cazad00r.github.io/ceyhancity/ . `main` dalına her gönderimde kendiliğinden yenilenir. Ayrı bir Claude önizleme sayfası da var, onu yalnız Claude günceller, geride kalabilir.
 - **Patron'dan beklenenler:** 1) iPhone 13'te 0.32 veya sonrası ile yeni hız testi (0.30'daki deneme sürüm karışması yüzünden yarıda kaldı): "Sürerken" satırları gerçek yoldaki takılmayı gösterir. 2) Ses sayfasında yeni sesleri ve yolcuları dinleyip işaretlemesi; arabesk şarkıları Pixabay'den sonra seçip indirecek (`muzik/KAYNAKLAR.md`). 3) Şehit Tuncay Ateş İmam Hatip'in gerçek yeri (şu an tahmin). 4) Bulvarlar için Mapillary anahtarı, istek gelirse ortamın gizli ayarına.
 - **Açık sorunlar:** 1) iPhone 13, 0.29 testi (Patron'un resmi): 57 kare (ekran 59 Hz ölçüldü), 1519×702, 4. basamak, bir kare 13,3 ms (sınır 16,6), en uzun ara 27 ms; oyun kodu 1,0, çizim kodu 2,0, ışık efektleri 2,3, kenar yumuşatma 3,0 ms. Yani durarak 60'a yetiyor; yoldaki takılma 0.30'da ele alındı, 0.31 testi: 1519×702, 5. basamak, dururken 54, sürerken 54 kare, 57 geç kare (en uzun 30 ms), en uzun kod 7,0 ms, bir kare 15,0 ms; testin son yarım saniyesi 60 kare, en uzun 18 ms. Gecikme, 4. basamaktan 5'e inene kadar geçen süreden: 0.32 ayarı sürümler arasında hatırlar. 0.32 telefonda ölçülmedi. 2) Bellek yaklaşık 376 MB, hedef 330. 3) Gerçek Safari'de hız, ses, ısınma ve fotoğraf paylaşma denenmedi. 4) Yolcular sessiz: iniş istekleri yazıyla çıkıyor, sohbetler görünmüyor (ses onayı bekliyor). 5) Fotoğrafı olmayan sokaklarda binaların görünüşü tahmin.
 - **Büyük fikirler:** [FIKIRLER.md](FIKIRLER.md). Patron seçmeden yapılmaz.
 - **Patron yeni bir şey demezse** aşağıdaki "Sıradaki iş" listesinin başından devam et.
 
-> **Süren paket (2 Ocak 11.05):** Patron'un havuzdan seçtiği 17 fikir ve yeni yolcu sesleri `paket` dalında, kalem kalem kayıtla yapılıyor. En güncel DURUM.md, AGENTS.md ve kod o daldadır: `git checkout paket`. Hepsi denenince `main`e birleşip tek güncelleme olarak yayınlanacak.
+> **Süren işler (2 Ocak 12.45):** 1) Şoförün yeni kolları ve elleri, `kollar` dalı (istek 82). 2) Yolcu sesleri VoxCPM2 ile arkada kaydediliyor (731 söz), bitince seçilip oyuna konacak (istek 76, 77).
 
 ### Yapılan işin günlüğü (en yenisi üstte)
 
+- **2 Ocak 12.45, Sürüm 0.36:** 17 fikirlik paket `main`de. 18 deneme aracının hepsi geçti (robot sürücü 4 hatta kazasız, konfor 87-100; güncelleme ve çevrimdışı açılış tamam). Çukur ve kasislerin yerleri tahmindir, kapı numaraları gerçek numara elde olmadığı için yok.
 - Yolcunun elindekiler: pazar filesi, karpuz, çiçek, saz kutusu; binerken elde, otururken kucakta. Okul çantası ve mevcut çantalar da oturunca kucağa alınır. Sokaktaki yürüyenler de taşır. Deneme: yakın ve otobüs içi görüntüler.
 - Yeni araçlar trafikte: belediye otobüsü, çöp kamyonu (arkasında işçisi), hurdacı kamyoneti, üç tekerli sepetli motor, pamuk yüklü römork. Uzun araçlar geniş yolda kalır. Deneme: 450 saniyelik trafik, takılan ve birbirine giren yok; yakın, orta, uzak görüntüler.
 - Yüz ifadesi: konuşanın ağzı oynar, sert frende ve çukurda yolcular irkilir sonra küser, teşekkürde ve binerken gülümser, sakin yolda bazıları uyuklar, herkes göz kırpar; iç aynada da görünür. Deneme: tools/mood.mjs ve yakın çekimler.
@@ -90,7 +91,7 @@ Yeni bir oturum veya başka bir yapay zekâ [AGENTS.md](AGENTS.md) ile başlar. 
 
 **Sıradaki iş (küçük paketler, her biten iş beklemeden yayınlanır):** 1) iPhone 13'te 60 kareyi ve netliği doğrulamak (tahmin 1690×782'de 11-12 ms, `tools/rival.mjs`). 2) Bellek 376 MB, hedef 330 (döküm ve sebep AGENTS.md "Bilmeden dokunma" içinde; tabela netliği veya veri biçimi değişmeden inmez). 3) Yolcu sesleri (ses işi, Patron onayı). 4) Uğur Mumcu ve Orhan Ekinci bulvarlarındaki binaları fotoğrafla eşleştirmek (Mapillary anahtarı ve ağ izni gerekir). 5) Fikir havuzunda Patron'un seçtikleri. 6) Küçük evlerin ve dükkânların yakın görünüşü, ağaç kademelerinin harekette denetimi. 7) Adı olmayan ara sokaklar, yalnız tabelası olan yerlerin binaları (BELLEK.md).
 
-**Patron'un istekleri:** YOLHARITASI.md istek 1-68.
+**Patron'un istekleri:** YOLHARITASI.md istek 1-82.
 
 **Açık mahalleler:** Cumhuriyet, Namık Kemal (2,4 km²). Diğerleri kapalı, "Geliştiriliyor".
 
