@@ -24,9 +24,9 @@ export class Screen {
 vec4 hash(vec2 p){ vec4 q=fract(vec4(p.xyxy)*vec4(.1031,.1030,.0973,.1099)); q+=dot(q,q.wzxy+33.33); return fract((q.xxyz+q.yzzw)*q.zywx); }
 float since(vec2 p){ float s=99.; for(int i=0;i<2;i++){ vec2 d=p-uFoot[i]; float r=length(d), a=atan(d.y,d.x); if(r>uArm.x||r<uArm.x*.16||a<uArm.y||a>uArm.z) continue; float t=acos(clamp(1.-2.*(a-uArm.y)/(uArm.z-uArm.y),-1.,1.))*uArm.w/6.28318; float q=min(mod(uWipe.x-t,uArm.w),mod(uWipe.x+t,uArm.w)); if(q<uWipe.y) s=min(s,q+uWipe.z); } return s; }
 vec4 col=vec4(0.); void over(vec3 c,float a){ col=vec4(mix(col.rgb,c,a),a+col.a*(1.-a)); }
-void drop(vec2 q,float r,float a){ float d=length(q)/r; if(d>1.) return; vec3 hi=mix(uHor*1.15,vec3(.95,.8,.5),uNight*.35), lo=mix(uGround*.45,uMid*.35,.4); vec3 c=mix(hi,lo,smoothstep(-.9,.7,q.y/r)); c+=vec3(.9)*(1.-uNight*.5)*smoothstep(.3,.0,length(q/r-vec2(-.35,.42))); c*=mix(1.,.55,smoothstep(.72,1.,d)); over(c,a*smoothstep(1.,.82,d)); }
+void drop(vec2 q,float r,float a){ float d=length(q)/r; if(d>1.) return; vec3 hi=mix(uHor*1.1,vec3(.95,.8,.5),uNight*.35), lo=mix(uGround*.6,uMid*.6,.5); vec3 c=mix(hi,lo,smoothstep(-.9,.7,q.y/r)); c+=vec3(.9)*(1.-uNight*.5)*smoothstep(.3,.0,length(q/r-vec2(-.35,.42))); c*=mix(1.,.72,smoothstep(.72,1.,d)); over(c,a*smoothstep(1.,.82,d)); }
 void main(){ float s=since(vP);
- for(int k=0;k<3;k++){ float z=k==0?.016:k==1?.03:.055; vec2 g=vP/z+float(k)*17.3, id=floor(g); vec4 h=hash(id+float(k)*31.); if(h.x<uDrops*(k==2?.5:.85) && s>h.y*2.6/(.25+uRain)*(k==2?1.6:1.)) drop((fract(g)-.5-(h.zw-.5)*.45)*z, z*(.14+.2*h.w), .8); }
+ for(int k=0;k<3;k++){ float z=k==0?.016:k==1?.03:.055; vec2 g=vP/z+float(k)*17.3, id=floor(g); vec4 h=hash(id+float(k)*31.); if(h.x<uDrops*(k==2?.2:k==1?.42:.6) && s>h.y*2.6/(.25+uRain)*(k==2?1.6:1.)) drop((fract(g)-.5-(h.zw-.5)*.45)*z, z*(.13+.17*h.w), .6); }
  // drops that run down
  float w=.062; vec2 g=vec2(vP.x/w,0.); float id=floor(g.x); vec4 h=hash(vec2(id,5.)); float n=floor(uTime*(.06+.1*h.x)+h.y), y=1.-fract(uTime*(.06+.1*h.x)+h.y); vec4 h2=hash(vec2(id,n)); float yy=mix(${w.y0.toFixed(3)}-.05,${w.y1.toFixed(3)},y), x=(fract(g.x)-.5-(h2.x-.5)*.5+.07*sin(vP.y*31.+h2.y*9.))*w;
  if(h2.z<uDrops*.55 && s>.7){ drop(vec2(x,(vP.y-yy)*.7),.0075,.85); float t=(vP.y-yy)/.28; if(t>0.&&t<1.) over(mix(uHor,uMid,.5),smoothstep(.004,.0015,abs(x))*(1.-t)*.35); }
@@ -59,7 +59,7 @@ export class Mirror {
   pane(body, w, h, m, k) { const g = new T.PlaneGeometry(w, h), a = g.attributes.uv; for (let i = 0; i < 4; i++) a.setX(i, 1 - a.getX(i)); const q = new T.Mesh(g, this.set(k).mat); q.applyMatrix4(m); q.visible = false; q.userData.mirror = true; q.k = k; body.add(q); return q; }
   // main: the driver's camera; every: pictures of the game between two refreshes
   render(look, bus, cabin, every, rain, main) {
-    const show = cabin && this.on && !!look.rt, L = bus.mirrors; for (const p of L) p.visible = show; if (!show) { this.n = 0; return; } const first = L.find(p => !this.set(p.k).rt); if (this.n++ % every && !first) return;
+    const show = cabin && this.on && !!look.rt, L = bus.mirrors; for (const p of L) p.visible = show; if (!show) { this.n = 0; return; } const first = L.find(p => !this.set(p.k).rt); if (this.n++ > 4 && this.n % every && !first) return;   // all of them at once after a change of view
     let p = first; main.updateMatrixWorld(); for (let i = 0; i < 4 && !p; i++) { const k = [-1, 0, 1, 0][this.turn++ & 3], q = L.find(o => o.k === k); if (!q) continue; AT.setFromMatrixPosition(q.matrixWorld).project(main); if (Math.abs(AT.x) < 1.25 && Math.abs(AT.y) < 1.5 && AT.z < 1) p = q; } if (!p) return;
     const s = this.set(p.k), [w, h, fov, out, tilt, far] = LOOKS[p.k ? 'side' : 'in'], c = this.cam;
     if (!s.rt) { s.rt = new T.WebGLRenderTarget(w, h, { ...(look.small ? { format: T.RGBFormat, type: T.UnsignedInt101111Type } : { type: T.HalfFloatType }), samples: 4, resolveDepthBuffer: false }); s.mat.map = s.rt.texture; }
