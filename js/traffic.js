@@ -107,7 +107,7 @@ export class Traffic {
   }
   addCar(n, e) {
     const rural = !e.r.city && /tertiary|unclassified|residential/.test(e.r.c), h = R(), kind = rural && R() < .2 ? R() < .5 ? 7 : 4 : h < .12 ? 3 : h < .25 ? 2 : h < .34 ? 5 : h < .46 ? 6 : h < .53 ? 8 : h < .56 && e.r.city && e.r.w >= 7 && rank(e.r) < 7 ? 9 : h < .78 ? 0 : 1, K = KINDS[kind], lane = R() < .5 ? 1 : -1;
-    const off = r => kind === 9 ? r.w / 2 - .6 : kind === 4 || kind === 7 ? Math.max(r.one ? 0 : r.w / 4, r.w / 2 - 1.2) : r.one ? (r.w >= 8 ? lane * r.w / 4 : 0) : r.w / 4;
+    const off = r => kind === 9 ? r.w / 2 - .6 : kind === 4 || kind === 7 ? Math.max(r.one ? 0 : r.w / 4, r.w / 2 - 1.2) : r.one ? (r.w >= 8 ? (r.round ? 1 : lane) * r.w / 4 : 0) : r.w / 4;   // on a roundabout everybody keeps to the outer lane: who left it from the inner one cut across the bus
     const c = { kind, len: K.len, max: K.max || 99, wide: K.wide || .92, color: pick(TINTS[kind] || PAINT), path: new Path(n, e, off), s: K.len * .6, v: 0, a: 0, lat: 0, latT: 0, style: .85 + R() * .3, hug: 0, nod: 0, lean: 0, stop: false, halt: 0, still: 0, ghost: 0, jt: 0, ox: 0, oz: 0, spin: 0, passing: null, honk: 0, seed: R() };
     this.grow(c); c.v = (SPEED[e.r.c] || 8) * .6; if (c.path.last < 14) return; this.pose(c); this.cars.push(c);
   }
