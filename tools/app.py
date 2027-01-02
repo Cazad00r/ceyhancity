@@ -11,7 +11,7 @@ h = re.sub(r'(<h1 class="name">).*?(</h1>)', lambda m: m[1] + NAME + (f'<small>{
 open('index.html', 'w').write(h)
 json.dump({'id': './', 'name': NAME + (f': {SUB}' if SUB else ''), 'short_name': SHORT, 'lang': 'tr', 'start_url': './', 'scope': './',
   'description': "Gerçek Ceyhan haritasında dolmuş ve servis sürme oyunu.", 'display': 'fullscreen', 'display_override': ['fullscreen', 'standalone'],
-  'orientation': 'any', 'background_color': '#15283a', 'theme_color': '#15283a', 'categories': ['games'],
+  'orientation': 'any', 'background_color': '#0b0a0c', 'theme_color': '#0b0a0c', 'categories': ['games'],
   'icons': [{'src': 'icons/icon-192.png', 'sizes': '192x192', 'type': 'image/png'}, {'src': 'icons/icon-512.png', 'sizes': '512x512', 'type': 'image/png'},
             {'src': 'icons/mask-512.png', 'sizes': '512x512', 'type': 'image/png', 'purpose': 'maskable'}]}, open('manifest.json', 'w'), ensure_ascii=False, indent=1)
 F = ['index.html', 'manifest.json'] + sorted(f for d in ('css', 'js', 'data', 'sound', 'konusma', 'vendor', 'icons') for f in glob.glob(d + '/*') if not f.endswith('.txt') and (not f.startswith('data/') or f == 'data/open.json') and not f.startswith(('sound/midibus', 'sound/servis')))   # the phone gets the open neighbourhoods and the dolmuş only

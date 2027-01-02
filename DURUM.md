@@ -2,7 +2,7 @@
 
 Yeni bir oturum veya başka bir yapay zekâ [AGENTS.md](AGENTS.md) ile başlar. İstekler ve hedefler [YOLHARITASI.md](YOLHARITASI.md), kalıcı kararlar [BELLEK.md](BELLEK.md) dosyasında. Her adımda hepsi güncellenir ve kaydedilir.
 
-**Son güncelleme:** 2 Ocak 2027, 03:05. **Sürüm:** 0.24. `main` dalı çalışan son sürümdür.
+**Son güncelleme:** 2 Ocak 2027, 03:35. **Sürüm:** 0.25. `main` dalı çalışan son sürümdür.
 
 ### Devralan için: tam olarak nerede kaldık
 
@@ -13,6 +13,7 @@ Yeni bir oturum veya başka bir yapay zekâ [AGENTS.md](AGENTS.md) ile başlar. 
 
 ### Yapılan işin günlüğü (en yenisi üstte)
 
+- **Sürüm 0.25:** Teknik Şef: biniş kilidinin sebebi aracın öbür yanında kalan yolcuydu, artık çevresinden dolaşıyor, 7 saniyelik bekçi takılan binişi çözüyor (karmaşa testi 27 tohum, hata 0). Açılış: en uzun donma 7,5 yerine 5,4 sn (4 kat yavaş işlemci, 4G), hazır olma süresi kısalmadı (yaklaşık 24 sn, bu ağır koşulda). Safari: geçişler highp, çoklu çizim veya 11 bit hedef yokken de aynı resim (gerçek Safari'de denenmedi). Bellek yaklaşık 400 MB, hedef 350. Ekonomi: üç saatte 6.100-8.900 TL, 9 geliştirmeden 4-7'si. Görünüm Şefi: kabin, ağaçlar, hastaneler, kamera, gökyüzü. `specks` 804/408 (yarısı yeni kamera açısından). Robot 7 sefer.
 - **Sürüm 0.24:** Teknik Şef: telefonda resim 32 bit (uzak bulanıklık seçilmedikçe kapalı), yapraklarda tek gölge okuması, cam yansıması yalnız camda; çöp dakikada 976 MB yerine yaklaşık 500 MB (`tools/heap.mjs`), en uzun kod karesi 6,1 yerine 3,7 ms; iki kademeli fren, yumuşak duruş, viraja bakan kamera; karşıdan gelen araçlar kavşakta yol veriyor; yumuşak duruş serisi. Görünüm Şefi: dükkân içleri, sınır duvarları, duraklar, parklar, okullarda Atatürk anıt taşı, çocuklar, Toroslar. Robot 7 sefer, çarpma 0, konfor 96-100. `specks` 711/374. Açık: karmaşa testinde iki turdan biri (namikkemal dönüş, -550,329) duran bir aracın arkasında bitmedi. Telefonda ölçülmedi.
 - **Sürüm 0.23:** Teknik Şef 0.18'den beri giren bütün kodu taradı ve `tools/fuzz.mjs` karmaşa testini yazdı (rastgele düğme, dokunuş, menü; son altı turda hata 0). Düzelenler: serbest sürüşten menüde hata, durakta ters durunca bitmeyen bekleme (2400 sn kilidin olası sebebi), birbirini 319 sn bekleyen yayalar (en çok 2 sn), çıkan yolcunun üstüne kapanan kapı, bir sonraki sefere taşınan çarpma, biten seferin sürmesi, eksi para, takılı korna. Yeni: `js/first.js`, `js/lost.js`, `js/photo.js`. Görünüm Şefi: `js/bodies.js` (12 insan tipi), `js/cars.js` (kendi araç biçimlerimiz, marka yok), 40 resimlik pürüz taraması. Robot 7 sefer, 1 hafif çarpma (cumhuriyet dönüş). Çocuk modeli, dükkân camları ve uzaktaki uzun mavi çit sırada. Paylaşma iPhone'da denenmedi.
 - **Sürüm 0.22:** Teknik Şef: koyu nokta 954'ten 741'e, titreme 538'den 392'ye (`specks.mjs`; hedef 644 ve 286), dokunmalı ekran 2. basamaktan başlar, denenmemiş basamak 12 yerine 7 saniyede denenir (benzetimde iPhone 13 yaklaşık 1690 piksel enine oturuyor, telefonda ölçülmedi), ilk harita çizimindeki 37,7 ms takılma kalktı, `js/tea.js` çay molası. Görünüm Şefi: `js/life.js` kedi, güvercin, leylek, hale ve yansımalar; 83 duvar resmi, çini, kahvehane masaları, kaplamalar. Çizim 43, üçgen yaklaşık %2 arttı, doku belleği +8,8 MB. Robot 7 sefer, çarpma 0. Açık: kaldırım dibinde su birikintisi yok, lamba yansıması yoldan uzakta çimende de görünebiliyor, 4-7 ms'lik seyrek kareler.

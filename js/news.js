@@ -1,6 +1,16 @@
 // What changed in each version, newest first, in the player's words. Shown once after an update and from the menu.
 // Every published version gets an entry here (rule in AGENTS.md).
 export const NEWS = [
+  { name: 'Sürüm 0.25', date: '2 Ocak 2027', items: [
+    'Kabin yenilendi: dikişli ön panel, havalandırma, düğmeler, torpido gözü, bozuk para tablası ve laleli direksiyon göbeği.',
+    'Ağaçlar yenilendi: çınar, okaliptüs, palmiye, çam ve zakkum. Dalları görünüyor, gövdeleri kireçli.',
+    'Devlet Hastanesi ve Özel Çınar Hastanesi girişleri: ACİL tabelası, sundurma, ambulans ve bahçe.',
+    'Dış kamerada yolun ilerisi daha iyi görünüyor. Seçtiğin açı aynen duruyor.',
+    'Güneşin ve ayın çevresinde yumuşak ışık, direkler arasında sarkan teller, sarı posta kutuları.',
+    'Yolcuların durakta takılıp kaldığı hata çözüldü.',
+    'Açılışta gerçek ilerleme çubuğu var, donmalar kısaldı, internetsiz açılışta yazılar da doğru görünüyor.',
+    'Tamir ve ilk motor ucuzladı, çarpmalar aracı daha az yıpratıyor.',
+  ] },
   { name: 'Sürüm 0.24', date: '2 Ocak 2027', items: [
     'Telefon için daha hafif resim: aynı görüntü, ekran kartında yarı yarıya az bellek.',
     'Fren iki kademeli, araç durağa yumuşak yanaşıyor. Kamera viraja hafifçe bakıyor, düz yolda direksiyon sana yardım ediyor.',
