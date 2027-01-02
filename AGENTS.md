@@ -10,6 +10,7 @@ Hangi yapay zekâ olursan ol buradan başla. Proje, gerçek Ceyhan haritasında 
 2. [DURUM.md](DURUM.md): nerede kaldık, sıradaki iş, bilinen eksikler, mimari.
 3. [YOLHARITASI.md](YOLHARITASI.md): hedef, proje sahibinin bütün istekleri ve her birinin durumu, sıradaki aşamalar.
 4. [BELLEK.md](BELLEK.md): değişmeyen kararlar. Burada yazan bir karar yeniden sorulmaz.
+5. [FIKIRLER.md](FIKIRLER.md): Patron'un seçmesini bekleyen büyük fikirler ve oyuna girenler. Sürümlerin oyuncu notları `js/news.js` içinde.
 
 ## Çalışma kuralları
 

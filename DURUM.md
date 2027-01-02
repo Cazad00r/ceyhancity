@@ -2,13 +2,15 @@
 
 Yeni bir oturum veya başka bir yapay zekâ [AGENTS.md](AGENTS.md) ile başlar. İstekler ve hedefler [YOLHARITASI.md](YOLHARITASI.md), kalıcı kararlar [BELLEK.md](BELLEK.md) dosyasında. Her adımda hepsi güncellenir ve kaydedilir.
 
-**Son güncelleme:** 2 Ocak 2027, 06:30. **Sürüm:** 0.29. `main` dalı çalışan son sürümdür.
+**Son güncelleme:** 2 Ocak 2027, 07:45. **Sürüm:** 0.29. `main` dalı çalışan son sürümdür.
 
 ### Devralan için: tam olarak nerede kaldık
 
-- **Son biten işler:** 1-2 Ocak gecesi 0.11'den 0.29'a: navigasyon, Kaptan Köşkü arayüzü, dikey ekran, 27'den 56 kareye (iPhone 13, 0.16), Bozukluk Kasası, 270 derece direksiyon, yeni kavşaklar, yalnız iki mahalle ve tek araç, radyo ve gerçek sesler, "müsait bir yerde" inişleri, pişirilmiş ışık, yeni kabin, ıslak yol ve gece, yeni insanlar ve araçlar, fotoğraf modu, yeni kabin, iki kat çabuk açılış, bir kez boyanan zemin. Ayrıntı aşağıdaki günlükte.
+- **Son biten işler:** 1-2 Ocak gecesi 0.11'den 0.29'a: navigasyon, Kaptan Köşkü arayüzü, dikey ekran, 27'den 56 kareye (iPhone 13, 0.16), Bozukluk Kasası, 270 derece direksiyon, yeni kavşaklar, yalnız iki mahalle ve tek araç, radyo ve gerçek sesler, "müsait bir yerde" inişleri, pişirilmiş ışık, yeni kabin, ıslak yol ve gece, yeni insanlar ve araçlar, fotoğraf modu, iki kat çabuk açılış, bir kez boyanan zemin. Ayrıntı aşağıdaki günlükte.
 - **Yayın:** GitHub Pages açıldı ve kuruldu: https://cazad00r.github.io/ceyhancity/ . `main` dalına her gönderimde kendiliğinden yenilenir. Ayrı bir Claude önizleme sayfası da var, onu yalnız Claude günceller, geride kalabilir.
 - **Patron'dan beklenenler:** 1) iPhone 13'te Ayarlar > Hız testi (0.17'den beri telefonda ölçülmedi). 2) Yolcu seslerini dinleyip onaylaması (ses işi ayrı yürüyor). 3) Şehit Tuncay Ateş İmam Hatip'in gerçek yeri (şu an tahmin). 4) Bulvarlar için Mapillary anahtarı, istek gelirse ortamın gizli ayarına.
+- **Açık sorunlar:** 1) 60 kare kanıtlanmadı: son telefon ölçümü 0.16'da 56 kare (iPhone 13, 1215×562, düşük netlik). Sonraki sayılar bilgisayarda ölçüldü veya tahmindir. 2) Bellek yaklaşık 376 MB, hedef 330. 3) Gerçek Safari'de hız, ses, ısınma ve fotoğraf paylaşma denenmedi. 4) Yolcular sessiz: iniş istekleri yazıyla çıkıyor, sohbetler görünmüyor (ses onayı bekliyor). 5) Fotoğrafı olmayan sokaklarda binaların görünüşü tahmin.
+- **Büyük fikirler:** [FIKIRLER.md](FIKIRLER.md). Patron seçmeden yapılmaz.
 - **Patron yeni bir şey demezse** aşağıdaki "Sıradaki iş" listesinin başından devam et.
 
 ### Yapılan işin günlüğü (en yenisi üstte)
@@ -29,14 +31,14 @@ Yeni bir oturum veya başka bir yapay zekâ [AGENTS.md](AGENTS.md) ile başlar. 
 - **Sürüm 0.16:** iPhone 13, 0.15 testi: 27 kare, 2532×1170, bir kare 28,5 ms. Sebep: Patron'un ayarı tam netlikteydi ve akıcılık basamakları elle seçilen netliğe dokunmuyordu. Artık her ayarda basamaklar iner (`pace.js` PLAIN), tuval telefonda nokta başına en çok 2,25 piksel (yalnız hiç geç kalmamış telefonda ve "En yüksek"te 3). Piksel başına iş azaldı: köşe gölgesi 7,3'ten 2 okumaya, son geçiş 12'den 8'e, gökyüzü 12'den 8'e. `js/controls.js`: direksiyon yine döndürülür, pedallar düz (`DRIVE.step` 2 eski tercihi bir kez sıfırlar). `tools/apart.py` iç içe 943 bina çiftini 0'a indirdi (sıra: details.py, apart.py, tidy.py). Para üstünün üç oynanabilir tasarımı yapıt olarak gösterildi.
 - **Sürüm 0.15:** Teknik Şef bütün kodu taradı: `pace.js` geç kalan telefonu 30 Hz ekran sanıyordu (60 kareye hiç çıkamamasının bir sebebi), grafik belleği kaybından sonra şehir kayboluyordu, yolcular kilitlenebiliyordu, menü arkasında ses ve çizim sürüyordu. Ayrı derinlik resmi kalktı, belleğe yazım hesapla kare başına 74'ten 30 MB'a indi. Aynalar açık: iki karede bir küçük ayna. Görünüm Şefi yola taşan nesneleri temizledi (`tools/tidy.py`, her `details.py` sonrasında çalıştırılır), refüjler, yeni insan ve trafik aracı gövdeleri. Kalan: 44 bina çifti üst üste, hastane köşesi servis yoluna 4,8 m² taşıyor. **iPhone 13 hız testi (0.14):** 2532×1170 tam çözünürlükte bir kare 25,8 ms, gerçek oyun 25 kare; yarım piksel 11,7 ms kazandırıyor, ışık efektleri 5,0, yol ve zemin 4,3, araç ve insan 3,3. Yalnız gökyüzü kalınca bile 12 ms. Yani artık sınır piksel başına iş ve geçişler; sıradaki iş bunu yarıya indirmek.
 - **Gece çalışması (1-2 Ocak, 07.00'ye kadar, Patron'un isteği):** Oyun telefonda 60 kareyle akıcı ve güzel olacak. Teknik ve hız işleri sorulmadan yapılır. Oyunun yapısını büyük oranda değiştirecek fikirler eklenmez, "fikir havuzu" yapıtına yazılır. Bütün kod baştan sona taranacak.
-- **Sürüm 0.14 (istek 37, 38, 46):** Çizim komutu 300'den 50'ye indi: `js/pack.js` şehir parçalarını tek büyük modelde toplayıp `WEBGL_multi_draw` ile çizer (yoksa yedeği var), `js/herd.js` sürüleri (ağaç, araç, insan), `js/rig.js` aracın parçalarını birleştirir; `js/scatter.js` kalktı. Çizim kodu 6,2 ms yerine 1,2 ms. Arayüz Kaptan Köşkü oldu (`css/`, yazı tipleri OFL). Dikey çizgiler: güneşin yalayıp geçtiği duvarda gölge basamakları, `look.js` içinde giderildi. iPhone'da resmin 1170×1170 (kare) çizilmesi: telefon dönerken eski ölçü kalıyordu, artık tuvalin kendi ölçüsü izlenir. Robot 4 hat, 7 sefer bitti, 5 hafif çarpma.
+- **Sürüm 0.14 (istek 37, 38, 46):** Çizim komutu 300'den 50'ye indi: `js/pack.js` şehir parçalarını tek büyük modelde toplayıp `WEBGL_multi_draw` ile çizer (yoksa yedeği var), `js/herd.js` sürüleri (ağaç, araç, insan), `js/rig.js` aracın parçalarını birleştirir; `js/scatter.js (0.29'da yok)` kalktı. Çizim kodu 6,2 ms yerine 1,2 ms. Arayüz Kaptan Köşkü oldu (`css/`, yazı tipleri OFL). Dikey çizgiler: güneşin yalayıp geçtiği duvarda gölge basamakları, `look.js` içinde giderildi. iPhone'da resmin 1170×1170 (kare) çizilmesi: telefon dönerken eski ölçü kalıyordu, artık tuvalin kendi ölçüsü izlenir. Robot 4 hat, 7 sefer bitti, 5 hafif çarpma.
 - **Sürüm 0.13, siyah noktalar (istek 39):** Gölge kenarı dönen nokta deseni yerine düzgün dört örnekli süzgeçle çizilir; şehir modellerindeki sıfır boylu normaller, kenardan görünen yapraklar ve kaldırımla bahçe arasındaki ince boşluklar onarıldı. `tools/specks.mjs` 12 yerde ince nokta sayar: 94.963'ten 59.858'e indi, kalan gerçek ayrıntı. iPhone'da henüz görülmedi.
 - **Sürüm 0.12:** `js/nav.js` seninle dönen GPS, `js/panels.js` yeni paneller, `js/boarding.js` (`Flow`) yolcuların sıraya girip yalnız kapı boşluğundan inip binmesi, `js/driver.js` direksiyonu kavrayan eller ve ayrı vites kolu, `js/controls.js` "Sürüş ve dokunma" ayarları, `js/vehicle.js` yeni çarpışma, `js/bodyparts.js` ile yenilenen üç araç. Testler: `tools/board.mjs`, `walk.mjs`, `crash.mjs`. Birleştirme sonrası robot 4 hat, 7 sefer hepsi bitti, 8 çarpma (önce 2 idi, sebebi aranacak).
 - **iPhone 13 hız testi (0.11, Yüksek):** bir kare 14,9 ms (sınır 16,6), çizim komutları 5,2, derinlik resmi 3,0, yarım çözünürlük yalnız 3,4 kazandırıyor, çizilen resim 1899×878, sayaç 30 kare. Yani asıl yük çizim komutu ve geçiş sayısı. Eksi çıkan satırlar telefonun hızını değiştirmesinden, test bunu ayıklayacak şekilde düzeltilecek.
 - **Arayüz kararı (istek 38):** Üç tasarım sunuldu (Levha, Tek Hat, Kaptan Köşkü). Patron **Kaptan Köşkü**'nü seçti: araç arayüzün kendisi, LED tabela, DURACAK lambası, kontak, garajda parçaların üstünde etiketler. Oyuna ekleniyor.
 - **Sürüm 0.11, hız testi:** Patron 0.10 yayınlandıktan sonra da 40 kare gördü (sürümü doğrulanmadı). Ayarlar > Hız testi (`js/speed.js`, `tools/speed.mjs`) her parçayı sırayla kapatıp kaç milisaniye sürdüğünü telefonda ölçer. Sonucuna göre asıl ağır parça hafifletilecek. Ayrıca `look.js` MSAA örneklerini ve gölge resminin boş renklerini `invalidateFramebuffer` ile belleğe yazdırmaz (three.js bunu yalnız bir başlıkta yapıyor), uzak mahallelerin modelleri bellekten silinir.
 - **Motor kararı (1 Ocak):** WebGPU şimdilik yok, bugünkü motor (WebGL) geliştirilecek. Patron karar kartında seçti.
-- **Sürüm 0.10, hafifletme (istek 25):** Patron iPhone 13'te 40-45 kare ölçtü. Çözünürlük basamakları bunu düzeltmediğine göre sınır piksel değil, çizim sayısı ve üçgendi. Aynı üç yerde ölçüldü (`tools/load.mjs`): resim 950 binden 400 bin üçgene, gölge 270 binden 125 bin üçgene, toplam çizim 490'dan 365'e indi. Yöntem: `js/scatter.js` ağaç, direk ve park etmiş araçları tek tek seçer (kare içinde mi, uzaklığı ne); balkonun yanı, altı ve üstü, çatı kenarı, duvar dibi gölgesi yalnız 215 m içinde çizilir (`fine`); gölge resmi kendi basit modellerini görür (katman 1); insanların uzak hâli var; çimen ve binalar kare başına 1-2 ms'lik parçalarla kurulur (`tools/spike.mjs`); ana resim 64 yerine 32 bitlik piksel kullanır (`thin`, destek yoksa eskisi). Görüntü eski sürümle yan yana karşılaştırıldı, fark görülmedi. iPhone'da yeniden ölçülecek.
+- **Sürüm 0.10, hafifletme (istek 25):** Patron iPhone 13'te 40-45 kare ölçtü. Çözünürlük basamakları bunu düzeltmediğine göre sınır piksel değil, çizim sayısı ve üçgendi. Aynı üç yerde ölçüldü (`tools/load.mjs`): resim 950 binden 400 bin üçgene, gölge 270 binden 125 bin üçgene, toplam çizim 490'dan 365'e indi. Yöntem: `js/scatter.js (0.29'da yok)` ağaç, direk ve park etmiş araçları tek tek seçer (kare içinde mi, uzaklığı ne); balkonun yanı, altı ve üstü, çatı kenarı, duvar dibi gölgesi yalnız 215 m içinde çizilir (`fine`); gölge resmi kendi basit modellerini görür (katman 1); insanların uzak hâli var; çimen ve binalar kare başına 1-2 ms'lik parçalarla kurulur (`tools/spike.mjs`); ana resim 64 yerine 32 bitlik piksel kullanır (`thin`, destek yoksa eskisi). Görüntü eski sürümle yan yana karşılaştırıldı, fark görülmedi. iPhone'da yeniden ölçülecek.
 - **Sürüm 0.9, sürüş ekranı (istek 23, 24):** Ekran düzeni baştan yazıldı (`css/style.css`, "driving screen"). Her şey kenarda, orta boş. Solda navigasyon, sokak, direksiyon; sağda kamera, menü, hız, vites, pedallar; altta tek sıra düğme. İç kamerada hız saati ve yol resmi gizlenir, gösterge paneli ve ayna açık kalır. Otomatikte H kolu yerine İ/B/G düğmeleri. "Yola koy" yalnız takılınca çıkar. `tools/ui.mjs` altı ekran boyunda üst üste binme arar.
 - **Güncelleme notları:** `js/news.js`. Yeni sürüm ilk açılışta kendiliğinden gösterir, menüde düğmesi var. Menüdeki sürüm adı da oradan gelir.
 - **Yağmur, silecek, ayna (aşama 6):** `js/weather.js`. Hava: değişken (9 dakikada bir 3 dakika sağanak), açık, yağmurlu. Gök grileşir, yol ıslanıp göğü yansıtır ve kayganlaşır (`v.slick`), camda damla, sileceklerin sildiği yer temiz. Aynalar arkadan çekilen tek geniş görüntünün parçalarını gösterir; yükü olduğu için şimdilik yalnız "En yüksek" kalitede veya elle açılır.
@@ -62,7 +64,7 @@ Yeni bir oturum veya başka bir yapay zekâ [AGENTS.md](AGENTS.md) ile başlar. 
 
 **Sıradaki iş (küçük paketler, her biten iş beklemeden yayınlanır):** 1) iPhone 13'te 60 kareyi ve netliği doğrulamak (tahmin 1690×782'de 11-12 ms, `tools/rival.mjs`). 2) Bellek 376 MB, hedef 330 (döküm ve sebep AGENTS.md "Bilmeden dokunma" içinde; tabela netliği veya veri biçimi değişmeden inmez). 3) Yolcu sesleri (ses işi, Patron onayı). 4) Uğur Mumcu ve Orhan Ekinci bulvarlarındaki binaları fotoğrafla eşleştirmek (Mapillary anahtarı ve ağ izni gerekir). 5) Fikir havuzunda Patron'un seçtikleri. 6) Küçük evlerin ve dükkânların yakın görünüşü, ağaç kademelerinin harekette denetimi. 7) Adı olmayan ara sokaklar, yalnız tabelası olan yerlerin binaları (BELLEK.md).
 
-**Patron'un istekleri:** YOLHARITASI.md istek 26-67.
+**Patron'un istekleri:** YOLHARITASI.md istek 1-68.
 
 **Açık mahalleler:** Cumhuriyet, Namık Kemal (2,4 km²). Diğerleri kapalı, "Geliştiriliyor".
 
@@ -76,9 +78,9 @@ Yeni bir oturum veya başka bir yapay zekâ [AGENTS.md](AGENTS.md) ile başlar. 
 | 4 | Trafik ve yayalar | Bitti, ince ayar bekliyor | Yolları izleyen araçlar, kavşakta öncelik, park etmiş araçlar, kaldırımda yürüyen insanlar, trafik yoğunluğu ayarı |
 | 4b | Mahalle sistemi | Bitti | Açık alan, çevresinde şantiye çiti, yollarda tabela, haritada gri kapalı bölge, mahalleye göre hatlar |
 | 4c | Fotoğraflardan ayrıntı | İki ana bulvar bitti | Mapillary fotoğraflarına bakılarak Orhan Ekinci ve Uğur Mumcu bulvarları: orta refüj, boyalı bordür, zakkum, çınar, çift kollu lamba, bina boyu ve renkleri, balkon, 8 tür dükkân, 2 kavşakta çalışan trafik ışığı, levhalar, hemzemin geçit, CEYHAN yazısı, çay bahçeleri, pembe depolar, bayrak direği. Başka sokaklarda fotoğraf yok |
-| 5 | Ekonomi ve ilerleme | Bitti, fiyatlar ince ayar bekliyor | Yakıt, aşınma, tamir, garajda 3 geliştirme, günün görevi. Yakıt bitince araç 18 km/sa ile gider, yolda kalmaz. Garajda 3 araçtan biri ücretsiz seçilir. Para üstü henüz yok, yeni hatlar mahalle açıldıkça gelir |
+| 5 | Ekonomi ve ilerleme | Bitti, fiyatlar ince ayar bekliyor | Yakıt, aşınma, tamir, garajda 3 geliştirme, günün görevi. Yakıt bitince araç 18 km/sa ile gider, yolda kalmaz. Garajda yalnız klasik dolmuş açık. Para üstü: Bozukluk Kasası (0.18). Yeni hatlar mahalle açıldıkça gelir |
 | 6 | Hava ve saat | Bitti | Gündüz, akşamüstü, gece, akan zaman, sokak lambaları, farlar, yağmur, silecek, canlı ayna |
-| 7 | Modeller ve grafik | Büyük bölümü bitti (Sürüm 0.6) | 3 araç, insanlar, şoför, ağaçlar, yol, kaldırım, cepheler, ışık ve alan derinliği hazır. Kalan: trafikteki araçların biçimi daha ayrıntılı olabilir |
+| 7 | Modeller ve grafik | Bitti, ince işleri sürüyor (0.29) | Dolmuş, insanlar, şoför, trafik araçları, ağaçlar, yol, kaldırım, cepheler, pişirilmiş ışık, ıslak yol ve gece hazır. Kalan: küçük evlerin ve dükkânların yakın görünüşü |
 | 8 | Telefon uygulaması | Hazır, telefonda denenecek | Ana ekrana ekleme, tam ekran, internetsiz çalışma, yeni sürüm bildirimi |
 
 ## Bilinen eksikler
@@ -89,7 +91,7 @@ Yeni bir oturum veya başka bir yapay zekâ [AGENTS.md](AGENTS.md) ile başlar. 
 - Ara sokakların bir bölümünün adı hiçbir açık kaynakta yok, bazı duraklar bu yüzden numaralı.
 - Ova düz kabul edildi. Yalnız Yılankale ve Ada Tepesi yükseltili, çünkü haritada yükseklik verisi yok.
 - Binaların yeri ve ölçüsü gerçek, kat sayısı ve rengi fotoğraf olmayan sokaklarda tahmindir.
-- Gerçek telefonda kare hızı henüz ölçülmedi.
+- Gerçek telefonda son ölçüm 0.16 (56 kare, iPhone 13). iPhone 18 Pro Max'te hiç ölçülmedi.
 
 ## Mimari
 
@@ -126,6 +128,12 @@ Derleme adımı yok. `index.html` bir web sunucusundan açılır: `npx http-serv
 | `tools/footprints.py` | Overture Maps verisinden `map-meters/footprints.json` ve `places.json` üretir |
 | `sound/`, `js/sound.js` | Araçların gerçek ses kayıtları ve çalınması |
 | `js/controls.js`, `js/hud.js`, `js/map.js`, `js/sound.js` | Girdi, gösterge paneli, harita, ses |
+| `js/field.js`, `js/fieldwork.js` | Açılışta ayrı işçide hesaplanan pişirilmiş ışık ve köşe gölgesi |
+| `js/nav.js`, `js/panels.js`, `js/first.js`, `js/photo.js`, `js/speed.js` | Navigasyon, paneller, ilk ipuçları, fotoğraf modu, hız testi |
+| `js/boarding.js`, `js/wish.js`, `js/change.js`, `js/till.js`, `js/tea.js`, `js/lost.js` | Biniş ve iniş, durak dışı iniş, para üstü ve kasası, çay molası, unutulan eşya |
+| `js/bodies.js`, `js/bodyparts.js`, `js/driver.js`, `js/cars.js`, `js/life.js`, `js/busart.js` | İnsan bedenleri, şoför, trafik araçları, hayvanlar ve gece ışıkları, dolmuş süsleri |
+| `js/radio.js`, `js/talk.js`, `js/voices.js`, `muzik/` | Radyo ve menü müziği, yolcu cümlelerinin kuralları, kayıt listesi (şimdi boş) |
+| `js/breathe.js` | Açılıştaki uzun işi dilimlere böler |
 | `js/main.js` | Başlatma, kameralar, ekranlar, ana döngü (fizik adımı en çok 1/60 saniye, çözünürlüğü `js/pace.js` ayarlar) |
 
 Veriyi yeniden üretmek: `python3 tools/build_world.py map-meters/ceyhan_meters.json data`
@@ -139,6 +147,10 @@ Ayrıntı eklemek: `tools/details.json` dosyasına yaz, `python3 tools/details.p
 Hat eklemek: `js/line.js` içindeki `LINES` listesine ad ve geçilecek noktaları yaz. Yol ve duraklar kendiliğinden bulunur.
 
 ## Son test
+
+Sürüm 0.29 (bilgisayarda, telefon boyutunda): `robot.mjs` 4 hat, 7 sefer bitti, çarpma 0, konfor 91-100. `screen`, `ui`, `back`, `fuzz`, `wish`, `board`, `change`, `roads` temiz. `load.mjs`: 41/36/41 çizim, 236/141/184 bin üçgen. Gerçek telefonda denenmedi.
+
+Eski sürümlerin testleri:
 
 Sürüm 0.13: `screen.mjs` siyah kare 0, bütün ayarlar çiziyor. `ui.mjs` (0.12) 15 düzende üst üste binme yok.
 
