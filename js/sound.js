@@ -117,6 +117,7 @@ export class Sound {
   }
   honk(d) { this.play(Math.random() < .6 ? 'honk' : 'honk2', 1 / (1 + d / 18), false, .88 + Math.random() * .3, this.muff); }
   door(open) { this.play(open ? 'open' : 'close'); } tick(a) { this.play(a ? 'tick' : 'tock'); } gear() { this.play('gear'); } hand() { this.play('hand'); } brake(k) { this.play('brake', k); }
+  thud(k) { this.play('close', .16 + .3 * k, false, .5 + Math.random() * .08, this.muff); }   // the body of the bus on a bad road
   skid(k) { const t = this.c?.currentTime; if (t > (this.slid || 0) && this.play('skid', .4 + k * .6, false, .92 + Math.random() * .16)) this.slid = t + 1; }   // tyres at their limit, one cry after the other
   // the cash desk: coin, note, right, wrong
   money(k) { if (k === 'coin') this.play('coin', 1, false, .94 + Math.random() * .14); else if (k === 'note') this.play('note'); else if (k === 'right') this.play('till'); }

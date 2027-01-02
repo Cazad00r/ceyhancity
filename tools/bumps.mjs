@@ -1,0 +1,15 @@
+// The bad road: drives over a hole, beside it and over a speed bump, empty and full, slow and fast, and prints what the people feel. Server on 8123. Run: node tools/bumps.mjs
+import { createRequire } from 'module'; const { chromium } = createRequire(process.env.NODE_MODULES || import.meta.url)('playwright');
+const b = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] }), p = await b.newPage({ viewport: { width: 422, height: 195 } }); let bad = 0; p.on('pageerror', e => { bad++; console.log('ERR', e.stack.slice(0, 400)); });
+await p.goto(`http://localhost:${process.env.PORT || 8123}/`); await p.waitForFunction(() => window.game, null, { timeout: 90000 });
+const r = await p.evaluate(async () => {
+  const G = game, { W } = await import('./js/world.js'), { Bumps } = await import('./js/bumps.js'); G.renderer.setAnimationLoop(null); const V = G.v, out = [], S = new Set(), H = new Set(); for (const c of W.rough.m.values()) for (const s of c) S.add(s); for (const c of W.holes.m.values()) for (const s of c) H.add(s);
+  const free = s => { let dx = s[2] - s[0], dz = s[3] - s[1], l = Math.hypot(dx, dz); dx /= l; dz /= l; V.reset((s[0] + s[2]) / 2 + dz * 1.9 - dx * 14, (s[1] + s[3]) / 2 - dx * 1.9 - dz * 14, Math.atan2(-dx, -dz)); for (let i = 0; i < 230; i++) { V.v = 8; V.step(1 / 60, { steer: 0, gas: .1, brake: 0 }); if (V.blow > .01 || V.hit) { V.hit = 0; return false; } } return true; }, hole = [...S].filter(s => s[5] < -.034).find(free), hump = [...S].find(s => s[5] === .055);
+  for (const [name, s, off] of [['hole', hole, .8], ['beside', hole, -1.9], ['hump', hump, 0]]) for (const load of [0, 15]) for (const kmh of [15, 30, 50]) {
+    let dx = s[2] - s[0], dz = s[3] - s[1], l = Math.hypot(dx, dz); dx /= l; dz /= l; if (name === 'hump') [dx, dz] = [-dz, dx]; const sp = kmh / 3.6, mx = (s[0] + s[2]) / 2 - dz * off, mz = (s[1] + s[3]) / 2 + dx * off, said = [], B = new Bumps(k => said.push(k)), trip = { aboard: Array(load || 1) };
+    V.reset(mx - dx * 14, mz - dz * 14, Math.atan2(-dx, -dz)); V.load = load; let hv = 0, hop = 0, cost = 0; for (let i = 0; i < 60 * 30 / sp; i++) { V.v = sp; V.step(1 / 60, { steer: 0, gas: .1, brake: 0 }); V.v = sp; B.step(1 / 60, V, trip); if (i * sp / 60 < 5) continue; hv = Math.max(hv, Math.abs(V.hv)); hop = Math.max(hop, V.hop); cost += Math.min(4, Math.max(0, Math.abs(V.hv) - .3) * 13) / 60 * 2.2; }
+    out.push({ name, load, kmh, hv: +hv.toFixed(2), hop: +(hop * 100).toFixed(1), cost: +cost.toFixed(2), said: [...new Set(said)].join() });
+  }
+  return [H.size, W.kasis.length, out];
+}); console.log('holes', r[0], 'speed bumps', r[1]); for (const q of r[2]) console.log(Object.entries(q).map(([k, v]) => `${k} ${v}`).join('  '));
+const g = (n, l, k) => r[2].find(q => q.name === n && q.load === l && q.kmh === k); console.log(!bad && g('hole', 0, 50).cost > g('hole', 0, 15).cost && g('hole', 0, 50).hv > g('hole', 15, 50).hv && g('beside', 15, 30).said === 'dodged' && /gentle/.test(g('hump', 15, 15).said) && /shake/.test(g('hump', 15, 50).said) ? 'OK' : 'FAULT'); await b.close();

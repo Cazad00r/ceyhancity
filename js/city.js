@@ -203,7 +203,7 @@ export class City {
 
   // ---------- streets ----------
   roads() {
-    const deg = new Map(), all = { rural: new Buf(), walk: new Buf(), kerb: new Buf(), side: new Buf(), road: new Buf(), line: new Buf(), deck: new Buf(), mark: new Buf(), cover: new Buf(), dirt: new Buf(), worn: new Buf(), cut: new Buf() }, cell = () => all;
+    const schools = W.buildings.filter(b => b.k === 'school' || b.k === 'kindergarten').map(b => ({ x: b.x, z: b.z })), deg = new Map(), all = { rural: new Buf(), walk: new Buf(), kerb: new Buf(), side: new Buf(), road: new Buf(), line: new Buf(), deck: new Buf(), mark: new Buf(), cover: new Buf(), dirt: new Buf(), worn: new Buf(), cut: new Buf(), kerb2: new Buf() }, cell = () => all;
     for (const r of W.roads) if (!FOOT.has(r.c) && r.c !== 'service' && r.c !== 'track') r.n.forEach((n, i) => deg.set(n, (deg.get(n) || 0) + (i && i < r.n.length - 1 ? 2 : 1)));
     const asphalt = ASPHALT, old = OLD, dirt = rgb('#a8926b'), pave = PAVE, dust = rgb('#a69a7c'), white = rgb('#eceae2'), earth = rgb('#8f8a5c'), curb = rgb('#dcd7cb'), concrete = rgb('#b5b1a8');
     for (const r of W.roads) {
@@ -255,8 +255,11 @@ export class City {
       }
       if (MARKED.has(r.c) && !(r.n[0] === r.n[r.n.length - 1]) && r.w > 7) this.paint(r, pts, deg, white, cell);
       if (!foot && r.city && c !== dirt && r.w > 4 && nearAt(pts[pts.length >> 1][0], pts[pts.length >> 1][2])) this.mend(r, pts, deg, c, all);
+      // a speed bump on the small street that passes closest to a school
+      if (!foot && r.city && c === old && r.w > 4) { const { L, J, P } = this.trace(pts, deg); if (L > 30) for (const b of schools) for (let s = 12; s < L - 12; s += 3) { const p = P(s), d = Math.hypot(p[0] - b.x, p[2] - b.z); if (d < (b.near?.d ?? 75) && p[1] < .05 && nearAt(p[0], p[2]) && !J.some(j => Math.abs(s - j) < 13)) b.near = { d, p, w: r.w / 2 - .12 }; } }
     }
-    const c = all; this.add(c.rural, 'earth', 7); this.add(c.dirt, 'road', 8.1); this.add(c.walk, 'walk', 8); this.add(c.cover, 'cover', 10.7); this.add(c.worn, 'road', 10.5, 260); this.add(c.cut, 'road', 12.5, 420); this.add(c.kerb, 'line', 9); this.add(c.side, 'road', 9.9); this.add(c.road, 'road', 10); this.add(c.line, 'line', 12); this.add(c.deck, 'deck', 30, undefined, true); this.add(c.mark, 'mark', 31);
+    { const b = all.kerb2, prof = [[-.26, .004], [-.12, .052], [.12, .052], [.26, .004]], col = [rgb('#2b2b2e'), rgb('#e8b92c')]; W.kasis = []; for (const { near: q } of schools) if (q && !W.kasis.some(k => Math.hypot(k[0] - q.p[0], k[1] - q.p[2]) < 40)) { const [x, , z, ax, az] = q.p, n = Math.round(q.w * 2 / .5), at = (o, e, y) => [x + ax * o + az * e, y, z + az * o - ax * e]; W.kasis.push([x, z]); for (let i = 0; i < n; i++) for (let k = 0; k < 3; k++) { const o = -q.w + i * q.w * 2 / n, t = o + q.w * 2 / n; b.quad(at(o, prof[k][0], prof[k][1]), at(t, prof[k][0], prof[k][1]), at(t, prof[k + 1][0], prof[k + 1][1]), at(o, prof[k + 1][0], prof[k + 1][1]), col[i % 2]); } rough(x - ax * q.w, z - az * q.w, x + ax * q.w, z + az * q.w, .1, .055); } }
+    const c = all; this.add(c.rural, 'earth', 7); this.add(c.dirt, 'road', 8.1); this.add(c.walk, 'walk', 8); this.add(c.cover, 'cover', 10.7); this.add(c.worn, 'road', 10.5, 260); this.add(c.cut, 'road', 12.5, 420); this.add(c.kerb, 'line', 9); this.add(c.kerb2, 'kerb', 32, 260); this.add(c.side, 'road', 9.9); this.add(c.road, 'road', 10); this.add(c.line, 'line', 12); this.add(c.deck, 'deck', 30, undefined, true); this.add(c.mark, 'mark', 31);
   }
   // where a street runs: its length, the crossings on it, and the point at a distance with the direction across
   trace(pts, deg) {
@@ -298,10 +301,10 @@ export class City {
     const seam = (s, o, a, n, w, k) => { let p = [s, o], was = null; for (let i = 0; i <= n; i++) { const t = w * (i === 0 || i === n ? .3 : .75 + .5 * hash(i, Math.round(s * 7))), nx = -Math.sin(a), ny = Math.cos(a), e = [at(p[0] - nx * t, p[1] - ny * t), at(p[0] + nx * t, p[1] + ny * t)]; if (was) worn.quad(was[0], was[1], e[1], e[0], shade(c, k), [was[0], was[1], e[1], e[0]].flatMap(q => [q[0] / 9, -q[2] / 9])); was = e; a += (hash(Math.round(s * 9) + i, id) - .5) * 1.1; p = [p[0] + Math.cos(a) * .75, Math.max(-w0, Math.min(w0, p[1] + Math.sin(a) * .75))]; } }, w0 = w - .5;
     for (let s = 11 + 20 * hash(id, 3), i = 0; s < L - 4; i++) {
       const a = hash(id + 101, i), b = hash(id + 113, i), d = hash(id + 127, i), g = b < .5 ? -1 : 1;
-      if (a < .2) { const m = .75 + b * .6; if (flat(s, 2)) { blob(cut, s, 0, m, r.w - .24, 24, id + i, [[0, .74], [.84, .74], [.86, .52], [1, .55]], 1, (d - .5) * .3); const p = at(s, -w + .5), q = at(s, w - .5); rough(p[0], p[2], q[0], q[2], m / 2 - .1, main ? -.014 : -.026); } }
+      if (a < .2) { const m = .75 + b * .6; if (flat(s, 2)) { blob(cut, s, 0, m, r.w - .24, 24, id + i, [[0, .74], [.84, .74], [.86, .52], [1, .55]], 1, (d - .5) * .3); const p = at(s, -w + .5), q = at(s, w - .5); rough(p[0], p[2], q[0], q[2], m / 2 - .1, main ? -.008 : -.014); } }
       else if (a < .36) { const l = 2.5 + d * 5, m = Math.min(w - .5, 1.6 + b * 1.6); if (flat(s, l / 2 + 1)) blob(d < .4 ? cut : worn, s, g * (w / 2 - .1), l, m, 16, id + i, [[0, d < .5 ? .78 : 1.1], [.96, d < .5 ? .78 : 1.1], [1, .66]]); }
       else if (a < .66) { if (flat(s, 7)) { seam(s, (b - .5) * w, d * 6.3, 7 + Math.floor(b * 8), .035, .56); if (d > .4) seam(s, (b - .5) * w, d * 6.3 + 1.9, 4 + Math.floor(d * 5), .028, .6); } }
-      else if (a < .82 && !main) { const z = .5 + d * .55, o = (b - .5) * (w * 1.3); if (flat(s, 1)) { blob(worn, s, o, z * 1.25, z, 11, id + i, [[0, .5, .9], [.5, .5, .9], [.72, .74, .5], [.86, 1.16, 0], [1.05, .95, 0]], 0); const p = at(s - .1, o), q = at(s + .1, o); rough(p[0], p[2], q[0], q[2], z / 2 - .12, -.035 - d * .03); } }
+      else if (a < .82 && !main) { const z = .5 + d * .55, o = (b - .5) * (w * 1.3); if (flat(s, 1)) { blob(worn, s, o, z * 1.25, z, 11, id + i, [[0, .5, .9], [.5, .5, .9], [.72, .74, .5], [.86, 1.16, 0], [1.05, .95, 0]], 0); const p = at(s - .1, o), q = at(s + .1, o); (W.holes ||= new W.Grid(16)).add(p[0] - 12, p[2] - 12, p[0] + 12, p[2] + 12, [(p[0] + q[0]) / 2, (p[2] + q[2]) / 2, z]); rough(p[0], p[2], q[0], q[2], z / 2 - .12, -.035 - d * .03); } }
       s += (main ? 13 : 9) + d * (main ? 24 : 17);
     }
   }

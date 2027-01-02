@@ -18,7 +18,7 @@ const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 export class Vehicle {
   constructor() { this.spec = carOf(); this.auto = true; this.gear = 1; this.v = 0; this.lights = false; this.wipers = false; this.hazard = false; this.signal = 0; this.horn = false; this.load = 0; }
   reset(x, z, yaw) {
-    Object.assign(this, { x, z, yaw, v: 0, vy: 0, steer: 0, gear: 1, rpm: .15, hand: false, door: 0, doorOpen: false, pitch: 0, roll: 0, sway: 0, dive: 0, spin: 0, acc: 0, road: null, bump: 0, odo: 0, shiftT: 0, rest: 0, thr: 0, press: 0, clutch: 1, turn: 0, slide: 0, kx: 0, kz: 0, kw: 0, shock: 0, ang: 0, heave: 0, rv: 0, pv: 0, hv: 0, t: 0, off: undefined, hold: 0, calm: 0, jerk: 0, lean: 0, nod: 0, lv: 0, nv: 0, slip: 0, hit: 0, wy: this.wy || [0, 0, 0, 0] }); this.wy.fill(0);
+    Object.assign(this, { x, z, yaw, v: 0, vy: 0, steer: 0, gear: 1, rpm: .15, hand: false, door: 0, doorOpen: false, pitch: 0, roll: 0, sway: 0, dive: 0, spin: 0, acc: 0, road: null, bump: 0, hop: 0, hopV: 0, ux: [0, 0, 0, 0], odo: 0, shiftT: 0, rest: 0, thr: 0, press: 0, clutch: 1, turn: 0, slide: 0, kx: 0, kz: 0, kw: 0, shock: 0, ang: 0, heave: 0, rv: 0, pv: 0, hv: 0, t: 0, off: undefined, hold: 0, calm: 0, jerk: 0, lean: 0, nod: 0, lv: 0, nv: 0, slip: 0, hit: 0, wy: this.wy || [0, 0, 0, 0] }); this.wy.fill(0);
     const g = groundAt(x, z, 50); this.y = g.y; this.road = g.road;
   }
   // yaw 0 looks north (-z); positive yaw turns left
@@ -96,11 +96,13 @@ export class Vehicle {
     this.acc = (this.v - v0) / dt; this.lat = w * this.v; this.t += dt;
     // Four wheels on the road. Each follows kerbs, lids and patches; the body hangs on springs between them: it leans out of bends, nods when
     // braking, is lifted at the corner that meets a bump and settles after a stop.
-    const wy = this.wy, zf = h - this.spec.axle, zr = -h - this.spec.axle, fx = this.fx, fz = this.fz; for (let i = 0; i < 4; i++) { const s = i & 1 ? .8 : -.8, q = i < 2 ? zf : zr, u = this.y > t + .25 ? 0 : bumpAt(this.x + fx * q - fz * s, this.z + fz * q + fx * s); wy[i] += clamp(u - wy[i], -dt * 2.4, dt * 3.4); }
-    const soft = this.spec.soft || 1, up = (wy[0] + wy[1] + wy[2] + wy[3]) / 4, tip = (wy[0] + wy[1] - wy[2] - wy[3]) / 2 / this.spec.base, tilt = (wy[1] + wy[3] - wy[0] - wy[2]) / 2 / 1.6, spring = (x, v, to, k, c) => v + ((to - x) * k - v * c) * dt;
-    this.rv = spring(this.sway, this.rv, clamp(-this.lat * .0165 * soft, -.085, .085) + tilt, 46, 6.2); this.sway = clamp(this.sway + this.rv * dt, -.12, .12);
-    this.pv = spring(this.dive, this.pv, clamp(this.acc * .0098 * soft, -.055, .034) + tip, 52, 6); this.dive = clamp(this.dive + this.pv * dt, -.08, .055);
-    this.hv = spring(this.heave, this.hv + (Math.sin(this.odo * 1.9) + Math.sin(this.odo * 3.3 + 1)) * Math.min(1, sp / 14) * (off ? .02 : .005), up, 90, 7.5); this.heave = clamp(this.heave + this.hv * dt, -.09, .13);
+    const wy = this.wy, zf = h - this.spec.axle, zr = -h - this.spec.axle, fx = this.fx, fz = this.fz, ux = this.ux; let blow = 0; for (let i = 0; i < 4; i++) { const s = i & 1 ? .8 : -.8, q = i < 2 ? zf : zr, u = this.y > t + .25 ? 0 : bumpAt(this.x + fx * q - fz * s, this.z + fz * q + fx * s); { const d = u - ux[i]; ux[i] = u; if (d > 0 && sp > 1) blow += Math.min(d, .1) * Math.min(sp, 16); } wy[i] += clamp(u - wy[i], -dt * 2.4, dt * 3.4); }
+    const full = clamp(this.load / 15, 0, 1), soft = (this.spec.soft || 1) * (.88 + .34 * full), up = (wy[0] + wy[1] + wy[2] + wy[3]) / 4, tip = (wy[0] + wy[1] - wy[2] - wy[3]) / 2 / this.spec.base, tilt = (wy[1] + wy[3] - wy[0] - wy[2]) / 2 / 1.6, spring = (x, v, to, k, c) => v + ((to - x) * k - v * c) * dt;
+    this.rv = spring(this.sway, this.rv, clamp(-this.lat * .0165 * soft, -.085, .085) + tilt, 48 - 12 * full, 5.6 + 1.6 * full); this.sway = clamp(this.sway + this.rv * dt, -.12, .12);
+    this.pv = spring(this.dive, this.pv, clamp(this.acc * .0098 * soft, -.055, .034) + tip, 55 - 14 * full, 5.3 + 2 * full); this.dive = clamp(this.dive + this.pv * dt, -.08, .055);
+    this.blow = blow; const kick = blow * (1.25 - .5 * full) * (this.spec.soft ? 1.1 : 1), h0 = this.hv;   // the far edge of a hole hits the tyre, the faster the harder; an empty dolmuş hops, a full one wallows
+    this.hv = spring(this.heave, this.hv + kick + (Math.sin(this.odo * 1.9) + Math.sin(this.odo * 3.3 + 1)) * Math.min(1, sp / 14) * (off ? .02 : .005) * (1.25 - .5 * full), up - .03 * full, 108 - 50 * full, 6.4 + 2.2 * full); this.heave = clamp(this.heave + this.hv * dt, -.11, .13);
+    this.hopV = spring(this.hop || 0, (this.hopV || 0) - (this.hv - h0) * 1.1, 0, 150, 11); this.hop = clamp((this.hop || 0) + this.hopV * dt, -.02, .06);   // who sits is pressed into the seat and leaves it for a moment
     // what the people on board feel: the jerk (how suddenly the pull changes), and their own swaying, slower than the body's
     const was = this.calm; this.calm += (this.acc - was) * Math.min(1, dt * 9); this.jerk = (this.calm - was) / dt; this.nv = spring(this.nod, this.nv, clamp(this.acc * .017, -.1, .06), 34, 4.6); this.nod = clamp(this.nod + this.nv * dt, -.12, .09); this.lv = spring(this.lean, this.lv, clamp(-this.lat * .02, -.1, .1), 30, 4.8); this.lean = clamp(this.lean + this.lv * dt, -.12, .12);
     this.spin += this.v * dt / .42; this.odo += Math.abs(this.v) * dt;

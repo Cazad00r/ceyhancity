@@ -24,7 +24,7 @@ import { values, pixels, bind, FRESH } from './settings.js';
 import { Economy, UPGRADES } from './economy.js';
 import { Sound } from './sound.js'; import { MENU, OWN } from './radio.js'; import { Talk, CAST } from './talk.js'; import { PACK, VOICED } from './voices.js'; import { look as looks } from './people.js';
 import { Traffic, prepareTraffic, LEVELS } from './traffic.js';
-import { Puffs } from './puff.js';
+import { Puffs } from './puff.js'; import { Bumps } from './bumps.js';
 import { keep, fresh, back as goOn } from './keep.js';
 import { FarTraffic, beside } from './trafficfar.js';
 import { TrafficView } from './trafficview.js';
@@ -109,6 +109,12 @@ function around(dt) {
   if (nextLife > 0) return; nextLife = 12; if (wet > .2 || talk.now || talk.wait) return;
   if (clock - lastEzan > 900 && W.places.some(p => p.k === 'place_of_worship' && Math.hypot(p.x - v.x, p.z - v.z) < 260)) { if (sound.street('ezan')) { lastEzan = clock; nextLife = 240; } } else if (sound.street(n > .5 || Math.random() < .3 ? 'davul' : 'karpuz')) nextLife = 170 + Math.random() * 130;
 }
+const bumps = new Bumps((k, a) => {
+  if (k === 'thud') return sound.thud(a); const up = n => trip.comfort = Math.min(100, trip.comfort + n);
+  if (k === 'shake') { up(-1); hear('rough'); hud.say(a === 'kasis' ? 'Kasise hızlı girdin, yolcular zıpladı' : 'Çukura hızlı girdin, yolcular sarsıldı', 3, 'bad'); }
+  else if (k === 'gentle') { up(1); hud.say('Kasiste yavaşladın, yolcular memnun', 3, 'good'); }
+  else { up(.5); trip.dodged = (trip.dodged || 0) + 1; if (trip.dodged % 4 === 1) hud.say('Çukurun yanından süzüldün, kimse sarsılmadı', 3, 'good'); }
+});
 function chatter(dt) {
   if (!talk.any) return; if (trip && !trip.done && trip.aboard.length) {
     const s = trip.stop, n = trip.aboard.filter(p => p.to === s.i); if (n.length && trip.asked !== s.i && trip.distance < 170 && trip.distance > 45 && v.kmh > 12) { trip.asked = s.i; hear('ask', n); }
@@ -143,7 +149,7 @@ const lost = new Lost(scene, save), first = new First(save), photo = new Photo($
 const tea = new Tea($('#tea'), $('#rTea'));
 function result(t) {
   $('#rTitle').replaceChildren(t.line.def.name.split(' – ').join(', '), Object.assign(document.createElement('small'), { textContent: `${Math.floor(t.t / 60)} dk ${Math.floor(t.t % 60)} sn` })); stars(t);
-  rows('#rRows', [['Taşınan yolcu', t.carried], ['Bilet', tl(t.cash)], ...(t.tips ? [['Bahşiş', `${tl(t.tips)}${t.desk.best > 1 ? `, seri ${t.desk.best}` : ''}`]] : []), ...(t.wish.asked ? [['Müsait bir yerde', `${t.wish.kept}/${t.wish.asked}`]] : []), ...(t.lost ? [['Koltukta unutulan', t.lost.name]] : t.found ? [['Sahibine ulaşan', t.found.name]] : []), ...(t.silkBest ? [['Yağ gibi duruş', `seri ${t.silkBest}`]] : []), ['Kaçan yolcu', t.missed], ['Konfor primi', `${t.bonus} TL`], ['Konfor', `%${Math.round(t.comfort)}`], ...(t.prize ? [['Günün görevi', `${t.prize} TL`]] : []), ['Toplam para', tl(save.total)]]);
+  rows('#rRows', [['Taşınan yolcu', t.carried], ['Bilet', tl(t.cash)], ...(t.tips ? [['Bahşiş', `${tl(t.tips)}${t.desk.best > 1 ? `, seri ${t.desk.best}` : ''}`]] : []), ...(t.wish.asked ? [['Müsait bir yerde', `${t.wish.kept}/${t.wish.asked}`]] : []), ...(t.lost ? [['Koltukta unutulan', t.lost.name]] : t.found ? [['Sahibine ulaşan', t.found.name]] : []), ...(t.silkBest ? [['Yağ gibi duruş', `seri ${t.silkBest}`]] : []), ...(t.dodged ? [['Yanından geçilen çukur', t.dodged]] : []), ['Kaçan yolcu', t.missed], ['Konfor primi', `${t.bonus} TL`], ['Konfor', `%${Math.round(t.comfort)}`], ...(t.prize ? [['Günün görevi', `${t.prize} TL`]] : []), ['Toplam para', tl(save.total)]]);
   const back = $('#rBack'), serv = t.line.def.kind === 'servis'; back.textContent = serv ? 'Tekrar sür' : 'Dönüş seferine çık'; back.onclick = () => start(t.line.def, serv ? false : !t.line.back); tea.offer(); sheet('result');
 }
 
@@ -267,7 +273,7 @@ function step(dt) {
   if (v.doorOpen && inp.gas > .5 && !v.dw) { hud.say('Önce kapıyı kapat'); v.dw = true; } if (!v.doorOpen) v.dw = false;
   eco.step(dt, v, inp.gas); if (v.limp && !v.lw) hud.say('Yakıt bitti, yavaş gidebilirsin. Menüden garaja gir', 6); v.lw = v.limp;
   { const s = trip && !trip.done && trip.served !== trip.stop && trip.stop, a = s ? (s.px - v.x) * s.dx + (s.pz - v.z) * s.dz : 0; v.aim = a > 0 && a < 30 && Math.abs((v.x - s.px) * s.rx + (v.z - s.pz) * s.rz) < 4 ? a : 0; }
-  v.step(dt, inp); if (trip) { trip.step(dt, v); desk(dt); } if (v.hit) { eco.crash(v.hit); sound.crash(v.hit); v.hit = 0; } traffic.flow = trip?.flow; if (trip) trip.flow.passers = traffic.walkers; traffic.step(dt, v);
+  v.step(dt, inp); bumps.step(dt, v, trip); if (trip) { trip.step(dt, v); desk(dt); } if (v.hit) { eco.crash(v.hit); sound.crash(v.hit); v.hit = 0; } traffic.flow = trip?.flow; if (trip) trip.flow.passers = traffic.walkers; traffic.step(dt, v);
   wetT = v.wet ? wetT + dt : 0; if (wetT > .8) { wetT = 0; rescue(); } if (v.edge && !v.ew) hud.say('Bu bölge geliştiriliyor'); v.ew = v.edge; return inp;
 }
 const DASH = [.3, 1.33, -2.42];   // where a forgotten thing rides

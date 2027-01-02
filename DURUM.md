@@ -17,6 +17,7 @@ Yeni bir oturum veya başka bir yapay zekâ [AGENTS.md](AGENTS.md) ile başlar. 
 
 ### Yapılan işin günlüğü (en yenisi üstte)
 
+- Dolu dolmuş kasiste ağır yaylanıyor, boş dolmuş zıplıyor, yolcular birlikte sarsılıyor. Çukurun yanından geçmek ve kasiste yavaşlamak konforu artırıyor, hızlı girmek düşürüyor (js/bumps.js, tools/bumps.mjs).
 - Toprak yolda toz, kalkışta egzoz, ağaç altında savrulan yapraklar, kebapçı ve fırın çatılarında tüten bacalar (js/puff.js).
 - Pencereler akşam tek tek yanıp sönüyor; perdede gezen gölge, televizyon ışığı, sarı ve beyaz lambalar, balkonda çay içenler.
 - Bulut gölgeleri: büyük yumuşak gölgeler şehrin üstünde geziyor; menüde Parçalı bulutlu hava, değişken havada yağmurdan önce bulut toplanıyor.
