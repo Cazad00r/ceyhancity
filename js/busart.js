@@ -30,3 +30,16 @@ export const STRIPE = () => sheet(512, 32, (g, w, h) => { const s = 64; g.clearR
 export const WORDS = t => sheet(320, 72, (g, w, h) => { g.clearRect(0, 0, w, h); g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = `italic 700 47px ${SERIF}`; g.lineJoin = 'round'; g.lineWidth = 8; g.strokeStyle = '#8e1d1f'; g.strokeText(t, w / 2, h * .5, w - 20); g.fillStyle = '#fff7df'; g.fillText(t, w / 2, h * .5, w - 20); });
 // the amber window of the radio: one long line of text that runs round
 export function led(c, t) { const g = c.getContext('2d'), w = c.width, h = c.height; g.fillStyle = '#1a0b02'; g.fillRect(0, 0, w, h); g.fillStyle = '#ffa62b'; g.textBaseline = 'middle'; g.textAlign = 'left'; g.font = `900 ${h * .86}px Doto,${SANS}`; const s = t.toLocaleUpperCase('tr') + '   *   ', L = Math.max(60, g.measureText(s).width), n = Math.max(1, Math.round(w / L)); for (let i = 0; i < n; i++) g.fillText(s, i * w / n, h * .54, w / n); }
+
+// a photograph on the sun visor: a family in front of the castle on the hill, drawn in the colours of an old print
+export const PHOTO = () => sheet(126, 94, (g, w, h) => {
+  g.fillStyle = '#f4efe2'; g.fillRect(0, 0, w, h); g.beginPath(); g.rect(6, 6, w - 12, h - 20); g.save(); g.clip(); const s = g.createLinearGradient(0, 6, 0, 60); s.addColorStop(0, '#8fb7c0'); s.addColorStop(1, '#f0d9a8'); g.fillStyle = s; g.fillRect(0, 0, w, h);
+  g.fillStyle = '#a98a5f'; g.beginPath(); g.moveTo(0, 66); g.lineTo(28, 42); g.lineTo(66, 32); g.lineTo(104, 46); g.lineTo(w, 62); g.lineTo(w, h); g.lineTo(0, h); g.fill(); g.fillStyle = '#8a6c48'; for (const [x, y, a, b] of [[44, 24, 9, 14], [53, 28, 24, 10], [77, 22, 9, 16]]) { g.fillRect(x, y, a, b); for (let i = 0; i < a; i += 5) g.fillRect(x + i, y - 3, 3, 3); }
+  g.fillStyle = '#7d8a4a'; g.fillRect(0, 64, w, h); for (const [x, y, r, c] of [[40, 52, 1, '#31475f'], [56, 54, .95, '#9c2b2a'], [71, 62, .66, '#d9982f'], [84, 64, .55, '#1a8d97']]) { g.fillStyle = c; g.beginPath(); g.roundRect(x - 7 * r, y, 14 * r, 30 * r, 5 * r); g.fill(); g.fillStyle = '#d9a47c'; g.beginPath(); g.arc(x, y - 5 * r, 5.4 * r, 0, 7); g.fill(); g.fillStyle = c === '#9c2b2a' ? '#eadfc4' : '#2c211b'; g.beginPath(); g.arc(x, y - 6.5 * r, 5.6 * r, Math.PI, 0); g.fill(); } g.restore();
+});
+// a ribbon rosette, red and white, with a tulip in the middle
+export const ROSETTE = () => sheet(90, 102, (g, w, h) => {
+  for (const [x, a] of [[30, .16], [60, -.16]]) { g.save(); g.translate(x, 50); g.rotate(a); g.fillStyle = '#b3201d'; g.beginPath(); g.moveTo(-10, 0); g.lineTo(10, 0); g.lineTo(10, 48); g.lineTo(0, 40); g.lineTo(-10, 48); g.fill(); g.fillStyle = '#f5efe0'; g.fillRect(-2, 0, 4, 42); g.restore(); }
+  for (const [r, c, d] of [[40, '#8f1917', 18], [36, '#c9302a', 18], [27, '#f5efe0', 0], [22, '#b3201d', 0]]) { g.fillStyle = c; g.beginPath(); for (let i = 0; i <= 72; i++) { const a = i / 72 * 6.2832, q = r + (d ? Math.cos(a * d) * 2 : 0); g.lineTo(w / 2 + Math.cos(a) * q, 42 + Math.sin(a) * q); } g.fill(); }
+  g.fillStyle = '#f5efe0'; g.beginPath(); g.moveTo(45, 58); g.quadraticCurveTo(28, 48, 33, 28); g.lineTo(40, 37); g.lineTo(45, 25); g.lineTo(50, 37); g.lineTo(57, 28); g.quadraticCurveTo(62, 48, 45, 58); g.fill();
+});

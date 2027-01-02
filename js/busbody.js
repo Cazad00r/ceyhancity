@@ -71,6 +71,19 @@ class Skin {
 const F = (x0, x1, y0, y1) => [[x1, y0], [x0, y0], [x0, y1], [x1, y1]], R = (x0, x1, y0, y1) => [[x0, y0], [x1, y0], [x1, y1], [x0, y1]];
 const S = (s, z0, z1, y0, y1) => s > 0 ? [[z1, y0], [z0, y0], [z0, y1], [z1, y1]] : [[z0, y0], [z1, y0], [z1, y1], [z0, y1]];
 
+// smooth strip: profile [z, y, color] pulled across the vehicle, z may follow the windscreen
+function sweep(b, pts, x0, x1, n, fit) {
+  const m = pts.length, N = pts.map((_, j) => { const p = pts[Math.max(0, j - 1)], q = pts[Math.min(m - 1, j + 1)], dz = q[0] - p[0], dy = q[1] - p[1], l = Math.hypot(dz, dy) || 1; return [-dy / l, dz / l]; }), o = b.p.length / 3;
+  for (let i = 0; i <= n; i++) { const x = lerp(x0, x1, i / n); pts.forEach(([z, y, c], j) => b.v(x, y, fit ? fit(x, z, y) : z, 0, N[j][1], N[j][0], 0, 0, c)); }
+  for (let i = 0; i < n; i++) for (let j = 0; j < m - 1; j++) { const A = o + i * m + j, B = A + m; b.i.push(A, A + 1, B + 1, A, B + 1, B); }
+}
+// smooth shell through rows of points, seen from the side where the rows run to the right and one row to the next comes nearer
+function skin3(b, rows, cols) {
+  const n = rows[0].length, m = rows.length, V = rows.map(r => r.map(p => new T.Vector3(...p))), o = b.p.length / 3;
+  V.forEach((r, j) => r.forEach((p, i) => { const u = V[j][Math.min(n - 1, i + 1)].clone().sub(V[j][Math.max(0, i - 1)]), v = V[Math.min(m - 1, j + 1)][i].clone().sub(V[Math.max(0, j - 1)][i]), q = v.cross(u).normalize(); b.v(p.x, p.y, p.z, q.x, q.y, q.z, 0, 0, cols[j]); }));
+  for (let j = 0; j < m - 1; j++) for (let i = 0; i < n - 1; i++) { const A = o + j * n + i, D = A + n; b.i.push(A, D, D + 1, A, D + 1, A + 1); }
+}
+
 // folding step below the door, with a yellow edge
 const stepPlate = (b, k, z0, z1, y) => { const x = k.row(.5)[3]; pad(b, x + .03, y, (z0 + z1) / 2, .24, .035, z1 - z0, .014, '#4a5156'); pad(b, x + .145, y + .004, (z0 + z1) / 2, .02, .042, z1 - z0, .009, '#e5b02c'); };
 
@@ -135,20 +148,49 @@ export const MODELS = {
     },
     head: [[.675, .865, .088], [.835, .895, .054]], tail: R(.76, .91, .87, 1.035), sigF: [[.955, .8], [.8, .768], [.8, .81], [.945, .845]], sigR: R(.76, .91, .715, .775), plate: [.455, .8], plateOut: .105,
     cabin(b, bus) {
-      const g = '#5d6164', d = '#4a4e51', l = '#6b7073';
-      prism(b, [[-2.9, 1.0], [-2.84, 1.3], [-2.34, 1.27], [-2.22, 1.2], [-2.2, .98], [-2.3, .9]], -.95, .95, g); prism(b, [[-2.5, 1.27], [-2.44, 1.36], [-2.3, 1.35], [-2.24, 1.26]], -.86, -.14, d);
-      prism(b, [[-2.21, .98], [-2.19, 1.2], [-2.17, 1.19], [-2.17, .99]], .02, .46, l); block(b, .04, .44, 1.06, 1.068, -2.175, -2.16, '#3d4143'); block(b, .5, .92, 1.0, 1.17, -2.205, -2.185, '#26292b'); block(b, .52, .78, 1.0, 1.04, -2.19, -2.12, '#c9c08a'); block(b, .84, .92, 1.04, 1.17, -2.19, -2.17, '#15171a'); for (let i = 0; i < 4; i++) block(b, .85, .91, 1.055 + i * .03, 1.065 + i * .03, -2.17, -2.165, '#4a4e51');
-      const W0 = .16;block(b, .15, .29, 1.03, 1.18, -2.2, -2.18, '#1c1f21'); for (let i = 0; i < 6; i++) block(b, W0 + (i % 2) * .065, W0 + .055 + (i % 2) * .065, 1.05 + Math.floor(i / 2) * .042, 1.08 + Math.floor(i / 2) * .042, -2.18, -2.172, i === 3 ? '#b23a2c' : '#3e4346');
-      bus.radio(b, -.035, 1.155, -2.15);
-      prism(b, [[-2.5, .5], [-2.45, .93], [-1.95, .86], [-1.55, .78], [-1.5, .5]], -.12, .32, '#54585b'); prism(b, [[-2.1, .885], [-2.1, .9], [-1.65, .815], [-1.65, .8]], -.06, .26, '#3f4346');
-      for (const x of [-.48, .5]) b.geo(new T.BoxGeometry(.6, .17, .02), M(x, 2.13, -2.2, .9), rgb('#bdbab0'));
-      for (const s of [-1, 1]) { tube(b, [s * .88, 1.42, -2.58], [s * .85, 1.78, -2.4], .016, '#222527'); block(b, s > 0 ? .93 : -.97, s > 0 ? .97 : -.93, .75, 1.2, -1.9, -1.3, '#4d5154'); }
+      // a padded top that follows the windscreen, a turquoise line, a warm grey face; darker where parts meet, as if little light got in there
+      const k = bus.skin, TOP = rgb('#3c4246'), FACE = rgb('#827c6f'), DARK = '#24282b', CARD = '#8d877a', TEAL = rgb('#23808c'), IVORY = rgb('#d8cfb8'), hug = (x, z, y) => Math.max(z, k.frontZ(x, Math.max(y, 1.28)) + .03), wide = .985;
+      const roll = (pts, n = 18) => sweep(b, pts, -wide, wide, n, (x, z, y) => hug(x, z, y));
+      roll([[-2.9, 1.262, shade(TOP, .4)], [-2.76, 1.284, shade(TOP, .78)], [-2.58, 1.281, TOP], [-2.44, 1.275, TOP], [-2.36, 1.264, shade(TOP, 1.08)], [-2.302, 1.245, shade(TOP, 1.16)], [-2.274, 1.222, shade(TOP, 1.05)], [-2.274, 1.206, shade(TOP, .6)], [-2.296, 1.196, shade(TOP, .25)]]);
+      roll([[-2.296, 1.192, shade(TEAL, .3)], [-2.262, 1.19, shade(TEAL, .6)], [-2.228, 1.187, TEAL]], 8); roll([[-2.228, 1.187, IVORY], [-2.217, 1.183, IVORY]], 8);
+      roll([[-2.217, 1.183, shade(FACE, 1.12)], [-2.206, 1.172, shade(FACE, 1.05)], [-2.2, 1.12, FACE], [-2.2, 1.02, shade(FACE, .92)], [-2.212, .96, shade(FACE, .72)], [-2.25, .915, shade(FACE, .45)], [-2.38, .88, shade(FACE, .22)]], 12);
+      for (let i = 0; i < 64; i++) { const x = -.96 + i * .03; if (x > -.84 && x < -.18) continue; b.quad([x, 1.2415, -2.2955], [x + .017, 1.2415, -2.2955], [x + .017, 1.2465, -2.3015], [x, 1.2465, -2.3015], shade(IVORY, .8)); }   // seam
+      for (let j = 0; j < 3; j++) for (let i = 0; i < 54; i++) { const x = -.8 + (i + (j % 2) * .5) * .03, y = 1.315 + j * .017, r = .0062 - j * .0015, z = k.frontZ(x, y) + .028; b.quad([x - r, y, z], [x, y - r, z], [x + r, y, z], [x, y + r, z], rgb('#14171a')); }   // printed dots along the lower edge of the windscreen
+      // hood over the instruments: one shell with a round edge, black inside
+      const H = (z, top, half, low) => { const o = [], r = .07; o.push([-half, low], [-half, top - r]); for (const a of [.4, .8, 1.2]) o.push([-half + r - Math.cos(a) * r, top - r + Math.sin(a) * r]); o.push([-half + r, top], [0, top + .004], [half - r, top]); for (const a of [1.2, .8, .4]) o.push([half - r + Math.cos(a) * r, top - r + Math.sin(a) * r]); o.push([half, top - r], [half, low]); return o.map(([x, y]) => [x - .5, y, z]); };
+      skin3(b, [H(-2.5, 1.258, .34, 1.1), H(-2.42, 1.312, .33, 1.1), H(-2.32, 1.344, .322, 1.1), H(-2.235, 1.354, .318, 1.1), H(-2.212, 1.35, .312, 1.105)], [shade(TOP, .6), shade(TOP, .95), TOP, shade(TOP, 1.15), shade(TOP, 1.25)]); skin3(b, [H(-2.212, 1.35, .312, 1.105), H(-2.216, 1.338, .296, 1.12), H(-2.27, 1.332, .292, 1.12)], [shade(TOP, 1.1), shade(TOP, .5), shade(TOP, .12)]);
+      pad(b, -.5, 1.214, -2.262, .585, .225, .03, .012, '#14171a', -.2); for (const x of [-.765, -.235]) b.geo(new T.CylinderGeometry(.008, .008, .006, 8), M(x, 1.15, -2.24, Math.PI / 2), rgb('#4b5156'));
+      // middle: radio, rocker switches, an air grille, ashtray; right: glove box with its lock, a wooden tray for the change
+      const near = (x0, x1, y0, y1, c, w = .03) => (x, y) => { const d = Math.max(x0 - x, x - x1, y0 - y, y - y1, 0); return shade(c, .5 + .5 * Math.min(1, d / w)); };
+      pad(b, .13, 1.083, -2.196, .65, .185, .04, .014, near(-.16, .1, 1.1, 1.17, rgb('#353a3d'))); bus.radio(b, -.035, 1.145, -2.142);
+      pad(b, -.06, 1.046, -2.172, .19, .046, .012, .005, '#2a2e31'); pad(b, -.06, 1.062, -2.163, .07, .008, .008, .003, '#8f989c');
+      pad(b, .218, 1.095, -2.176, .135, .14, .012, .006, '#16191b'); for (let i = 0; i < 6; i++) { const x = .186 + (i % 2) * .064, y = 1.137 - Math.floor(i / 2) * .042; b.geo(new T.BoxGeometry(.052, .032, .014), M(x, y, -2.168, i % 3 ? .16 : -.16), rgb(i === 1 ? '#a5352a' : '#474d51')); b.quad([x - .009, y + .003, -2.1585], [x + .009, y + .003, -2.1585], [x + .009, y + .008, -2.1585], [x - .009, y + .008, -2.1585], rgb(['#8fd06a', '#f1d9c8', '#f0b64a', '#6fb7e6', '#e9ece8', '#e9ece8'][i])); }
+      for (const [x, y, w, h, z] of [[.372, 1.1, .125, .115, -2.174], [-.9, 1.1, .1, .1, -2.196]]) { pad(b, x, y, z, w, h, .016, .008, DARK); pad(b, x, y, z + .004, w - .022, h - .022, .012, .003, '#0b0d0e'); for (let i = 0; i < 4; i++) b.geo(new T.BoxGeometry(w - .026, .006, .018), M(x, y + (i - 1.5) * (h - .03) / 4, z + .011, .5), rgb('#4d5458')); b.geo(new T.BoxGeometry(.008, h - .03, .01), M(x, y, z + .018), rgb('#9aa3a6')); }
+      pad(b, .71, 1.082, -2.2, .455, .176, .012, .005, shade(FACE, .3)); pad(b, .71, 1.082, -2.198, .443, .164, .026, .012, shade(FACE, 1.14)); pad(b, .71, 1.146, -2.182, .07, .018, .016, .006, '#aeb6b8');
+      const wood = '#8b5a33', tray = (x0, x1, y, z0, z1) => { block(b, x0, x1, y, y + .008, z0, z1, '#5e3a20'); block(b, x0, x1, y, y + .03, z1 - .009, z1, wood); for (const x of [x0, x1 - .009, x0 + .1]) block(b, x, x + .009, y, y + .027, z0, z1, '#a06c40'); }; tray(.5, .83, .962, -2.2, -2.095); for (let i = 0; i < 13; i++) b.geo(new T.CylinderGeometry(.0125, .0125, .004, 10), M(.622 + (i * 37 % 19) * .01, .975 + (i % 3) * .004, -2.178 + (i * 23 % 7) * .0095, (i % 3 - 1) * .2), rgb(i % 3 ? '#c9b063' : '#c3c9cb')); for (const [y, r] of [[.973, .1], [.976, -.08]]) b.geo(new T.BoxGeometry(.085, .0025, .045), M(.553, y, -2.15, 0, r), rgb(r > 0 ? '#9c6f86' : '#6f9a8e'));
+      // steering column with its two stalks, console with a leather sleeve round the lever
+      pad(b, -.5, 1.095, -2.13, .13, .11, .17, .035, '#2b2f32', .75); for (const s of [-1, 1]) { tube(b, [-.5 + s * .05, 1.115, -2.1], [-.5 + s * .2, 1.15, -2.115], .0065, '#1d2022', 6); pad(b, -.5 + s * .215, 1.154, -2.117, .045, .018, .018, .008, '#14171a', 0, 0, s * .22); }
+      prism(b, [[-2.5, .5], [-2.45, .93], [-1.95, .86], [-1.55, .78], [-1.5, .5]], -.12, .32, '#4b4a46'); pad(b, .1, .865, -1.89, .4, .03, .5, .014, '#33373a', .15); for (let i = 0; i < 4; i++) b.geo(new T.CylinderGeometry(.062 - i * .012, .07 - i * .012, .02, 12), M(-.03, .885 + i * .018, -1.84 - i * .004), rgb(i % 2 ? '#1a1c1e' : '#2a2624')); pad(b, .21, .872, -1.78, .13, .02, .13, .008, '#1b1e20', .15);
+      // sun visors with a seam, a photograph and a rosette tucked behind the band of the driver's one
+      for (const x of [-.48, .5]) { pad(b, x, 2.13, -2.2, .62, .18, .024, .011, '#cbc4b2', .9); for (const e of [-.26, .26]) b.geo(new T.CylinderGeometry(.009, .009, .03, 6), M(x + e, 2.2, -2.26), rgb('#7f8b90')); }
+      const vis = M(-.48, 2.13, -2.2, .9); bus.cloth(.105, .078, vis.clone().multiply(M(.205, -.012, .0145, 0, 0, -.07)), ART.PHOTO()); bus.cloth(.075, .085, vis.clone().multiply(M(-.215, -.01, .0145)), ART.ROSETTE());
+      // doors beside the dashboard: soft sill, card with a turquoise field, arm rest, handle, window winder, pocket; a padded post
+      for (const s of [-1, 1]) {
+        tube(b, [s * .88, 1.42, -2.58], [s * .85, 1.78, -2.4], .014, '#1d2022', 8); pad(b, s * .972, 1.318, -1.72, .07, .075, 1.3, .03, '#3c4246'); pad(b, s * .975, 1.0, -1.62, .03, .52, .8, .02, CARD); pad(b, s * .963, 1.155, -1.62, .016, .15, .7, .01, '#2b7f8e'); pad(b, s * .963, 1.073, -1.62, .016, .008, .7, .003, '#d8cfb8');
+        pad(b, s * .935, 1.03, -1.5, .07, .055, .42, .024, '#33383b'); pad(b, s * .945, .84, -1.62, .05, .15, .6, .02, '#5e5a51'); pad(b, s * .95, 1.16, -1.86, .014, .035, .1, .006, '#c3c9cb'); b.geo(new T.CylinderGeometry(.022, .026, .022, 12), M(s * .945, 1.13, -1.42, 0, 0, Math.PI / 2), rgb('#2a2d30')); tube(b, [s * .93, 1.13, -1.42], [s * .925, 1.2, -1.48], .007, '#aeb6b8', 6); pad(b, s * .91, 1.2, -1.48, .035, .024, .024, .01, '#1a1d1f');
+        pad(b, s * .962, 1.72, -2.012, .018, .78, .078, .008, (x, y) => shade(rgb('#d6cfbb'), .62 + .38 * clamp((y - 1.34) / .3, 0, 1)), 0, 0, s * .087);
+      }
+      pad(b, -.5, .512, -1.9, .56, .022, .6, .008, '#23272a'); for (let i = 0; i < 9; i++) block(b, -.75, -.25, .522, .529, -2.15 + i * .06, -2.13 + i * .06, '#33383b'); pad(b, .6, .512, -1.9, .56, .022, .6, .008, '#23272a');
       mirror(b, .02, 2.0, -2.26, bus); bus.cosy(b);
-      bus.cluster({ w: .5, h: .16, m: M(-.5, 1.235, -2.2, -.12), style: 'classic' });
-      return { at: [-.5, 1.18, -2.02], tilt: -.72, r: .225, lever: [-.115, 1.4, -1.9], foot: [-.03, .87, -1.84], beads: true, make(s) {
+      bus.cluster({ w: .5, h: .16, m: M(-.5, 1.238, -2.229, -.2), style: 'classic' });
+      const gh = bus.ghost = quadTex(bus.ctex, .42, .12, M(-.56, 1.43, k.frontZ(.56, 1.43) + .045, .5, 0, 0).multiply(new T.Matrix4().makeScale(1, -1, 1)), bus.body); Object.assign(gh.material, { transparent: true, opacity: .34, blending: T.AdditiveBlending, depthWrite: false, side: T.DoubleSide, forceSinglePass: true }); gh.visible = false;   // at night the lit dials stand faintly in the windscreen
+      return { at: [-.5, 1.166, -2.015], tilt: -.72, r: .225, lever: [-.115, 1.4, -1.9], foot: [-.03, .87, -1.84], beads: true, make(s) {
         // rim bound with cord, rubbed bright where the hands lie; the binding is left open at the spokes
         const cord = rgb('#3a2519'), pale = rgb('#a47a4f'), bare = rgb('#33373a'), edge = rgb('#15100c'); s.geo(new T.TorusGeometry(.225, .0185, 7, 72), M(0, 0, 0), (x, y) => { const a = Math.atan2(y, x), i = Math.round(a / 6.2832 * 72), w = Math.max(0, Math.cos((Math.abs(a - 1.5708) - 1.05) * 2.2)) ** 3 * (y > 0 ? 1 : .2), open = Math.abs(Math.abs(Math.atan2(x, -y)) - 2.2) < .1 || Math.abs(Math.atan2(x, -y)) < .12; return open ? bare : i % 3 === 0 ? edge : cord.map((v, k) => v + (pale[k] - v) * w * .75); });
-        spoke(s, 0, .03, .22, .046, '#4b4f52'); for (const a of [2.2, -2.2]) spoke(s, a, .03, .22, .038, '#4b4f52'); s.geo(new T.CylinderGeometry(.068, .076, .034, 22), M(0, 0, .008, Math.PI / 2), rgb('#2a2d30')); s.geo(new T.TorusGeometry(.05, .004, 5, 24), M(0, 0, .027), rgb('#b9c0c3')); s.geo(new T.CylinderGeometry(.034, .034, .008, 18), M(0, 0, .026, Math.PI / 2), rgb('#6b1f1c'));
+        spoke(s, 0, .03, .22, .046, '#4b4f52'); for (const a of [2.2, -2.2]) spoke(s, a, .03, .22, .038, '#4b4f52'); // horn: a soft cap with a fine chrome ring and a tulip
+        const cap = [[.074, 0], [.075, .014], [.069, .026], [.055, .034], [.03, .0385], [.0001, .04]].map(p => new T.Vector2(...p)); s.geo(new T.LatheGeometry(cap, 26), M(0, 0, -.008, Math.PI / 2), (x, y, z) => shade(rgb('#33383b'), .6 + .6 * clamp((z + .01) / .04, 0, 1))); s.geo(new T.TorusGeometry(.0565, .0022, 5, 30), M(0, 0, .0255), rgb('#aeb6b8'));
+        const leaf = (pts, c, z) => { const q = new T.Shape(); q.moveTo(...pts[0]); for (let i = 1; i < pts.length; i += 2) q.quadraticCurveTo(...pts[i], ...pts[i + 1]); s.geo(new T.ShapeGeometry(q, 5), M(0, -.002, z), rgb(c)); }, pair = (pts, c, z) => { leaf(pts, c, z); leaf(pts.map(([x, y]) => [-x, y]).reverse(), c, z); };
+        pair([[0, -.004], [.021, .002], [.017, .031], [.008, .014], [0, -.004]], '#b5342c', .0335); leaf([[0, -.005], [.013, .006], [0, .029], [-.013, .006], [0, -.005]], '#d8493a', .0342); pair([[0, -.03], [.02, -.022], [.021, -.001], [.008, -.012], [0, -.03]], '#2a919c', .0335); leaf([[-.0012, -.03], [0, -.03], [.0012, -.03], [.0014, -.01], [.001, -.004], [0, -.004], [-.001, -.004], [-.0014, -.01], [-.0012, -.03]], '#2a919c', .0338);
       } };
     },
   },
@@ -366,7 +408,7 @@ export class Bus {
     mix(this.head, to(0, v.lights ? 1 : 0, 16, 10), OFF.head, ON.head); mix(this.tail, to(1, braking ? 1 : v.lights ? .3 : 0, 26, 14), OFF.tail, n > .3 ? ON.night : ON.tail);
     mix(this.left, to(2, blink && (v.hazard || v.signal < 0) ? 1 : 0, 26, 16), OFF.sign, ON.sign); mix(this.right, to(3, blink && (v.hazard || v.signal > 0) ? 1 : 0, 26, 16), OFF.sign, ON.sign);
     const open = to(4, n > .15 && v.door > .05 ? 1 : 0, 9, 1.6) * .85, blue = this.strip ? clamp((n - .1) * 2, 0, 1) * .075 : 0, all = open + blue; DOME.setRGB((open + .32 * blue) / (all || 1), (.87 * open + .6 * blue) / (all || 1), (.66 * open + 1.5 * blue) / (all || 1)); this.rig.dome(all, DOME); this.clothes.emissive.copy(DOME).multiplyScalar(all * .62); if (this.strip) this.strip.material.color.setRGB(.28 + (.16 - .28) * blue * 13, .32 + (.62 - .32) * blue * 13, .37 + (2.3 - .37) * blue * 13);   // the ceiling lamps come on with the door
-    this.told = { blink, braking }; this.swing(v, dt); this.tune(dt, cabin);
+    if (this.ghost) this.ghost.visible = cabin && v.lights && n > .4; this.told = { blink, braking }; this.swing(v, dt); this.tune(dt, cabin);
     if (cabin && (this.t = (this.t + 1) % 5) === 0) this.dash(v);
   }
   // how hard the vehicle is pulled forwards, sideways and shaken: what hangs in it follows like a small pendulum
