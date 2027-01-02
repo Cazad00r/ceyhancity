@@ -7,7 +7,7 @@ export class Veil {
   constructor() { this.up = new Float32Array(N * K); this.x = this.y = this.z = NaN; this.list = null; this.off = false; }
   houses() { return this.list ||= W.buildings.filter(b => b.h > 4 && b.k !== 'roof' && b.p.length > 2).map(b => ({ x: b.x, z: b.z, top: groundAt(b.x, b.z).y + b.h - .6, r: Math.max(...b.p.map(p => Math.hypot(p[0] - b.x, p[1] - b.z))), p: b.p })); }
   look(x, y, z) {
-    if (this.x === x && this.y === y && this.z === z) return; this.x = x; this.y = y; this.z = z; const U = this.up; U.fill(NONE);
+    if (this.x === x && this.y === y && this.z === z) return; this.x = x; this.y = y; this.z = z; this.at = (this.at || 0) + 1; const U = this.up; U.fill(NONE);
     for (const b of this.houses()) {
       const dx = b.x - x, dz = b.z - z, d = Math.sqrt(dx * dx + dz * dz); if (d - b.r > REACH || d < b.r + .5) continue; const mid = Math.atan2(dz, dx), P = b.p; let lo = 0, hi = 0, far = 0;
       for (let i = 0; i < P.length; i++) { const px = P[i][0] - x, pz = P[i][1] - z, q = px * px + pz * pz; if (q > far) far = q; const a = Math.atan2(dx * pz - dz * px, dx * px + dz * pz); if (a < lo) lo = a; else if (a > hi) hi = a; }
