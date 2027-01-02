@@ -94,7 +94,7 @@ outgoingLight*=mix(.62,1.,smoothstep(-.2,3.6,wp.y))*mix(.94,1.05,smoothstep(2.,2
 if(abs(dot(normalize(cross(dFdx(vRay),dFdy(vRay))),rd))<.09) discard;
 // seen from outside, a crown must not stand between the eye and the vehicle: leaves close to the eye, and those on the line to the vehicle, give way
 if(uFocus.w>0.){ float n=fract(52.98*fract(dot(floor(gl_FragCoord.xy),vec2(.0671,.00584)))), far=length(vRay), to=distance(uHeadP,cameraPosition); if(far<uFocus.w*(.75+.5*n)||far<to*.8&&dot(rd,(uHeadP-cameraPosition)/to)>.975+.02*n) discard; }
-outgoingLight+=diffuseColor.rgb*(uSunCol*pow(max(dot(rd,uSun),0.),3.)*.35*(1.-uNight)+vec3(.1,.085,.07)*uNight);
+outgoingLight+=diffuseColor.rgb*(uSunCol*vec3(1.05,1.08,.5)*pow(max(dot(rd,uSun),0.),2.)*.55*(1.-uNight)+vec3(.1,.085,.07)*uNight);
 #endif
 #ifndef BARE
 { float cl=texture2D(tNoise,wp.xz*.0019+uTime*vec2(.0026,.0011)).r; outgoingLight*=1.-uCloud*.3*smoothstep(.52,.66,cl); }
