@@ -62,7 +62,7 @@ export class Sheet {
   // a picture goes into the first row that is high enough and has room left. Rows: [x, y, height]
   static spot(R, W, H, w) { let q = R.find(r => r[2] >= H && r[0] + W <= w); if (!q) R.push(q = [0, R.length ? R.at(-1)[1] + R.at(-1)[2] : 0, H]); const at = [q[0], q[1]]; q[0] += W; return at; }
   // how high a sheet of this width has to be for these pictures
-  static need(list, w, pad = 4) { const R = []; for (const i of list) Sheet.spot(R, i.width + 2 * pad, i.height + 2 * pad, w); return R.at(-1)[1] + R.at(-1)[2]; }
+  static need(list, w, pad = 4) { const R = []; for (const i of list) Sheet.spot(R, i.width + 2 * pad, i.height + 2 * pad, w); return Math.ceil((R.at(-1)[1] + R.at(-1)[2]) / 4) * 4; }
   // returns [u0, v0, u1, v1]
   place(img, pad = 4) {
     let r = this.had.get(img); if (r) return r.uv; const w = img.width, h = img.height, [X, Y] = Sheet.spot(this.rows, w + 2 * pad, h + 2 * pad, this.w), x = X + pad, y = Y + pad; if (Y + h + 2 * pad > this.h) console.warn('sheet is full');

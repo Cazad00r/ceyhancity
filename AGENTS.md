@@ -64,6 +64,7 @@ python3 tools/zones.py && python3 tools/details.py && python3 tools/apart.py && 
 - İki dal birleşirken çakışmada bir taraf silinip gidebilir (0.20'de `city.along` böyle düştü). Birleştirmeden sonra iki tarafın farkı da okunur.
 - Zemin evlerden sonra, üstten alta ve nokta başına bir kez boyanır (`js/pack.js` `list`, `js/city.js` şablon), gökyüzü en son. Bu sıra bozulursa çizim süresi yaklaşık iki katına çıkar.
 - Öndeki evlerin tamamen kapattığı parçalar çizilmez (`js/veil.js`, 720 dar açı, her kare 0,1 ms). Hesap her zaman az gizler, çok gizlemez; değişiklikten sonra `tools/veil.mjs` iki resmi nokta nokta karşılaştırır, fark 0 olmalı.
+- **Sıkışık kaplamalar** (`js/squeeze.js`, `js/squeezework.js`): değişmeyen büyük resimler (kenarları 4'ün katı, 250.000 noktadan büyük) ayrı bir kolda ASTC (telefon) ya da BC7 (bilgisayar) biçimine çevrilir, bellek dörtte bire iner. Kendiliğinden olur: `pass()` ya da `later()` ile verilen her resim alınır. İçeriği sonradan değişen resme bunları kullanma. Adrese `?duz` eklenirse kapanır, `?bc7` bilgisayar biçimini dener; `tools/packed.mjs` karşılaştırır.
 - Pişirilmiş ışık ayrı işçide hesaplanır (`js/fieldwork.js`), açılışı dondurmaz.
 - Park eden araçların yeri veride değil `js/traffic.js` içindedir; göbekte araçlar dış şeritte kalır.
 - Bellek (0.29, `tools/weight.mjs`): ekran kartında 245 MB, düz veride 96 MB, kodda 38 MB. En büyük parçalar: `pack.all` 48 MB (yüklü parsellerin tek kopyasıdır, silinemez), tabela resmi 27,6 MB. Kolay kazanç kalmadı; 330 MB için ya tabela netliği ya da veri biçimi değişmeli.

@@ -1,5 +1,6 @@
 // Every texture is painted here in code, so the game has no image files.
 import * as T from '../vendor/three.module.min.js';
+import { take, giveUp } from './squeeze.js';
 let seed = 7;
 const R = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
 function canvas(w, h, draw, repeat = true) {
@@ -11,14 +12,15 @@ function canvas(w, h, draw, repeat = true) {
 // Once the chip has a picture that never changes, the phone's memory lets go of it. It is made again only if the chip is taken away from the game (reborn).
 const GONE = new Set();
 export function pass(t, again) {
-  t.again = again; t.onUpdate = () => { const c = t.image; if (!c?.width) return; if (c.getContext) c.width = c.height = 0; t.image = { width: 0, height: 0 }; GONE.add(t); }; return t;
+  t.again = again; if (t.image?.width) take(t); t.onUpdate = () => { t.seen = true; const c = t.image; if (!c?.width) return; if (c.getContext) c.width = c.height = 0; t.image = { width: 0, height: 0 }; GONE.add(t); }; return t;
 }
 // The same for a picture that nobody can paint a second time: it is put away as a small file. Called when there is time for it
 export const file = t => new Promise(done => {
-  const c = t.image; if (!t.sent || !c?.toBlob) return done(); c.toBlob(b => { if (!b || t.image !== c) return done(); t.onUpdate = null;
+  const c = t.image; if (t.taken || !t.sent || !c?.toBlob) return done(); c.toBlob(b => { if (!b || t.image !== c) return done(); t.onUpdate = null;
     pass(t, async () => { const q = await createImageBitmap(b), c = document.createElement('canvas'); c.width = q.width; c.height = q.height; c.getContext('2d').drawImage(q, 0, 0); q.close(); return c; }); t.onUpdate(); done(); });
 });
-export const later = t => { t.onUpdate = () => { t.sent = true; }; return t; };
+export const later = t => { t.onUpdate = () => { t.sent = t.seen = true; }; return take(t); };
+giveUp((t, again) => { t.again = again; t.onUpdate = () => { t.mipmaps = []; GONE.add(t); }; });
 export function reborn() { for (const t of [...GONE]) { GONE.delete(t); const c = t.again(); if (c?.then) { t.version = 0; c.then(c => { t.image = c; t.needsUpdate = true; }); } else t.image = c; } }
 const speck = (g, w, h, n, a) => { for (let i = 0; i < n; i++) { g.fillStyle = `rgba(${R() < .5 ? '0,0,0' : '255,255,255'},${R() * a})`; const s = 1 + R() * 3; g.fillRect(R() * w, R() * h, s, s); } };
 // glass is stored in the alpha of a picture: half see-through means it mirrors the sky (see GLASS in look.js)

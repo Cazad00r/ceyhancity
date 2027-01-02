@@ -9,7 +9,7 @@ h = open('index.html').read()
 H = lambda f: hashlib.sha256(open(f, 'rb').read()).hexdigest()
 M = sorted(glob.glob('js/*.js') + glob.glob('vendor/*.js')); stamp = lambda f: f'{f}?v={H(f)[:10]}'
 MEND = '''addEventListener('error',e=>{if(window.game||!navigator.onLine||!(e.target?.tagName==='SCRIPT'||/import|export|module/i.test(e.message||'')))return;try{if(sessionStorage.mend)return;sessionStorage.mend=1}catch{return}(async()=>{try{for(const k of await caches.keys())if(k.startsWith('oyun-'))await caches.delete(k);for(const r of await navigator.serviceWorker.getRegistrations())await r.unregister()}catch{}location.reload()})()},true)'''
-h = re.sub(r'<!--stamp-->.*?<!--/stamp-->', lambda m: '<!--stamp--><script type="importmap">' + json.dumps({'imports': {'./' + f: './' + stamp(f) for f in M}}, separators=(',', ':')) + '</script><script>window.STAMP=' + json.dumps({f: '?v=' + H(f)[:10] for f in ('data/open.json', 'js/fieldwork.js')}, separators=(',', ':')) + ';' + MEND + '</script><!--/stamp-->', h, flags=re.S)
+h = re.sub(r'<!--stamp-->.*?<!--/stamp-->', lambda m: '<!--stamp--><script type="importmap">' + json.dumps({'imports': {'./' + f: './' + stamp(f) for f in M}}, separators=(',', ':')) + '</script><script>window.STAMP=' + json.dumps({f: '?v=' + H(f)[:10] for f in ('data/open.json', 'js/fieldwork.js', 'js/squeezework.js')}, separators=(',', ':')) + ';' + MEND + '</script><!--/stamp-->', h, flags=re.S)
 h = re.sub(r'(<(?:link|script)[^>]* (?:href|src)=")((?:css|js|vendor|data)/[^"?]+)(?:\?v=\w+)?"', lambda m: m[1] + (m[2] if m[2].endswith('.woff2') else stamp(m[2])) + '"', h)
 h = re.sub(r'<title>.*?</title>', f'<title>{NAME}</title>', h)
 h = re.sub(r'(<meta name="apple-mobile-web-app-title" content=")[^"]*', lambda m: m[1] + SHORT, h)
