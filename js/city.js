@@ -30,6 +30,7 @@ const WHITE = new T.Color(1, 1, 1), LAMPTINT = new T.Color(1, 1.36, 2.5);   // t
 const AWNING = ['#c8553f', '#3f7f6a', '#d79a3a', '#4a739c', '#b9a24a', '#8c4a5e'], LINEN = ['#f4efe4', '#c8473b', '#3f6fa5', '#e7c75a', '#7fa58a'].map(rgb), STEEL = rgb('#868d90'), CAP = rgb('#efebe2');
 const BLOOM = ['#ffffff', '#ffd08a', '#ffb4a0', '#f2e2ff'];
 const TILE = ['#c9704c', '#b85c40', '#d08358', '#a9573f', '#c27a5a'];
+const mix = (a, b, t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t];
 const hash = (a, b = 0) => { let h = Math.imul(a | 0, 374761393) + Math.imul(b | 0, 668265263); h = Math.imul(h ^ (h >>> 13), 1274126177); return ((h ^ (h >>> 16)) >>> 0) / 4294967296; };
 const M = (x, y, z, sx = 1, sy = sx, sz = sx, ry = 0) => new T.Matrix4().compose(new T.Vector3(x, y, z), new T.Quaternion().setFromAxisAngle(new T.Vector3(0, 1, 0), ry), new T.Vector3(sx, sy, sz));
 
@@ -201,7 +202,7 @@ export class City {
 
   // ---------- streets ----------
   roads() {
-    const deg = new Map(), all = { rural: new Buf(), walk: new Buf(), kerb: new Buf(), side: new Buf(), road: new Buf(), line: new Buf(), deck: new Buf(), mark: new Buf(), cover: new Buf(), dirt: new Buf() }, cell = () => all;
+    const deg = new Map(), all = { rural: new Buf(), walk: new Buf(), kerb: new Buf(), side: new Buf(), road: new Buf(), line: new Buf(), deck: new Buf(), mark: new Buf(), cover: new Buf(), dirt: new Buf(), worn: new Buf(), cut: new Buf() }, cell = () => all;
     for (const r of W.roads) if (!FOOT.has(r.c) && r.c !== 'service' && r.c !== 'track') r.n.forEach((n, i) => deg.set(n, (deg.get(n) || 0) + (i && i < r.n.length - 1 ? 2 : 1)));
     const asphalt = ASPHALT, old = OLD, dirt = rgb('#a8926b'), pave = PAVE, dust = rgb('#a69a7c'), white = rgb('#eceae2'), earth = rgb('#8f8a5c'), curb = rgb('#dcd7cb'), concrete = rgb('#b5b1a8');
     for (const r of W.roads) {
@@ -252,9 +253,9 @@ export class City {
         }
       }
       if (MARKED.has(r.c) && !(r.n[0] === r.n[r.n.length - 1]) && r.w > 7) this.paint(r, pts, deg, white, cell);
-      if (!foot && r.city && c !== dirt && r.w > 4 && nearAt(pts[pts.length >> 1][0], pts[pts.length >> 1][2])) this.mend(r, pts, deg, c, all.cover);
+      if (!foot && r.city && c !== dirt && r.w > 4 && nearAt(pts[pts.length >> 1][0], pts[pts.length >> 1][2])) this.mend(r, pts, deg, c, all);
     }
-    const c = all; this.add(c.rural, 'earth', 7); this.add(c.dirt, 'road', 8.1); this.add(c.walk, 'walk', 8); this.add(c.cover, 'cover', 10.7); this.add(c.kerb, 'line', 9); this.add(c.side, 'road', 9.9); this.add(c.road, 'road', 10); this.add(c.line, 'line', 12); this.add(c.deck, 'deck', 30, undefined, true); this.add(c.mark, 'mark', 31);
+    const c = all; this.add(c.rural, 'earth', 7); this.add(c.dirt, 'road', 8.1); this.add(c.walk, 'walk', 8); this.add(c.cover, 'cover', 10.7); this.add(c.worn, 'road', 10.5, 260); this.add(c.cut, 'road', 12.5, 420); this.add(c.kerb, 'line', 9); this.add(c.side, 'road', 9.9); this.add(c.road, 'road', 10); this.add(c.line, 'line', 12); this.add(c.deck, 'deck', 30, undefined, true); this.add(c.mark, 'mark', 31);
   }
   // where a street runs: its length, the crossings on it, and the point at a distance with the direction across
   trace(pts, deg) {
@@ -265,18 +266,18 @@ export class City {
     return { L, J, P };
   }
   paint(r, pts, deg, white, cell) {
-    const { L, J, P } = this.trace(pts, deg);
+    const { L, J, P } = this.trace(pts, deg), id = r.n[0], pale = (s, o) => { const k = Math.floor(s / 8), t = s / 8 - k, n = hash(id + 77 + o * 5, k) * (1 - t) + hash(id + 77 + o * 5, k + 1) * t; return mix(white, ASPHALT, Math.max(0, n - .42) * 1.25); };   // the tyres have taken some of it away
     const bar = (s0, s1, o, h) => {
       if (s1 > L || J.some(j => s0 < j + 9 && s1 > j - 9)) return;
-      const a = P(s0), b = P(s1), up = Math.max(a[1], b[1]) > .06; if (!up && nearAt(a[0], a[2]) && nearAt(b[0], b[2])) return; const q = (p, d) => [p[0] + p[3] * d, p[1] + (up ? .02 : 0), p[2] + p[4] * d];
-      cell(a[0], a[2])[up ? 'mark' : 'line'].quad(q(a, o - h), q(a, o + h), q(b, o + h), q(b, o - h), white, up ? undefined : [0, s0 / 2, h, s0 / 2, h, s1 / 2, 0, s1 / 2]);
+      const a = P(s0), b = P(s1), up = Math.max(a[1], b[1]) > .06; if (!up && nearAt(a[0], a[2]) && nearAt(b[0], b[2])) return; const q = (p, d) => [p[0] + p[3] * d, p[1] + (up ? .02 : 0), p[2] + p[4] * d], ca = pale(s0, Math.sign(o)), cb = pale(s1, Math.sign(o));
+      cell(a[0], a[2])[up ? 'mark' : 'line'].quad(q(a, o - h), q(a, o + h), q(b, o + h), q(b, o - h), [ca, ca, cb, cb], up ? undefined : [0, s0 / 2, h, s0 / 2, h, s1 / 2, 0, s1 / 2]);
     };
-    for (let s = 2; s < L; s += 8) bar(s, s + 3, 0, .08);
+    for (let s = 2, i = 0; s < L; s += 8, i++) { const h = hash(id + 91, i); if (h < .1) { bar(s, s + .9, 0, .08); bar(s + 1.5, s + 3, 0, .07); } else bar(s, s + 3, 0, .08); }
     if (r.c !== 'tertiary') for (let s = 0; s < L; s += 8) for (const o of [-1, 1]) bar(s, Math.min(L, s + 8), o * (r.w / 2 - .4), .07);
   }
 
   // lids, gratings and patches of the streets one can drive on
-  mend(r, pts, deg, c, buf) {
+  mend(r, pts, deg, c, { cover: buf, worn, cut }) {
     const { L, J, P } = this.trace(pts, deg), w = r.w / 2, e = .006, free = (s, d) => s > d && s < L - d && !J.some(j => Math.abs(s - j) < 7 + d);
     const put = ([i, j], s, o, len, wide, turn = false) => { const a = P(s - len / 2), b = P(s + len / 2); if (a[1] > .05 || b[1] > .05) return; { const k = len / 2 - Math.min(len, wide) / 2, x = (a[0] + b[0]) / 2 + (a[3] + b[3]) / 2 * o, z = (a[2] + b[2]) / 2 + (a[4] + b[4]) / 2 * o, dx = a[4], dz = -a[3], m = Math.min(len, wide) / 2, l = Math.hypot(dx, dz) || 1, K = wide > len ? [-dz / l, dx / l, (wide - len) / 2] : [dx / l, dz / l, k]; rough(x - K[0] * K[2], z - K[1] * K[2], x + K[0] * K[2], z + K[1] * K[2], m - .1, i === X.COVER.lid[0] && j === X.COVER.lid[1] ? -.02 : turn ? -.025 : .016); } const q = (p, d) => [p[0] + p[3] * d, 0, p[2] + p[4] * d], u0 = i / 2 + e, u1 = i / 2 + .5 - e, v0 = j / 2 + e, v1 = j / 2 + .5 - e; buf.quad(q(a, o - wide / 2), q(a, o + wide / 2), q(b, o + wide / 2), q(b, o - wide / 2), c, turn ? [u0, v0, u0, v1, u1, v1, u1, v0] : [u0, v0, u1, v0, u1, v1, u0, v1]); };
     for (let s = 6, i = 0; s < L - 2; i++) {
@@ -286,6 +287,21 @@ export class City {
       else if (a < .60) { const len = 1.4 + d * 3; if (free(s, len / 2)) put(d < .5 ? X.COVER.patch : X.COVER.old, s, (b - .5) * (w - 1), len, 1 + b * 1.1); }
       else if (a < .68 && w < 6) { if (free(s, .5)) put(X.COVER.patch, s, 0, .55 + d * .3, r.w - .5); }
       s += 7 + d * 15;
+    }
+    // what years have done to it: trenches that were opened for a pipe and closed again, squares laid anew, cracks sealed with bitumen, holes in the back streets
+    const main = MARKED.has(r.c), id = r.n[0], at = (s, o) => { const p = P(Math.max(.01, Math.min(L - .01, s))); return [p[0] + p[3] * o, 0, p[2] + p[4] * o]; }, flat = (s, d) => free(s, d) && P(s - d)[1] < .05 && P(s + d)[1] < .05;
+    const v = (b, p, k, wet = 0) => b.v(p[0], 0, p[2], 0, 1 - wet, 0, p[0] / 9, -p[2] / 9, shade(c, k));
+    // a shape with an uneven edge around (s, o): rings = [[how far out, brightness, wetness], ...] from the middle to the rim
+    const blob = (b, s, o, l, w, n, seed, rings, sq = 1, slant = 0) => { const k0 = v(b, at(s, o), rings[0][1], rings[0][2]); rings.slice(1).forEach(([f, k, wet]) => { for (let i = 0; i < n; i++) { const a = i / n * 2 * Math.PI, x = Math.cos(a), z = Math.sin(a), m = sq ? 1 / Math.max(Math.abs(x), Math.abs(z)) : 1, j = (1 + (hash(seed, i) - .5) * (sq ? .07 : .5)) * f, q = o + z * m * w / 2 * j; v(b, at(s + x * m * l / 2 * j + q * slant, q), k, wet); } });
+      for (let g = 0; g < rings.length - 1; g++) for (let i = 0; i < n; i++) { const a = k0 + 1 + g * n + i, d = k0 + 1 + g * n + (i + 1) % n; if (!g) b.i.push(k0, d, a); else b.i.push(a - n, d, a, a - n, d - n, d); } };
+    const seam = (s, o, a, n, w, k) => { let p = [s, o], was = null; for (let i = 0; i <= n; i++) { const t = w * (i === 0 || i === n ? .3 : .75 + .5 * hash(i, Math.round(s * 7))), nx = -Math.sin(a), ny = Math.cos(a), e = [at(p[0] - nx * t, p[1] - ny * t), at(p[0] + nx * t, p[1] + ny * t)]; if (was) worn.quad(was[0], was[1], e[1], e[0], shade(c, k), [was[0], was[1], e[1], e[0]].flatMap(q => [q[0] / 9, -q[2] / 9])); was = e; a += (hash(Math.round(s * 9) + i, id) - .5) * 1.1; p = [p[0] + Math.cos(a) * .75, Math.max(-w0, Math.min(w0, p[1] + Math.sin(a) * .75))]; } }, w0 = w - .5;
+    for (let s = 11 + 20 * hash(id, 3), i = 0; s < L - 4; i++) {
+      const a = hash(id + 101, i), b = hash(id + 113, i), d = hash(id + 127, i), g = b < .5 ? -1 : 1;
+      if (a < .2) { const m = .75 + b * .6; if (flat(s, 2)) { blob(cut, s, 0, m, r.w - .24, 24, id + i, [[0, .74], [.84, .74], [.86, .52], [1, .55]], 1, (d - .5) * .3); const p = at(s, -w + .5), q = at(s, w - .5); rough(p[0], p[2], q[0], q[2], m / 2 - .1, main ? -.014 : -.026); } }
+      else if (a < .36) { const l = 2.5 + d * 5, m = Math.min(w - .5, 1.6 + b * 1.6); if (flat(s, l / 2 + 1)) blob(d < .4 ? cut : worn, s, g * (w / 2 - .1), l, m, 16, id + i, [[0, d < .5 ? .78 : 1.1], [.96, d < .5 ? .78 : 1.1], [1, .66]]); }
+      else if (a < .66) { if (flat(s, 7)) { seam(s, (b - .5) * w, d * 6.3, 7 + Math.floor(b * 8), .035, .56); if (d > .4) seam(s, (b - .5) * w, d * 6.3 + 1.9, 4 + Math.floor(d * 5), .028, .6); } }
+      else if (a < .82 && !main) { const z = .5 + d * .55, o = (b - .5) * (w * 1.3); if (flat(s, 1)) { blob(worn, s, o, z * 1.25, z, 11, id + i, [[0, .5, .9], [.5, .5, .9], [.72, .74, .5], [.86, 1.16, 0], [1.05, .95, 0]], 0); const p = at(s - .1, o), q = at(s + .1, o); rough(p[0], p[2], q[0], q[2], z / 2 - .12, -.035 - d * .03); } }
+      s += (main ? 13 : 9) + d * (main ? 24 : 17);
     }
   }
 
