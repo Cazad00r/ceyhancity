@@ -10,19 +10,19 @@ import { reborn } from './textures.js'; import { hook, TINY } from './pack.js';
 const V = (x, y, z) => new T.Vector3(x, y, z), C = h => new T.Color(h);
 export const U = {
   uTime: { value: 0 }, uSun: { value: V(-.55, .8, .5).normalize() }, uSunCol: { value: C('#fff0d2') }, uTop: { value: C('#3f8fd0') }, uMid: { value: C('#8cc0e2') }, uHor: { value: C('#d6e4ea') }, uGlow: { value: C('#fff1d0') }, uGround: { value: C('#8b8574') },
-  uNight: { value: 0 }, uCloud: { value: .5 }, uPart: { value: 0 }, uHeadP: { value: V(0, 0, 0) }, uHeadD: { value: V(0, 0, -1) }, uHeadI: { value: 0 }, uBias: { value: 0 }, uRain: { value: 0 }, uWet: { value: 0 }, tNoise: { value: null },
+  uNight: { value: 0 }, uCloud: { value: .5 }, uPart: { value: 0 }, uEve: { value: 0 }, uHeadP: { value: V(0, 0, 0) }, uHeadD: { value: V(0, 0, -1) }, uHeadI: { value: 0 }, uBias: { value: 0 }, uRain: { value: 0 }, uWet: { value: 0 }, tNoise: { value: null },
   tField: { value: null }, uField: { value: new T.Vector4(0, 0, 1, 1) }, uHub: { value: V(0, 0, 0) }, uFocus: { value: new T.Vector4(3, 120, 520, 1) },   // field.js, and where the picture starts to blur
 };
 // every material sees the same values
 T.Material.prototype.onBeforeCompile = function (s) { Object.assign(s.uniforms, U, this.own); };
 
 const S = T.ShaderChunk, DECL = `
-uniform float uTime, uNight, uCloud, uPart, uHeadI, uBias, uRain, uWet; uniform vec3 uSun, uSunCol, uTop, uMid, uHor, uGlow, uGround, uHeadP, uHeadD, uHub; uniform vec4 uField, uFocus; uniform sampler2D tNoise, tField; vec4 gField;
+uniform float uTime, uNight, uEve, uCloud, uPart, uHeadI, uBias, uRain, uWet; uniform vec3 uSun, uSunCol, uTop, uMid, uHor, uGlow, uGround, uHeadP, uHeadD, uHub; uniform vec4 uField, uFocus; uniform sampler2D tNoise, tField; vec4 gField;
 vec3 grain(){ return 1.+(fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))))-.5)*vec3(.011,.011,.02); }   // hides the steps of the 32 bit picture
 vec2 six(float s){ s*=s; s*=s*s; float t=s*s; t*=t; return vec2(s,t*t); }   // s to the 6th and to the 48th
 vec3 skyAt(vec3 d){ float h=max(d.y,0.); vec3 c=mix(uHor,uMid,smoothstep(0.,.22,h)); c=mix(c,uTop,smoothstep(.12,.8,h)); vec2 s=six(max(dot(d,uSun),0.)); return c+uGlow*(s.x*.16+s.y*.3)*(1.-uNight); }
 `;
-S.fog_pars_vertex = '#ifdef USE_FOG\nvarying float vFogDepth; varying vec3 vRay;\n#ifdef LEAF\nvarying float vGive; uniform vec4 uFocus; uniform vec3 uHeadP, uHeadD;\n#endif\n#endif\n#ifdef LAYERS\nvarying vec2 vKind; const float LM[9]=float[9](1.15,.6,.3,.34,.72,0.,0.,.34,.4), LW[9]=float[9](0.,0.,.6,1.,0.,0.,0.,1.,2.);\n#endif\n#ifdef WIND\nuniform float uTime;\n#endif';
+S.fog_pars_vertex = '#ifdef USE_FOG\nvarying float vFogDepth; varying vec3 vRay;\n#ifdef LEAF\nvarying float vGive; uniform vec4 uFocus; uniform vec3 uHeadP, uHeadD;\n#endif\n#endif\n#ifdef LAYERS\nvarying vec2 vKind; const float LM[9]=float[9](1.15,.6,.3,.34,.72,0.,0.,.34,.4), LW[9]=float[9](0.,0.,.6,1.,0.,0.,0.,1.,2.);\n#endif\n#ifdef WIND\nuniform float uTime;\n#endif\n#ifdef DUSK\nuniform float uEve;\n#endif';
 // a tree or a lamp between the eye and the vehicle gives way as a whole: a crown with a hole of dots in it, or half a trunk, looks worse than none
 S.fog_vertex = `#if defined(USE_FOG) && defined(LEAF)
 vGive=0.;
@@ -30,7 +30,7 @@ vGive=0.;
 if(uFocus.w>0.){ vec2 k=(GIVE)[int(grp+.5)%KINDS]*length(herdM[0].xyz), o=herdM[3].xz-cameraPosition.xz, l=uHeadP.xz-uHeadD.xz*3.5-cameraPosition.xz; float t=clamp(dot(o,l)/dot(l,l),0.,.8); vGive=(1.-smoothstep(0.,.2,length(o-l*t)-k.x-.9))*step(mix(cameraPosition.y,uHeadP.y,t),herdM[3].y+k.y+.4); if(vGive>=1.) gl_Position=vec4(2.,2.,2.,1.); }
 #endif
 #endif
-` + '#ifdef USE_FOG\nvFogDepth=-mvPosition.z; vRay=(vec4(mvPosition.xyz,0.)*viewMatrix).xyz;\n#endif\n#ifdef LAYERS\n{ int la=int(vColor.a*255.+.5); vKind=vec2(LM[la],LW[la]); if(la==3) vKind.y+=.45*max(0.,1.-length(normal)); }   // a puddle at the kerb is a piece of road with shorter normals (city.js, puddles); above 1.5 it would be a stream\n#endif\n#ifdef FLOOR\ngl_Position.z=gl_Position.w*.999999;\n#endif';   // FLOOR: painted ground, behind everything solid
+` + '#ifdef USE_FOG\nvFogDepth=-mvPosition.z; vRay=(vec4(mvPosition.xyz,0.)*viewMatrix).xyz;\n#endif\n#ifdef LAYERS\n{ int la=int(vColor.a*255.+.5); vKind=vec2(LM[la],LW[la]); if(la==3) vKind.y+=.45*max(0.,1.-length(normal)); }   // a puddle at the kerb is a piece of road with shorter normals (city.js, puddles); above 1.5 it would be a stream\n#endif\n#ifdef DUSK\nif(uEve<.3) gl_Position=vec4(2.,2.,2.,1.);   // only there in the evening\n#endif\n#ifdef FLOOR\ngl_Position.z=gl_Position.w*.999999;\n#endif';   // FLOOR: painted ground, behind everything solid
 S.normal_fragment_begin = S.normal_fragment_begin.replace('float faceDirection = gl_FrontFacing ? 1.0 : - 1.0;', '#ifdef LEAF\nfloat faceDirection = 1.0;\n#else\nfloat faceDirection = gl_FrontFacing ? 1.0 : - 1.0;\n#endif');
 S.normal_fragment_begin = S.normal_fragment_begin.replace('vec3 normal = normalize( vNormal );', 'vec3 normal = normalize( vNormal + vec3(0.,0.,1e-6) );');   // never of length 0
 S.begin_vertex += `
@@ -126,8 +126,9 @@ float pn=textureLod(tNoise,rf.xz*.35+cell*.37,0.).g; outgoingLight=mix(outgoingL
 #ifdef SHOP
 outgoingLight+=diffuseColor.rgb*vec3(1.,.84,.6)*gGlass*uNight*1.15;
 #else
-float on=step(.56,hs)*gGlass*uNight, kd=fract(hs*17.), tv=step(.86,kd); vec3 lc=mix(mix(vec3(1.,.56,.2),vec3(1.,.82,.55),fract(hs*7.)),mix(vec3(.8,.92,1.),vec3(1.,.5,.42),step(.72,kd)),step(.6,kd)); lc=mix(lc,vec3(.34,.52,1.)*(.75+.25*sin(uTime*7.+hs*90.)*sin(uTime*2.3+hs*40.)),tv);   // warm lamps, white ones, a red curtain, a television
-outgoingLight=mix(outgoingLight,lc*(.4+.7*fract(hs*13.)),on*.9);
+// one window after the other: each has its own hour to light up and to go dark again. Behind the curtain somebody walks past now and then, a lamp hangs in the middle of the room
+float on=step(fract(uTime/(230.+320.*fract(hs*31.))+hs*7.),uEve*(.24+.42*fract(hs*53.)))*gGlass, kd=fract(hs*17.), tv=step(.86,kd); vec3 lc=mix(mix(vec3(1.,.56,.2),vec3(1.,.82,.55),fract(hs*7.)),mix(vec3(.8,.92,1.),vec3(1.,.5,.42),step(.72,kd)),step(.6,kd)); lc=mix(lc,vec3(.34,.52,1.)*(.75+.25*sin(uTime*7.+hs*90.)*sin(uTime*2.3+hs*40.)),tv);   // warm lamps, white ones, a red curtain, a television
+if(on>0.){ vec2 lw=fract(vMapUv*CELL)*vec2(3.3,3.1), pa=lw-vec2(1.55+.75*sin(uTime*(.11+.17*kd)+hs*60.),0.); lc*=(.4+.7*fract(hs*13.))*(.78+(1.-tv)*.8*exp(-dot(lw-vec2(1.5,2.3),lw-vec2(1.5,2.3))*2.2)); if(fract(hs*41.)<.34) lc*=1.-.8*max(smoothstep(.16,.12,length((pa-vec2(0.,1.62))*vec2(1.,.82))),smoothstep(.27,.23,abs(pa.x)+.16*smoothstep(1.2,1.46,pa.y))*smoothstep(1.47,1.42,pa.y)); outgoingLight=mix(outgoingLight,lc,on*mix(.72,.9,uNight)); }
 #endif
 #else
 outgoingLight=mix(outgoingLight,sk*.8,min(.92,float(GLOSS)*(.14+.7*fr))); outgoingLight+=uGlow*sp*min(1.4,float(GLOSS))*2.;
@@ -195,8 +196,8 @@ function noise(n = 256) {
 // sun height and direction (compass), then colours; the night is moonlight
 const TIMES = {
   gunduz: { alt: 44, az: 236, sun: '#ffe2b2', si: 4.45, sky: '#93c2f4', soil: '#bd9f70', hi: 1.5, top: '#0f62bd', mid: '#58a9e6', hor: '#e2edee', glow: '#ffecbc', ground: '#9c907a', night: 0, cloud: .55, exp: 1.4 },
-  aksam: { alt: 12, az: 262, sun: '#ffb470', si: 4.5, sky: '#b3c2da', soil: '#bd9f7c', hi: 1.52, top: '#2565c4', mid: '#b4cbdc', hor: '#ffb768', glow: '#ff9d3e', ground: '#8f7a63', night: 0, cloud: .45, exp: 1.38 },
-  gece: { alt: 42, az: 150, sun: '#9db8ff', si: .95, sky: '#7486b4', soil: '#5a565c', hi: 1.5, top: '#060d22', mid: '#111f40', hor: '#2c3a5c', glow: '#9fb4e8', ground: '#20242e', night: 1, cloud: .2, exp: 1.7 },
+  aksam: { alt: 12, az: 262, sun: '#ffb470', si: 4.5, sky: '#b3c2da', soil: '#bd9f7c', hi: 1.52, top: '#2565c4', mid: '#b4cbdc', hor: '#ffb768', glow: '#ff9d3e', ground: '#8f7a63', night: 0, eve: .55, cloud: .45, exp: 1.38 },
+  gece: { alt: 42, az: 150, sun: '#9db8ff', si: .95, sky: '#7486b4', soil: '#5a565c', hi: 1.5, top: '#060d22', mid: '#111f40', hor: '#2c3a5c', glow: '#9fb4e8', ground: '#20242e', night: 1, eve: 1, cloud: .2, exp: 1.7 },
 };
 
 // pictures of signs, screens and dashboards that were painted again since the last frame
@@ -291,7 +292,7 @@ void main(){ vec3 c=sharp();
     this.args = [a, b, t];
     const n = k => b ? a[k] + (b[k] - a[k]) * t : a[k], c = (k, o) => { o.set(a[k]); if (b && t) o.lerp(new T.Color(b[k]), t); return o; }, D = Math.PI / 180, alt = n('alt') * D, az = n('az') * D;
     U.uSun.value.set(Math.sin(az) * Math.cos(alt), Math.sin(alt), -Math.cos(az) * Math.cos(alt)); c('sun', this.sun.color); this.sun.intensity = n('si'); c('sky', this.hemi.color); c('soil', this.hemi.groundColor); this.hemi.intensity = n('hi');
-    c('sun', U.uSunCol.value); c('top', U.uTop.value); c('mid', U.uMid.value); c('hor', U.uHor.value); c('glow', U.uGlow.value); c('ground', U.uGround.value); U.uNight.value = n('night'); U.uCloud.value = n('cloud'); this.exp = n('exp'); this.night = n('night'); const k = Math.max(0, this.night * 1.4 - .4); POOL.visible = BULB.visible = k > 0; POOL.color.setScalar(4.2 * k); BULB.color.setRGB(6 * k, 4.4 * k, 2.4 * k); for (const m of [POOL, BULB]) for (const t of m.twins) { t.visible = m.visible; t.color.copy(m.color); } this.cloudy(U.uRain.value);
+    c('sun', U.uSunCol.value); c('top', U.uTop.value); c('mid', U.uMid.value); c('hor', U.uHor.value); c('glow', U.uGlow.value); c('ground', U.uGround.value); U.uNight.value = n('night'); U.uEve.value = (a.eve || 0) + (b ? ((b.eve || 0) - (a.eve || 0)) * t : 0); U.uCloud.value = n('cloud'); this.exp = n('exp'); this.night = n('night'); const k = Math.max(0, this.night * 1.4 - .4); POOL.visible = BULB.visible = k > 0; POOL.color.setScalar(4.2 * k); BULB.color.setRGB(6 * k, 4.4 * k, 2.4 * k); for (const m of [POOL, BULB]) for (const t of m.twins) { t.visible = m.visible; t.color.copy(m.color); } this.cloudy(U.uRain.value);
   }
   quality(q) {
     const x = this.r.extensions; this.hdr = x.has('EXT_color_buffer_half_float') || x.has('EXT_color_buffer_float'); this.small ??= thin(this.r); this.dof = q.dof || 0; this.glow = q.light > 0; this.rich = q.light > 1; if (this.rt && this.wide !== this.dof > 0) this.renew(); if (this.view !== q.view) this.range(q.view); const on = q.shadow > 0, s = this.sun.shadow;

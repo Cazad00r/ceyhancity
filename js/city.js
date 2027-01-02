@@ -30,6 +30,7 @@ const WHITE = new T.Color(1, 1, 1), LAMPTINT = new T.Color(1, 1.36, 2.5);   // t
 const AWNING = ['#c8553f', '#3f7f6a', '#d79a3a', '#4a739c', '#b9a24a', '#8c4a5e'], LINEN = ['#f4efe4', '#c8473b', '#3f6fa5', '#e7c75a', '#7fa58a'].map(rgb), STEEL = rgb('#868d90'), CAP = rgb('#efebe2');
 const BLOOM = ['#ffffff', '#ffd08a', '#ffb4a0', '#f2e2ff'];
 const TILE = ['#c9704c', '#b85c40', '#d08358', '#a9573f', '#c27a5a'];
+const BALL = [0, 1].map(k => new T.IcosahedronGeometry(1, k));
 const mix = (a, b, t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t];
 const hash = (a, b = 0) => { let h = Math.imul(a | 0, 374761393) + Math.imul(b | 0, 668265263); h = Math.imul(h ^ (h >>> 13), 1274126177); return ((h ^ (h >>> 16)) >>> 0) / 4294967296; };
 const M = (x, y, z, sx = 1, sy = sx, sz = sx, ry = 0) => new T.Matrix4().compose(new T.Vector3(x, y, z), new T.Quaternion().setFromAxisAngle(new T.Vector3(0, 1, 0), ry), new T.Vector3(sx, sy, sz));
@@ -47,10 +48,10 @@ export class City {
     const PACKED = '1.'; this.mat = {
       ground: lam({ map: tiles.map, depthWrite: false, stencilWrite: true, stencilFunc: T.NotEqualStencilFunc, stencilRef: 1, stencilZPass: T.ReplaceStencilOp, defines: { PACKED, FLOOR: '', LAYERS: '', MACRO: 'gMac', WETS: 'gWet' } }),
       deck: lam({ map: grain, side: T.DoubleSide, defines: { PACKED } }), mark: lam({ polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -4, defines: { PACKED } }),
-      house: lam({ map: half(X.house()), defines: { PACKED, GLASS: '1.', FIELD: '', CELL: 'vec2(2.,2.)' } }), flat: lam({ map: half(X.flat()), defines: { PACKED, GLASS: '1.', FIELD: '', CELL: 'vec2(4.,2.)' } }), shop: lam({ map: X.shops(W.shopKinds), defines: { PACKED, GLASS: '.36', SHOP: '', FIELD: '' } }), stone: lam({ map: X.stone(), defines: { PACKED, FIELD: '' } }), metal: lam({ map: X.metal(), defines: { PACKED, FIELD: '' } }), tile: lam({ map: X.tiles(), defines: { PACKED } }), plain: lam({ defines: { PACKED } }), kerb: lam({ side: T.DoubleSide, defines: { PACKED } }),
+      house: lam({ map: half(X.house()), defines: { PACKED, GLASS: '1.', FIELD: '', CELL: 'vec2(2.,2.)' } }), flat: lam({ map: half(X.flat()), defines: { PACKED, GLASS: '1.', FIELD: '', CELL: 'vec2(4.,2.)' } }), shop: lam({ map: X.shops(W.shopKinds), defines: { PACKED, GLASS: '.36', SHOP: '', FIELD: '' } }), stone: lam({ map: X.stone(), defines: { PACKED, FIELD: '' } }), metal: lam({ map: X.metal(), defines: { PACKED, FIELD: '' } }), tile: lam({ map: X.tiles(), defines: { PACKED } }), plain: lam({ defines: { PACKED } }), dusk: lam({ defines: { PACKED, DUSK: '' } }), kerb: lam({ side: T.DoubleSide, defines: { PACKED } }),
       tree: lam({ side: T.DoubleSide, map: X.leaves(), alphaTest: .42, alphaToCoverage: true, defines: { WIND: '.055', LEAF: '' } }), ao: SOFT.clone(), poster: lam({ alphaTest: .5, defines: { PACKED } }), edge: lam({ map: X.edges(), alphaTest: .42, alphaToCoverage: true, defines: { PACKED } }), wire: new T.LineBasicMaterial({ color: '#3c4145', transparent: true, opacity: .55 }),
     };
-    const m = this.mat, kinds = { ground: { mat: m.ground }, ao: { mat: m.ao, shadow: false } }; m.ao.defines = { PACKED }; GROUND.forEach((k, i) => kinds[k] = { into: 'ground', mat: m.ground, layer: i, uv: (tiles.uv[i] || 1) * (k === 'walk' ? .5 : 1) }); for (const k of ['deck', 'mark', 'house', 'flat', 'shop', 'stone', 'metal', 'tile', 'plain', 'kerb', 'sign', 'board', 'plates', 'poster', 'edge']) kinds[k] = { get mat() { return m[k]; }, solid: k !== 'mark' };
+    const m = this.mat, kinds = { ground: { mat: m.ground }, ao: { mat: m.ao, shadow: false } }; m.ao.defines = { PACKED }; GROUND.forEach((k, i) => kinds[k] = { into: 'ground', mat: m.ground, layer: i, uv: (tiles.uv[i] || 1) * (k === 'walk' ? .5 : 1) }); for (const k of ['deck', 'mark', 'house', 'flat', 'shop', 'stone', 'metal', 'tile', 'plain', 'dusk', 'kerb', 'sign', 'board', 'plates', 'poster', 'edge']) kinds[k] = { get mat() { return m[k]; }, solid: k !== 'mark' };
     this.pack = new Pack(scene, kinds); (scene.userData.sets ||= []).push(this.pack); this.pack.proxies({ one: new T.MeshLambertMaterial(), two: new T.MeshLambertMaterial({ side: T.DoubleSide }) });
   }
   // the town itself, step by step (see breathe.js); tell(0 to 1) moves the bar
@@ -477,7 +478,7 @@ export class City {
     const B = into || { sub: [] }, P = B.plain ||= new Buf(); let F = null, A = null; if (!into) for (const k of SOLID) B[k] ||= new Buf();
     const roofC = rgb('#b9b4aa'), W2 = rgb('#f3f1ec');
     for (const b of list) {
-      const q = B.sub[b.sub] ||= { fine: new Buf(), doors: new Buf(), ao: new Buf(), from: SOLID.map(k => B[k].size) }; F = q.fine; A = q.ao; B.last = b.sub;
+      const q = B.sub[b.sub] ||= { fine: new Buf(), doors: new Buf(), ao: new Buf(), dusk: new Buf(), from: SOLID.map(k => B[k].size) }; F = q.fine; A = q.ao; this.sitters = q.dusk; B.last = b.sub;
       const rich = !this.route || this.route.has(Math.floor(b.x / 60) * 4096 + Math.floor(b.z / 60)), r = hash(b.id, 1), r2 = hash(b.id, 2), pair = b.look || (b.h > 9.5 ? PAIR[Math.floor(r * PAIR.length)] : null), c = rgb(pair?.[0] || TINT[Math.floor(r * TINT.length)]), bal = rgb(pair?.[1] || '#f3f1ec'), y = hillAt(b.x, b.z), top = y + b.h;
       if (nearAt(b.x, b.z) && y < 1) this.corner(A, b.p, 1.7, b.k === 'roof' ? .8 : .5);
       const roof = (k = roofC) => this.poly(P, [b.p], top, k, 4);
@@ -575,7 +576,16 @@ export class City {
     const E = b.p.map((p, i) => { const q = b.p[(i + 1) % b.p.length]; return { p, q, L: Math.hypot(q[0] - p[0], q[1] - p[1]) }; }), pick = b.rect ? [E[2], E[0]] : E.slice().sort((m, n) => n.L - m.L).slice(0, 2);
     for (const e of pick) {
       if (e.L < 7) continue; const ux = (e.q[0] - e.p[0]) / e.L, uz = (e.q[1] - e.p[1]) / e.L, n = Math.max(1, Math.round(e.L / 6.6)), a = Math.atan2(-uz, ux), t = e.L / n, dark = shade(c, .8);
-      for (let i = n > 2 ? hash(b.id, 9) < .5 ? 0 : 1 : 0; i < n; i += n > 3 ? 2 : 1) { const s = (i + .5) * t, x = e.p[0] + ux * s - uz * .6, z = e.p[1] + uz * s + ux * .6, w = Math.min(1.75, t * .42); for (let k = this.shopBy(e.p[0] + ux * s, e.p[1] + uz * s, w) ? 2 : 1; k < fl; k++) { const h = y + k * 3.1; const q = hash(b.id + k * 7, 35 + i); this.tray(P, F, x, h - .12, h + .92, z, w, a, bal, k < 4, kind < .34, win, q < (kind > .66 ? .5 : .12), q > .84 ? cloth : null, k, q > .7 && q < .84, doors); } this.tray(P, F, x, y + fl * 3.1 - .05, y + fl * 3.1 + .12, z, w, a, dark, true); }
+      for (let i = n > 2 ? hash(b.id, 9) < .5 ? 0 : 1 : 0; i < n; i += n > 3 ? 2 : 1) { const s = (i + .5) * t, x = e.p[0] + ux * s - uz * .6, z = e.p[1] + uz * s + ux * .6, w = Math.min(1.75, t * .42); for (let k = this.shopBy(e.p[0] + ux * s, e.p[1] + uz * s, w) ? 2 : 1; k < fl; k++) { const h = y + k * 3.1; const q = hash(b.id + k * 7, 35 + i); this.tray(P, F, x, h - .12, h + .92, z, w, a, bal, k < 4, kind < .34, win, q < (kind > .66 ? .5 : .12), q > .84 ? cloth : null, k, q > .7 && q < .84, doors); if (q > (kind > .66 ? .5 : .12) && q < .7 && hash(b.id + k * 5, 61 + i) < .3) this.sitter(x, h + .02, z, a, w, Math.floor(q * 9973)); } this.tray(P, F, x, y + fl * 3.1 - .05, y + fl * 3.1 + .12, z, w, a, dark, true); }
+    }
+  }
+  // somebody sits on the balcony in the evening: only what shows above the wall, and a glass of tea on it
+  sitter(x, y, z, a, w, n) {
+    if (!nearAt(x, z) || this.route && !this.route.has(Math.floor(x / 60) * 4096 + Math.floor(z / 60))) return; const S = this.sitters, c = Math.cos(a), s = Math.sin(a), two = n % 3 === 0 && w > 1.3;
+    for (let k = 0; k < (two ? 2 : 1); k++) {
+      const m = n + k * 7, u = two ? (k ? .55 : -.55) * w : (m % 11 / 10 - .5) * w, v = -.02, at = (U, V) => [x + c * (u + U) - s * (v + V), z - (s * (u + U) + c * (v + V))], [X, Z] = at(0, 0), skin = rgb(['#d9a27c', '#c98f68', '#e2b38f'][m % 3]), hair = rgb(['#2c211b', '#4a3526', '#a9a39a', '#1f1b1a'][m % 4]), coat = rgb(['#b5483d', '#3f6f8f', '#d8c9a8', '#5f7d4c', '#7a5578', '#e6e2d8'][m % 6]), turn = a + (two ? (k ? .5 : -.5) : (m % 5 - 2) * .2);
+      const R = new T.Quaternion().setFromAxisAngle(new T.Vector3(0, 1, 0), turn), put = (U, Y, V, sx, sy, sz, col) => { const [px, pz] = at(U, V); S.geo(BALL[col === coat ? 0 : 1], new T.Matrix4().compose(new T.Vector3(px, y + Y, pz), R, new T.Vector3(sx, sy, sz)), col); };
+      put(0, .98, 0, .2, .32, .13, coat); put(0, 1.4, 0, .088, .115, .1, skin); put(0, 1.44, .025, .1, .1, .1, hair); const [tx, tz] = at(two ? 0 : .3, -.53); if (!k) { S.box(tx, y + .9, y + .99, tz, .026, .026, a, rgb('#a8401c')); S.box(tx, y + .895, y + .905, tz, .05, .05, a, CAP); }
     }
   }
   // One balcony. Front, door and glazing can be seen from far away; sides, floor and inside only from near.
@@ -655,7 +665,7 @@ export class City {
   *square(B, [i, j]) {
     const S = this.S, subs = B.sub.filter(Boolean), want = [], take = (buf, from, to, kind, near, cast, size) => { if (to <= from) return; const P = buf.p, H = near < 1e4 ? 50 : 100, by = new Map(); faces(buf, from, to, (a, b, c, d) => { if (size && size(buf, a, b, c, d) !== near) return; const k = kind === 'ao' ? 0 : (Math.floor((P[a * 3] + P[c * 3]) / 2 / H) * 1000 + Math.floor((P[a * 3 + 2] + P[c * 3 + 2]) / 2 / H)) * 8 + facing(buf, a); let q = by.get(k); if (!q) by.set(k, q = []); q.push(a, b, c, d); }); for (const k of [...by.keys()].sort((a, b) => a - b)) want.push({ buf, q: by.get(k), kind, near, cast }); };   // small parts that look one way: what is out of sight or turned away is left out
     for (const k of SOLID) { const n = SOLID.indexOf(k); for (let e = 0; e < subs.length; e++) { const to = e + 1 < subs.length ? subs[e + 1].from[n] : B[k].size; if (k === 'plain') for (const near of FAR) take(B[k], subs[e].from[n], to, k, near, true, farthest); else take(B[k], subs[e].from[n], to, k, 1e5, true); yield; } }
-    for (const q of subs) { take(q.fine, 0, q.fine.size, 'plain', 150, true); take(q.doors, 0, q.doors.size, 'flat', 150, false); take(q.ao, 0, q.ao.size, 'ao', 215, false); yield; }
+    for (const q of subs) { take(q.fine, 0, q.fine.size, 'plain', 150, true); take(q.doors, 0, q.doors.size, 'flat', 150, false); take(q.dusk, 0, q.dusk.size, 'dusk', 80, false); take(q.ao, 0, q.ao.size, 'ao', 215, false); yield; }
     let n = 0; for (const w of want) n += w.q.length / 4; const F = new Faces(n), parts = []; n = 0;
     for (const w of want) { const a = n; for (let t = 0; t < w.q.length; t += 4, n++) { for (let v = 0; v < 4; v++) F.put(n, v, w.buf, w.q[t + v], 255, 1); if (n % 400 === 399) yield; } parts.push(this.pack.part(F, a, n - a, w.kind, 0, w.near, w.cast)); }
     const p = this.pack.parcel(F, parts, 1e5); p.keep = false; return p;
