@@ -1,6 +1,12 @@
 // What changed in each version, newest first, in the player's words. Shown once after an update and from the menu.
 // Every published version gets an entry here (rule in AGENTS.md).
 export const NEWS = [
+  { name: 'Sürüm 0.39', date: '2 Ocak 2027', items: [
+    'Kokpit üç araçta da elden geçti: zemin duvardan duvara, ayak ucunda eğimli tabla ve üç pedal var. Aşağı bakınca artık yol görünmez.',
+    'Tavandaki açıklık kapandı, kumaş döşeme ve yeni lambalar geldi.',
+    'Aşağı baktığında şoförün gömleğini, yakasını, kemerini, bacaklarını ve ayakkabılarını görürsün. Bakış aşağı inerken baş hafifçe öne eğilir.',
+    'Koltukların kenarları yuvarlandı, dikişli minderler geldi. Kapılarda kolçak, cep, hoparlör ve kol var, yangın tüpü askısında duruyor.',
+  ] },
   { name: 'Sürüm 0.38', date: '2 Ocak 2027', items: [
     "Yolcular artık sesli konuşuyor: 21 yolcunun ve şoförün kendi sesi var, 700'den fazla söz. Sevinen sevinçli, yorulan yorgun, kızan kızgın konuşur.",
     '32 küçük olay: torun müjdesi, sınav telaşı, düğün yolu, maç sohbeti… Nasıl gelişeceği her seferinde değişir, diğer yolcular söze karışır.',

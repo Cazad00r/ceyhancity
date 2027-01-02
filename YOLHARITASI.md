@@ -101,7 +101,7 @@ Bir iş bu dört maddeden birine hizmet etmiyorsa sıraya girmez.
 | 82 | Şoförün kolları ve elleri gerçeğe yakın yeniden çizilsin; direksiyon tutuşu, vites atarkenki duruş ve hareket iyileşsin (0.36'dan sonra yeni iş) | Yapıldı: Sürüm 0.37 (`tools/hands.py`, `js/hands.js`, `js/driver.js`) |
 | 83 | Radyoyu açınca bazen ezan ve sokak sesi geliyor, onarılsın; bu sesler gezerken rastgele, sokaktan, dışarıdan duyulsun, radyodan değil | Yapıldı (0.38): `js/sound.js` street ve hear, `js/main.js` around, deneme `tools/street.mjs` |
 | 84 | Oyuna cami eklensin, ezan sesi oradan gelsin | Yapıldı (0.38): dört cami gerçek yerinde, ezan en yakın caminin minaresinden |
-| 85 | Araç içi kamerasında eksik, yarım, çizgisi yanlış nesne ve kaplamalar düzeltilsin; aşağı bakınca zeminden yol görünmesin; kusursuza yakın modeller | Sürüyor (0.39): `js/busbody.js`, `js/driver.js`, deneme `tools/cockpit.mjs` |
+| 85 | Araç içi kamerasında eksik, yarım, çizgisi yanlış nesne ve kaplamalar düzeltilsin; aşağı bakınca zeminden yol görünmesin; kusursuza yakın modeller | Yapıldı (0.39): zemin, tavan, pedallar, koltuk, kapı döşemesi, şoförün gövdesi (`js/busbody.js`, `js/driver.js`), deneme `tools/cockpit.mjs` |
 
 ## Sıradaki aşamalar
 
