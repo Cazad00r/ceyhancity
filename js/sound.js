@@ -22,7 +22,7 @@ const bytes = async f => { for (let i = 0; ; i++) try { const r = await fetch(ne
 export class Sound {
   constructor() { this.on = true; this.sets = {}; this.id = 'dolmus'; this.radio = new Radio(); this.music = this.voices = true; this.said = new Map(); this.raw = new Map(); this.live = []; this.common = {}; this.loops = {}; this.resting = true; }
   // while the game loads: the whole mixer stands ready, asleep
-  prepare(lines = []) {
+  prepare(pack = {}) {
     if (this.c) return; const C = window.AudioContext || window.webkitAudioContext; if (!C) return;
     try {
       const c = this.c = new C({ latencyHint: 'interactive' }), g = (v, to) => { const n = c.createGain(); n.gain.value = v; n.connect(to); return n; };
@@ -38,7 +38,7 @@ export class Sound {
     for (const e of ['pointerup', 'touchend', 'click', 'keydown']) addEventListener(e, () => this.wake(), { passive: true, capture: true });
     addEventListener('pageshow', () => this.wake());
     this.load(this.id); for (const n in COMMON) this.decode(`sound/${COMMON[n][0]}.mp3`).then(b => { this.common[n] = b; }).catch(() => 0);
-    (async () => { for (const f of lines) await bytes(`konusma/${f}.mp3`).then(b => this.raw.set(f, b)).catch(() => 0); })();   // one after the other, behind everything else
+    this.pack = pack; (async () => { for (const v in pack) await this.voice(v).catch(() => 0); })();   // one after the other, behind everything else
   }
   decode(f) { return bytes(f).then(b => this.open(b)); }
   open(b) { return new Promise((ok, no) => this.c.decodeAudioData(b.slice(0), ok, no)); }
@@ -49,7 +49,7 @@ export class Sound {
   // behind a menu only its music plays; without it, and in a hidden page, the phone need not mix anything
   rest(on, now) {
     clearTimeout(this.nap); const was = this.resting; this.resting = on; const c = this.c; if (!c) return; const t = c.currentTime; this.tune = on && !now && this.music && this.on && !!this.song;
-    aim(this.out.gain, on ? 0 : .5, t, on ? .06 : .12); this.song?.set(this.tune); this.radio.hold(on); if (on) { this.hush(); this.far?.stop(); this.busy = this.hold = 0; } else if (was && this.set?.start && !this.begun) { this.begun = true; this.ignite(); }
+    aim(this.out.gain, on ? 0 : .5, t, on ? .06 : .12); this.song?.set(this.tune); this.radio.hold(on); if (on) { this.hush(); this.far?.stop(); this.busy = this.hold = this.loud = 0; } else if (was && this.set?.start && !this.begun) { this.begun = true; this.ignite(); }
     if (on && !this.tune) this.nap = setTimeout(() => c.suspend?.()?.catch(() => 0), now ? 60 : 500); else this.wake();
   }
   mute(on) { this.on = on; if (!this.c) return; aim(this.all.gain, on ? 1 : 0, this.c.currentTime, .03); this.rest(this.resting); if (!on) { clearTimeout(this.nap); this.nap = setTimeout(() => this.c.suspend?.()?.catch(() => 0), 400); } }
@@ -58,11 +58,15 @@ export class Sound {
     this.radio.inside(cabin); if (!this.c || this.cab === cabin) return; this.cab = cabin; const t = this.c.currentTime;
     aim(this.box.frequency, cabin ? 9000 : 2600, t, .1); aim(this.mouth.gain, cabin ? .9 : .6, t, .1); aim(this.muff.frequency, cabin ? 1500 : 12000, t, .1); aim(this.town.gain, cabin ? .7 : 1, t, .1);
   }
+  // all lines of one person are one file; pack tells where each begins and how long it is
+  voice(v) { let p = this.raw.get(v); if (!p) { this.raw.set(v, p = bytes(`konusma/${v}.mp3`)); p.catch(() => this.raw.delete(v)); } return p; }
+  // true while somebody outside is calling or singing
+  get outside() { return !!this.c && this.c.currentTime < (this.loud || 0); }
   // one recorded line of somebody in the vehicle; tells through done(seconds) how long it is, 0 if it cannot be heard. The radio steps back meanwhile
-  async say(file, done) {
+  async say(file, done, tone = 1) {
     if (!this.c || !this.on || !this.voices) return done(0); let b = this.said.get(file); const c = this.c, mine = this.turn = {};
-    if (!b) try { let r = this.raw.get(file); if (!r) this.raw.set(file, r = await bytes(`konusma/${file}.mp3`)); b = await this.open(r); this.said.set(file, b); if (this.said.size > 14) this.said.delete(this.said.keys().next().value); } catch { return done(0); }
-    if (this.turn !== mine || this.resting) return done(0); this.shut(); const s = c.createBufferSource(), g = c.createGain(), t = c.currentTime; s.buffer = b; s.connect(g).connect(this.box); s.start(t); this.talk = { s, g }; done(b.duration); this.quiet(b.duration + .3);
+    if (!b) try { const v = file.split('-')[0], [at, n] = this.pack[v][file.slice(v.length + 1)]; b = await this.open((await this.voice(v)).slice(at, at + n)); this.said.set(file, b); if (this.said.size > 14) this.said.delete(this.said.keys().next().value); } catch { return done(0); }
+    if (this.turn !== mine || this.resting) return done(0); this.shut(); const s = c.createBufferSource(), g = c.createGain(), t = c.currentTime; s.buffer = b; s.playbackRate.value = tone; s.connect(g).connect(this.box); s.start(t); this.talk = { s, g }; const d = b.duration / tone; done(d); this.quiet(d + .3); if (this.outside) this.far.hush(d);
   }
   shut() { const k = this.talk; this.talk = null; if (!k) return; const t = this.c.currentTime; k.g.gain.setTargetAtTime(0, t, .025); try { k.s.stop(t + .15); } catch { /* over */ } }
   quiet(secs, to = .35) { if (this.c.currentTime < this.hold) return; if (to < .2) this.hold = this.c.currentTime + secs; const d = this.duck.gain, t = this.c.currentTime; d.cancelScheduledValues(t); d.setTargetAtTime(to, t, .08); d.setTargetAtTime(1, t + secs, .35); }
@@ -109,7 +113,7 @@ export class Sound {
   // a seller, a wedding or the call to prayer somewhere behind the houses; the radio makes room. false while another one can be heard
   street(n) {
     const c = this.c, [file, level, secs] = STREET[n]; if (!c || this.resting || c.currentTime < (this.busy || 0)) return false; if (!this.far) { const lp = c.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 3800; lp.connect(this.muff); this.far = new Player(c, lp, 1); }
-    this.far.vol = level; this.busy = c.currentTime + secs + 20; this.far.f = null; this.far.play(file); if (n === 'ezan') this.quiet(secs, .12); return true;
+    this.far.vol = level; this.loud = c.currentTime + secs; this.busy = this.loud + 20; this.far.f = null; this.far.play(file); if (n === 'ezan') this.quiet(secs, .12); return true;
   }
   honk(d) { this.play(Math.random() < .6 ? 'honk' : 'honk2', 1 / (1 + d / 18), false, .88 + Math.random() * .3, this.muff); }
   door(open) { this.play(open ? 'open' : 'close'); } tick(a) { this.play(a ? 'tick' : 'tock'); } gear() { this.play('gear'); } hand() { this.play('hand'); } brake(k) { this.play('brake', k); }

@@ -104,6 +104,18 @@ export function addDetails(city, scene) {
   }
   for (const q of plates) { const w = q.big ? 2.9 : .68; sign(plate(q.k), w, q.big ? 1.45 : .68, q.x, q.y - (q.big ? .4 : 0), q.z, q.ry); }
   addSites(city, scene, solid, sign, fine); addClinics(city, scene, solid); addLife(city, solid, fine);
+  // ---------- street name plates: the names known for the real streets, each along its own street ----------
+  const plate2 = new Buf(), names = [...new Set(W.plates.flatMap(p => p.on.map(q => q.name)))], lines = Math.max(1, Math.ceil(names.length / 2)), pw = .62, ph = .145;
+  for (const p of W.plates) {
+    solid.geo(new T.CylinderGeometry(.032, .038, 2.95, 7), at(p.x, 1.475, p.z), steel); solid.geo(new T.SphereGeometry(.05, 7, 5), at(p.x, 2.96, p.z), steel); W.post.add(p.x - 3, p.z - 3, p.x + 3, p.z + 3, [p.x, p.z, .08]);
+    p.on.forEach((q, i) => {
+      const k = names.indexOf(q.name), dx = Math.cos(q.a), dz = -Math.sin(q.a), y = 2.74 - i * .36, u0 = k % 2 / 2 + .004, u1 = u0 + .492, v1 = 1 - (k >> 1) / lines - .03 / lines, v0 = v1 - .94 / lines, P = (u, h, o) => [p.x + dx * (u + pw + .03) - dz * o, y + h, p.z + dz * (u + pw + .03) + dx * o];
+      for (const g of [1, -1]) plate2.quad(P(-pw * g, -ph, .012 * g), P(pw * g, -ph, .012 * g), P(pw * g, ph, .012 * g), P(-pw * g, ph, .012 * g), [1, 1, 1], [u0, v0, u1, v0, u1, v1, u0, v1]);
+    });
+  }
+  city.mat.plates = new T.MeshLambertMaterial({ vertexColors: true, map: later(paint(1024, lines * 120, g => names.forEach((n, k) => {
+    const x = k % 2 * 512, y = (k >> 1) * 120; g.fillStyle = '#16539b'; g.fillRect(x, y, 512, 120); g.strokeStyle = '#fff'; g.lineWidth = 5; g.beginPath(); g.roundRect(x + 9, y + 9, 494, 102, 12); g.stroke(); g.fillStyle = '#fff'; g.textAlign = 'center'; let f = 66; do g.font = `700 ${f}px ${FONT}`; while (g.measureText(n).width > 462 && (f -= 2) > 24); g.fillText(n, x + 256, y + 60 + f * .35);
+  }))) }); city.mat.plates.defines = { PACKED: '1.' }; city.add(plate2, 'plates', 40, 90);
   // ---------- name boards ----------
   const board = new Buf(), rows = Math.max(1, W.boards.length);
   W.boards.forEach((q, i) => {

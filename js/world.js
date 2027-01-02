@@ -91,6 +91,7 @@ function prepare(raw) {
   W.shopKinds = dt.shopKinds; W.shops = dt.shops.map(q => ({ a: [q[0] / 10, -q[1] / 10], b: [q[2] / 10, -q[3] / 10], k: q.slice(4) }));
   { const mix = ['FIRIN', 'BERBER', 'KASAP', 'TELEFON', 'KIRTASİYE', 'ÇEYİZ', 'MANAV', 'ECZANE', 'PASTANE', 'GİYİM'].map(n => W.shopKinds.indexOf(n)).filter(n => n >= 0), flat = new Set(['KEPENK', 'GARAJ', 'BANKA', 'OTO', 'YIKAMA']); W.shops.forEach((q, j) => { for (let i = 1; i < q.k.length; i++) if (q.k[i] === q.k[i - 1] && !flat.has(W.shopKinds[q.k[i]])) { let n = j * 7 + i * 3; while (q.k.includes(mix[n % mix.length]) && n < j * 7 + i * 3 + mix.length) n++; q.k[i] = mix[n % mix.length]; } }); }   // no street has the same shop twice side by side
   W.yards = dt.yards.map(q => ({ p: ring(q.slice(0, 8)), big: q[8] === 2 })); W.boards = dt.boards.map(q => ({ x: q[0] / 10, z: -q[1] / 10, a: q[2] / 1000, name: q[3], k: q[4], up: q[5] ? .95 : 0 }));
+  W.plates = (dt.plates || []).map(q => ({ x: q[0] / 10, z: -q[1] / 10, on: q.slice(2).map(([name, a]) => ({ name, a: a / 1000 })) }));
   W.posts = dt.posts.map(q => ({ k: dt.postKinds[q[0]], x: q[1] / 10, z: -q[2] / 10, a: q[3] / 1000 }));
 
   // solid things for collisions

@@ -59,6 +59,8 @@ function nameFor(s, used) {
   for (let i = 2; ; i++) { const n = `${s.road || hoodAt(s.x, s.z)} ${i}`; if (!used.has(n)) return n; }
 }
 
+// what somebody looks like is one number (people.js, look): the school service carries schoolchildren only, and who looks like one pays like one
+const schoolchild = r => (r * 48.83 + .31) % 1 >= .86, someone = pupils => { let r = Math.random(); while (pupils && !schoolchild(r)) r = Math.random(); return r; };
 // One trip along a line.
 const SILK = 3.3;   // m/s², a halt softer than this is not felt
 export class Trip {
@@ -68,7 +70,7 @@ export class Trip {
     const last = line.stops.length - 1;
     for (const s of line.stops) {
       const n = s.i === last ? 0 : line.def.kind === 'servis' ? Math.min(2, seats - sum) : s.i === 0 ? 4 : Math.floor(rnd(0, 4.6));
-      sum += n; for (let k = 0; k < n; k++) s.wait.push({ id: Math.random(), to: line.def.kind === 'servis' ? last : Math.min(last, s.i + 1 + Math.floor(rnd(1, Math.max(2, last - s.i)))), look: Math.random(), pupil: line.def.kind !== 'servis' && Math.random() < .28, wishes: line.def.kind !== 'servis' && wishes() });
+      sum += n; for (let k = 0; k < n; k++) { const look = someone(line.def.kind === 'servis'); s.wait.push({ id: Math.random(), to: line.def.kind === 'servis' ? last : Math.min(last, s.i + 1 + Math.floor(rnd(1, Math.max(2, last - s.i)))), look, pupil: line.def.kind !== 'servis' && (schoolchild(look) || Math.random() < .14), wishes: line.def.kind !== 'servis' && wishes() }); }
     }
     this.flow = new Flow(line, spec, places); this.wish = new Wish(this);
   }

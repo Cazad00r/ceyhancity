@@ -5,6 +5,7 @@ const V = '__V__', FILES = __FILES__;
 // again past every store in between, and if it stays wrong the new version is not taken at all (the old, complete one goes on)
 const sum = async b => [...new Uint8Array(await crypto.subtle.digest('SHA-256', b))].map(x => x.toString(16).padStart(2, '0')).join('');
 async function bring(c, f, want) {
+  for (const k of await caches.keys()) if (k.startsWith('oyun-') && k !== V) { const o = await (await caches.open(k)).match(f).catch(() => null), b = o && await o.clone().arrayBuffer(); if (b && await sum(b) === want) return c.put(f, o); }   // unchanged since the last version: not asked for again
   for (let i = 0; i < 3; i++) { const r = await fetch(`${f}?v=${want.slice(0, 10)}${i ? '-' + Date.now() : ''}`, { cache: i ? 'reload' : 'no-cache' }).catch(() => null); if (!r?.ok) continue; const b = await r.arrayBuffer(); if (await sum(b) === want) return c.put(f, new Response(b, { headers: { 'Content-Type': r.headers.get('Content-Type') || '' } })); }
   throw new Error('not the right file: ' + f);
 }

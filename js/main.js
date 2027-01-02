@@ -21,7 +21,7 @@ import { CityMap } from './map.js';
 import { Pace } from './pace.js'; import { Tea } from './tea.js'; import { First } from './first.js'; import { Lost } from './lost.js'; import { Photo } from './photo.js';
 import { values, pixels, bind, FRESH } from './settings.js';
 import { Economy, UPGRADES } from './economy.js';
-import { Sound } from './sound.js'; import { MENU, OWN } from './radio.js'; import { Talk, CAST, voiceOf } from './talk.js'; import { look as looks } from './people.js';
+import { Sound } from './sound.js'; import { MENU, OWN } from './radio.js'; import { Talk, CAST } from './talk.js'; import { PACK, VOICED } from './voices.js'; import { look as looks } from './people.js';
 import { Traffic, prepareTraffic, LEVELS } from './traffic.js';
 import { TrafficView } from './trafficview.js';
 
@@ -42,7 +42,7 @@ const scene = new T.Scene(), cam = new T.PerspectiveCamera(60, 1, .12, 6000); ca
 const look = new Look(renderer, scene), weather = new Weather(scene, look);
 
 const v = new Vehicle(), hud = new Hud(), sound = new Sound(); let city, traffic, cars, bus, stops, map, ctl, trip = null, lines = {}, mode = 'chase', running = false, last = 0, clock = 0, wetT = 0, revArm = true;
-sound.on = save.sound; sound.music = save.music; sound.voices = save.voices; const talk = new Talk(); let gearWas = 0, spWas = 0; sound.id = carOf(save.car).id; v.auto = save.auto; v.spec = carOf(save.car); save.car = v.spec.id;
+sound.on = save.sound; sound.music = save.music; sound.voices = save.voices; const talk = new Talk(Math.random, VOICED, save.past ??= {}); let gearWas = 0, spWas = 0; sound.id = carOf(save.car).id; v.auto = save.auto; v.spec = carOf(save.car); save.car = v.spec.id;
 
 // The canvas always has the full resolution of the screen and is only touched when the window changes, because resizing it
 // empties it. How much is really drawn (pace.js) changes behind it, so the player never sees a black frame.
@@ -80,29 +80,32 @@ function getLine(def, back) { const k = def.id + (back ? 'b' : ''); return lines
 function start(def, back = false) {
   delete lines[def.id + (back ? 'b' : '')]; const line = getLine(def, back); if (!line) return hud.say('Bu hat geliştiriliyor');
   const s = line.stops[0], p = pointAt(line, Math.max(1, s.s - 24)), o = Math.max(0, (groundAt(p.x, p.z, 1).road?.w || 5) / 2 - 1.5); v.reset(p.x - p.dz * o, p.z + p.dx * o, Math.atan2(-p.dx, -p.dz));
-  hud.later = null; trip = new Trip(line, event, v.spec, bus.k.seats); trip.desk = till.desk = new Desk(); { const rest = tea.use(); trip.soft = eco.softness * rest; trip.rest = rest; } trip.s = Math.max(0, s.s - 24); lost.begin(trip); stops.show(line); stops.target(s); bus.board(title = def.name.split(' – ').at(back ? 0 : -1).toLocaleUpperCase('tr')); snap(); play(); hud.say(trip.rest < 1 ? `Çay iyi geldi, yolcular daha rahat. ${s.name} durağına yanaş` : first.on && !save.trips ? `Hoş geldin kaptan! Yolcular ileride, ${s.name} durağında` : `${s.name} durağına yanaş, dur ve kapıyı aç`, first.on ? 3.5 : 6);
+  hud.later = null; trip = new Trip(line, event, v.spec, bus.k.seats); trip.desk = till.desk = new Desk(); talk.begin(); { const rest = tea.use(); trip.soft = eco.softness * rest; trip.rest = rest; } trip.s = Math.max(0, s.s - 24); lost.begin(trip); stops.show(line); stops.target(s); bus.board(title = def.name.split(' – ').at(back ? 0 : -1).toLocaleUpperCase('tr')); snap(); play(); hud.say(trip.rest < 1 ? `Çay iyi geldi, yolcular daha rahat. ${s.name} durağına yanaş` : first.on && !save.trips ? `Hoş geldin kaptan! Yolcular ileride, ${s.name} durağında` : `${s.name} durağına yanaş, dur ve kapıyı aç`, first.on ? 3.5 : 6);
 }
 function free(x = 190, z = 240) { trip = till.desk = null; lost.at = null; if (lost.sign) lost.sign.visible = false; stops.show(getLine(LINES[0])); stops.target(null); bus.board(title = 'SERBEST'); putOnRoad(x, z); play(); }
 // the cash desk: runs beside everything else. Driving off settles what is still open; upright it lies over the pedals, so closing the door puts it away
 const till = new Till({ sound: k => sound.money(k), paid: o => { hear(o.kind === 'right' && o.tip >= 500 ? 'tip' : o.kind === 'much' ? '' : o.kind); trip.tips += o.tip / 100; if (o.kind === 'much') trip.cash = Math.max(0, trip.cash - o.by / 100); if (o.kind === 'short' || o.kind === 'late') trip.comfort = Math.max(0, trip.comfort - (o.kind === 'late' ? 2 : 1)); } });
 function desk(dt) { const d = trip.desk; if (d.now && v.kmh > 5) { const n = d.settle(); if (n) hud.say(n > 1 ? `${n} ödemenin üstünü yolda verdin` : 'Para üstünü yolda verdin'); } till.step(dt); }
 // what the people say (talk.js): who is there, what is going on, and the line that is due
-const voice = p => p.voice ??= voiceOf(looks(p.look)), farEnd = /hastane/i;
-function hear(on, who = trip?.aboard, off = false) { return !!(on && who?.length && running && save.voices && talk.any) && talk.hear(on, who.map(voice), { off, hospital: !!trip && farEnd.test(title.toLocaleLowerCase('tr')), night: U.uNight.value > .5, rain: weather.rain > .2, radio: sound.radio.on }); }
+const farEnd = /hastane/i; let tones = {};
+// everybody aboard gets another voice, and every person a slightly different one each time (tone), so that it is never quite the same people
+function voice(p) { if (p.voice) return p.voice; const on = (trip?.aboard || []).filter(q => q !== p && q.voice).map(q => q.voice), x = talk.voice(looks(p.look), on); tones[x] = 1 + (Math.random() - .5) * (on.includes(x) ? .16 : .07); return p.voice = x; }
+const facts = off => ({ off, hospital: !!trip && farEnd.test(title.toLocaleLowerCase('tr')), night: U.uNight.value > .5, rain: weather.rain > .2, radio: sound.radio.on });
+function hear(on, who = trip?.aboard, off = false) { return !!(on && who?.length && running && save.voices && talk.any) && talk.hear(on, who.map(voice), facts(off)); }
 let stood = 0, lifeT = 0, nextLife = 70, lastEzan = -1e9;
 // the sounds of the neighbourhood: birds and streets by day, crickets at night, cicadas in the heat; now and then a melon seller or a wedding, and near a mosque the call to prayer
 function around(dt) {
   if ((lifeT += dt) < .5) return; nextLife -= lifeT; lifeT = 0; const n = U.uNight.value, wet = weather.rain, calm = 1 - Math.min(1, v.kmh / 60) * .6; sound.around((1 - n * .6) * calm * (1 - wet * .5), n * calm * (1 - wet), (1 - n) * calm * (1 - Math.min(1, wet * 2)));
-  if (nextLife > 0) return; nextLife = 12; if (wet > .2 || talk.now) return;
+  if (nextLife > 0) return; nextLife = 12; if (wet > .2 || talk.now || talk.wait) return;
   if (clock - lastEzan > 900 && W.places.some(p => p.k === 'place_of_worship' && Math.hypot(p.x - v.x, p.z - v.z) < 260)) { if (sound.street('ezan')) { lastEzan = clock; nextLife = 240; } } else if (sound.street(n > .5 || Math.random() < .3 ? 'davul' : 'karpuz')) nextLife = 170 + Math.random() * 130;
 }
 function chatter(dt) {
   if (!talk.any) return; if (trip && !trip.done && trip.aboard.length) {
     const s = trip.stop, n = trip.aboard.filter(p => p.to === s.i); if (n.length && trip.asked !== s.i && trip.distance < 170 && trip.distance > 45 && v.kmh > 12) { trip.asked = s.i; hear('ask', n); }
     if (Math.abs(v.acc) > 5.2 || Math.abs(v.lat) > 4.4) hear('rough'); stood = trip.ready && v.doorOpen ? stood + dt : 0; if (stood > 14) { stood = 0; hear('dawdle'); }
-    if (weather.rain > .5) hear('rain'); if (v.kmh > 15 && trip.distance > 220 && trip.aboard.length > 1) hear('chat');
+    if (weather.rain > .5) hear('rain'); if (running && save.voices && trip.distance > 120 && !v.doorOpen && !trip.at && !trip.wish.now && !sound.outside) talk.chat(trip.aboard.map(voice), facts());
   }
-  const l = talk.step(dt); if (l) sound.say(l.file, s => { talk.talking(s); if (s) hud.say(`${CAST[l.who].name}: ${l.text}`, s + .8, 'info'); });
+  const l = talk.step(dt); if (l) sound.say(l.file, s => { talk.talking(s); if (s) { store(); hud.say(`${CAST[l.who].name}: ${l.text}`, s + .8, 'info'); } }, tones[l.who]);
 }
 // "Müsait bir yerde": the words on the screen when there is no recording of them
 const WISH = { old: ['Evladım, müsait bir yerde iniver beni.', 'Yavrum, müsait bir yerde inecek var.', 'Evladım şurada, müsait bir yerde...'], young: ['Kaptan, müsait bir yerde inebilir miyim?', 'Müsait bir yerde inecek var kaptan!', 'Abi müsait bir yerde alalım.', 'Ustam, müsait bir yerde lütfen.'], stop: ['Kaptan, durakta inecek var!', 'İlk durakta alalım kaptan.'], thanks: ['Eyvallah kaptan, tam yerinde.', 'Allah razı olsun evladım.', 'Ellerine sağlık kaptan.'], no: ['Neyse kaptan, durakta inerim.', 'Geçtik be kaptan, yürürüz artık.'] };
@@ -287,7 +290,7 @@ async function boot() {
   const bar = $('#bar'); await Promise.all(['700 20px "Barlow Semi Condensed"', '600 20px "Saira Extra Condensed"', '400 20px "Saira Extra Condensed"', '900 20px Doto'].map(f => document.fonts?.load?.(f, 'aşğİı').catch(() => 0)).concat(load(p => bar.style.width = p * 50 + '%'))); $('#loadText').textContent = 'Ceyhan kuruluyor'; await breathe(true);
   const field = new Field(look.grain.data, look.grain.width, [look.stand('aksam'), ...save.time === 'aksam' || save.time === 'akan' ? [] : [look.stand(save.time)]]);   // beside all the rest
   city = new City(scene, { ...values(gfx), order: W.meta.areas }); await breathe(true); await city.build(k => bar.style.width = 52 + k * 20 + '%'); look.set('aksam'); look.bake(await field.make(through)); bar.style.width = '78%'; await breathe(true);
-  sound.prepare(talk.list.flatMap(l => l.say.map(q => q.file))); prepareTraffic(LINES.flatMap(d => [getLine(d), getLine(d, true)]).flatMap(l => l ? l.stops : [])); city.along(LINES.map(d => getLine(d)).filter(Boolean).flatMap(l => { const o = []; for (let s = 0; s < l.stops.at(-1).s; s += 40) o.push(pointAt(l, s)); return o; })); await breathe(); city.parked(W.parked); city.details.zebras(); await breathe(); traffic = new Traffic(event, touch); traffic.level = save.traffic in LEVELS ? save.traffic : 'normal'; cars = new TrafficView(scene, city); await breathe(); bus = new Bus(v.spec); await breathe(); scene.add(bus.g); stops = new StopView(scene, city.pack); map = new CityMap($('#map'), { go: p => { bus.used = true; free(p.x, p.z); } });
+  sound.prepare(talk.any ? PACK : {}); prepareTraffic(LINES.flatMap(d => [getLine(d), getLine(d, true)]).flatMap(l => l ? l.stops : [])); city.along(LINES.map(d => getLine(d)).filter(Boolean).flatMap(l => { const o = []; for (let s = 0; s < l.stops.at(-1).s; s += 40) o.push(pointAt(l, s)); return o; })); await breathe(); city.parked(W.parked); city.details.zebras(); await breathe(); traffic = new Traffic(event, touch); traffic.level = save.traffic in LEVELS ? save.traffic : 'normal'; cars = new TrafficView(scene, city); await breathe(); bus = new Bus(v.spec); await breathe(); scene.add(bus.g); stops = new StopView(scene, city.pack); map = new CityMap($('#map'), { go: p => { bus.used = true; free(p.x, p.z); } });
   ctl = new Controls({ press, gear, horn: on => v.horn = on && running, touch: () => running && sound.start() }); setView(Math.max(0, VIEWS.findIndex(q => q.id === save.cam))); pace.bad = gfx.bad ?? -1; pace.reset(gfx.step); bar.style.width = '82%'; await breathe(true); graphics(); look.ahead(cam); { const p = pointAt(getLine(LINES[0]), 825); await city.surround(p.x, p.z, 260); bar.style.width = '90%'; await breathe(true); v.reset(p.x - p.dz * 1.7, p.z + p.dx * 1.7, Math.atan2(-p.dx, -p.dz)); snap(260); } camera(.016); $('#loadText').textContent = 'Işıklar hazırlanıyor'; bar.style.width = '95%'; await breathe(true); await look.warm(cam); hud.nav.first(v.x, v.z);
   // behind the menu: the far houses and the rest of the shaders
   const rest = async () => { const nap = ms => new Promise(r => setTimeout(r, ms)); await nap(200); await city.fill(v.x, v.z, () => !running, () => { still = Math.max(still, 6); wake(); }); while (look.rest(8)) await nap(40); await city.putAway(async () => { do await nap(1500); while (running); }); };

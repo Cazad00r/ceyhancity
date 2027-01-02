@@ -1,2 +1,3 @@
-// Made by tools/voices.py from the recordings in konusma/, do not edit.
+// Made by tools/voices.py
+export const PACK = {};
 export const VOICED = [];

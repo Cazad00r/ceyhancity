@@ -106,10 +106,41 @@ for k, t in enumerate(L["trees"]):
         q = Point(p); inside = pin.contains(q)
         if inside or k < 5 and i % 2 == 0 and G.distance(q) < 450 and not blocks.contains(q): o += p
     trees.append(o)
+# Uğur Mumcu Bulvarı has green broad-leaved trees in the street photos, no palms
+ug = prep(Polygon(next([(10 * x, 10 * y) for x, y in m["area"]] for m in json.loads((R / "tools/details.json").read_text())["medians"] if m["name"].startswith("Uğur"))).buffer(120)); leaf = [p for p in pts(trees[1][1:]) if ug.contains(Point(p))]
+trees[1] = [trees[1][0]] + [v for p in pts(trees[1][1:]) if not ug.contains(Point(p)) for v in p]; trees[0] += [v for p in leaf for v in p]; print("palms made broad-leaved", len(leaf))
 pick = lambda l, f: [q for q in l if f(q)]; at = lambda a, b=1: lambda q: pin.contains(Point(q[a], q[a + b]))
 details = {**D, "widths": widths, "names": rnames, "realLook": real, "siteOf": site, "look": look, "gone": [], "noTrees": [], "kerbs": pick(D["kerbs"], near), "fillets": pick(D["fillets"], near), "medians": pick(D["medians"], lambda m: near(m[1:])),
     "lights": pick(D["lights"], at(0)), "plants": {k: pick(v, at(0)) for k, v in D["plants"].items()}, "trees": {k: pick(v, at(0)) for k, v in D["trees"].items()}, "shops": pick(D["shops"], lambda q: near(q[:4])), "boards": pick(D["boards"], at(0)),
     "yards": pick(D["yards"], lambda q: near(q[:8])), "posts": pick(D["posts"], at(1)), "things": pick(D["things"], at(1)), "ground": pick(D["ground"], lambda q: near(q[1]))}
+# street name plates: one pole on the pavement of every junction where a street with a known name begins or passes. [x, y, [name, angle of its street], ..], 0.1 m and 1/1000 rad
+def walkd(a):
+    o, x, y = [], 0, 0
+    for dx, dy in pts(a): x += dx; y += dy; o.append((x / 10, y / 10))
+    return o
+st = D["street"]; fix = lambda q: make_valid(Polygon(walkd(q[0]), [walkd(h) for h in q[1:] if len(h) > 5])); ROAD = unary_union([fix(q[1:]) for q in st["road"]]); keep = unary_union([fix(q) for q in st["walk"]]).buffer(-4).difference(ROAD.buffer(5))
+stuff = [Point(t[0], t[1]) for k in details["trees"].values() for t in k] + [Point(t[1], t[2]) for t in details["posts"]] + [Point(t[0], t[1]) for k in details["plants"].values() for t in k] + [Point(p) for t in trees for p in pts(t[1:])]
+from shapely.strtree import STRtree
+busy = STRtree(stuff); called = lambda i, r: rnames.get(i) or (list(names)[r[2]] if r[2] >= 0 else ""); arms = {}; FOOT = {"footway", "path", "steps", "cycleway", "pedestrian", "track", "service"}
+for i, r in enumerate(roads):
+    if meta["classes"][r[0]] in FOOT: continue
+    for k, n in enumerate(r[4]):
+        for m in r[4][max(0, k - 1):k] + r[4][k + 1:k + 2]: arms.setdefault(n, []).append((math.atan2(xy[2 * m + 1] - xy[2 * n + 1], xy[2 * m] - xy[2 * n]), called(i, r)))
+plates, done = [], []
+for n, l in sorted(arms.items(), key=lambda q: -len({x[1] for x in q[1]} - {""})):
+    some = {x[1]: x[0] for x in l if x[1]}
+    if len(l) < 3 or not some: continue
+    c = (xy[2 * n], xy[2 * n + 1]); l.sort()
+    if not pg.contains(Point(c)) or any(math.dist(c, q) < (700 if o >= set(some) else 250) for q, o in done): continue
+    best = None
+    for (a, _), (b, _) in zip(l, l[1:] + [(l[0][0] + 2 * math.pi, 0)]):
+        if b - a > 2.6: continue
+        h = (a + b) / 2; ray = LineString([c, (c[0] + math.cos(h) * 260, c[1] + math.sin(h) * 260)]).intersection(keep)
+        if ray.is_empty: continue
+        g = min(getattr(ray, "geoms", [ray]), key=lambda q: q.distance(Point(c))); q = Point(g.coords[0]); d = q.distance(Point(c)); t = stuff[busy.nearest(q)].distance(q)
+        if t > 9 and (best is None or d < best[0]): best = (d, q)
+    if best: plates.append([round(best[1].x), round(best[1].y), *[[k, round(a * 1000)] for k, a in list(some.items())[:2]]]); done.append((c, set(some)))
+details["plates"] = plates; print("street name plates", len(plates), "names", len({q[0] for p in plates for q in p[2:]}))
 big = {meta["classes"].index(c) for c in ("motorway", "trunk", "primary", "secondary", "tertiary")}; lines = []
 for r in L["roads"]:
     if r[0] in big:
