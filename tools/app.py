@@ -5,11 +5,16 @@ import glob, hashlib, json, os, re
 os.chdir(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'))
 NAME, SHORT, SUB = 'Müsait Bir Yerde', 'Müsait', 'Ceyhan Dolmuş Simülatörü'   # full name, name under the icon, line under the title
 h = open('index.html').read()
+# The worker that counts traffic (js/trafficwork.js) is put together from the very files the game uses: a worker knows no import map, and a mix of two versions must not happen
+def scope(name, f, names, before=''):
+    t = re.sub(r'^import .*$', '', open(f).read(), flags=re.M); t = re.sub(r'^export (?=const|let|function|async|class)', '', t, flags=re.M); assert not re.search(r'^(import|export)\b', t, flags=re.M), f; return f'const {name} = (() => {{\n{before}{t}\nreturn {{ {names} }};\n}})();\n'
+WN = 'W, load, hillAt, groundAt, collide, push, buildingAt, nearAt, inRing, asphaltAt, lightAhead, lightOf, hyp'; step = re.search(r'export const STEP = ([\d.]+)', open('js/boarding.js').read())[1]
+open('js/trafficwork.js', 'w').write('// Written by tools/app.py, do not change it here: js/world.js + js/traffic.js + tools/trafficwork.js\n' + scope('WORLD', 'js/world.js', WN).replace('fetch(FILE', "fetch('../' + FILE") + scope('TRAFFIC', 'js/traffic.js', 'Traffic, prepareTraffic', f'const STEP = {step}, {{ {WN} }} = WORLD;\n') + open('tools/trafficwork.js').read())
 # Every file is asked for by its content (?v=...): a browser or a server in between can then never mix files of two versions (2 Jan 2027: a phone ran an old main.js with a new speed.js)
 H = lambda f: hashlib.sha256(open(f, 'rb').read()).hexdigest()
 M = sorted(glob.glob('js/*.js') + glob.glob('vendor/*.js')); stamp = lambda f: f'{f}?v={H(f)[:10]}'
 MEND = '''addEventListener('error',e=>{if(window.game||!navigator.onLine||!(e.target?.tagName==='SCRIPT'||/import|export|module/i.test(e.message||'')))return;try{if(sessionStorage.mend)return;sessionStorage.mend=1}catch{return}(async()=>{try{for(const k of await caches.keys())if(k.startsWith('oyun-'))await caches.delete(k);for(const r of await navigator.serviceWorker.getRegistrations())await r.unregister()}catch{}location.reload()})()},true)'''
-h = re.sub(r'<!--stamp-->.*?<!--/stamp-->', lambda m: '<!--stamp--><script type="importmap">' + json.dumps({'imports': {'./' + f: './' + stamp(f) for f in M}}, separators=(',', ':')) + '</script><script>window.STAMP=' + json.dumps({f: '?v=' + H(f)[:10] for f in ('data/open.json', 'js/fieldwork.js', 'js/squeezework.js')}, separators=(',', ':')) + ';' + MEND + '</script><!--/stamp-->', h, flags=re.S)
+h = re.sub(r'<!--stamp-->.*?<!--/stamp-->', lambda m: '<!--stamp--><script type="importmap">' + json.dumps({'imports': {'./' + f: './' + stamp(f) for f in M}}, separators=(',', ':')) + '</script><script>window.STAMP=' + json.dumps({f: '?v=' + H(f)[:10] for f in ('data/open.json', 'js/fieldwork.js', 'js/squeezework.js', 'js/trafficwork.js')}, separators=(',', ':')) + ';' + MEND + '</script><!--/stamp-->', h, flags=re.S)
 h = re.sub(r'(<(?:link|script)[^>]* (?:href|src)=")((?:css|js|vendor|data)/[^"?]+)(?:\?v=\w+)?"', lambda m: m[1] + (m[2] if m[2].endswith('.woff2') else stamp(m[2])) + '"', h)
 h = re.sub(r'<title>.*?</title>', f'<title>{NAME}</title>', h)
 h = re.sub(r'(<meta name="apple-mobile-web-app-title" content=")[^"]*', lambda m: m[1] + SHORT, h)
