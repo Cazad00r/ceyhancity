@@ -20,11 +20,14 @@ if (own) {
   $('#howClose').onclick = () => sheet.hidden = true;
   addEventListener('pointerdown', awake); document.addEventListener('visibilitychange', awake);
   // a pinch or a double tap must not zoom the game
+  document.addEventListener('contextmenu', e => { if (!e.target.closest?.('input,textarea,a,.small')) e.preventDefault(); });   // a long press belongs to the game
   for (const t of ['gesturestart', 'dblclick']) document.addEventListener(t, e => e.preventDefault(), { passive: false });
 
   if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
     let asked = Date.now(); const had = !!navigator.serviceWorker.controller, up = $('#update');
-    navigator.serviceWorker.register('sw.js').then(r => {
+    // the offline copy is fetched once the game stands, otherwise the first visit would load everything twice at the same time
+    const stands = new Promise(ok => { const t = setInterval(() => { if (!$('#load') || Date.now() - asked > 4e4) { clearInterval(t); ok(); } }, 500); });
+    (had ? Promise.resolve() : stands).then(() => navigator.serviceWorker.register('sw.js')).then(r => {
       const ready = () => { if (!r.waiting || !had) return; up.hidden = false; up.onclick = () => { up.disabled = true; r.waiting.postMessage('go'); }; };
       ready(); r.addEventListener('updatefound', () => r.installing?.addEventListener('statechange', ready));
       document.addEventListener('visibilitychange', () => { if (!document.hidden && Date.now() - asked > 6e5) { asked = Date.now(); r.update().catch(() => 0); } });

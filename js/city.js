@@ -2,6 +2,7 @@
 // so streets, squares and water never flicker against each other. Houses and trees load around the camera.
 import * as T from '../vendor/three.module.min.js';
 import { W, hillAt, inCity, nearAt, openAt, buildingAt, groundAt, asphaltAt } from './world.js';
+import { breathe } from './breathe.js';
 import { Buf, rgb, shade } from './buf.js';
 import * as X from './textures.js';
 import { LEVELS as CARS, carMat } from './trafficview.js';
@@ -45,7 +46,20 @@ export class City {
     };
     const m = this.mat, kinds = { ground: { mat: m.ground }, ao: { mat: m.ao, shadow: false } }; m.ao.defines = { PACKED }; GROUND.forEach((k, i) => kinds[k] = { into: 'ground', mat: m.ground, layer: i, uv: (tiles.uv[i] || 1) * (k === 'walk' ? .5 : 1) }); for (const k of ['deck', 'mark', 'house', 'flat', 'shop', 'stone', 'metal', 'tile', 'plain', 'kerb', 'sign', 'board', 'poster', 'edge']) kinds[k] = { get mat() { return m[k]; }, solid: k !== 'mark' };
     this.pack = new Pack(scene, kinds); (scene.userData.sets ||= []).push(this.pack); this.pack.proxies({ one: new T.MeshLambertMaterial(), two: new T.MeshLambertMaterial({ side: T.DoubleSide }) });
-    this.ground(); this.roads(); this.plan(); this.hills(); this.lines(); this.kerbs(); this.border(); this.beyond(); this.treeKinds(); this.sort(); this.details = addDetails(this, scene); this.lampLight(this.lamps);
+  }
+  // the town itself, step by step (see breathe.js); tell(0 to 1) moves the bar
+  async build(tell = () => 0) {
+    const S = [() => this.ground(), () => this.roads(), () => this.plan(), () => this.hills(), () => this.lines(), () => this.kerbs(), () => this.border(), () => this.beyond(), () => this.treeKinds(), () => this.sort(), () => this.details = addDetails(this, this.scene), () => this.lampLight(this.lamps)];
+    for (let i = 0; i < S.length; i++) { S[i](); tell((i + 1) / S.length); await breathe(); } return this;
+  }
+  // the squares around a place, in slices; update() finds them ready
+  async surround(x, z) {
+    const V = this.opt.view, S = this.S, n = Math.ceil(V / S), ci = Math.floor(x / S), cj = Math.floor(z / S); this.pack.update(x, z, V, true);
+    for (let i = ci - n; i <= ci + n; i++) for (let j = cj - n; j <= cj + n; j++) {
+      const key = i + ',' + j, l = this.cells.get(key), cx = (i + .5) * S, cz = (j + .5) * S; if (!l || this.chunks.has('b' + key) || Math.hypot(cx - x, cz - z) > V + S * .7) continue;
+      let B = l.B; if (!B) for (let k = 0; k < l.length || !k; k += 5) { B = this.block(l.slice(k, k + 5), B); await breathe(); }
+      const J = this.square(B, [i, j]); let r; while (!(r = J.next()).done) await breathe(); this.pack.put(r.value, true); this.chunks.set('b' + key, { parcel: r.value, x: cx, z: cz, tag: 'b' });
+    }
   }
   // a picture that hangs somewhere: a sign, a name, a flag. near: metres from where on it is not drawn
   poster(img, geo, m, o = {}) { (this.posters ||= []).push([img, geo, m, o]); }

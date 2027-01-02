@@ -1,7 +1,7 @@
 // Map data in game coordinates: 1 unit = 1 meter, x = east, z = SOUTH (so north is -z), y = up.
 // The origin is the roundabout where Orhan Ekinci and İnönü Bulvarı meet.
 // data/open.json holds only what belongs to the open neighbourhoods (tools/open.py); the rest of the city is never loaded
-const FILE = 'data/open.json', APPROX = 5.9e5; // total bytes, only for the progress bar
+const FILE = 'data/open.json', APPROX = 1.23e6; // total bytes, only for the progress bar
 
 // planting of the medians -> tree kind in city.js
 const PLANTS = [['plane', 7], ['small', 8], ['flower', 9], ['bush', 10], ['lamp', 11], ['arrow', 12]];
