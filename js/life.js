@@ -7,6 +7,7 @@ import { OWN } from './herd.js';
 import { U } from './look.js';
 import { signColor, EDGE } from './textures.js';
 import { wear, look, doing } from './people.js';
+import { chimneys } from './puff.js';
 
 const hash = (a, b = 0) => { let h = Math.imul(a | 0, 374761393) + Math.imul(b | 0, 668265263); h = Math.imul(h ^ (h >>> 13), 1274126177); return ((h ^ (h >>> 16)) >>> 0) / 4294967296; };
 const at = (x, y, z, ry = 0, sx = 1, sy = 1, sz = 1, rx = 0, rz = 0) => new T.Matrix4().compose(new T.Vector3(x, y, z), new T.Quaternion().setFromEuler(new T.Euler(rx, ry, rz, 'YXZ')), new T.Vector3(sx, sy, sz));
@@ -44,6 +45,7 @@ const NEON = { 'CAFE': '#ffb35a', 'KEBAP': '#ff4a3a', 'DÖNER': '#ff7a2c', 'KUAF
 
 // before the first picture. solid, fine: triangles of city pieces seen from afar and only from near
 export function addLife(city, solid, fine) {
+  chimneys(solid, buildingAt);
   const lights = city.lights = [], poster = (img, geo, m, near) => city.poster(img, geo, m, { near }), flat = new T.PlaneGeometry(1, 1);
   // ---------- end walls without windows, some with a painting, never the same one twice nearby ----------
   const done = []; for (const b of W.buildings) {

@@ -17,6 +17,7 @@ Yeni bir oturum veya başka bir yapay zekâ [AGENTS.md](AGENTS.md) ile başlar. 
 
 ### Yapılan işin günlüğü (en yenisi üstte)
 
+- Toprak yolda toz, kalkışta egzoz, ağaç altında savrulan yapraklar, kebapçı ve fırın çatılarında tüten bacalar (js/puff.js).
 - Pencereler akşam tek tek yanıp sönüyor; perdede gezen gölge, televizyon ışığı, sarı ve beyaz lambalar, balkonda çay içenler.
 - Bulut gölgeleri: büyük yumuşak gölgeler şehrin üstünde geziyor; menüde Parçalı bulutlu hava, değişken havada yağmurdan önce bulut toplanıyor.
 - Asfalt: boru kanalı yamaları, yeni dökülmüş kareler, ziftli çatlaklar, silinen çizgiler; ara sokaklarda yağmurda su dolan çukurlar.
