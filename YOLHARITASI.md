@@ -98,7 +98,7 @@ Bir iş bu dört maddeden birine hizmet etmiyorsa sıraya girmez.
 | 79 | Havuzdan seçtiği fikirler yapılsın, denensin, sorunsuz tek güncelleme paketi olarak yayınlansın; sesler arkada üretilirken bunlara odaklanılsın | Yapıldı: 17 fikir, Sürüm 0.36 |
 | 80 | Her yapılan iş aşama aşama GitHub'a ve agent dosyalarına yazılsın | Sürekli kural |
 | 81 | Direksiyon hantal; ekranda döndükçe kabindeki direksiyon aynı hızda, eşzamanlı dönsün | Yapıldı (0.35) |
-| 82 | Şoförün kolları ve elleri gerçeğe yakın yeniden çizilsin; direksiyon tutuşu, vites atarkenki duruş ve hareket iyileşsin (0.36'dan sonra yeni iş) | Yapılıyor (`kollar` dalı: `tools/hands.py`, `js/hands.js`, `js/driver.js`) |
+| 82 | Şoförün kolları ve elleri gerçeğe yakın yeniden çizilsin; direksiyon tutuşu, vites atarkenki duruş ve hareket iyileşsin (0.36'dan sonra yeni iş) | Yapıldı: Sürüm 0.37 (`tools/hands.py`, `js/hands.js`, `js/driver.js`) |
 
 ## Sıradaki aşamalar
 

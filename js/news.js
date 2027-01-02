@@ -1,6 +1,11 @@
 // What changed in each version, newest first, in the player's words. Shown once after an update and from the menu.
 // Every published version gets an entry here (rule in AGENTS.md).
 export const NEWS = [
+  { name: 'Sürüm 0.37', date: '2 Ocak 2027', items: [
+    'Şoförün kolları ve elleri baştan çizildi: parmaklar, tırnaklar, bilek, sıvanmış gömlek kolu ve saat.',
+    'Eller direksiyonu çepeçevre kavrar, dirsekler doğal durur. Dönerken sırayla bırakıp yeniden tutar.',
+    'Vites atarken sağ el topuzu avuçlar, bilek kolu iter ve çeker, sonra direksiyona döner.',
+  ] },
   { name: 'Sürüm 0.36', date: '2 Ocak 2027', items: [
     'Yolcular çeşitlendi: çiftçi, öğretmen, üniversiteli, neşeli nine, ilkokul çocukları. Konuşurken ağızları oynar, sert frende irkilir, teşekkür ederken gülümserler.',
     'Yolcular eli dolu biner: pazar filesi, karpuz, çiçek, saz kutusu, okul çantası. Oturunca kucaklarına alırlar.',
