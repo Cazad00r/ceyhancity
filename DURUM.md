@@ -17,6 +17,8 @@ Yeni bir oturum veya başka bir yapay zekâ [AGENTS.md](AGENTS.md) ile başlar. 
 
 ### Yapılan işin günlüğü (en yenisi üstte)
 
+- Sürüm 0.36 yayına hazır: balkon düzeltmesinden sonra whole, veil, calls, fuzz yeniden geçti.
+- **Yayından önce bulunan kusur:** balkonda çay içenler şehrin ana parçasına yazıldığı için 343 bin yüz (30 MB) fazladan yer tutuyor, yolda parça deposunu büyütüp kısa takılma yapıyordu. Artık 13 küçük modelin kopyaları (`tea`, `drinkers()`, js/city.js); gündüz hiç çizilmez. Depo baştan 455 bin yüz, yolda büyümüyor.
 - **2 Ocak 12.45, Sürüm 0.36:** 17 fikirlik paket `main`de. 18 deneme aracının hepsi geçti (robot sürücü 4 hatta kazasız, konfor 87-100; güncelleme ve çevrimdışı açılış tamam). Çukur ve kasislerin yerleri tahmindir, kapı numaraları gerçek numara elde olmadığı için yok.
 - Yolcunun elindekiler: pazar filesi, karpuz, çiçek, saz kutusu; binerken elde, otururken kucakta. Okul çantası ve mevcut çantalar da oturunca kucağa alınır. Sokaktaki yürüyenler de taşır. Deneme: yakın ve otobüs içi görüntüler.
 - Yeni araçlar trafikte: belediye otobüsü, çöp kamyonu (arkasında işçisi), hurdacı kamyoneti, üç tekerli sepetli motor, pamuk yüklü römork. Uzun araçlar geniş yolda kalır. Deneme: 450 saniyelik trafik, takılan ve birbirine giren yok; yakın, orta, uzak görüntüler.
