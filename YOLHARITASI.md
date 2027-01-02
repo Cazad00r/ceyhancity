@@ -90,8 +90,11 @@ Bir iş bu dört maddeden birine hizmet etmiyorsa sıraya girmez.
 | 71 | Kaplama yüklenmemesi, eksik yükleme ve model hataları iyice denensin, hepsi onarılsın | 0.30: üç hat tarandı (`tools/whole.mjs`), bulunan kusurlar onarıldı |
 | 72 | Öbür ajanların yapıtları (fikir havuzu, sesler) bu projeye kurulsun | Yapıldı: [fikir havuzu](https://claude.ai/artifact/BT2pixfN5U27Ki6JiVswEZ), [sesler](https://claude.ai/artifact/1G38hseZVt7u7AoYtcZxi5); eski yolcu kayıtları Patron'da |
 | 73 | Ses sayfasında "iyi" ve "değişsin" dedikleri uygulansın | 0.33: 14 ses yenilendi, her birine 1-2 seçenek kondu; yeni işaretler bekleniyor |
-| 74 | Yolcu sesleri öbürleri gibi dinlenebilsin, ona göre karar verilsin | 186 kayıt ses sayfasında; onay bekliyor, oyunda yok |
+| 74 | Yolcu sesleri öbürleri gibi dinlenebilsin, ona göre karar verilsin | Onaylandı (2 Ocak 10.14). Bütün sözler daha doğal ve duygulu sesle yeniden kaydedilip doğrudan oyuna konacak (76) |
 | 75 | Radyo dolmuşlarda çalan, arabesk ağırlıklı karışık istasyon gibi olsun (Müslüm Gürses, Ferdi Tayfur havası); şarkıları Patron sonra seçip indirecek, şimdilik eklenebilen eklensin | 0.33: beğenilmeyenler çıktı, bağlama ve ud girdi, "Kendi müziğim" yapıldı; arabesk parçalar Patron'dan bekleniyor |
+| 76 | Yolcu sesleri robotik değil, daha Türkçe, tonlamalı, duruma göre duygulu olsun; "İyi" işaretliler de yenileriyle değişsin | Yapılıyor: VoxCPM2 ile 21 yolcu ve şoför (`js/lines.js`, `tools/say.py`) |
+| 77 | Diyaloglar rastgele olay örgüsüyle gelişsin, üst üste binmesin, ses karışmasın, her oyunda aynı olmasın, hep aynı ses duyulmasın | Yapılıyor: 32 dallanan olay, oyunlar arası hatırlama, araçtaki herkese ayrı ses (`js/talk.js`, `tools/talk.mjs`) |
+| 78 | Fikir havuzuna grafik, model, kaplama, detay, performans gibi başlıklarda yeni fikirler eklensin | Yapıldı: 44 yeni, toplam 59 fikir, 9 başlık (`yapitlar/fikir`, `FIKIRLER.md`); Patron'un seçimi bekleniyor |
 
 ## Sıradaki aşamalar
 

@@ -5,101 +5,468 @@
     "id": "sunu-uzatir-misin",
     "ad": "Şunu uzatır mısın?",
     "ne": "Arkadaki yolcunun parası elden ele sana gelir, para üstü aynı yoldan döner. Elden Ele taslağının Bozukluk Kasası ile birleşmiş hâli",
-    "boy": "Orta"
+    "boy": "Orta",
+    "baslik": "Oynanış ve hikâye"
    },
    {
     "id": "dolmusunu-susle",
     "ad": "Dolmuşunu süsle",
     "ne": "Nazar boncuğu, dantel, arka cam yazısı ve ayna süsleri kazanılan parayla alınır, araçta gerçekten görünür",
-    "boy": "Orta"
+    "boy": "Orta",
+    "baslik": "Oynanış ve hikâye"
    },
    {
     "id": "mudavim-yolcular",
     "ad": "Müdavim yolcular",
     "ne": "Her sabah aynı durakta bekleyen teyze, okula yetişen çocuk. Seni tanıdıkça sohbetleri değişir, küçük hikâyeleri ilerler",
-    "boy": "Büyük"
+    "boy": "Büyük",
+    "baslik": "Oynanış ve hikâye"
    },
    {
     "id": "ozel-gunler",
     "ad": "Özel günler",
     "ne": "Bayramda şeker ikramı, ramazanda iftara yetişen yolcular, ışıklı sokaklar. Takvime göre kendiliğinden gelir",
-    "boy": "Büyük"
+    "boy": "Büyük",
+    "baslik": "Oynanış ve hikâye"
    },
    {
     "id": "kirmizida-bozuk",
     "ad": "Kırmızıda bozuk",
     "ne": "Kırmızı ışıkta beklerken birkaç yolcunun para üstünü yeşil yanmadan yetiştirirsin. Oynanabilir taslağı var",
-    "boy": "Orta"
+    "boy": "Orta",
+    "baslik": "Oynanış ve hikâye"
    },
    {
     "id": "soforun-bir-gunu",
     "ad": "Şoförün bir günü",
     "ne": "Sabah telaşı, öğlen sakinlik, akşam kalabalığı. Gün boyunca yolcu, trafik ve ışık değişir, akşam günün hesabı çıkar",
-    "boy": "Büyük"
+    "boy": "Büyük",
+    "baslik": "Oynanış ve hikâye"
    },
    {
     "id": "ciraktan-kaptana",
     "ad": "Çıraktan kaptana",
     "ne": "Borçla alınan dolmuşla başlarsın. Taksit ödedikçe rütben yükselir, yeni hatlar ve süsler açılır",
-    "boy": "Büyük"
+    "boy": "Büyük",
+    "baslik": "Oynanış ve hikâye"
    },
    {
     "id": "durak-sirasi-ve-kahya",
     "ad": "Durak sırası ve kâhya",
     "ne": "Son durakta dolmuşlar sıraya girer. Kâhya sırası geleni kaldırır, dolmadan kalkmak senin kararın olur",
-    "boy": "Büyük"
+    "boy": "Büyük",
+    "baslik": "Oynanış ve hikâye"
    },
    {
     "id": "yanina-muavin-al",
     "ad": "Yanına muavin al",
     "ne": "Kazandığın parayla muavin tutarsın. Para üstünü o verir, kapıda seslenir, yevmiyesini alır",
-    "boy": "Büyük"
+    "boy": "Büyük",
+    "baslik": "Oynanış ve hikâye"
    },
    {
     "id": "mahalle-pazari-gunu",
     "ad": "Mahalle pazarı günü",
     "ne": "Haftanın bir günü sokakta pazar kurulur. Yolcular filelerle biner, yol daralır, bahşiş artar",
-    "boy": "Büyük"
+    "boy": "Büyük",
+    "baslik": "Oynanış ve hikâye"
    },
    {
     "id": "dugun-konvoyu-ve-asker-ugurlamasi",
     "ad": "Düğün konvoyu ve asker uğurlaması",
     "ne": "Arada bir kornalı konvoya denk gelirsin. Katılırsın ya da ara sokaktan kaçarsın",
-    "boy": "Büyük"
+    "boy": "Büyük",
+    "baslik": "Oynanış ve hikâye"
    },
    {
     "id": "hastaneye-yetis",
     "ad": "Hastaneye yetiş",
     "ne": "Ara sıra acelesi olan bir yolcu biner. Ötekileri sarsmadan Devlet Hastanesi'ne zamanında varmaya çalışırsın",
-    "boy": "Orta"
+    "boy": "Orta",
+    "baslik": "Oynanış ve hikâye"
    },
    {
     "id": "yolda-ariza",
     "ad": "Yolda arıza",
     "ne": "Bakımı geciken dolmuş hararet yapar ya da lastiği patlar. Kısa bir tamir oyunuyla yola dönersin",
-    "boy": "Büyük"
+    "boy": "Büyük",
+    "baslik": "Oynanış ve hikâye"
    },
    {
     "id": "cukurova-mevsimleri",
     "ad": "Çukurova mevsimleri",
     "ne": "Yazın sarı sıcak, sonbaharda pamuk, kışın portakal dolu dallar ve yağmur. Aynı sokaklar mevsime göre değişir",
-    "boy": "Büyük"
+    "boy": "Büyük",
+    "baslik": "Oynanış ve hikâye"
    },
    {
     "id": "arkadaslar-arasi-siralama",
     "ad": "Arkadaşlar arası sıralama",
     "ne": "Haftanın en çok kazanan ve en rahat süren şoförleri. Sunucu ister, bakım ve belki ücret demektir",
-    "boy": "Büyük"
+    "boy": "Büyük",
+    "baslik": "Oynanış ve hikâye"
+   },
+   {
+    "id": "altin-saat",
+    "ad": "Altın saat",
+    "ne": "Gün batımına yakın güneş bulvar boyunca alçalır, uzun gölgeler ve turuncu kenar ışığı apartmanların arasından süzülür. Gün içinde ışık yavaşça oraya doğru kayar",
+    "boy": "Orta",
+    "baslik": "Grafik ve ışık",
+    "telefon": "olc"
+   },
+   {
+    "id": "yaz-pusu",
+    "ad": "Yaz pusu ve sıcak titremesi",
+    "ne": "Öğle sıcağında asfaltın ilerisi hafifçe titrer, uzaktaki binalar açık mavi pusa karışır. Derinlik artar, sıcak hissedilir",
+    "boy": "Küçük",
+    "baslik": "Grafik ve ışık",
+    "telefon": "olc"
+   },
+   {
+    "id": "bulut-golgeleri",
+    "ad": "Gezen bulut gölgeleri",
+    "ne": "Parçalı bulutlu havada yolun ve çatıların üstünden büyük, yumuşak bulut gölgeleri geçer",
+    "boy": "Küçük",
+    "baslik": "Grafik ve ışık",
+    "telefon": "az"
+   },
+   {
+    "id": "pencere-hayati",
+    "ad": "Pencerede akşam hayatı",
+    "ne": "Akşam pencereler tek tek yanar. Perde arkasında televizyon ışığı, mutfakta sarı lamba, balkonda oturan gölgeler",
+    "boy": "Orta",
+    "baslik": "Grafik ve ışık",
+    "telefon": "az"
+   },
+   {
+    "id": "egzoz-toz",
+    "ad": "Toz, yaprak ve duman",
+    "ne": "Toprak sokakta lastiğin arkasından toz kalkar, sonbaharda yaprak savrulur, kebapçının bacasından duman tüter",
+    "boy": "Orta",
+    "baslik": "Grafik ve ışık",
+    "telefon": "olc"
+   },
+   {
+    "id": "sis-sabahi",
+    "ad": "Ceyhan Nehri sisi",
+    "ne": "Serin sabahlarda ova sisi sokaklara çöker. Farlar sisin içinde ışık hüzmesi olur, güneş yükseldikçe dağılır",
+    "boy": "Orta",
+    "baslik": "Grafik ve ışık",
+    "telefon": "olc"
+   },
+   {
+    "id": "yolcu-cesitleri",
+    "ad": "Yirmi bir yolcuya yirmi bir beden",
+    "ne": "Yeni sesi gelen her yolcunun kendi görünüşü olur: kasketli çiftçi, gömlekli memur, öğretmen, çocuklar. Ses ile beden tam uyuşur",
+    "boy": "Büyük",
+    "baslik": "Modeller",
+    "telefon": "olc"
+   },
+   {
+    "id": "yuz-ifadesi",
+    "ad": "Konuşan ve mimik yapan yüzler",
+    "ne": "Konuşan yolcunun ağzı oynar, sert frende gözleri açılır, teşekkür ederken gülümser. İç aynadan görünür",
+    "boy": "Orta",
+    "baslik": "Modeller",
+    "telefon": "olc"
+   },
+   {
+    "id": "yeni-araclar",
+    "ad": "Trafiğe yeni araçlar",
+    "ne": "Belediye otobüsü, çöp kamyonu, hurdacı kamyoneti, üç tekerli sepetli motor, pamuk yüklü römork. Hepsi markasız ve çizim havasında",
+    "boy": "Büyük",
+    "baslik": "Modeller",
+    "telefon": "olc"
+   },
+   {
+    "id": "dolmus-yasi",
+    "ad": "Yaşlanan dolmuş",
+    "ne": "Kilometre yaptıkça tampon çizilir, çamurluk tozlanır. Yıkamada parlar, kaportacıda yenilenir",
+    "boy": "Orta",
+    "baslik": "Modeller",
+    "telefon": "az"
+   },
+   {
+    "id": "bagaj-esyasi",
+    "ad": "Yolcunun elindekiler",
+    "ne": "Pazar filesi, saz kutusu, karpuz, çiçek, okul çantası. Binerken elindedir, otururken kucağına alır",
+    "boy": "Orta",
+    "baslik": "Modeller",
+    "telefon": "olc"
+   },
+   {
+    "id": "sofor-sec",
+    "ad": "Şoförünü seç",
+    "ne": "Kaptanın bıyığı, kasketi, gömleği ve gözlüğü seçilir. Kadın şoför de olur. Kabinde kolları, dışarıda kendisi değişir",
+    "boy": "Orta",
+    "baslik": "Modeller",
+    "telefon": "az"
+   },
+   {
+    "id": "asfalt-yamalari",
+    "ad": "Yaşanmış asfalt",
+    "ne": "Gerçek sokaklardaki yamalar, çatlaklar, rögar kapakları ve silinmiş çizgiler. Her sokağın zemini ayrı olur, tekrar eden doku görünmez",
+    "boy": "Orta",
+    "baslik": "Kaplama ve yüzeyler",
+    "telefon": "az"
+   },
+   {
+    "id": "sokak-yuzleri",
+    "ad": "Sokağa göre duvar karakteri",
+    "ne": "Cumhuriyet ve Namık Kemal evlerinin sıvası, taş kaplaması, demir kapısı ve balkon korkuluğu fotoğraflardaki çeşitliliğe yaklaşır",
+    "boy": "Büyük",
+    "baslik": "Kaplama ve yüzeyler",
+    "telefon": "olc"
+   },
+   {
+    "id": "kaldirim-desenleri",
+    "ad": "Gerçek kaldırım desenleri",
+    "ne": "Kilitli parke, kırmızı beyaz bordür, görme engelli şeridi ve karo kaldırım. Hangi sokakta hangisi varsa o",
+    "boy": "Orta",
+    "baslik": "Kaplama ve yüzeyler",
+    "telefon": "az"
+   },
+   {
+    "id": "dukkan-vitrinleri",
+    "ad": "Dolu vitrinler",
+    "ne": "Camın arkasında manav kasaları, berber koltuğu, fırın rafı, kumaş topları. Düz resim değil, derinliği varmış gibi görünür",
+    "boy": "Büyük",
+    "baslik": "Kaplama ve yüzeyler",
+    "telefon": "olc"
+   },
+   {
+    "id": "el-yazisi-tabela",
+    "ad": "El yazısı tabelalar ve afişler",
+    "ne": "Ressam elinden çıkmış esnaf tabelası, cama yazılmış fiyat, duvarda solmuş boya, direkte kiralık ilanı. Gerçek marka adı olmaz",
+    "boy": "Orta",
+    "baslik": "Kaplama ve yüzeyler",
+    "telefon": "az"
+   },
+   {
+    "id": "boya-yansimasi",
+    "ad": "Boyada sokağın yansıması",
+    "ne": "Dolmuşun yan camında ve boyasında geçtiğin sokağın renkleri akar, durunca yansıma da durur",
+    "boy": "Orta",
+    "baslik": "Kaplama ve yüzeyler",
+    "telefon": "olc"
+   },
+   {
+    "id": "fotograftan-bulvar",
+    "ad": "Bulvarı bina bina eşleştirme",
+    "ne": "Orhan Ekinci ve Uğur Mumcu bulvarlarında kat, renk ve balkonlar sokak fotoğraflarına göre tek tek düzeltilir. İlk binaların ölçüleri hazır bekliyor",
+    "boy": "Orta",
+    "baslik": "Ceyhan ayrıntıları",
+    "telefon": "az"
+   },
+   {
+    "id": "sokak-adlari",
+    "ad": "Sokak adı levhaları",
+    "ne": "Köşe başlarında mavi sokak levhaları, kapılarda bina numaraları. Haritadaki gerçek adlarla, yolunu levhaya bakarak bulursun",
+    "boy": "Orta",
+    "baslik": "Ceyhan ayrıntıları",
+    "telefon": "az"
+   },
+   {
+    "id": "tren-geciyor",
+    "ad": "Gar yönünden tren geçer",
+    "ne": "Kuzeydeki demiryolundan arada yük ve yolcu treni geçer, düdüğü mahalleden duyulur",
+    "boy": "Orta",
+    "baslik": "Ceyhan ayrıntıları",
+    "telefon": "olc"
+   },
+   {
+    "id": "kanal-boyu",
+    "ad": "Kanal boyu hayatı",
+    "ne": "Namık Kemal'in güneyindeki sulama kanalında akan su, kamış, balık tutanlar ve serinleyen çocuklar",
+    "boy": "Orta",
+    "baslik": "Ceyhan ayrıntıları",
+    "telefon": "olc"
+   },
+   {
+    "id": "okul-zili",
+    "ad": "Okul dağılma saati",
+    "ne": "Zil çalar, kapıda çocuklar toplanır, seyyar satıcı gelir, servisler sıraya girer. Yol yavaşlar, geçit görevlisi durdurur",
+    "boy": "Büyük",
+    "baslik": "Ceyhan ayrıntıları",
+    "telefon": "olc"
+   },
+   {
+    "id": "esnaf-saati",
+    "ad": "Esnafın günü",
+    "ne": "Sabah kepenkler açılır, kaldırım sulanır, sandalyeler çıkar. Akşam tabelalar yanar, sonra kepenkler iner",
+    "boy": "Büyük",
+    "baslik": "Ceyhan ayrıntıları",
+    "telefon": "olc"
+   },
+   {
+    "id": "uzak-sokak-resmi",
+    "ad": "Uzaktaki sokaklar hafif çizilsin",
+    "ne": "Göz seçemeyecek kadar uzaktaki evler sadeleşir, yaklaşınca fark ettirmeden ayrıntı kazanır. Kazanılan pay yakındaki sokağa gider",
+    "boy": "Büyük",
+    "baslik": "Performans ve açılış",
+    "telefon": "hafif"
+   },
+   {
+    "id": "gorunmeyeni-cizme",
+    "ad": "Arkada kalan hiç çizilmesin",
+    "ne": "Önündeki binanın tamamen kapattığı sokaklar hesaptan çıkar. Dar sokaklarda telefon en çok bundan rahatlar",
+    "boy": "Büyük",
+    "baslik": "Performans ve açılış",
+    "telefon": "hafif"
+   },
+   {
+    "id": "kaplama-sikistirma",
+    "ad": "Kaplamalar telefonun kendi biçiminde",
+    "ne": "Resimler ekran kartının doğrudan okuduğu biçimde saklanır. Bellek ve ısınma azalır, sayfanın kendini yenileme ihtimali düşer",
+    "boy": "Orta",
+    "baslik": "Performans ve açılış",
+    "telefon": "hafif"
+   },
+   {
+    "id": "hesap-ayri-kolda",
+    "ad": "Trafik hesabı ayrı kolda",
+    "ne": "Trafik ve yayalar telefonun başka bir çekirdeğinde hesaplanır. Kalabalık kavşakta bile çizim beklemez",
+    "boy": "Büyük",
+    "baslik": "Performans ve açılış",
+    "telefon": "hafif"
+   },
+   {
+    "id": "pil-modu",
+    "ad": "Serin telefon modu",
+    "ne": "Uzun oyunda ısınmayı azaltan tek dokunuşluk ayar: gölge ve yansıma sadeleşir, akıcılık ve mahalle aynı kalır",
+    "boy": "Küçük",
+    "baslik": "Performans ve açılış",
+    "telefon": "hafif"
+   },
+   {
+    "id": "hizli-baslat",
+    "ad": "Kaldığın yerden iki saniyede",
+    "ne": "Oyuna dönünce menü beklemeden son durağında, aynı hava ve saatte devam edersin",
+    "boy": "Orta",
+    "baslik": "Performans ve açılış",
+    "telefon": "hafif"
+   },
+   {
+    "id": "suspansiyon",
+    "ad": "Kasiste yaylanan gövde",
+    "ne": "Yüklü dolmuş kasiste ve çukurda ağır, boşken zıp zıp yaylanır. Yolcular birlikte sallanır",
+    "boy": "Orta",
+    "baslik": "Sürüş hissi",
+    "telefon": "az"
+   },
+   {
+    "id": "titresim",
+    "ad": "Telefon titreşimi",
+    "ne": "Vitese geçince, kaldırıma değince, motor bayılınca telefon kısa ve farklı titrer. iPhone tarayıcısı izin vermiyor, Android'de çalışır",
+    "boy": "Küçük",
+    "baslik": "Sürüş hissi",
+    "telefon": "az"
+   },
+   {
+    "id": "debriyajli-mod",
+    "ad": "Usta şoför modu",
+    "ne": "İsteyene gerçek debriyaj: yarım debriyajda kaldırma, rampada el freniyle kalkış, motoru bayıltma",
+    "boy": "Orta",
+    "baslik": "Sürüş hissi",
+    "telefon": "az"
+   },
+   {
+    "id": "park-dersi",
+    "ad": "Son durakta geri park",
+    "ne": "Seferin sonunda iki dolmuşun arasına geri geri girersin. Aynalar ve kâhyanın el işareti yol gösterir",
+    "boy": "Orta",
+    "baslik": "Sürüş hissi",
+    "telefon": "az"
+   },
+   {
+    "id": "eksik-tecrube",
+    "ad": "Bozuk yolda yol seçmek",
+    "ne": "Çukurun yanından geçmek, kasiste yavaşlamak konforu korur. Hangi sokağın düzgün olduğunu zamanla öğrenirsin",
+    "boy": "Orta",
+    "baslik": "Sürüş hissi",
+    "telefon": "az"
+   },
+   {
+    "id": "mahalle-radyosu",
+    "ad": "Mahalle radyosu",
+    "ne": "Parça aralarında Ceyhan'dan haber veren tatlı bir sunucu: hava durumu, pazar günü, kayıp eşya anonsu. Dolmuşta olanlara değinir",
+    "boy": "Orta",
+    "baslik": "Ses ve sohbet",
+    "telefon": "az"
+   },
+   {
+    "id": "sohbete-karis",
+    "ad": "Sohbete sen de karış",
+    "ne": "Yolcu soru sorunca ekranda iki kısa cevap çıkar. Seçtiğin cevap sohbetin gidişini ve bahşişi değiştirir. Cevaplamazsan yol akar gider",
+    "boy": "Orta",
+    "baslik": "Ses ve sohbet",
+    "telefon": "az"
+   },
+   {
+    "id": "yolcu-tepkisi",
+    "ad": "Gördüğüne laf eden yolcular",
+    "ne": "Yolcu geçtiğiniz yeri söyler: hastane, okul, kanal, düğün evi. Konuşma gerçekten o sokakta başlar",
+    "boy": "Orta",
+    "baslik": "Ses ve sohbet",
+    "telefon": "az"
+   },
+   {
+    "id": "sokak-akustigi",
+    "ad": "Sokağa göre yankı",
+    "ne": "Dar sokakta motor duvardan döner, bulvarda ses açılır",
+    "boy": "Küçük",
+    "baslik": "Ses ve sohbet",
+    "telefon": "az"
+   },
+   {
+    "id": "tek-el",
+    "ad": "Tek elle sürüş",
+    "ne": "Dikey ekranda tek başparmakla direksiyon, gaz ve fren. Dolmuşta ayakta giderken bile oynanır",
+    "boy": "Orta",
+    "baslik": "Ekran ve kullanım",
+    "telefon": "az"
+   },
+   {
+    "id": "buyuk-yazi",
+    "ad": "Büyük yazı ve sade gösterge",
+    "ne": "Yaşlı oyuncular ve küçük ekran için büyük yazılı, az düğmeli düzen. Yolcu sözlerinin altyazısı da büyür",
+    "boy": "Küçük",
+    "baslik": "Ekran ve kullanım",
+    "telefon": "az"
+   },
+   {
+    "id": "tekrar-izle",
+    "ad": "Seferin en iyi anı",
+    "ne": "Sefer sonunda en yumuşak duruşun ya da en zor dönüşün birkaç saniyelik tekrarı, sinema açısıyla",
+    "boy": "Büyük",
+    "baslik": "Ekran ve kullanım",
+    "telefon": "olc"
+   },
+   {
+    "id": "kartpostal",
+    "ad": "Ceyhan kartpostalları",
+    "ne": "Fotoğraf modunda çektiğin kare çerçeve, pul ve sokak adıyla kartpostala dönüşür. Mahalle albümün dolar",
+    "boy": "Küçük",
+    "baslik": "Ekran ve kullanım",
+    "telefon": "az"
+   },
+   {
+    "id": "oyun-kolu",
+    "ad": "Oyun kolu ve direksiyon seti",
+    "ne": "Bilgisayarda ve telefonda oyun kolu, bilgisayarda direksiyon seti ile sürüş",
+    "boy": "Orta",
+    "baslik": "Ekran ve kullanım",
+    "telefon": "az"
    }
   ],
   "suren": [
    {
     "ad": "\"Müsait bir yerde\" diyen yolcular",
-    "ne": "durak dışı iniş ve oyuncunun kararı 0.21'de geldi, sesleri Patron'un onayını bekliyor."
+    "ne": "durak dışı iniş ve oyuncunun kararı 0.21'de geldi, yeni sesleri hazırlanıyor."
    },
    {
     "ad": "Türkçe sesler ve yolcu sohbetleri",
-    "ne": "menü müziği, radyo ve sokak sesleri 0.20'de geldi, yolcu konuşmaları onay bekliyor."
+    "ne": "menü müziği, radyo ve sokak sesleri oyunda. 21 yolcunun duygulu sesleri ve 32 küçük olay hazırlanıyor."
    },
    {
     "ad": "Her yerde Türk motifleri",
@@ -150,6 +517,18 @@
    {
     "surum": "0.23",
     "ne": "Unutulan eşya, fotoğraf modu"
+   },
+   {
+    "surum": "0.27",
+    "ne": "Simit arabası, karpuz tezgâhı, tavla oynayan amcalar, ışıklı düğün evi"
+   },
+   {
+    "surum": "0.30",
+    "ne": "Yolda takılmayan görüntü"
+   },
+   {
+    "surum": "0.33",
+    "ne": "Radyoda kendi müziğin"
    }
   ]
  }
