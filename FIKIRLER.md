@@ -97,8 +97,8 @@ Büyüklük: **orta** birkaç parçalı iş, **büyük** oyunun yapısına dokun
 
 ## Yapılanlar sürüyor (3)
 
-- **"Müsait bir yerde" diyen yolcular:** durak dışı iniş ve oyuncunun kararı 0.21'de geldi, yeni sesleri hazırlanıyor.
-- **Türkçe sesler ve yolcu sohbetleri:** menü müziği, radyo ve sokak sesleri oyunda. 21 yolcunun duygulu sesleri ve 32 küçük olay hazırlanıyor.
+- **"Müsait bir yerde" diyen yolcular:** durak dışı iniş ve oyuncunun kararı 0.21'de geldi, yeni sesleri 0.38'de oyunda.
+- **Türkçe sesler ve yolcu sohbetleri:** menü müziği, radyo ve sokak sesleri oyunda. 21 yolcunun duygulu sesleri ve 32 küçük olay 0.38'de geldi, beğenilmeyen sözler yenilenir.
 - **Her yerde Türk motifleri:** temel ilke, her güncellemede sürer.
 
 ## Oyuna girenler

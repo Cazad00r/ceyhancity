@@ -38,7 +38,7 @@
 - **Radyo ve tespih:** radyo düğmesi kameranın yanında, küçük radyo orta panelde, tespih vites kolunda.
 - **Durak dışı iniş:** yolcu "müsait bir yerde" der, kararı oyuncu verir.
 - **Sürüm adları:** 0.1'den sırayla; her yayının notu oyunda görünür. Biten iş beklemeden yayınlanır.
-- **Yolcu sesleri:** Patron örnekleri dinleyip onaylamadan hiçbir yolcu sesi oyuna ve depoya girmez.
+- **Yolcu sesleri:** Patron 2 Ocak'ta yeni kayıtların doğrudan oyuna girmesini onayladı (0.38). Ses sayfasında "Değişsin" dediği söz `tools/say.py` ile yeniden kaydedilir. Robotik ses girmez, gerçek bir kişinin sesi taklit edilmez.
 
 ## Grafik ve sürüş notları (0.29'a göre)
 - Ortak gölgelendirici ekleri `js/look.js` içinde `T.ShaderChunk` üzerinden yapılır; malzeme `defines` ile seçer (GLASS, GLOSS, WIND, LEAF, GROUNDED, PEOPLE). Lambert kurucusu `defines` almaz, sonradan atanır.
