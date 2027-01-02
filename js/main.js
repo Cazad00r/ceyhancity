@@ -22,7 +22,7 @@ import { CityMap } from './map.js';
 import { Pace } from './pace.js'; import { Tea } from './tea.js'; import { First } from './first.js'; import { Lost } from './lost.js'; import { Photo } from './photo.js';
 import { values, pixels, bind, FRESH } from './settings.js';
 import { Economy, UPGRADES } from './economy.js';
-import { Sound } from './sound.js'; import { MENU, OWN } from './radio.js'; import { Talk, CAST } from './talk.js'; import { Moods } from './mood.js'; import { PACK, VOICED } from './voices.js'; import { look as looks } from './people.js';
+import { Sound, STREET } from './sound.js'; import { callers } from './life.js'; import { MENU, OWN } from './radio.js'; import { Talk, CAST } from './talk.js'; import { Moods } from './mood.js'; import { PACK, VOICED } from './voices.js'; import { look as looks } from './people.js';
 import { Traffic, prepareTraffic, LEVELS } from './traffic.js';
 import { Puffs } from './puff.js'; import { Bumps } from './bumps.js';
 import { keep, fresh, back as goOn } from './keep.js';
@@ -102,12 +102,20 @@ const farEnd = /hastane/i; let tones = {};
 function voice(p) { if (p.voice) return p.voice; const on = (trip?.aboard || []).filter(q => q !== p && q.voice).map(q => q.voice), x = talk.voice(looks(p.look), on); tones[x] = 1 + (Math.random() - .5) * (on.includes(x) ? .16 : .07); return p.voice = x; }
 const facts = off => ({ off, hospital: !!trip && farEnd.test(title.toLocaleLowerCase('tr')), night: U.uNight.value > .5, rain: weather.rain > .2, radio: sound.radio.on });
 function hear(on, who = trip?.aboard, off = false) { return !!(on && who?.length && running && save.voices && talk.any) && talk.hear(on, who.map(voice), facts(off)); }
-let stood = 0, lifeT = 0, nextLife = 70, lastEzan = -1e9;
-// the sounds of the neighbourhood: birds and streets by day, crickets at night, cicadas in the heat; now and then a melon seller or a wedding, and near a mosque the call to prayer
+let stood = 0, lifeT = 0, nextLife = 20 + Math.random() * 50, lastEzan = -1e9, lastCall = ''; const EAR = { x: 0, z: 0, fx: 0, fz: -1 }, ahead3 = new T.Vector3();
+// the sounds of the neighbourhood: birds and streets by day, crickets at night, cicadas in the heat; now and then, while you drive around, a melon seller, a wedding
+// or, from the minaret of the nearest mosque, the call to prayer. Each comes from its place in the street
 function around(dt) {
+  cam.getWorldDirection(ahead3); EAR.x = cam.position.x; EAR.z = cam.position.z; EAR.fx = ahead3.x; EAR.fz = ahead3.z; sound.hear(EAR);
   if ((lifeT += dt) < .5) return; nextLife -= lifeT; lifeT = 0; const n = U.uNight.value, wet = weather.rain, calm = 1 - Math.min(1, v.kmh / 60) * .6; sound.around((1 - n * .6) * calm * (1 - wet * .5), n * calm * (1 - wet), (1 - n) * calm * (1 - Math.min(1, wet * 2)));
-  if (nextLife > 0) return; nextLife = 12; if (wet > .2 || talk.now || talk.wait) return;
-  if (clock - lastEzan > 900 && W.places.some(p => p.k === 'place_of_worship' && Math.hypot(p.x - v.x, p.z - v.z) < 260)) { if (sound.street('ezan')) { lastEzan = clock; nextLife = 240; } } else if (sound.street(n > .5 || Math.random() < .3 ? 'davul' : 'karpuz')) nextLife = 170 + Math.random() * 130;
+  if (nextLife > 0) return; nextLife = 6; if (talk.now || talk.wait) return; const what = calling(n, wet); if (!what || !sound.street(...what)) return; [lastCall] = what; if (lastCall === 'ezan') lastEzan = clock; nextLife = STREET[lastCall][2] + 35 + Math.random() * 120;
+}
+const closest = (l, r) => { let best = null; for (const q of l) { const d = Math.hypot(q.x - v.x, q.z - v.z); if (d < r) { r = d; best = q; } } return best; };
+function calling(night, wet) {
+  const m = clock - lastEzan > 600 && closest(W.buildings.filter(b => b.k === 'mosque'), 430); if (m) return ['ezan', m.call || { x: m.x, z: m.z }]; if (wet > .2) return null;
+  const all = callers(), k = night > .5 || lastCall === 'karpuz' && Math.random() < .6 ? 'davul' : 'karpuz', own = closest(all[k], k === 'davul' ? 260 : 130); if (own) return [k, own]; if (k === 'karpuz' && night > .5) return null;
+  // somebody with a cart a street away walks on slowly; the drums stay where they are
+  for (let i = 0; i < 24; i++) { const a = Math.random() * 6.283, d = k === 'karpuz' ? 45 + Math.random() * 60 : 110 + Math.random() * 110, x = v.x + Math.sin(a) * d, z = v.z + Math.cos(a) * d; if (!buildingAt(x, z) && groundAt(x, z, 1).road) return [k, { x, z, vx: k === 'karpuz' ? Math.cos(a) * .9 : 0, vz: k === 'karpuz' ? -Math.sin(a) * .9 : 0 }]; } return null;
 }
 const moods = new Moods(), bumps = new Bumps((k, a) => {
   if (k === 'thud') return sound.thud(a); if (k === 'shake') moods.fright(trip.flow.people); const up = n => trip.comfort = Math.min(100, trip.comfort + n);

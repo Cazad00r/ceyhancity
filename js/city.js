@@ -493,6 +493,7 @@ export class City {
       if (nearAt(b.x, b.z) && y < 1) this.corner(A, b.p, 1.7, b.k === 'roof' ? .8 : .5);
       const roof = (k = roofC) => this.poly(P, [b.p], top, k, 4);
       const e = b.p[0], f = b.p[1], ang = b.rect ? b.rect.a : Math.atan2(-(f[1] - e[1]), f[0] - e[0]);
+      if (b.k === 'mosque') { this.mosque(B, F, b, y); continue; }
       if (!nearAt(b.x, b.z)) { const g = rgb(r < .5 ? '#c6c3bb' : '#bcbab4'); this.wall(P, b, y, top, 9, g, 1); this.poly(P, [b.p], top, shade(g, .93), 4); continue; } // closed neighbourhood: a plain mass
       if (b.fuel) { this.station(P, F, b, c, bal); continue; }
       if (b.k === 'roof') { P.box(b.x, 4.6, 5.2, b.z, 1, 1, ang, W2); this.poly(P, [b.p], 5.2, W2, 4); this.poly(P, [b.p.slice().reverse()], 5.2, W2, 4); this.wall(P, b, 4.6, 5.2, 9, rgb('#b5433a'), 1); P.box(b.x, 0, 4.6, b.z, .25, .25, ang, W2); continue; }
@@ -501,7 +502,6 @@ export class City {
         if (b.rect) this.gable(B.metal, b.rect, top, 2.2, shade(k, .85)); else roof(rgb('#a7aaa8')); this.hall(P, F, b, y, top, k); continue;
       }
       if (b.k === 'greenhouse') { this.wall(P, b, y, top, 4, rgb('#dfe9e6'), 1); roof(rgb('#e9f1ee')); continue; }
-      if (b.k === 'mosque') { this.mosque(B, b, y); continue; }
       const fl = Math.max(1, b.fl || Math.round((b.h - .5) / 3.1)), big = fl > 2;
       const wc = !b.site && (b.k === 'school' || b.k === 'hospital') ? rgb(r < .5 ? '#f0dcb0' : '#f4f1ea') : c, r3 = hash(b.id, 31), two = big && r3 < .7, y1 = y + b.h / fl;
       if (two) this.wall(B.flat, b, y, y1, 6.6, wc.map((v, i) => (v * .6 + bal[i] * .4) * (r3 < .35 ? .8 : .95)), 1);
@@ -650,15 +650,33 @@ export class City {
     if (w > d) { f(q[0], q[1], B, A); f(q[2], q[3], A, B); f(q[1], q[2], B, B); f(q[3], q[0], A, A); } else { f(q[0], q[1], A, A); f(q[1], q[2], B, A); f(q[2], q[3], B, B); f(q[3], q[0], A, B); }
     plain.quad(q[3], q[2], q[1], q[0], rgb('#8e7f6f'));
   }
-  mosque(B, b, y) {
-    const c = rgb('#efe8da'), lead = rgb('#8fa0a6'), P = B.plain; this.wall(B.stone, b, y, y + b.h, 4, c, 2); this.poly(P, [b.p], y + b.h, rgb('#cfc8ba'), 4);
+  // Dome on a drum with windows, a small dome at every corner, a porch with arches in front, and the minaret: base, shaft, balcony with railing and loudspeakers, cone and crescent
+  mosque(B, F, b, y) {
+    const white = b.name.startsWith('Bahçelievler'), c = rgb(white ? '#f4f1ea' : '#efe8da'), lead = white ? rgb('#eceae4') : rgb('#8fa0a6'), gold = rgb('#d0a53e'), dark = rgb('#3d5563'), P = B.plain, t = y + b.h; this.wall(B.stone, b, y, t, 4, c, 2); this.poly(P, [b.p], t, rgb('#cfc8ba'), 4);
     let m = 1e9; for (let i = 0; i < b.p.length; i++) { const p = b.p[i], q = b.p[(i + 1) % b.p.length], L = Math.hypot(p[0] - q[0], p[1] - q[1]) || 1; m = Math.min(m, Math.abs((q[0] - p[0]) * (b.z - p[1]) - (q[1] - p[1]) * (b.x - p[0])) / L || 1e9); }
-    const R = Math.max(2.5, Math.min(m * .85, 11)), t = y + b.h;
-    P.geo(new T.CylinderGeometry(R, R, 2, 20, 1, true), M(b.x, t + 1, b.z), c); P.geo(new T.SphereGeometry(R * 1.02, 20, 8, 0, 6.2832, 0, Math.PI / 2), M(b.x, t + 2, b.z, 1, .85, 1), lead); P.geo(new T.ConeGeometry(.18, 1.8, 6), M(b.x, t + 2.6 + R * .87, b.z), rgb('#c9a24a'));
-    const two = b.name.startsWith('Çifte') ? 2 : 1, H = b.tall ??= 20 + Math.min(12, R * 1.4);
+    const R = Math.max(2.5, Math.min(m * .78, 11)), E = this.fronts(b), a0 = E[0]?.a || 0, cyl = (r0, r1, h, n, x, yy, z, col, B2 = P, open = true) => B2.geo(new T.CylinderGeometry(r0, r1, h, n, 1, open), M(x, yy + h / 2, z, 1, 1, 1, a0), col), dome = (r, x, yy, z, k = .85) => P.geo(new T.SphereGeometry(r, r > 3 ? 24 : 12, r > 3 ? 9 : 5, 0, 6.2832, 0, Math.PI / 2), M(x, yy, z, 1, k, 1), lead);
+    // the ball, the stem and the crescent on top
+    const alem = (x, yy, z, k) => { F.geo(new T.SphereGeometry(.2, 8, 6), M(x, yy + .2 * k, z, k), gold); F.geo(new T.CylinderGeometry(.05, .07, .9, 6, 1, true), M(x, yy + .7 * k, z, k), gold); F.geo(new T.SphereGeometry(.13, 8, 6), M(x, yy + .78 * k, z, k), gold); F.geo(new T.TorusGeometry(.26, .055, 5, 14, 4.5), new T.Matrix4().compose(new T.Vector3(x, yy + 1.42 * k, z), new T.Quaternion().setFromEuler(new T.Euler(0, a0, Math.PI / 2 + .9)), new T.Vector3(k, k, k)), gold); };
+    cyl(R * 1.08, R * 1.14, .5, 24, b.x, t, b.z, shade(c, .93), P, false); cyl(R, R, 2, 24, b.x, t + .4, b.z, c); cyl(R * 1.06, R * 1.02, .3, 24, b.x, t + 2.2, b.z, shade(c, .95), P, false); dome(R * 1.01, b.x, t + 2.5, b.z); alem(b.x, t + 2.45 + R * .86, b.z, 1.5);
+    for (let k = 0; k < 12; k++) { const a = k * .5236 + a0, x = b.x + Math.sin(a) * (R + .03), z = b.z + Math.cos(a) * (R + .03); F.box(x, t + .85, t + 1.75, z, .34, .05, a, dark); F.geo(new T.CircleGeometry(.34, 8, 0, Math.PI), M(x + Math.sin(a) * .05, t + 1.75, z + Math.cos(a) * .05, 1, 1, 1, a), dark); }
+    if (b.p.length === 4) for (const p of b.p) { const r = Math.min(2.1, R * .26), x = p[0] + (b.x - p[0]) * .2, z = p[1] + (b.z - p[1]) * .2; if (Math.hypot(x - b.x, z - b.z) < R * 1.1 + r || p === b.p[0]) continue; cyl(r, r, .7, 12, x, t, z, c); dome(r * 1.04, x, t + .7, z); alem(x, t + .65 + r * .88, z, .6); }
+    // the porch: arches on slim columns, a small dome over every bay, the door with its tiles behind it
+    const e = E[0]; if (e && e.L > 9) {
+      const n = e.L > 16 ? 3 : 1, w = n * 3.1, s0 = e.L / 2, at = (u, o) => [e.p[0] + e.ux * (s0 + u) + e.nx * o, e.p[1] + e.uz * (s0 + u) + e.nz * o], [dx, dz] = at(0, .06); F.box(dx, y, y + 2.6, dz, 1, .05, e.a, rgb('#6b4428')); F.box(dx, y + 2.6, y + 3.15, dz, 1.15, .06, e.a, rgb('#2f7f8f')); for (const u of [-.5, .5]) { const [kx, kz] = at(u, .13); F.box(kx, y + .25, y + 2.35, kz, .36, .02, e.a, rgb('#85583a')); }
+      if ([-w / 2, 0, w / 2].every(u => { const q = at(u, 3.2); return !groundAt(...q, 1).road && !buildingAt(...q); })) {
+        const [fx, fz] = at(0, 1.45); P.box(fx, y, y + .14, fz, w / 2 + .25, 1.55, e.a, rgb('#d8d1c2')); P.box(fx, y + 3.75, y + 4.1, fz, w / 2 + .2, 1.5, e.a, c, true);
+        for (let k = 0; k <= n; k++) { const [x, z] = at(k * 3.1 - w / 2, 2.72); cyl(.15, .17, 2.6, 8, x, y + .14, z, rgb('#e9e4d8')); F.box(x, y + 2.74, y + 3, z, .24, .24, e.a, c); P.box(x, y + 3, y + 3.75, z, .2, .17, e.a, c); W.post.add(x - 3, z - 3, x + 3, z + 3, [x, z, .25]); }
+        for (let k = 0; k < n; k++) { const u = k * 3.1 - w / 2 + 1.55, [x, z] = at(u, 1.45), A = [], H = y + 3.75; for (let i = 0; i <= 8; i++) { const a = Math.PI * i / 8; A.push([u - Math.cos(a) * 1.36, y + 3 + Math.sin(a) * .62]); }
+          for (let i = 0; i < 8; i++) for (const o of [2.87, 2.57]) { const p = at(A[i][0], o), q = at(A[i + 1][0], o), f = [[p[0], A[i][1], p[1]], [q[0], A[i + 1][1], q[1]], [q[0], H, q[1]], [p[0], H, p[1]]]; P.quad(...(o > 2.7 === e.g > 0 ? f : f.reverse()), c); }
+          cyl(1.25, 1.25, .25, 14, x, y + 4.1, z, c); dome(1.28, x, y + 4.35, z, .8); alem(x, y + 5.3, z, .5); }
+      }
+    }
+    const two = b.name.startsWith('Çifte') ? 2 : 1, H = b.tall ??= 20 + Math.min(12, R * 1.4), grey = rgb('#7f8688');
     for (let i = 0; i < two; i++) {
-      const p = b.p[i], x = p[0] + (b.x - p[0]) * .1, z = p[1] + (b.z - p[1]) * .1;
-      P.geo(new T.CylinderGeometry(.95, 1.15, H, 10, 1, true), M(x, y + H / 2, z), c); P.geo(new T.CylinderGeometry(1.75, 1.1, 1.1, 10), M(x, y + H * .74, z), shade(c, .94)); P.geo(new T.ConeGeometry(1.15, 5, 10), M(x, y + H + 2.5, z), lead);
+      const p = b.p[i], x = p[0] + (b.x - p[0]) * .1, z = p[1] + (b.z - p[1]) * .1, up = y + H * .74, balcony = (h, r) => { cyl(r, r * .62, 1, 14, x, h - .8, z, shade(c, .94), P, false); cyl(r + .06, r + .06, .1, 14, x, h + .2, z, c, P, false); cyl(r, r, .85, 14, x, h + .2, z, white ? c : rgb('#dfe5e2')); cyl(r - .09, r - .09, .85, 14, x, h + .2, z, shade(c, .8)); cyl(r + .05, r + .05, .08, 14, x, h + 1.02, z, c, P, false); };
+      P.box(x, y, t + 1.6, z, 1.35, 1.35, a0, c); cyl(1.05, 1.75, 1.5, 12, x, t + 1.6, z, shade(c, .95)); cyl(.95, 1.05, up - t - 3.1, 12, x, t + 3.1, z, c); cyl(.78, .84, y + H - up, 12, x, up, z, c); balcony(up, 1.72); if (white) balcony(up - 6.2, 1.8); cyl(.95, .84, .35, 12, x, y + H - .3, z, shade(c, .93), P, false); cyl(.05, 1.02, 5.2, 14, x, y + H, z, lead); alem(x, y + H + 5.1, z, 1);
+      { const q = E[0], a = q ? Math.atan2(q.nx, q.nz) : 0; F.box(x + Math.sin(a) * .8, up + .2, up + 1.9, z + Math.cos(a) * .8, .3, .06, a, dark); }
+      for (let k = 0; k < 4; k++) { const a = a0 + k * 1.5708 + .78, X = x + Math.sin(a) * 1.95, Z = z + Math.cos(a) * 1.95; F.geo(new T.CylinderGeometry(.34, .09, .6, 10, 1, true), new T.Matrix4().compose(new T.Vector3(X, up + 1.3, Z), new T.Quaternion().setFromEuler(new T.Euler(Math.PI / 2, a, 0, 'YXZ')), new T.Vector3(1, 1, 1)), grey); F.geo(new T.CircleGeometry(.33, 10), M(X + Math.sin(a) * .28, up + 1.3, Z + Math.cos(a) * .28, 1, 1, 1, a), shade(grey, .55)); }   // the loudspeakers the call comes from
     }
   }
 

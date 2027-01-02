@@ -17,6 +17,8 @@ Yeni bir oturum veya başka bir yapay zekâ [AGENTS.md](AGENTS.md) ile başlar. 
 
 ### Yapılan işin günlüğü (en yenisi üstte)
 
+- Camiler: kubbe kasnağı ve pencereleri, köşe kubbeleri, kemerli son cemaat yeri, şerefeli ve hoparlörlü minare; Bahçelievler Camii eklendi (tools/open.py çitin 90 m arkasındaki camileri de alır). Cami kapısına araç park etmez.
+- Radyo hatası: sokak sesleri `<audio>` ile çalınıyordu, tarayıcı bekletince radyo düğmesine dokunmak onları başlatıyor ve radyo iyice kısılıyordu. Artık yerinden çalınan, radyodan ayrı seslerdir (tools/street.mjs).
 - Akaryakıt istasyonuna bulvardan ve yan caddeden asfalt giriş: kaldırım kesiliyor, bordür alçalıyor, ot bitmiyor (tools/details.json `drives`, tools/streets.py; başka yerde de alan yazmak yeter).
 - Namık Kemal İlkokulu'nun alçak bahçe duvarı fotoğraftaki gibi pembe (js/sites.js).
 - Akaryakıt istasyonu: Orhan Ekinci ile yan caddenin köşesindeki gri dükkân gerçekte istasyon; yeşil sundurma, dört pompa, tabela ve market oldu, gece ışıklı, marka adı yok (tools/details.json houses k: fuel, js/city.js station).

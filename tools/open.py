@@ -68,10 +68,11 @@ def clip(l, at, g):   # lines cut to an area
         for q in parts(LineString(pts(s[at])).intersection(g), "LineString"): out.append([*s[:at], flat(q.coords), *s[at + 1:]])
     return out
 
+# a mosque right behind the fence stays, its minaret is seen from the boulevard
 # houses keep their order, so that what the street photos told about them (details) finds them again
 buildings, fills, real, site, look, far = [], [], {}, {}, {}, []
 for i, b in enumerate(L["buildings"]):
-    if not near(b[3], pg): far.append((Polygon(pts(b[3])), b[1])); continue
+    if not near(b[3], pg) and not (b[0] == 2 and G.distance(Polygon(pts(b[3]))) < 900): far.append((Polygon(pts(b[3])), b[1])); continue
     k = len(buildings); buildings.append([b[0], b[1], name(b[2]), b[3]])
     if str(i) in D["realLook"]: real[k] = D["realLook"][str(i)]
     if f"b{i}" in D["siteOf"]: site[f"b{k}"] = D["siteOf"][f"b{i}"]

@@ -73,7 +73,7 @@ export function addLife(city, solid, fine) {
     { let m = 1e9; b.p.forEach((p, i) => { const q = b.p[(i + 1) % b.p.length], L = Math.hypot(p[0] - q[0], p[1] - q[1]) || 1; m = Math.min(m, Math.abs((q[0] - p[0]) * (b.z - p[1]) - (q[1] - p[1]) * (b.x - p[0])) / L || 1e9); }); b.tall = 20 + Math.min(12, Math.max(2.5, Math.min(m * .85, 11)) * 1.4); }   // as city.js builds the minaret
     const E = city.fronts(b); ring(b, E, b.h - 1);
     const e = E[0]; if (e) for (const u of [.22, .78]) { const s = e.L * u, x = e.p[0] + e.ux * s, z = e.p[1] + e.uz * s, P = o => [x + e.nx * o, z + e.nz * o]; if (!clear(...P(1.4), .5)) continue; const m = P(.2), t = P(.75), q = P(.42), marble = rgb('#e9e4d8'); solid.box(m[0], 0, 2.5, m[1], 1.15, .2, e.a, marble); solid.box(m[0], 2.5, 2.68, m[1], 1.3, .3, e.a, rgb('#cfc8b8')); solid.box(t[0], 0, .55, t[1], .8, .34, e.a, marble); fine.box(t[0], .55, .56, t[1], .66, .24, e.a, rgb('#6fa7b4')); const k = P(.5); fine.box(k[0], .98, 1.05, k[1], .05, .12, e.a, rgb('#c9a24a')); poster(fountain(), flat, at(q[0], 1.62, q[1], Math.atan2(e.nx, e.nz), 1.7, 1.5), 200); W.post.add(t[0] - 3, t[1] - 3, t[0] + 3, t[1] + 3, [t[0], t[1], .8]); break; }
-    const two = b.name.startsWith('Çifte') ? 2 : 1, top = []; for (let i = 0; i < two; i++) { const p = b.p[i], x = p[0] + (b.x - p[0]) * .1, z = p[1] + (b.z - p[1]) * .1; for (const [y, r] of [[b.tall * .74 + .7, 1.85], [b.tall, 1.2]]) for (let k = 0; k < 14; k++) lights.push([1, x + Math.cos(k * .4488) * r, y, z + Math.sin(k * .4488) * r, 0, 1, 1, '#ffe2a0']); top.push([x, z]); }
+    const two = b.name.startsWith('Çifte') ? 2 : 1, top = []; for (let i = 0; i < two; i++) { const p = b.p[i], x = p[0] + (b.x - p[0]) * .1, z = p[1] + (b.z - p[1]) * .1; for (const [y, r] of [[b.tall * .74 + .7, 1.85], [b.tall, 1.2]]) for (let k = 0; k < 14; k++) lights.push([1, x + Math.cos(k * .4488) * r, y, z + Math.sin(k * .4488) * r, 0, 1, 1, '#ffe2a0']); top.push([x, z]); } b.call = { x: top[0][0], z: top[0][1] };
     if (two > 1) for (let k = 1; k < 24; k++) { const t = k / 24; lights.push([1, top[0][0] + (top[1][0] - top[0][0]) * t, b.tall * .74 - 3 * (1 - (2 * t - 1) ** 2), top[0][1] + (top[1][1] - top[0][1]) * t, 0, 1.2, 1.2, '#ffe2a0']); }
   }
   // ---------- in front of the shops ----------
@@ -109,7 +109,7 @@ export function addLife(city, solid, fine) {
 }
 
 // ---------- small scenes of Ceyhan ----------
-const ACTORS = []; let PARTY = null;   // who sells, who plays tavla and who is at the wedding (only in a dry night): posed in Animals.update
+const ACTORS = []; let PARTY = null, PARTYAT = null;   // who sells, who plays tavla and who is at the wedding (only in a dry night): posed in Animals.update
 const actor = (city, kind, k, x, y, z, yaw, act, g) => { let l; for (let i = 0, n = 0; ; i++) { l = look((i * .618 + .05) % 1); if (l.kind === kind && n++ === k) break; } const m = wear(l, false); m.position.set(x, y, z); m.rotation.y = yaw; g.add(m); ACTORS.push({ m, act, h: hash(x * 10, z * 10) * 30 }); };
 // halay: all with the same foot, the row goes three steps to one side and back
 const guest = (q, t) => { const m = q.m, u = (t + q.h) % 7, k = Math.max(0, Math.min(1, u * 2, (4 - u) * 2)); if (q.act === 'talks') return m.pose(0, 0, k > .02 ? doing(0, 0, 4, k) : 0); if (q.act === 'rests') return m.pose(0, 0, doing(1, .6 * Math.sin(t * .5 + q.h))); const o = .3 * Math.sin(t * 1.05), y = .035 * Math.abs(Math.sin(t * 4.2)); m.position.set(q.x + q.ux * o, .01 + y, q.z + q.uz * o); m.pose(t * 4.2, .55, q.act === 'leads' ? doing(0, 0, 1, 1) : 0); };
@@ -120,6 +120,8 @@ let tavla; const board = () => tavla ||= paint(128, 112, (g, w, h) => { g.fillSt
 const plaque = (a, c, back) => { let p; return () => p ||= paint(256, 52, (g, w, h) => { g.fillStyle = back; g.fillRect(0, 0, w, h); g.strokeStyle = c; g.lineWidth = 3; g.strokeRect(5, 5, w - 10, h - 10); text(g, a, 128, 39, 36, c, 230); }); }, SIMIT = plaque('TAZE SİMİT', '#fff3d2', '#a62b23'), KARPUZ = plaque('KESMECE KARPUZ', '#fff3d2', '#2c6b3f');
 // both stand on the pavement and look at the street (-z); places checked against asphalt, medians, trees and stops
 const CARTS = [[169, 237.1, -.91], [354, 526.9, .58], [1110.3, 222.1, 1.27]], STALLS = [[634.6, 513.4, -1.06], [856.8, 382.3, 1.31], [247.4, 638.8, -2.66]];
+// where the melon seller calls and where the wedding drums play
+export const callers = () => ({ karpuz: STALLS.map(c => ({ x: c[0], z: c[1] })), davul: PARTYAT ? [{ x: PARTYAT[0], z: PARTYAT[1] }] : [] });
 function simitci(b) {
   const red = rgb('#b3322a'), cream = rgb('#f3e6c8'), gold = rgb('#d9a441'), dark = rgb('#2b2522'), bread = rgb('#b9702c'), seed = rgb('#d79a4e');
   b.box(0, .4, .92, 0, .64, .32, 0, red, true); b.box(0, .92, .98, 0, .68, .36, 0, cream, true); for (const y of [1.22, 1.46]) b.box(0, y, y + .015, .05, .6, .2, 0, cream, true); for (const x of [-.62, .62]) for (const z of [-.3, .3]) b.box(x, .98, 1.72, z, .02, .02, 0, gold); b.box(0, 1.72, 1.78, 0, .72, .4, 0, red, true);
@@ -156,7 +158,7 @@ function addScenes(city) {
     const p = f(1), q = f(0), d = Math.hypot(q[0] - p[0], q[2] - p[2]), nx = (q[0] - p[0]) / d, nz = (q[2] - p[2]) / d, ux = nz, uz = -nx, P = (u, o) => [p[0] + ux * u + nx * o, p[2] + uz * u + nz * o], a = Math.atan2(-uz, ux), b = new Buf(), C = ['#f1efe8', '#b8342c'].map(rgb), out = Math.atan2(-nx, -nz);
     const ok = (u, o) => clear(...P(u, o), .32), seat = (u, k) => { const [x, z] = P(u, .55), [x1, z1] = P(u, .33); b.box(x, .44, .49, z, .21, .21, a, C[k]); b.box(x1, .49, .9, z1, .21, .02, a, C[k], true); for (const e of [-.17, .17]) for (const o of [.38, .72]) { const [x2, z2] = P(u + e, o); b.box(x2, 0, .44, z2, .018, .018, a, shade(C[k], .8)); } };
     const S = [-3.5, -2.8, -2.1, 1.5, 2.2, 2.9].filter(u => ok(u, .7)); S.forEach((u, i) => seat(u, i % 3 === 1 ? 1 : 0)); city.add(b, 'plain', 40, 70);
-    const room = stage(city, ...P(0, 1.5), 5, 62), g = new T.Group(); g.visible = false; room.add(g); PARTY = g; const put = (kind, k, u, o, yaw, act) => { if (ok(u, o)) { const [x, z] = P(u, o); actor(city, kind, k, x, .01, z, yaw, act, g); const q = ACTORS[ACTORS.length - 1]; q.x = x; q.z = z; q.ux = ux; q.uz = uz; } };
+    PARTYAT = P(0, 1.5); const room = stage(city, ...PARTYAT, 5, 62), g = new T.Group(); g.visible = false; room.add(g); PARTY = g; const put = (kind, k, u, o, yaw, act) => { if (ok(u, o)) { const [x, z] = P(u, o); actor(city, kind, k, x, .01, z, yaw, act, g); const q = ACTORS[ACTORS.length - 1]; q.x = x; q.z = z; q.ux = ux; q.uz = uz; } };
     [[1, 1], [3, 2], [0, 7], [4, 1], [0, 4]].forEach(([kind, k], i) => put(kind, k, -1.5 + i * .74, 2.05, out, i === 4 ? 'leads' : 'dances')); put(2, 3, S[0], .6, out, 'rests'); put(4, 3, S[1], .6, out, 'rests'); put(2, 5, S[S.length - 1], .6, out, 'rests');
     const east = Math.atan2(-ux, -uz); put(3, 5, 2.55, 1.75, east, 'talks'); put(4, 5, 3.4, 1.75, east + Math.PI, 'talks');
   } }

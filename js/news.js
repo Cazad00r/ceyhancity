@@ -1,6 +1,14 @@
 // What changed in each version, newest first, in the player's words. Shown once after an update and from the menu.
 // Every published version gets an entry here (rule in AGENTS.md).
 export const NEWS = [
+  { name: 'Sürüm 0.38', date: '2 Ocak 2027', items: [
+    'Yolcular artık sesli konuşuyor: 21 yolcunun ve şoförün kendi sesi var, 731 söz. Sevinen sevinçli, yorulan yorgun, kızan kızgın konuşur.',
+    '32 küçük olay: torun müjdesi, sınav telaşı, düğün yolu, maç sohbeti… Nasıl gelişeceği her seferinde değişir, diğer yolcular söze karışır.',
+    'Sözler üst üste binmez, konuşma olurken radyo kısılır. Duyduğun olaylar hatırlanır, sonraki oyunda başkaları öne geçer.',
+    'Radyoyu açınca ezan ya da sokak sesi gelmesi onarıldı. Ezan artık en yakın caminin minaresinden, karpuzcu ve davul sokaktan duyulur; yaklaştıkça artar, geçince arkanda kalır.',
+    'Camiler yeniden çizildi: kubbeler, kemerli giriş, şerefeli minare, hoparlörler. Bahçelievler Camii de gerçek yerinde.',
+    "Orhan Ekinci Bulvarı'ndaki akaryakıt istasyonu yerinde: sundurma, pompalar, asfalt giriş ve gece ışıkları.",
+  ] },
   { name: 'Sürüm 0.37', date: '2 Ocak 2027', items: [
     'Şoförün kolları ve elleri baştan çizildi: parmaklar, tırnaklar, bilek, sıvanmış gömlek kolu ve saat.',
     'Eller direksiyonu çepeçevre kavrar, dirsekler doğal durur. Dönerken sırayla bırakıp yeniden tutar.',

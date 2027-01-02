@@ -90,22 +90,24 @@ Bir iş bu dört maddeden birine hizmet etmiyorsa sıraya girmez.
 | 71 | Kaplama yüklenmemesi, eksik yükleme ve model hataları iyice denensin, hepsi onarılsın | 0.30: üç hat tarandı (`tools/whole.mjs`), bulunan kusurlar onarıldı |
 | 72 | Öbür ajanların yapıtları (fikir havuzu, sesler) bu projeye kurulsun | Yapıldı: [fikir havuzu](https://claude.ai/artifact/BT2pixfN5U27Ki6JiVswEZ), [sesler](https://claude.ai/artifact/1G38hseZVt7u7AoYtcZxi5); eski yolcu kayıtları Patron'da |
 | 73 | Ses sayfasında "iyi" ve "değişsin" dedikleri uygulansın | 0.33: 14 ses yenilendi, her birine 1-2 seçenek kondu; yeni işaretler bekleniyor |
-| 74 | Yolcu sesleri öbürleri gibi dinlenebilsin, ona göre karar verilsin | Onaylandı (2 Ocak 10.14). Bütün sözler daha doğal ve duygulu sesle yeniden kaydedilip doğrudan oyuna konacak (76) |
+| 74 | Yolcu sesleri öbürleri gibi dinlenebilsin, ona göre karar verilsin | Yapıldı: yeni kayıtlar oyunda (0.38), ses sayfasında dinlenir |
 | 75 | Radyo dolmuşlarda çalan, arabesk ağırlıklı karışık istasyon gibi olsun (Müslüm Gürses, Ferdi Tayfur havası); şarkıları Patron sonra seçip indirecek, şimdilik eklenebilen eklensin | 0.33: beğenilmeyenler çıktı, bağlama ve ud girdi, "Kendi müziğim" yapıldı; arabesk parçalar Patron'dan bekleniyor |
-| 76 | Yolcu sesleri robotik değil, daha Türkçe, tonlamalı, duruma göre duygulu olsun; "İyi" işaretliler de yenileriyle değişsin | Yapılıyor: VoxCPM2 ile 21 yolcu ve şoför (`js/lines.js`, `tools/say.py`) |
-| 77 | Diyaloglar rastgele olay örgüsüyle gelişsin, üst üste binmesin, ses karışmasın, her oyunda aynı olmasın, hep aynı ses duyulmasın | Yapılıyor: 32 dallanan olay, oyunlar arası hatırlama, araçtaki herkese ayrı ses (`js/talk.js`, `tools/talk.mjs`) |
+| 76 | Yolcu sesleri robotik değil, daha Türkçe, tonlamalı, duruma göre duygulu olsun; "İyi" işaretliler de yenileriyle değişsin | Yapıldı (0.38): VoxCPM2 ile 21 yolcu ve şoför, 731 söz (`js/lines.js`, `tools/say.py`); beğenilmeyen söz ses sayfasından işaretlenir |
+| 77 | Diyaloglar rastgele olay örgüsüyle gelişsin, üst üste binmesin, ses karışmasın, her oyunda aynı olmasın, hep aynı ses duyulmasın | Yapıldı (0.38): 32 dallanan olay, oyunlar arası hatırlama, araçtaki herkese ayrı ses (`js/talk.js`, `tools/talk.mjs`) |
 | 78 | Fikir havuzuna grafik, model, kaplama, detay, performans gibi başlıklarda yeni fikirler eklensin | Yapıldı: 44 yeni, 9 başlık (`yapitlar/fikir`, `FIKIRLER.md`); Patron 17 fikir seçti (79), 42 fikir bekliyor |
 | 79 | Havuzdan seçtiği fikirler yapılsın, denensin, sorunsuz tek güncelleme paketi olarak yayınlansın; sesler arkada üretilirken bunlara odaklanılsın | Yapıldı: 17 fikir, Sürüm 0.36 |
 | 80 | Her yapılan iş aşama aşama GitHub'a ve agent dosyalarına yazılsın | Sürekli kural |
 | 81 | Direksiyon hantal; ekranda döndükçe kabindeki direksiyon aynı hızda, eşzamanlı dönsün | Yapıldı (0.35) |
 | 82 | Şoförün kolları ve elleri gerçeğe yakın yeniden çizilsin; direksiyon tutuşu, vites atarkenki duruş ve hareket iyileşsin (0.36'dan sonra yeni iş) | Yapıldı: Sürüm 0.37 (`tools/hands.py`, `js/hands.js`, `js/driver.js`) |
+| 83 | Radyoyu açınca bazen ezan ve sokak sesi geliyor, onarılsın; bu sesler gezerken rastgele, sokaktan, dışarıdan duyulsun, radyodan değil | Yapıldı (0.38): `js/sound.js` street ve hear, `js/main.js` around, deneme `tools/street.mjs` |
+| 84 | Oyuna cami eklensin, ezan sesi oradan gelsin | Yapıldı (0.38): dört cami gerçek yerinde, ezan en yakın caminin minaresinden |
 
 ## Sıradaki aşamalar
 
 Küçük işlerin sırası DURUM.md içindeki "Sıradaki iş" listesindedir. Büyük aşamalar:
 
 1. **Telefon doğrulaması (Patron'u bekliyor):** 0.29'un iPhone 13'te hız testi, ardından netlik, ses, ısınma ve direksiyon hissi.
-2. **Yolcu sesleri (Patron'u bekliyor):** onaylanan sesler oyuna eklenir.
+2. **Yolcu sesleri:** oyunda (0.38); Patron'un ses sayfasındaki "Değişsin" işaretleri yeniden kaydedilir.
 3. **Gerçek sokaklar:** Uğur Mumcu ve Orhan Ekinci bulvarlarındaki binalar Mapillary fotoğraflarıyla eşleştirilir. Anahtar ve ağ izni gerekir.
 4. **Fikir havuzu:** Patron'un seçtiği fikirler (FIKIRLER.md).
 5. **Öbür araçlar:** midibüs ve servis, klasik dolmuş örnek alınarak açılır.

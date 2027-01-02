@@ -1,6 +1,6 @@
 // Everything that is heard. Only recordings (sound/, konusma/, muzik/, sources in the KAYNAKLAR.md beside them), nothing synthesised: what is not there stays silent.
 // Short sounds are fetched and decoded while the game loads, so the first tap already plays them; a browser only lets them out after that tap.
-import { Radio, Menu, MENU, Player } from './radio.js';
+import { Radio, Menu, MENU } from './radio.js';
 // engine loops: [firing frequency in Hz, length of the loop in seconds]; four-stroke, four cylinders: Hz = rpm / 30
 const ENGINE = {"dolmus": [[22.0, 2.9091], [46, 2.0], [61.33, 3.0]], "midibus": [[29.0, 2.8966], [48, 2.0], [88, 2.0]], "servis": [[25.8, 2.3301], [50, 0.72], [80, 0.95]]};
 const TOP = { dolmus: 92, midibus: 108, servis: 112 };      // firing frequency at the red line
@@ -12,8 +12,8 @@ export const COMMON = {
   coin: ['ortak-bozuk', .3], till: ['ortak-avuc', .5], note: ['ortak-kagit', .4], honk: ['ortak-korna', .34], honk2: ['ortak-korna2', .3], crash: ['ortak-carpma', .8], skid: ['ortak-lastik', .3], wipe: ['ortak-silecek', .3],
   rain: ['ortak-yagmur', .55, 12], town: ['ortak-sehir', .3, 30], night: ['ortak-gece', .22, 20], heat: ['ortak-cicek', .12, 9],
 };
-// what comes past now and then, streamed from muzik/: [file, level, seconds it lasts]
-const STREET = { karpuz: ['karpuz.mp3', .5, 44], davul: ['davul.mp3', .5, 50], ezan: ['ezan.mp3', .5, 154] };
+// what is heard in the streets now and then, from muzik/: [file, level, seconds it lasts, how far it carries in metres]
+export const STREET = { karpuz: ['karpuz.mp3', .95, 44, 190], davul: ['davul.mp3', .95, 50, 320], ezan: ['ezan.mp3', .95, 154, 560] };
 // sounds that replace each other: a door cannot open and close at once. Everything else may overlap once
 const GROUP = { open: 'door', close: 'door', tick: 'tick', tock: 'tick' }, MOST = 10;
 // A value glides to where it should be. Every such order stays in the phone's list for a while, so nothing is said twice.
@@ -29,7 +29,7 @@ export class Sound {
       // the limiter keeps horn, engine, voices and radio together from distorting
       const lim = c.createDynamicsCompressor(); lim.threshold.value = -9; lim.knee.value = 6; lim.ratio.value = 12; lim.attack.value = .003; lim.release.value = .18; lim.connect(c.destination);
       this.all = g(this.on ? 1 : 0, lim); this.out = g(0, this.all); this.duck = g(1, this.all); this.town = g(1, this.out); this.muff = c.createBiquadFilter(); this.muff.type = 'lowpass'; this.muff.frequency.value = 12000; this.muff.connect(this.town);
-      this.mouth = g(.9, this.all); const box = this.box = c.createBiquadFilter(); box.type = 'lowpass'; box.frequency.value = 9000; box.connect(this.mouth); this.radio.wire(c, this.duck); if (MENU) this.song = new Menu(c, this.all);
+      this.mouth = g(.9, this.all); const box = this.box = c.createBiquadFilter(); box.type = 'lowpass'; box.frequency.value = 9000; box.connect(this.mouth); this.radio.wire(c, this.room = g(1, this.duck)); if (MENU) this.song = new Menu(c, this.all);
       const nb = c.createBuffer(1, c.sampleRate * 2, c.sampleRate), d = nb.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
       const rf = this.rf = c.createBiquadFilter(), road = c.createBufferSource(); rf.type = 'lowpass'; rf.frequency.value = 300; road.buffer = nb; road.loop = true; this.rg = g(0, this.out); road.connect(rf).connect(this.rg); road.start();   // the rush of tyres and wind
       c.onstatechange = () => { if (c.state !== 'running') this.wake(); };
@@ -43,13 +43,13 @@ export class Sound {
   decode(f) { return bytes(f).then(b => this.open(b)); }
   open(b) { return new Promise((ok, no) => this.c.decodeAudioData(b.slice(0), ok, no)); }
   // the sound runs when something should be heard, and never otherwise
-  wake() { const c = this.c; if (!c || document.hidden || !this.on || this.resting && !this.tune) return; if (c.state !== 'running') c.resume?.()?.catch(() => 0); this.song?.again(); this.radio.again(); if (!this.resting) this.far?.again(); }
+  wake() { const c = this.c; if (!c || document.hidden || !this.on || this.resting && !this.tune) return; if (c.state !== 'running') c.resume?.()?.catch(() => 0); this.song?.again(); this.radio.again(); }
   // in a menu only its music is heard (and the vehicle is silent), on the road everything else
   start(inMenu = false) { this.prepare(); this.rest(inMenu); }
   // behind a menu only its music plays; without it, and in a hidden page, the phone need not mix anything
   rest(on, now) {
     clearTimeout(this.nap); const was = this.resting; this.resting = on; const c = this.c; if (!c) return; const t = c.currentTime; this.tune = on && !now && this.music && this.on && !!this.song;
-    aim(this.out.gain, on ? 0 : .5, t, on ? .06 : .12); this.song?.set(this.tune); this.radio.hold(on); if (on) { this.hush(); this.far?.stop(); this.busy = this.hold = this.loud = 0; } else if (was && this.set?.start && !this.begun) { this.begun = true; this.ignite(); }
+    aim(this.out.gain, on ? 0 : .5, t, on ? .06 : .12); this.song?.set(this.tune); this.radio.hold(on); if (on) { this.hush(); this.silence(); this.busy = this.hold = 0; } else if (was && this.set?.start && !this.begun) { this.begun = true; this.ignite(); }
     if (on && !this.tune) this.nap = setTimeout(() => c.suspend?.()?.catch(() => 0), now ? 60 : 500); else this.wake();
   }
   mute(on) { this.on = on; if (!this.c) return; aim(this.all.gain, on ? 1 : 0, this.c.currentTime, .03); this.rest(this.resting); if (!on) { clearTimeout(this.nap); this.nap = setTimeout(() => this.c.suspend?.()?.catch(() => 0), 400); } }
@@ -61,12 +61,12 @@ export class Sound {
   // all lines of one person are one file; pack tells where each begins and how long it is
   voice(v) { let p = this.raw.get(v); if (!p) { this.raw.set(v, p = bytes(`konusma/${v}.mp3`)); p.catch(() => this.raw.delete(v)); } return p; }
   // true while somebody outside is calling or singing
-  get outside() { return !!this.c && this.c.currentTime < (this.loud || 0); }
+  get outside() { return !!this.call?.s && this.call.k > .3; }
   // one recorded line of somebody in the vehicle; tells through done(seconds) how long it is, 0 if it cannot be heard. The radio steps back meanwhile
   async say(file, done, tone = 1) {
     if (!this.c || !this.on || !this.voices) return done(0); let b = this.said.get(file); const c = this.c, mine = this.turn = {};
     if (!b) try { const v = file.split('-')[0], [at, n] = this.pack[v][file.slice(v.length + 1)]; b = await this.open((await this.voice(v)).slice(at, at + n)); this.said.set(file, b); if (this.said.size > 14) this.said.delete(this.said.keys().next().value); } catch { return done(0); }
-    if (this.turn !== mine || this.resting) return done(0); this.shut(); const s = c.createBufferSource(), g = c.createGain(), t = c.currentTime; s.buffer = b; s.playbackRate.value = tone; s.connect(g).connect(this.box); s.start(t); this.talk = { s, g }; const d = b.duration / tone; done(d); this.quiet(d + .3); if (this.outside) this.far.hush(d);
+    if (this.turn !== mine || this.resting) return done(0); this.shut(); const s = c.createBufferSource(), g = c.createGain(), t = c.currentTime; s.buffer = b; s.playbackRate.value = tone; s.connect(g).connect(this.box); s.start(t); this.talk = { s, g }; const d = b.duration / tone; done(d); this.quiet(d + .3); if (this.call) this.call.low = t + d;
   }
   shut() { const k = this.talk; this.talk = null; if (!k) return; const t = this.c.currentTime; k.g.gain.setTargetAtTime(0, t, .025); try { k.s.stop(t + .15); } catch { /* over */ } }
   quiet(secs, to = .35) { if (this.c.currentTime < this.hold) return; if (to < .2) this.hold = this.c.currentTime + secs; const d = this.duck.gain, t = this.c.currentTime; d.cancelScheduledValues(t); d.setTargetAtTime(to, t, .08); d.setTargetAtTime(1, t + secs, .35); }
@@ -110,11 +110,25 @@ export class Sound {
   wipe() { this.play('wipe'); }
   // the town around: how loud the street, crickets at night, cicadas in the sun (0 to 1)
   around(street, night, heat) { if (!this.c) return; this.ring('town', street, 1.2); this.ring('night', night, 1.2); this.ring('heat', heat, 1.2); }
-  // a seller, a wedding or the call to prayer somewhere behind the houses; the radio makes room. false while another one can be heard
-  street(n) {
-    const c = this.c, [file, level, secs] = STREET[n]; if (!c || this.resting || c.currentTime < (this.busy || 0)) return false; if (!this.far) { const lp = c.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 3800; lp.connect(this.muff); this.far = new Player(c, lp, 1); }
-    this.far.vol = level; this.loud = c.currentTime + secs; this.busy = this.loud + 20; this.far.f = null; this.far.play(file); if (n === 'ezan') this.quiet(secs, .12); return true;
+  // A seller, a wedding or the call to prayer out in the street: it sounds from its own place (at: {x, z}, a seller also walks on with vx, vz) and comes through the body
+  // of the bus like everything outside, never through the radio. Unpacked as a whole at a low rate (telephone quality is all a loudspeaker in the street has) and let go
+  // afterwards. Nothing of it may wait for a tap: a sound that cannot begin now is forgotten. false while another one can be heard
+  street(n, at) {
+    const c = this.c; if (!c || c.state !== 'running' || this.resting || this.call || c.currentTime < (this.busy || 0)) return false; const [file, level, , reach] = STREET[n], me = this.call = { n, at, level, reach, k: 0 };
+    (async () => {
+      try { const b = await bytes(`muzik/${file}`), C = window.OfflineAudioContext || window.webkitOfflineAudioContext; me.b = await new Promise((ok, no) => new C(1, 1, 22050).decodeAudioData(b, ok, no)); } catch { if (this.call === me) this.call = null; return; }
+      if (this.call !== me || this.resting) return; const s = me.s = c.createBufferSource(), lp = me.lp = c.createBiquadFilter(), g = me.g = c.createGain(), p = me.p = c.createStereoPanner?.(); s.buffer = me.b; me.b = null; lp.type = 'lowpass'; lp.frequency.value = 3800; g.gain.value = 0; s.connect(lp).connect(g); if (p) g.connect(p).connect(this.muff); else g.connect(this.muff);
+      if (n === 'ezan') { const d = c.createDelay(1), e = c.createGain(); d.delayTime.value = .31; e.gain.value = .26; lp.connect(d).connect(e).connect(g); e.connect(d); }   // it comes back from the houses
+      s.onended = () => { if (this.call === me) this.silence(); }; me.from = c.currentTime; s.start(); this.hear(me.ear);
+    })(); return true;
   }
+  // where the ear is and where it looks ({x, z, fx, fz}): how loud and from which side the street is heard; the radio leaves a little room for what is close
+  hear(ear) {
+    const q = this.call; if (!q || !ear) return; q.ear = ear; if (!q.s) return; const t = this.c.currentTime; if (t - (q.t || 0) < .07) return; const x = q.at.x + (q.at.vx || 0) * (t - q.from) - ear.x, z = q.at.z + (q.at.vz || 0) * (t - q.from) - ear.z, d = Math.hypot(x, z) || 1, l = Math.hypot(ear.fx, ear.fz) || 1; q.t = t;
+    q.k = Math.max(0, 1 - d / q.reach) ** 1.6; const near = Math.min(1, d / 12), side = (x * -ear.fz + z * ear.fx) / d / l, front = (x * ear.fx + z * ear.fz) / d / l; q.pan = side * .8 * near;
+    aim(q.g.gain, q.level * q.k * (t < (q.low || 0) ? .3 : 1) * Math.min(1, (t - q.from) / 1.5 + .02), t, .15); aim(q.lp.frequency, (1500 + 2600 * q.k) * (front < 0 ? .8 : 1), t, .3); if (q.p) aim(q.p.pan, q.pan, t, .12); aim(this.room.gain, 1 - .45 * Math.min(1, q.k * 1.4), t, .5);
+  }
+  silence() { const q = this.call; this.call = null; if (!q) return; const t = this.c.currentTime; this.busy = t + 20; aim(this.room.gain, 1, t, .4); if (!q.s) return; q.s.onended = null; q.g.gain.setTargetAtTime(0, t, .12); try { q.s.stop(t + .7); } catch { /* over */ } setTimeout(() => q.g.disconnect(), 900); }
   honk(d) { this.play(Math.random() < .6 ? 'honk' : 'honk2', 1 / (1 + d / 18), false, .88 + Math.random() * .3, this.muff); }
   door(open) { this.play(open ? 'open' : 'close'); } tick(a) { this.play(a ? 'tick' : 'tock'); } gear() { this.play('gear'); } hand() { this.play('hand'); } brake(k) { this.play('brake', k); }
   thud(k) { this.play('close', .16 + .3 * k, false, .5 + Math.random() * .08, this.muff); }   // the body of the bus on a bad road

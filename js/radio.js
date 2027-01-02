@@ -24,7 +24,6 @@ export class Player {
     clearTimeout(this.end); this.want = true; if (this.f !== f) { this.f = f; const q = have.get(f); this.a.src = q?.url || at(f); } const t = this.c.currentTime, g = this.g.gain; g.cancelScheduledValues(t); glide(g, this.vol, t, .2); this.again();
   }
   again() { if (this.want && this.a.paused && !this.a.ended) this.a.play().catch(() => 0); }
-  hush(secs) { const t = this.c.currentTime, g = this.g.gain; g.cancelScheduledValues(t); g.setTargetAtTime(this.vol * .3, t, .08); g.setTargetAtTime(this.vol, t + secs, .4); }   // steps back while somebody talks
   stop() { clearTimeout(this.end); this.want = false; const t = this.c.currentTime, g = this.g.gain; g.cancelScheduledValues(t); glide(g, 0, t, .07); this.end = setTimeout(() => this.a.pause(), 400); }
 }
 // on: switched on by the player, out: what it is heard through. Outside the vehicle it is muffled by the body, inside it comes from a small speaker

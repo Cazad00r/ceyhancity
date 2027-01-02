@@ -48,7 +48,7 @@ export function prepareTraffic(stops) {
     const a = r.n[i - 1], b = r.n[i], dx0 = W.nx[b] - W.nx[a], dz0 = W.nz[b] - W.nz[a], L = hyp(dx0, dz0); if (L < 9 || !nearAt(W.nx[a], W.nz[a]) || W.nh[a] + W.nh[b] > .05) continue;
     for (let s = 4, k = 0; s < L - 3; s += 6.2, k++) for (const g of [1, -1]) {
       const h = hash(a * 31 + k, b * 7 + g); if (h > .24) continue; const dx = dx0 / L * g, dz = dz0 / L * g, o = r.w / 2 + 1.08, x = W.nx[a] + dx0 * s / L - dz * o, z = W.nz[a] + dz0 * s / L + dx * o;
-      if (nearJ(x, z) || stops.some(q => hyp(q.px - x, q.pz - z) < 17) || W.zebras.some(q => hyp(q.x - x, q.z - z) < 11)) continue;
+      if (nearJ(x, z) || stops.some(q => hyp(q.px - x, q.pz - z) < 17) || W.zebras.some(q => hyp(q.x - x, q.z - z) < 11) || W.buildings.some(q => q.k === 'mosque' && hyp(q.x - x, q.z - z) < q.r + 3)) continue;   // nobody parks in front of the door of a mosque
       if ([-1.5, 0, 1.5].some(u => collide(x + dx * u, z + dz * u, .95, 0) || groundAt(x - dz * .95 + dx * u, z + dx * .95 + dz * u, 0).road)) continue;
       if ([-1.9, 0, 1.9].some(u => asphaltAt(x + dx * u, z + dz * u)) || W.medians.some(m => Math.abs(m.p[0][0] - x) < 300 && inRing(m.p, x, z))) continue;
       const kind = h < .016 ? 2 : h < .03 ? 5 : h < .07 ? 6 : h < .125 ? 0 : h < .138 ? 8 : h < .15 ? 9 : 1, C = TINTS[kind] || PAINT; W.parked.push({ x, z, yaw: Math.atan2(-dx, -dz), kind, color: C[Math.floor(hash(a + k, g * 77 + b) * C.length)] });

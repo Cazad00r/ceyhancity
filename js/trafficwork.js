@@ -74,7 +74,7 @@ function prepare(raw) {
   W.blocks = dt.ground.map(q => ({ k: q[0], rings: q.slice(1).map(ring) })); for (const q of W.blocks) if (q.k !== 2 && thin(q.rings[0]) < 1.5) q.k = 2;   // a strip too narrow for a garden is paved
   // the ground plan made by tools/streets.py: shapes that fit each other, as steps of a centimetre
   const walkd = a => { const o = []; let x = 0, y = 0; for (let i = 0; i < a.length; i += 2) o.push([(x += a[i]) / 100, -(y += a[i + 1]) / 100]); return o; }, st = dt.street, at3 = q => ({ x: q[0] / 100, z: -q[1] / 100, a: q[2] / 1000, k: q[3] || 0 });
-  W.plan = { road: st.road.map(q => ({ big: q[0] === 1, rings: q.slice(1).map(walkd) })), walk: st.walk.map(q => q.map(walkd)), paint: st.paint.map(q => q.map((v, i) => (i % 2 && i < 4 ? -v : v) / 100)), give: st.give.map(at3), arrow: st.arrow.map(at3), drops: st.drops.map(walkd) };
+  W.plan = { road: st.road.map(q => ({ big: q[0] === 1, rings: q.slice(1).map(walkd) })), walk: st.walk.map(q => q.map(walkd)), paint: st.paint.map(q => q.map((v, i) => (i % 2 && i < 4 ? -v : v) / 100)), give: st.give.map(at3), arrow: st.arrow.map(at3), drops: st.drops.map(walkd), drive: st.drive.map(walkd) };
   W.carriage = new Grid(20); for (const q of W.plan.road) { const o = box(q.rings); W.carriage.add(o.x0, o.z0, o.x1, o.z1, o); }
   W.kerbs = st.kerbs.map(walkd); W.medians = st.medians.map(m => ({ red: m[0] === 1, paved: m[1] === 1, p: ring(m.slice(2)) }));
   W.lights = dt.lights.map(l => ({ x: l[0] / 10, z: -l[1] / 10, r: l[2] / 10, ins: l[4].map(q => { const a = q[4] / 1000, dx = Math.cos(a), dz = -Math.sin(a); return { x: q[0] / 10, z: -q[1] / 10, px: q[2] / 10, pz: -q[3] / 10, dx, dz, w: q[5] / 10, g: Math.abs(Math.cos(a - l[3] / 1000)) > .7 ? 0 : 1 }; }) }));
@@ -342,7 +342,7 @@ function prepareTraffic(stops) {
     const a = r.n[i - 1], b = r.n[i], dx0 = W.nx[b] - W.nx[a], dz0 = W.nz[b] - W.nz[a], L = hyp(dx0, dz0); if (L < 9 || !nearAt(W.nx[a], W.nz[a]) || W.nh[a] + W.nh[b] > .05) continue;
     for (let s = 4, k = 0; s < L - 3; s += 6.2, k++) for (const g of [1, -1]) {
       const h = hash(a * 31 + k, b * 7 + g); if (h > .24) continue; const dx = dx0 / L * g, dz = dz0 / L * g, o = r.w / 2 + 1.08, x = W.nx[a] + dx0 * s / L - dz * o, z = W.nz[a] + dz0 * s / L + dx * o;
-      if (nearJ(x, z) || stops.some(q => hyp(q.px - x, q.pz - z) < 17) || W.zebras.some(q => hyp(q.x - x, q.z - z) < 11)) continue;
+      if (nearJ(x, z) || stops.some(q => hyp(q.px - x, q.pz - z) < 17) || W.zebras.some(q => hyp(q.x - x, q.z - z) < 11) || W.buildings.some(q => q.k === 'mosque' && hyp(q.x - x, q.z - z) < q.r + 3)) continue;   // nobody parks in front of the door of a mosque
       if ([-1.5, 0, 1.5].some(u => collide(x + dx * u, z + dz * u, .95, 0) || groundAt(x - dz * .95 + dx * u, z + dx * .95 + dz * u, 0).road)) continue;
       if ([-1.9, 0, 1.9].some(u => asphaltAt(x + dx * u, z + dz * u)) || W.medians.some(m => Math.abs(m.p[0][0] - x) < 300 && inRing(m.p, x, z))) continue;
       const kind = h < .016 ? 2 : h < .03 ? 5 : h < .07 ? 6 : h < .125 ? 0 : h < .138 ? 8 : h < .15 ? 9 : 1, C = TINTS[kind] || PAINT; W.parked.push({ x, z, yaw: Math.atan2(-dx, -dz), kind, color: C[Math.floor(hash(a + k, g * 77 + b) * C.length)] });
