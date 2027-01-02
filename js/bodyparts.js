@@ -9,6 +9,16 @@ export function soft(w, h, d, r) {
   for (let i = 0; i < p.count; i++) { for (let a = 0; a < 3; a++) { const t = p.getComponent(i, a), H = half[a], R = Math.min(r, H * .98), e = Math.abs(t) > .3 ? H : H - R; v.setComponent(a, Math.sign(t) * e); q.setComponent(a, Math.sign(t) * Math.min(Math.abs(v.getComponent(a)), H - R)); } v.sub(q); const R = v.length(); v.normalize(); n.setXYZ(i, v.x, v.y, v.z); p.setXYZ(i, q.x + v.x * Math.min(r, R), q.y + v.y * Math.min(r, R), q.z + v.z * Math.min(r, R)); }
   kept.set(key, g); return g;
 }
+// box with its edges cut off: 44 triangles instead of 108, for the many small parts of a cabin
+function cut(w, h, d, r) {
+  const key = 'cut' + [w, h, d, r].join(); let g = kept.get(key); if (g) return g; const H = [w / 2, h / 2, d / 2], R = Math.min(r, ...H.map(q => q * .9)), p = [], n = [], i = [], id = {};
+  for (let a = 0; a < 3; a++) for (let c = 0; c < 8; c++) { const s = [c & 1 ? 1 : -1, c & 2 ? 1 : -1, c & 4 ? 1 : -1]; id[a + ',' + c] = p.length / 3; for (let k = 0; k < 3; k++) { p.push(s[k] * (k === a ? H[k] : H[k] - R)); n.push(k === a ? s[k] : 0); } }
+  const P = k => new T.Vector3(p[k * 3], p[k * 3 + 1], p[k * 3 + 2]), tri = (x, y, z) => { const A = P(x), q = P(y).sub(A).cross(P(z).sub(A)); i.push(...(q.dot(A) + q.dot(P(y)) + q.dot(P(z)) > 0 ? [x, y, z] : [x, z, y])); }, four = (x, y, z, w) => { tri(x, y, z); tri(x, z, w); };
+  for (let a = 0; a < 3; a++) { const u = 1 << (a + 1) % 3, v = 1 << (a + 2) % 3, e = 1 << a; for (const s of [0, e]) four(...[s, s | u, s | u | v, s | v].map(c => id[a + ',' + c])); const b = (a + 1) % 3, t = (a + 2) % 3; for (const s of [0, 1, 2, 3]) { const c = (s & 1 ? u : 0) | (s & 2 ? v : 0); four(id[b + ',' + c], id[b + ',' + (c | e)], id[t + ',' + (c | e)], id[t + ',' + c]); } }
+  for (let c = 0; c < 8; c++) tri(id['0,' + c], id['1,' + c], id['2,' + c]);
+  g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(p, 3)); g.setAttribute('normal', new T.Float32BufferAttribute(n, 3)); g.setIndex(i); kept.set(key, g); return g;
+}
+export const chip = (b, x, y, z, w, h, d, r, c, rx = 0, ry = 0, rz = 0) => b.geo(cut(w, h, d, r), M(x, y, z, rx, ry, rz), typeof c === 'string' ? rgb(c) : c);
 export const pad = (b, x, y, z, w, h, d, r, c, rx = 0, ry = 0, rz = 0) => b.geo(soft(w, h, d, r), M(x, y, z, rx, ry, rz), typeof c === 'string' ? rgb(c) : c);
 // one wheel, its face towards +x: tyre, rim, dish with holes, hub and nuts
 export function wheel(r, { rim, holes = 8, band, cap }) {
