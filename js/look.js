@@ -94,7 +94,7 @@ outgoingLight*=mix(.62,1.,smoothstep(-.2,3.6,wp.y))*mix(.94,1.05,smoothstep(2.,2
 if(abs(dot(normalize(cross(dFdx(vRay),dFdy(vRay))),rd))<.09) discard;
 // seen from outside, a crown must not stand between the eye and the vehicle: leaves close to the eye, and those on the line to the vehicle, give way
 if(uFocus.w>0.){ float n=fract(52.98*fract(dot(floor(gl_FragCoord.xy),vec2(.0671,.00584)))), far=length(vRay), to=distance(uHeadP,cameraPosition); if(far<uFocus.w*(.75+.5*n)||far<to*.8&&dot(rd,(uHeadP-cameraPosition)/to)>.975+.02*n) discard; }
-outgoingLight+=diffuseColor.rgb*(uSunCol*pow(max(dot(rd,uSun),0.),3.)*.35*(1.-uNight)+vec3(.1,.085,.07)*uNight);
+outgoingLight+=diffuseColor.rgb*(uSunCol*vec3(1.05,1.08,.5)*pow(max(dot(rd,uSun),0.),2.)*.55*(1.-uNight)+vec3(.1,.085,.07)*uNight);
 #endif
 #ifndef BARE
 { float cl=texture2D(tNoise,wp.xz*.0019+uTime*vec2(.0026,.0011)).r; outgoingLight*=1.-uCloud*.3*smoothstep(.52,.66,cl); }
@@ -230,8 +230,8 @@ export class Look {
       fragmentShader: 'varying vec3 vD;\n' + DECL + `
 void main(){ vec3 d=normalize(vD); vec3 c=skyAt(d); float s=dot(d,uSun);
  if(uNight>0.){ vec2 q=d.xz/(1.2+d.y)*42.; vec2 id=floor(q); float h=fract(sin(dot(id,vec2(127.1,311.7)))*43758.5); vec2 pp=fract(q)-.5-(vec2(fract(h*17.),fract(h*53.))-.5)*.7; c+=uNight*step(.86,h)*smoothstep(.09,.0,length(pp))*(.5+.5*sin(uTime*2.+h*90.))*smoothstep(0.,.25,d.y)*1.1; }
- // disc of the sun or the moon
- c+=(1.-uRain)*mix(uSunCol*7.,vec3(1.5,1.6,1.8),uNight)*smoothstep(mix(.99965,.9996,uNight),mix(.99985,.9997,uNight),s);
+ // disc of the sun or the moon with a soft edge, a bright ring of light close to it and a wide faint one
+ float o1=1.-s; c+=(1.-uRain)*(mix(uSunCol*7.,vec3(1.5,1.6,1.8),uNight)*smoothstep(mix(.99952,.9996,uNight),mix(.99993,.99974,uNight),s)+mix(uSunCol*(1.5*exp2(-o1*1700.)+.34*exp2(-o1*170.)),vec3(.2,.24,.34)*exp2(-o1*900.),uNight));
  // the Taurus mountains stand in the north
  float az=atan(d.x,-d.z), e=clamp((1.75-abs(az+.1))*1.3,0.,1.); float r1=e*(.072+.021*sin(az*9.+1.)+.013*sin(az*23.)+.007*sin(az*57.)+.003*sin(az*131.)), r2=e*(.041+.014*sin(az*13.+4.)+.009*sin(az*31.+2.)+.004*sin(az*83.)); vec3 m=mix(uHor,uMid*.72,.8); float sn=smoothstep(.066,.088,r1)*smoothstep(r1-.016,r1-.002,d.y)*(1.-uNight)*.5; c=mix(c,mix(mix(uHor,m,.62),uSunCol*.98,sn),smoothstep(r1+.0016,r1-.0016,d.y)*step(0.,d.y)*.92); c=mix(c,mix(uHor,m*.9,.8),smoothstep(r2+.0016,r2-.0016,d.y)*step(0.,d.y)*.9);
  // two layers of round summer clouds, lit from the sun's side
