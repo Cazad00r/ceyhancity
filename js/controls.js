@@ -35,23 +35,23 @@ export class Controls {
     const w = $('#wheel'); let id = null, box = null, x = 0, y = 0;
     w.addEventListener('pointerdown', e => { if (id !== null) return; id = e.pointerId; w.setPointerCapture(id); box = w.getBoundingClientRect(); x = e.clientX; y = e.clientY; this.hand = this.turn; this.grab = true; this.on.touch(); e.preventDefault(); });
     w.addEventListener('pointermove', e => {
-      if (e.pointerId !== id) return; const R = box.width / 2, dx = e.clientX - x, dy = e.clientY - y, ax = x - box.left - R, ay = y - box.top - R, bx = ax + dx, by = ay + dy, hub = R * .42; x = e.clientX; y = e.clientY;
+      if (e.pointerId !== id) return; const R = box.width / 2, dx = e.clientX - x, dy = e.clientY - y, ax = x - box.left - R, ay = y - box.top - R, bx = ax + dx, by = ay + dy, hub = R * .34; x = e.clientX; y = e.clientY;
       if (DRIVE.way === 'kaydir') return this.pull(dx * DRIVE.sens / (R * 1.5)); const near = Math.min(Math.hypot(ax, ay), Math.hypot(bx, by));
       this.pull((near > hub ? Math.atan2(ax * by - ay * bx, ax * bx + ay * by) : (ax * dy - ay * dx) / (hub * hub)) * DRIVE.sens / full());
     });
     const up = e => { if (e.pointerId === id) { id = null; this.grab = false; } }; for (const t of ['pointerup', 'pointercancel', 'lostpointercapture']) w.addEventListener(t, up); this.free.push(() => { id = null; this.grab = false; }); this.wel = w.firstElementChild;
   }
-  // the last part before the stop is stiff: the hand moves on, the wheel gives less. Never far ahead of a wheel that is still heavy
-  pull(d) { const t = this.hand, out = d * t > 0 ? Math.max(0, Math.min(1, (Math.abs(t) - .8) / .2)) : 0; this.hand = clamp(clamp(t + d * (1 - .5 * out), this.turn - .6, this.turn + .6), -1, 1); }
-  // The wheel has weight. In the hand it follows with a lag too short to notice, but standing still it cannot be thrown round; let go, it
-  // runs on a little and the tyres turn it straight: not at all standing, quickly at speed. Kerbs and lids knock at it. turn: 1 is the stop, tv: per second
+  // one to one: no weight, no lag. Past the stop the finger slips on, and on its way back the wheel comes at once
+  pull(d) { this.hand = clamp(this.hand + d, -1, 1); }
+  // In the hand the wheel IS the hand: the same angle in the same picture, standing or driving (Patron: the heavy wheel of before felt clumsy).
+  // Let go, it runs on a little with the speed of the finger and the tyres turn it straight: not at all standing, quickly at speed; kerbs
+  // and lids knock at it then. Keys have no angle of their own, there it follows softly. turn: 1 is the stop, tv: per second
   turning(dt, v, held) {
-    const sp = Math.abs(v.v), L = 270 / DRIVE.lock, knock = v.wy ? v.wy[1] - v.wy[0] : 0; if (sp > 1 && this.was !== undefined) this.tv += clamp(knock - this.was, -.02, .02) * 7 * L; this.was = knock;
+    const sp = Math.abs(v.v), L = 270 / DRIVE.lock, knock = v.wy ? v.wy[1] - v.wy[0] : 0, hit = sp > 1 && this.was !== undefined ? clamp(knock - this.was, -.02, .02) * 7 * L : 0; this.was = knock;
     if (held) {
-      const w = 26 + Math.min(12, sp * 1.6), most = (1.25 + Math.min(2.4, sp * .45)) * L, e = Math.exp(-w * dt), x = this.turn - this.hand, c = (this.tv + w * x) * dt, to = this.hand + (x + c) * e;   // critically damped, exact for any length of a picture
-      const go = clamp(to - this.turn, -most * dt, most * dt); this.tv = go === to - this.turn ? (this.tv - w * c) * e : go / dt; this.turn += go;
+      const was = this.turn; if (this.grab) this.turn = this.hand; else this.turn += (this.hand - this.turn) * (1 - Math.exp(-30 * dt)); if (dt > 0) this.tv += (clamp((this.turn - was) / dt, -3, 3) - this.tv) * Math.min(1, dt * 20);
     } else {
-      const back = (Math.min(3, sp * .42) + Math.min(.5, Math.abs(v.lat || 0) * .1)) * (1 - .35 * Math.min(1, v.slide || 0)) * L, D = 8 + 8 / (1 + sp), to = -back * Math.tanh(this.turn * 9) * (.16 + Math.abs(this.turn)), e = Math.exp(-D * dt);
+      this.tv += hit; const back = (Math.min(3.4, sp * .52) + Math.min(.5, Math.abs(v.lat || 0) * .1)) * (1 - .35 * Math.min(1, v.slide || 0)) * L, D = 9 + 9 / (1 + sp), to = -back * Math.tanh(this.turn * 9) * (.16 + Math.abs(this.turn)), e = Math.exp(-D * dt);
       this.turn += to * dt + (this.tv - to) * (1 - e) / D; this.tv = to + (this.tv - to) * e; this.hand = this.turn; if (Math.abs(this.turn) < .002 && Math.abs(this.tv) < .01) this.turn = this.tv = 0;
     }
     if (Math.abs(this.turn) >= 1) { this.turn = Math.sign(this.turn); if (this.tv * this.turn > 0) this.tv = 0; }
@@ -99,9 +99,9 @@ export class Controls {
   }
   update(dt, v) {
     const L = this.down('KeyA', 'ArrowLeft'), R = this.down('KeyD', 'ArrowRight'), t = (R ? 1 : 0) - (L ? 1 : 0), go = (a, b, r) => a + clamp(b - a, -r * dt, r * dt);
-    if (t && !this.grab) this.hand = go(this.hand, t, Math.sign(t) !== Math.sign(this.hand) ? 4.5 : 1.7 / (1 + Math.abs(v.v) * .03));   // keys
+    if (t && !this.grab) this.hand = go(this.hand, t, Math.sign(t) !== Math.sign(this.hand) ? 6 : 2.4 / (1 + Math.abs(v.v) * .045));   // keys
     this.turning(dt, v, this.grab || t !== 0);
-    this.steer = bend(this.turn);
+    this.steer = bend(this.turn); v.rim = this.turn * full();   // the wheel in the cabin and the hands on it show this very angle
     const up = this.down('KeyW', 'ArrowUp'), dn = this.down('KeyS', 'ArrowDown');
     this.kg = go(this.kg || 0, up ? 1 : 0, up ? 2.2 : 6); this.kb = go(this.kb || 0, dn ? 1 : 0, dn ? 1 : 7); if (dn) this.kb = Math.max(this.kb, .35);
     // A foot, not a switch. A full brake pedal first brakes as one does with people on board and only then, when it stays down, with all there is: sooner the faster one drives

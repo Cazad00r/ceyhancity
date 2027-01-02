@@ -402,7 +402,7 @@ export class Bus {
     this.g.position.set(v.x, v.y, v.z); this.g.rotation.set(v.pitch, v.yaw, 0, 'YXZ'); this.body.rotation.set(v.dive, 0, v.sway); this.body.position.y = -v.bump * .06 + v.heave;
     // folding leaves start and end gently, the rear one a little later; a sliding door first comes out of the side, then runs back and settles
     const d = v.door, ease = t => t <= 0 ? 0 : t >= 1 ? 1 : t * t * (3 - 2 * t); for (const l of this.leaves) if (l.h) l.p.rotation.y = -l.h * ease(d * 1.14 - (l.h > 0 ? .14 : 0)) * 1.45; else l.p.position.set(l.px + .07 * ease(d * 5), 0, l.hz + ease((d - .1) / .9) * (this.car.door[1] - this.car.door[0] - .04));
-    const turn = -wheelAngle(v.steer); this.wheel.rotation.z = turn; this.driver.update(dt, turn, v.gear, cabin, v.signal * -.3); this.wheels.forEach((w, i) => { w.rotation.y = i < 2 ? -(v.ang || 0) : 0; w.position.y = this.k.wheel + (v.wy ? v.wy[i] : 0); w.w.rotation.x = -v.spin; });
+    const turn = -(v.rim ?? wheelAngle(v.steer)); this.wheel.rotation.z = turn; this.driver.update(dt, turn, v.gear, cabin, v.signal * -.3); this.wheels.forEach((w, i) => { w.rotation.y = i < 2 ? -(v.ang || 0) : 0; w.position.y = this.k.wheel + (v.wy ? v.wy[i] : 0); w.w.rotation.x = -v.spin; });
     // lamps warm up and cool down like bulbs
     const n = U.uNight.value, L = this.glow, to = (i, on, up, down) => L[i] += (on - L[i]) * Math.min(1, dt * (on > L[i] ? up : down)), mix = (m, k, a, b) => m.material.color.setRGB(a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k, a[2] + (b[2] - a[2]) * k);
     mix(this.head, to(0, v.lights ? 1 : 0, 16, 10), OFF.head, ON.head); mix(this.tail, to(1, braking ? 1 : v.lights ? .3 : 0, 26, 14), OFF.tail, n > .3 ? ON.night : ON.tail);
