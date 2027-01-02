@@ -36,6 +36,8 @@ OUT=/tmp node tools/shot.mjs '[["anaokulu",527,-777,-15,4]]'  # bir yerin ekran 
 node tools/perf.mjs                     # üçgen ve çizim sayısı
 node tools/load.mjs chase               # yükün dökümü (chase veya cabin); who.mjs en ağır nesneler, spike.mjs en uzun işler
 node tools/ui.mjs                       # sürüş ekranı: resimler ve üst üste binen düğmeler
+node tools/road.mjs 0 20                 # sürerken her karenin süresi: takılma arar ([hat] [saniye] [başlangıç m] [GxY])
+OUT=/tmp node tools/whole.mjs 0 60 900 150   # sürerken eksik parça, boş kaplama, bozuk model ve resimler ([hat] [baş] [metre] [resim aralığı] [chase|cabin] [saat])
 node tools/speed.mjs                    # oyun içi hız testini çalıştırır
 node tools/screen.mjs                   # siyah kare, ayarlar ve otomatik kalite
 node tools/fuzz.mjs 1 3                 # karmaşa testi: rastgele dokunuş ve menü (ilk tohum, kaç tohum)
@@ -74,3 +76,8 @@ Patron yalnız koordinatörle konuşur. İki ajan aynı anda, ayrı dallarda ve 
 - Ortak notlar depoda değil, çalışma makinesinde tutulur; kalıcı olan her şey DURUM.md ve BELLEK.md'ye yazılır.
 - Ücretsiz model, kaplama ve kütüphane kullanılabilir; lisansı herkese açık depoya uymalı (tercihen CC0) ve kaynağı yazılmalı.
 - **Karar sınırı (Patron, 1 Ocak gecesi):** Hız, hata ve deneyim işleri sorulmadan yapılır. Oyunun yapısını büyük oranda değiştirecek fikir oyuna eklenmez, fikir havuzu yapıtına yazılır.
+
+## Yapıtlar (Patron'un sayfaları)
+- Fikir havuzu: https://claude.ai/artifact/BT2pixfN5U27Ki6JiVswEZ, kaynağı `yapitlar/fikir/`. Liste `fikirler.json` dosyasındadır, FIKIRLER.md ile birlikte güncellenir. Patron'un seçimleri veritabanında: `picks/<fikir kimliği>` (on, note), kendi fikirleri `own`.
+- Sesler: https://claude.ai/artifact/1G38hseZVt7u7AoYtcZxi5, kaynağı `yapitlar/ses/`; sesler depodaki `sound/` ve `muzik/` ile aynı yolda yüklenir. İşaretler `marks/<ses kimliği>` (v: iyi, degis), sözler `marks/soz-<satır>`. İşe başlarken iki sayfadaki işaretler okunur.
+- Başka hesapta çalışan ajan sayfaları açamazsa bu kaynaklardan kendi hesabında yeniden kurar.

@@ -1,6 +1,6 @@
 # FİKİRLER: fikir havuzunun depodaki kopyası
 
-Oyunun yapısını değiştirecek büyük fikirler burada bekler, yalnız Patron seçince yapılır. Küçük ve tatlı fikirler sorulmadan oyuna eklenir. Asıl liste Patron'un fikir havuzu sayfasındadır: https://claude.ai/artifact/2s42ZdbDvg1vnenMx7FTPM (Patron'a özel). Bu kopya 2 Ocak 2027, 07:45 tarihlidir; seçim değişirse iki yer de güncellenir.
+Oyunun yapısını değiştirecek büyük fikirler burada bekler, yalnız Patron seçince yapılır. Küçük ve tatlı fikirler sorulmadan oyuna eklenir. Asıl liste Patron'un fikir havuzu sayfasındadır: https://claude.ai/artifact/BT2pixfN5U27Ki6JiVswEZ (Patron'a özel; kaynağı `yapitlar/fikir/`, seçimler sayfanın veritabanında `picks` ve `own` altında). İlk sayfa başka bir hesapta kaldı, 2 Ocak'ta buradan yeniden kuruldu. Bu kopya 2 Ocak 2027, 07:45 tarihlidir; seçim değişirse iki yer de güncellenir.
 
 Büyüklük: **orta** birkaç parçalı iş, **büyük** oyunun yapısına dokunan iş.
 

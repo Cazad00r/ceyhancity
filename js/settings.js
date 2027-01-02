@@ -19,7 +19,8 @@ export function values(g, level = 0) {
 // The canvas itself never has more than 2.25 pixels per point on a phone: a sharper one costs the last pass and the screen a third more time and looks the same
 // at arm's length. Only "En yüksek" on a phone that has never been late gets every pixel (decided when the game starts, main.js).
 // how many pixels of the screen are really drawn: { screen, part }. A chosen sharpness is where it starts; 60 pictures a second come first
-export function pixels(g, q, scale) { const have = devicePixelRatio || 1, screen = Math.min(have, touch ? g.full ? 3 : 2.25 : 2); return { screen, part: Math.min(1, (g.res === 'oto' ? q.dpr / screen : +g.res / 100) * scale) }; }
+// slim: a phone that draws fewer pixels than that anyway (rung 3 and below when the game starts) gets a canvas of 2 per point: a fifth less for the last pass, the town itself stays as sharp
+export function pixels(g, q, scale) { const have = devicePixelRatio || 1, screen = Math.min(have, touch ? g.full ? 3 : g.slim ? 2 : 2.25 : 2); return { screen, part: Math.min(1, (g.res === 'oto' ? q.dpr / screen : +g.res / 100) * scale) }; }
 export function bind(g, { change, back }) {
   const own = { '#gShadow': 'shadow', '#gView': 'view', '#gDof': 'dof', '#gLight': 'light', '#gMirror': 'mirror' };
   const show = () => { const q = values(g); $('#gPreset').value = g.preset; $('#gRes').value = g.res; $('#gFps').value = g.fps; $('#gShow').checked = g.show; $('#fps').hidden = !g.show; for (const k in own) $(k).value = q[own[k]]; $('#gOwn').hidden = !Object.keys(g.own).length; };

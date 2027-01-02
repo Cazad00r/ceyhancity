@@ -87,6 +87,12 @@ AB = wide.intersection(A); AS = A.difference(AB)
 full = unary_union([A, M]); full = unary_union([Polygon(g.exterior, [h for h in g.interiors if Polygon(h).area > .5]) for g in polys(full)])
 # ---------- pavement ----------
 S = close(full.buffer(2.3, quad_segs=5), 1.2).difference(full.buffer(-.1)).difference(houses.buffer(-.1)).intersection(near)
+# Narrow strips of lawn or bare ground that were left between the pavement and the paving around the houses looked like green scratches: they are pavement too
+def rings(q, k=10): return Polygon([(q[0][i] / k, q[0][i + 1] / k) for i in range(0, len(q[0]), 2)], [[(h[i] / k, h[i + 1] / k) for i in range(0, len(h), 2)] for h in q[1:] if len(h) > 5]).buffer(0)
+paved = unary_union([rings(q[1:]) for q in d["ground"] if q[0] == 2] + [houses]).intersection(near); both = unary_union([S, paved])
+slits = both.buffer(.8, join_style=2).buffer(-.8, join_style=2).difference(both.buffer(.01)).difference(full.buffer(-.1)).intersection(near)
+slits = unary_union([p.buffer(.06, join_style=2) for p in polys(slits) if p.area > .15 and p.distance(S) < 6 and p.area / p.length < .7]).difference(houses.buffer(-.1)).difference(full.buffer(-.1))
+print("strips closed", len(polys(slits)), round(slits.area), "m2"); S = unary_union([S, slits])
 def steps(l):      # the first point, then only the way to the next
     q = [round(v * 100) for xy in l for v in xy]; return q[:2] + [q[i] - q[i - 2] for i in range(2, len(q))]
 pieces = lambda g, mark=None: [([mark] if mark is not None else []) + [steps(q.coords[:-1]) for q in (p.exterior, *p.interiors)] for p in g]

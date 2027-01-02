@@ -70,3 +70,10 @@
 - Yolcu konuşmaları bekliyor: 186 cümle yapay zekâ ile doğal sese yakın üretildi, makineyle denetlendi, insan dinlemedi. Patron örneklerden seçecek (bu sesler, gerçek insan kaydı veya ikisi). Onaya kadar `konusma/` klasörü yoktur: iniş istekleri yazıyla çıkar, öbür sohbetler hiç görünmez. Cümlelerin metni `js/talk.js` içindedir.
 - Konuşmalar: metinler ve kurallar `js/talk.js`, kayıtlar `konusma/`, listesi `tools/voices.py` ile çıkar. Her yolcunun binişten inişe tek sesi vardır (`voiceOf`, 10 ses ve sürücü). Oyundan `hear('an', [yolcular], durakDışı)` ile çağrılır: `ask` inmek ister (durak dışında üçüncü değer true), `thanks` istediği yerde durulunca, `grumble` durulmayınca. Testi `node tools/talk.mjs`.
 - Kayıtlar `tools/loops.py` ile kesilir, kaynaklar `sound/KAYNAKLAR.md` ve `muzik/KAYNAKLAR.md`. archive.org'da "kamu malı" diye yüklenmiş arabesk ve türkü kayıtlarının çoğu ticari plaktan alınmıştır, yükleyenin yazdığı lisansa güvenilmez.
+
+## 0.30'da öğrenilenler (2 Ocak 2027)
+- Yoldaki düzenli takılma: duran gölge resmi her 8 metrede bir, ağaçlar ve park etmiş araçlarla tek karede yeniden çiziliyordu (o kare %45 uzun). Artık 9 kareye yayılı (`look.js` WALLS, HERDS; `slice()` pack ve herd içinde). Yazılım çiziminde ölçüldü: 700 karede 27 uzun kareden, 520 karede sıfıra.
+- Görüntü basamağı yalnız dolmuş dururken yukarı denenir (`pace.may`), tuval boyu sürerken değişmez.
+- `even()` kare adımlarını yumuşatır: ekran 16 ve 17 ms arasında gidip gelince hareket titremesin.
+- `data/details.json` içindeki kaldırım, bina çevresindeki taşla arasında kalan ince çim şeritlerini de kapsar (`streets.py`, "strips closed").
+- Değişken adı gölgeleme tuzağı: `details.js` kutu motifinde `c` renk olmuştu, köşeler NaN çıkıyordu. `whole.mjs` "broken model" diye bulur.

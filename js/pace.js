@@ -6,7 +6,7 @@
 // .8 is 1520 points across on an iPhone: below that it looks blurred, so first everything else gives way (settings.js, LESS), and sharpness last of all.
 const LADDER = [[1.17, 0], [1, 0], [.89, 0], [.8, 0], [.8, 1], [.8, 2], [.8, 3], [.68, 3], [.57, 3]];
 export class Pace {
-  constructor(apply) { this.apply = apply; this.target = 60; this.hz = 60; this.gaps = []; this.shown = 0; this.seen = 0; this.fps = 0; this.top = 0; this.bad = -1; this.reset(1); }
+  constructor(apply) { this.apply = apply; this.may = true;   /* false on the road: a sharper picture is tried only while the bus stands, its change would be seen as a jerk */ this.target = 60; this.hz = 60; this.gaps = []; this.shown = 0; this.seen = 0; this.fps = 0; this.top = 0; this.bad = -1; this.reset(1); }
   get steps() { return LADDER; }
   reset(rung) { this.rung = Math.max(this.top, Math.min(rung | 0, this.steps.length - 1)); this.hold = LADDER.map(() => 0); this.wait = LADDER.map(() => 300); if (this.bad > this.top) for (let i = 0; i <= this.bad && i < LADDER.length; i++) this.hold[i] = 600;   // what was too much last time is not tried again in the first ten minutes
     this.late = this.calm = this.t = 0; this.first = null; this.stuck = 0; this.low = false; this.rest(); }
@@ -28,7 +28,7 @@ export class Pace {
       if (!this.first) { this.first = { m, rung: this.rung }; this.was = this.bad; this.bad = this.rung; }
       if (this.rung < last) return this.go(Math.min(last, this.rung + (m > goal * 1.6 && !trial ? 2 : 1)));
       if (m > this.first.m * .92) { this.stuck = m; this.low = even && Math.abs(m - 1 / 30) < .0015; this.bad = this.was; const r = this.first.rung; this.first = null; this.go(this.low ? Math.max(1, Math.min(r, 2)) : Math.min(last, Math.max(r, 3))); }
-    } else { this.late = 0; if (++this.calm < 12) return; this.first = null; this.tried = null; if (this.calm >= (this.hold[this.rung - 1] ? 26 : 15) && this.rung > this.top && this.t > this.hold[this.rung - 1]) { this.calm = 0; this.tried = this.rung - 1; this.go(this.rung - 1); } }
+    } else { this.late = 0; if (++this.calm < 12) return; this.first = null; this.tried = null; if (this.calm >= (this.hold[this.rung - 1] ? 26 : 15) && this.may && this.rung > this.top && this.t > this.hold[this.rung - 1]) { this.calm = 0; this.tried = this.rung - 1; this.go(this.rung - 1); } }
   }
   go(r) { this.rung = r; this.rest(.4); this.apply(); }
   get scale() { return this.steps[this.rung][0]; }

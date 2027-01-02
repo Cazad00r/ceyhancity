@@ -64,7 +64,7 @@ Bir iş bu dört maddeden birine hizmet etmiyorsa sıraya girmez.
 | 45 | İki şef ve koordinatör; biten her iş beklemeden yayınlansın; her ilerlemede kim ne yaptı, ne fark etti raporu; internetten araştırma ve ücretsiz kaynak serbest | Kalıcı kural |
 | 46 | Ekranda beliren dikey siyah çizgiler yok edilsin | Yapıldı (0.14), iPhone'da bakılacak |
 | 47 | Sabah 07.00'ye kadar geliştirmeye devam; bütün kod taransın, yanlış kaplama, yola taşma, model hatası kalmasın; telefon ısınmasın, pil boşa gitmesin | Bitti: o gece 0.18'den 0.29'a 12 sürüm yayınlandı. Isınma ve pil telefonda ölçülmedi |
-| 48 | Oyunun yapısını büyük oranda değiştirecek fikirler fikir havuzu yapıtına eklensin, Patron seçsin; hız ve deneyim işleri sorulmadan yapılsın | Kalıcı kural. Sayfa: https://claude.ai/artifact/2s42ZdbDvg1vnenMx7FTPM (Patron'a özel), listenin kopyası [FIKIRLER.md](FIKIRLER.md). Patron'un seçtikleri yapılır, yayınlanınca sürüm adıyla işaretlenir |
+| 48 | Oyunun yapısını büyük oranda değiştirecek fikirler fikir havuzu yapıtına eklensin, Patron seçsin; hız ve deneyim işleri sorulmadan yapılsın | Kalıcı kural. Sayfa: https://claude.ai/artifact/BT2pixfN5U27Ki6JiVswEZ (Patron'a özel), listenin kopyası [FIKIRLER.md](FIKIRLER.md). Patron'un seçtikleri yapılır, yayınlanınca sürüm adıyla işaretlenir |
 | 49 | Direksiyon görünümlü direksiyon geri gelsin, gaz ve fren ilk hâlindeki gibi düz olsun | Yapıldı (0.16) |
 | 50 | Dikey ekranda da oynanabilsin: kabin açısı genişlesin, göstergeler küçülsün | Yapıldı (0.17) |
 | 51 | Yükün bir bölümü telefonun işlemcisine verilsin | Yapıldı: durağan gölge ve veri düzeni (0.17), ışık hesabı ayrı işçide (0.26) |
@@ -85,6 +85,10 @@ Bir iş bu dört maddeden birine hizmet etmiyorsa sıraya girmez.
 | 66 | Büyük fikirler havuza, oyunu tatlılaştıran küçük fikirler sorulmadan oyuna | Kalıcı kural |
 | 67 | Her adım denenerek gidilsin, akıcılık bozulmasın; yapılan her kalem ayrıntısıyla dosyalara yazılsın | Kalıcı kural |
 | 68 | Son aşama dahil her şey GitHub'da dursun; Patron kararını depoyu okuyan başka ajanlarla verecek (2 Ocak 2027) | Yapıldı: dosyalar 0.29'a göre gözden geçirildi |
+| 69 | Depodan kaldığı yerden devam (2 Ocak 2027) | Sürüyor |
+| 70 | Günün önceliği: yolda giderken görüntü hiç bozulmasın, akıcılık hiç gitmesin; en az 60 kare, iyi grafik | 0.30'da gölge işi yayıldı; telefonda ölçüm bekleniyor |
+| 71 | Kaplama yüklenmemesi, eksik yükleme ve model hataları iyice denensin, hepsi onarılsın | 0.30: üç hat tarandı (`tools/whole.mjs`), bulunan kusurlar onarıldı |
+| 72 | Öbür ajanların yapıtları (fikir havuzu, sesler) bu projeye kurulsun | Yapıldı: [fikir havuzu](https://claude.ai/artifact/BT2pixfN5U27Ki6JiVswEZ), [sesler](https://claude.ai/artifact/1G38hseZVt7u7AoYtcZxi5); eski yolcu kayıtları Patron'da |
 
 ## Sıradaki aşamalar
 

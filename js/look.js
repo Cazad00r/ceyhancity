@@ -201,6 +201,7 @@ const TIMES = {
 
 // pictures of signs, screens and dashboards that were painted again since the last frame
 const PAINT = new Set(), NEW = Object.getOwnPropertyDescriptor(T.Texture.prototype, 'needsUpdate').set; Object.defineProperty(T.CanvasTexture.prototype, 'needsUpdate', { set(v) { NEW.call(this, v); if (v) PAINT.add(this); } });
+const WALLS = 3, HERDS = 6;   // in how many frames the standing shadows are drawn again
 const SIDE = 78;   // half the width of the square with shadows, metres
 const GREY = new T.Color(), quadGeo = new T.BufferGeometry(); quadGeo.setAttribute('position', new T.Float32BufferAttribute([-1, -1, 0, 3, -1, 0, -1, 3, 0], 3));
 const pass = (frag, uniforms, defines = {}) => new T.RawShaderMaterial({ glslVersion: T.GLSL3, depthTest: false, depthWrite: false, uniforms, defines, vertexShader: 'in vec3 position; out vec2 uv; void main(){ uv=position.xy*.5+.5; gl_Position=vec4(position.xy,0.,1.); }', fragmentShader: 'precision highp float; precision highp sampler2D; in vec2 uv; out vec4 o;\n' + frag });
@@ -217,7 +218,8 @@ export class Look {
     // the shadow picture sees layer 1 as well (simple stand-ins that only throw shadows), never the layers of a view
     const only = new T.Camera(); only.layers.enable(1);
     // What stands still (layer 5: houses, 6: trees and parked cars) is drawn into a shadow picture of its own, only when the middle has moved some metres.
-    // The new one is made beside the old one in two frames, first the houses, then the rest, so that no single frame has to do it all.
+    // The new one is made beside the old one a little every frame (WALLS and HERDS, this.phase counts them), so that no single frame has to do it all:
+    // in two frames the second took half as long again as any other, every 8 metres of the road, and that was seen as a stutter (tools/road.mjs).
     // Every frame that picture is laid down first and only what moves is drawn over it.
     const town = this.town = new T.Camera(), walls = new T.Camera(), herds = new T.Camera(); town.layers.set(5); town.layers.enable(6); walls.layers.set(5); herds.layers.set(6); this.copy = new T.Mesh(quadGeo, new T.MeshBasicMaterial({ side: T.DoubleSide })); this.copy.frustumCulled = false; this.copy.castShadow = true; this.copy.layers.set(1);
     const cm = this.copy.customDepthMaterial = new T.RawShaderMaterial({ glslVersion: T.GLSL3, side: T.DoubleSide, depthFunc: T.AlwaysDepth, colorWrite: false, uniforms: { tHold: { value: null } }, vertexShader: 'in vec3 position; void main(){ gl_Position=vec4(position.xy,0.,1.); }', fragmentShader: 'precision highp float; uniform highp sampler2D tHold; out vec4 o; void main(){ gl_FragDepth=texelFetch(tHold,ivec2(gl_FragCoord.xy),0).r; o=vec4(1.); }' }); scene.add(this.copy); scene.children.unshift(scene.children.pop());   // first of all
@@ -229,7 +231,7 @@ export class Look {
     const wrap = () => { const sm = renderer.shadowMap, draw = sm.render; sm.render = (l, sc) => { if (!sm.enabled || !sm.autoUpdate && !sm.needsUpdate || !l.length) return; const s = this.sun.shadow, m = s.map, was = renderer.getRenderTarget(), once = (to, who) => { s.map = to; draw.call(sm, l, sc, who); if (this.drop) { renderer.setRenderTarget(to); gl.invalidateFramebuffer(gl.FRAMEBUFFER, [gl.COLOR_ATTACHMENT0]); } };
       if (this.stale) { this.stale = false; this.phase = 0; this.copy.visible = false; once(this.hold, town); this.copy.visible = true; s.map = m; }
       else if (this.phase) {
-        const at = this.place(); this.place(this.goal); this.copy.visible = false; if (this.phase === 1) { once(this.next, walls); this.place(at); this.phase = 2; } else { const clear = renderer.clear; renderer.clear = () => { }; try { once(this.next, herds); } finally { renderer.clear = clear; } [this.hold, this.next] = [this.next, this.hold]; this.phase = 0; } this.copy.visible = true; s.map = m;
+        const at = this.place(); this.place(this.goal); this.copy.visible = false; const clear = renderer.clear; if (this.phase > 1) renderer.clear = () => { }; try { once(this.next, this.phase <= WALLS ? walls : herds); } finally { renderer.clear = clear; } if (this.phase < WALLS + HERDS) { this.place(at); this.phase++; } else { [this.hold, this.next] = [this.next, this.hold]; this.phase = 0; } this.copy.visible = true; s.map = m;
       } cm.uniforms.tHold.value = this.hold.depthTexture; once(m, only); renderer.setRenderTarget(was); }; }; wrap(); renderer.domElement.addEventListener('webglcontextrestored', () => { wrap(); reborn(); this.stale = true; });
     const s = this.sun.shadow; s.camera.near = 10; s.camera.far = 420; for (const [k, v] of [['left', -SIDE], ['right', SIDE], ['top', SIDE], ['bottom', -SIDE]]) s.camera[k] = v; s.bias = -.0005; s.normalBias = .1; s.radius = 2.4;
     this.dome = new T.Mesh(new T.SphereGeometry(4000, 32, 20), new T.ShaderMaterial({ side: T.BackSide, depthWrite: false, fog: false, stencilWrite: true, stencilFunc: T.NotEqualStencilFunc, stencilRef: 1, uniforms: { ...U }, vertexShader: 'varying vec3 vD; void main(){ vD=position; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.); gl_Position.z=gl_Position.w*.999999; }',
@@ -340,7 +342,7 @@ void main(){ vec3 c=sharp();
     U.uHub.value.copy(mid); if (this.field) { this.field.sun(U.uSun.value, this.time !== 'akan'); this.field.step(.8); const f = this.field.tex, g = this.r.properties.get(f).__version; if (g && g !== f.version) this.r.initTexture(f); } if (focus) U.uFocus.value.set(focus[0], focus[1] * (this.dof < 1 ? 1.8 : 1), focus[2] * (this.dof < 1 ? 1.8 : 1), focus[3]);
     // Every list and picture that has changed goes to the chip before the first stroke: an upload in the middle of a picture makes a phone put the
     // whole unfinished picture away and fetch it again, four samples for every pixel.
-    for (const s of this.sets) { s.blur = this.dof > 0; s.pick(cam, this.view * 1.03, 250); if (still) s.shadows(mid, SIDE, this.right, this.up); if (dark) s.casts?.(); s.ready?.(r); } for (const t of PAINT) if (r.properties.get(t).__version) r.initTexture(t); PAINT.clear();
+    for (const s of this.sets) { s.blur = this.dof > 0; s.pick(cam, this.view * 1.03, 250); if (still) s.shadows(mid, SIDE, this.right, this.up); if (dark && this.phase && !this.stale && r.shadowMap.autoUpdate) { const k = this.phase - 1; if (s.solid) { if (k < WALLS) s.slice(k, WALLS); } else if (k >= WALLS) s.slice?.(k - WALLS, HERDS); } if (dark) s.casts?.(); s.ready?.(r); } for (const t of PAINT) if (r.properties.get(t).__version) r.initTexture(t); PAINT.clear();
     if (!this.rt) { r.toneMapping = T.ACESFilmicToneMapping; r.toneMappingExposure = this.exp * .82; r.setRenderTarget(null); r.render(this.scene, cam); return; }
     r.toneMapping = T.NoToneMapping; r.setRenderTarget(this.rt); this.inside = true; r.render(this.scene, cam); this.inside = false; const auto = r.autoClear, sh = r.shadowMap.autoUpdate; r.autoClear = false; r.shadowMap.autoUpdate = false;
     const M = this.rt.texture, { a, b, c, d } = this;

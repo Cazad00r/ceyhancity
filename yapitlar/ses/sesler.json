@@ -1,0 +1,358 @@
+[
+{
+"baslik": "Dolmuş",
+"alt": "Eski dizel minibüs kaydı",
+"ses": [
+{
+"id": "dolmus-0",
+"ad": "Motor, rölanti",
+"dosya": "sound/dolmus-0.mp3",
+"don": 1
+},
+{
+"id": "dolmus-1",
+"ad": "Motor, orta devir",
+"dosya": "sound/dolmus-1.mp3",
+"don": 1
+},
+{
+"id": "dolmus-2",
+"ad": "Motor, yüksek devir",
+"dosya": "sound/dolmus-2.mp3",
+"don": 1
+},
+{
+"id": "dolmus-start",
+"ad": "Motoru çalıştırma",
+"dosya": "sound/dolmus-start.mp3"
+},
+{
+"id": "dolmus-open",
+"ad": "Kapı açılıyor",
+"dosya": "sound/dolmus-open.mp3"
+},
+{
+"id": "dolmus-close",
+"ad": "Kapı kapanıyor",
+"dosya": "sound/dolmus-close.mp3"
+},
+{
+"id": "dolmus-gear",
+"ad": "Vites",
+"dosya": "sound/dolmus-gear.mp3"
+},
+{
+"id": "dolmus-hand",
+"ad": "El freni",
+"dosya": "sound/dolmus-hand.mp3"
+},
+{
+"id": "dolmus-brake",
+"ad": "Fren",
+"dosya": "sound/dolmus-brake.mp3"
+},
+{
+"id": "dolmus-tick",
+"ad": "Sinyal, tık",
+"dosya": "sound/dolmus-tick.mp3"
+},
+{
+"id": "dolmus-tock",
+"ad": "Sinyal, tak",
+"dosya": "sound/dolmus-tock.mp3"
+},
+{
+"id": "dolmus-horn",
+"ad": "Korna",
+"dosya": "sound/dolmus-horn.mp3"
+}
+]
+},
+{
+"baslik": "Midibüs",
+"alt": "Yakın akraba bir dizelin kaydı",
+"ses": [
+{
+"id": "midibus-0",
+"ad": "Motor, rölanti",
+"dosya": "sound/midibus-0.mp3",
+"don": 1
+},
+{
+"id": "midibus-1",
+"ad": "Motor, orta devir",
+"dosya": "sound/midibus-1.mp3",
+"don": 1
+},
+{
+"id": "midibus-2",
+"ad": "Motor, yüksek devir",
+"dosya": "sound/midibus-2.mp3",
+"don": 1
+},
+{
+"id": "midibus-start",
+"ad": "Motoru çalıştırma",
+"dosya": "sound/midibus-start.mp3"
+},
+{
+"id": "midibus-open",
+"ad": "Kapı açılıyor",
+"dosya": "sound/midibus-open.mp3"
+},
+{
+"id": "midibus-close",
+"ad": "Kapı kapanıyor",
+"dosya": "sound/midibus-close.mp3"
+},
+{
+"id": "midibus-gear",
+"ad": "Vites",
+"dosya": "sound/midibus-gear.mp3"
+},
+{
+"id": "midibus-hand",
+"ad": "El freni",
+"dosya": "sound/midibus-hand.mp3"
+},
+{
+"id": "midibus-brake",
+"ad": "Fren",
+"dosya": "sound/midibus-brake.mp3"
+},
+{
+"id": "midibus-tick",
+"ad": "Sinyal, tık",
+"dosya": "sound/midibus-tick.mp3"
+},
+{
+"id": "midibus-tock",
+"ad": "Sinyal, tak",
+"dosya": "sound/midibus-tock.mp3"
+},
+{
+"id": "midibus-horn",
+"ad": "Korna",
+"dosya": "sound/midibus-horn.mp3"
+}
+]
+},
+{
+"baslik": "Servis",
+"alt": "Gerçek Sprinter motoru ve kapısı",
+"ses": [
+{
+"id": "servis-0",
+"ad": "Motor, rölanti",
+"dosya": "sound/servis-0.mp3",
+"don": 1
+},
+{
+"id": "servis-1",
+"ad": "Motor, orta devir",
+"dosya": "sound/servis-1.mp3",
+"don": 1
+},
+{
+"id": "servis-2",
+"ad": "Motor, yüksek devir",
+"dosya": "sound/servis-2.mp3",
+"don": 1
+},
+{
+"id": "servis-open",
+"ad": "Kapı açılıyor",
+"dosya": "sound/servis-open.mp3"
+},
+{
+"id": "servis-close",
+"ad": "Kapı kapanıyor",
+"dosya": "sound/servis-close.mp3"
+},
+{
+"id": "servis-gear",
+"ad": "Vites",
+"dosya": "sound/servis-gear.mp3"
+},
+{
+"id": "servis-hand",
+"ad": "El freni",
+"dosya": "sound/servis-hand.mp3"
+},
+{
+"id": "servis-brake",
+"ad": "Fren",
+"dosya": "sound/servis-brake.mp3"
+},
+{
+"id": "servis-tick",
+"ad": "Sinyal, tık",
+"dosya": "sound/servis-tick.mp3"
+},
+{
+"id": "servis-tock",
+"ad": "Sinyal, tak",
+"dosya": "sound/servis-tock.mp3"
+},
+{
+"id": "servis-horn",
+"ad": "Korna",
+"dosya": "sound/servis-horn.mp3"
+}
+]
+},
+{
+"baslik": "Şehir, hava ve kasa",
+"alt": "Her araçta ortak çalan sesler",
+"ses": [
+{
+"id": "ortak-sehir",
+"ad": "Şehir uğultusu",
+"dosya": "sound/ortak-sehir.mp3",
+"don": 1
+},
+{
+"id": "ortak-gece",
+"ad": "Gece böcekleri",
+"dosya": "sound/ortak-gece.mp3",
+"don": 1
+},
+{
+"id": "ortak-cicek",
+"ad": "Ağustos böceği",
+"dosya": "sound/ortak-cicek.mp3",
+"don": 1
+},
+{
+"id": "ortak-yagmur",
+"ad": "Yağmur, araç içi",
+"dosya": "sound/ortak-yagmur.mp3",
+"don": 1
+},
+{
+"id": "ortak-silecek",
+"ad": "Silecek",
+"dosya": "sound/ortak-silecek.mp3",
+"don": 1
+},
+{
+"id": "ortak-lastik",
+"ad": "Lastik sesi",
+"dosya": "sound/ortak-lastik.mp3",
+"don": 1
+},
+{
+"id": "ortak-korna",
+"ad": "Trafik kornası 1",
+"dosya": "sound/ortak-korna.mp3"
+},
+{
+"id": "ortak-korna2",
+"ad": "Trafik kornası 2",
+"dosya": "sound/ortak-korna2.mp3"
+},
+{
+"id": "ortak-carpma",
+"ad": "Çarpma",
+"dosya": "sound/ortak-carpma.mp3"
+},
+{
+"id": "ortak-bozuk",
+"ad": "Bozuk para",
+"dosya": "sound/ortak-bozuk.mp3"
+},
+{
+"id": "ortak-avuc",
+"ad": "Avuçta para",
+"dosya": "sound/ortak-avuc.mp3"
+},
+{
+"id": "ortak-kagit",
+"ad": "Kâğıt para",
+"dosya": "sound/ortak-kagit.mp3"
+}
+]
+},
+{
+"baslik": "Menü ve radyo",
+"alt": "Turku, Nomads of the Silk Road",
+"ses": [
+{
+"id": "muzik-menu",
+"ad": "Menü müziği, Harmandalı",
+"dosya": "muzik/menu.mp3"
+},
+{
+"id": "muzik-fidayda",
+"ad": "Fidayda",
+"dosya": "muzik/fidayda.mp3"
+},
+{
+"id": "muzik-misket",
+"ad": "Misket",
+"dosya": "muzik/misket.mp3"
+},
+{
+"id": "muzik-uskudar",
+"ad": "Üsküdar'a Gider İken",
+"dosya": "muzik/uskudar.mp3"
+},
+{
+"id": "muzik-saza-niye",
+"ad": "Saza Niye Gelmedin",
+"dosya": "muzik/saza-niye.mp3"
+},
+{
+"id": "muzik-rampi",
+"ad": "Rampi Rampi",
+"dosya": "muzik/rampi.mp3"
+},
+{
+"id": "muzik-agri-dagi",
+"ad": "Ağrı Dağı'ndan Uçtum",
+"dosya": "muzik/agri-dagi.mp3"
+},
+{
+"id": "muzik-sut-ictim",
+"ad": "Süt İçtim Dilim Yandı",
+"dosya": "muzik/sut-ictim.mp3"
+},
+{
+"id": "muzik-aman-avci",
+"ad": "Aman Avcı Vurma Beni",
+"dosya": "muzik/aman-avci.mp3"
+},
+{
+"id": "muzik-atas-ver",
+"ad": "Ah Bir Ataş Ver",
+"dosya": "muzik/atas-ver.mp3"
+},
+{
+"id": "muzik-macka",
+"ad": "Maçka Yolları",
+"dosya": "muzik/macka.mp3"
+}
+]
+},
+{
+"baslik": "Sokaktan gelenler",
+"alt": "Gerçek sokak kayıtları",
+"ses": [
+{
+"id": "muzik-karpuz",
+"ad": "Karpuzcu",
+"dosya": "muzik/karpuz.mp3"
+},
+{
+"id": "muzik-davul",
+"ad": "Davul zurna",
+"dosya": "muzik/davul.mp3"
+},
+{
+"id": "muzik-ezan",
+"ad": "Ezan",
+"dosya": "muzik/ezan.mp3"
+}
+]
+}
+]

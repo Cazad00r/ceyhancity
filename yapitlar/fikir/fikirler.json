@@ -1,0 +1,156 @@
+[
+ {
+  "bekleyen": [
+   {
+    "id": "sunu-uzatir-misin",
+    "ad": "Şunu uzatır mısın?",
+    "ne": "Arkadaki yolcunun parası elden ele sana gelir, para üstü aynı yoldan döner. Elden Ele taslağının Bozukluk Kasası ile birleşmiş hâli",
+    "boy": "Orta"
+   },
+   {
+    "id": "dolmusunu-susle",
+    "ad": "Dolmuşunu süsle",
+    "ne": "Nazar boncuğu, dantel, arka cam yazısı ve ayna süsleri kazanılan parayla alınır, araçta gerçekten görünür",
+    "boy": "Orta"
+   },
+   {
+    "id": "mudavim-yolcular",
+    "ad": "Müdavim yolcular",
+    "ne": "Her sabah aynı durakta bekleyen teyze, okula yetişen çocuk. Seni tanıdıkça sohbetleri değişir, küçük hikâyeleri ilerler",
+    "boy": "Büyük"
+   },
+   {
+    "id": "ozel-gunler",
+    "ad": "Özel günler",
+    "ne": "Bayramda şeker ikramı, ramazanda iftara yetişen yolcular, ışıklı sokaklar. Takvime göre kendiliğinden gelir",
+    "boy": "Büyük"
+   },
+   {
+    "id": "kirmizida-bozuk",
+    "ad": "Kırmızıda bozuk",
+    "ne": "Kırmızı ışıkta beklerken birkaç yolcunun para üstünü yeşil yanmadan yetiştirirsin. Oynanabilir taslağı var",
+    "boy": "Orta"
+   },
+   {
+    "id": "soforun-bir-gunu",
+    "ad": "Şoförün bir günü",
+    "ne": "Sabah telaşı, öğlen sakinlik, akşam kalabalığı. Gün boyunca yolcu, trafik ve ışık değişir, akşam günün hesabı çıkar",
+    "boy": "Büyük"
+   },
+   {
+    "id": "ciraktan-kaptana",
+    "ad": "Çıraktan kaptana",
+    "ne": "Borçla alınan dolmuşla başlarsın. Taksit ödedikçe rütben yükselir, yeni hatlar ve süsler açılır",
+    "boy": "Büyük"
+   },
+   {
+    "id": "durak-sirasi-ve-kahya",
+    "ad": "Durak sırası ve kâhya",
+    "ne": "Son durakta dolmuşlar sıraya girer. Kâhya sırası geleni kaldırır, dolmadan kalkmak senin kararın olur",
+    "boy": "Büyük"
+   },
+   {
+    "id": "yanina-muavin-al",
+    "ad": "Yanına muavin al",
+    "ne": "Kazandığın parayla muavin tutarsın. Para üstünü o verir, kapıda seslenir, yevmiyesini alır",
+    "boy": "Büyük"
+   },
+   {
+    "id": "mahalle-pazari-gunu",
+    "ad": "Mahalle pazarı günü",
+    "ne": "Haftanın bir günü sokakta pazar kurulur. Yolcular filelerle biner, yol daralır, bahşiş artar",
+    "boy": "Büyük"
+   },
+   {
+    "id": "dugun-konvoyu-ve-asker-ugurlamasi",
+    "ad": "Düğün konvoyu ve asker uğurlaması",
+    "ne": "Arada bir kornalı konvoya denk gelirsin. Katılırsın ya da ara sokaktan kaçarsın",
+    "boy": "Büyük"
+   },
+   {
+    "id": "hastaneye-yetis",
+    "ad": "Hastaneye yetiş",
+    "ne": "Ara sıra acelesi olan bir yolcu biner. Ötekileri sarsmadan Devlet Hastanesi'ne zamanında varmaya çalışırsın",
+    "boy": "Orta"
+   },
+   {
+    "id": "yolda-ariza",
+    "ad": "Yolda arıza",
+    "ne": "Bakımı geciken dolmuş hararet yapar ya da lastiği patlar. Kısa bir tamir oyunuyla yola dönersin",
+    "boy": "Büyük"
+   },
+   {
+    "id": "cukurova-mevsimleri",
+    "ad": "Çukurova mevsimleri",
+    "ne": "Yazın sarı sıcak, sonbaharda pamuk, kışın portakal dolu dallar ve yağmur. Aynı sokaklar mevsime göre değişir",
+    "boy": "Büyük"
+   },
+   {
+    "id": "arkadaslar-arasi-siralama",
+    "ad": "Arkadaşlar arası sıralama",
+    "ne": "Haftanın en çok kazanan ve en rahat süren şoförleri. Sunucu ister, bakım ve belki ücret demektir",
+    "boy": "Büyük"
+   }
+  ],
+  "suren": [
+   {
+    "ad": "\"Müsait bir yerde\" diyen yolcular",
+    "ne": "durak dışı iniş ve oyuncunun kararı 0.21'de geldi, sesleri Patron'un onayını bekliyor."
+   },
+   {
+    "ad": "Türkçe sesler ve yolcu sohbetleri",
+    "ne": "menü müziği, radyo ve sokak sesleri 0.20'de geldi, yolcu konuşmaları onay bekliyor."
+   },
+   {
+    "ad": "Her yerde Türk motifleri",
+    "ne": "temel ilke, her güncellemede sürer."
+   }
+  ],
+  "oyunda": [
+   {
+    "surum": "0.9",
+    "ne": "Güncelleme notları"
+   },
+   {
+    "surum": "0.12",
+    "ne": "Kapıdan sırayla binen yolcular, seninle dönen navigasyon"
+   },
+   {
+    "surum": "0.14",
+    "ne": "Kaptan Köşkü arayüzü"
+   },
+   {
+    "surum": "0.15",
+    "ne": "Yolcuları gösteren iç ayna"
+   },
+   {
+    "surum": "0.16",
+    "ne": "Direksiyon görünümlü direksiyon"
+   },
+   {
+    "surum": "0.17",
+    "ne": "Dikey ekranda oynama"
+   },
+   {
+    "surum": "0.18",
+    "ne": "Bozukluk Kasası, seçtiğin açıda kalan kamera, R N D vites kolu"
+   },
+   {
+    "surum": "0.20",
+    "ne": "Ağır, gerçek hisli direksiyon"
+   },
+   {
+    "surum": "0.21",
+    "ne": "Açılıp kapanan radyo, vitese takılı tespih, pişirilmiş ışık, Akdeniz renk tonu, dolmuşta boya ve krom, dolmuşun iç mekânı"
+   },
+   {
+    "surum": "0.22",
+    "ne": "Yaşanmış cepheler, canlı yollar, ıslak yol yansımaları, gece hayatı, ağaçlar, kediler, güvercinler, çay molası"
+   },
+   {
+    "surum": "0.23",
+    "ne": "Unutulan eşya, fotoğraf modu"
+   }
+  ]
+ }
+]

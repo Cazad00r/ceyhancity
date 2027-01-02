@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="tr"><head><meta charset="utf-8">
+<title>Müsait Bir Yerde fikir havuzu</title>
+<meta name="claude:search" content="Müsait Bir Yerde fikir havuzu is the idea board of a dolmuş driving game. It lists big ideas waiting at the stop, lets the owner pick which ones get built, write a note on each and add new ideas, and shows what is under way and what is already in the game. Drawn like a minibus stop with a lit destination sign. Also called idea pool, backlog or roadmap.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Doto:wght@900&family=Saira+Semi+Condensed:wght@400;600;700&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f6f1e4,#10292b);--ink:light-dark(#173033,#f3ecdb);--dim:light-dark(#4f6567,#b3c4c0);--card:light-dark(#ffffff,#183a3c);--line:light-dark(#d9d0bb,#2c5557);--teal:#0e7f84;--red:#c4372b;--sky:light-dark(#bfe3e6,#0b2023);--road:light-dark(#4c5356,#070f10)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 "Saira Semi Condensed",system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(24px,4vw,48px) max(5vw,16px)}.in{max-width:1180px;margin:auto}
+header{background:var(--sky);padding:28px max(5vw,16px) 0}h1{font-size:clamp(32px,6vw,48px);line-height:1.05;margin:0 0 6px}header p{margin:0;max-width:60ch}
+header svg{display:block;width:100%;height:auto;margin-top:12px}.road{background:var(--road);height:22px;margin:0 calc(-1*max(5vw,16px))}
+h2{font-size:28px;line-height:1.1;margin:0 0 4px}h3{font-size:21px;line-height:1.2;margin:0}.sub{color:var(--dim);margin:0 0 18px}
+#list{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,320px),1fr));gap:14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;display:flex;flex-direction:column;gap:8px}.card p{margin:0;flex:1}.card.on{background:var(--teal);color:#fff;border-color:var(--teal)}
+.size{font-size:14px;color:var(--dim)}.on .size{color:#d8f0ee}
+button,input,textarea{font:inherit}button{min-height:44px;border-radius:10px;border:0;padding:8px 16px;font-weight:700;background:var(--red);color:#fff;cursor:pointer}.on button.pick{background:#fff;color:#0a5c60}button:disabled{opacity:.5;cursor:default}button.flat{background:none;color:inherit;text-decoration:underline;padding:0;font-weight:600}
+textarea,input{width:100%;border:1px solid var(--line);border-radius:10px;padding:10px;background:var(--bg);color:var(--ink);font-size:16px}textarea{min-height:64px;resize:vertical}label{font-size:15px;font-weight:600}
+:focus-visible{outline:3px solid var(--red);outline-offset:2px}.bar{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 16px}.bar button{background:var(--card);color:var(--ink);border:1px solid var(--line)}.bar [aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.teal{background:var(--teal);color:#fff}.teal .sub{color:#d8f0ee}.teal ul{margin:0;padding:0;list-style:none;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:20px}
+dl{display:grid;grid-template-columns:auto 1fr;gap:10px 22px;margin:0}dt{font-weight:700;color:var(--red);font-size:20px}:root[data-theme=dark] dt{color:#ff8d7d}@media(prefers-color-scheme:dark){:root:not([data-theme=light]) dt{color:#ff8d7d}}dd{margin:0;padding-top:2px}
+form{display:grid;gap:10px;max-width:640px}#say{min-height:1.5em;font-weight:600}
+</style></head><body>
+<header><div class="in"><h1>Fikir havuzu</h1><p>Oyunun yapısını değiştirecek büyük fikirler durakta bekler. “Bunu yap” dediklerin işe alınır, gerisi bekler.</p>
+<svg viewBox="0 0 1000 250" role="img" aria-label="Durakta duran turkuaz beyaz dolmuş">
+<g fill="light-dark(#a8cfcf,#14383a)"><path d="M0 250V130h90v-40h110v160zM240 250V110h120v140zM640 250V80h110v60h80v110zM860 250V120h140v130z"/></g>
+<path d="M0 250v-26h1000v26z" fill="light-dark(#d8c9a8,#274245)"/>
+<g><rect x="70" y="70" width="230" height="14" rx="4" fill="#c4372b"/><rect x="84" y="84" width="8" height="150" fill="#5b6466"/><rect x="278" y="84" width="8" height="150" fill="#5b6466"/><rect x="92" y="92" width="186" height="96" fill="#dff3f4" opacity=".55"/><rect x="100" y="192" width="170" height="10" rx="3" fill="#a4703f"/><rect x="112" y="202" width="7" height="32" fill="#5b6466"/><rect x="250" y="202" width="7" height="32" fill="#5b6466"/><rect x="318" y="60" width="7" height="174" fill="#5b6466"/><circle cx="321" cy="52" r="25" fill="#1f62b3"/><text x="321" y="62" text-anchor="middle" font-size="28" font-weight="700" fill="#fff">D</text></g>
+<ellipse cx="660" cy="240" rx="290" ry="9" fill="#000" opacity=".22"/>
+<path d="M390 226V86q0-44 46-46h418q44 2 58 44l26 72q4 12 4 26v44z" fill="#fbf7ec"/><path d="M390 160h550q2 10 2 22v44H390z" fill="#0e8b8f"/><path d="M390 152h547l3 12H390z" fill="#e8a33a"/><path d="M390 212h552v14H390z" fill="#0a5f63"/>
+<g fill="#24434a"><path d="M410 132V84q0-18 18-18h62v66zM500 66h96v66h-96zM606 66h96v66h-96zM806 66h42q24 2 32 22l16 44h-90z"/></g><path d="M712 60h84v158h-84z" fill="#eee5cf"/><path d="M720 68h31v142h-31zM757 68h31v142h-31z" fill="#35606a"/>
+<g fill="#fff" opacity=".18"><path d="M440 66h20l-28 66h-18zM540 66h22l-30 66h-20zM640 66h22l-30 66h-20z"/></g>
+<rect x="470" y="6" width="330" height="40" rx="6" fill="#14110f"/><text id="led" x="635" y="36" text-anchor="middle" font-family="Doto,monospace" font-weight="900" font-size="30" fill="#ffb52e"></text>
+<g fill="#1b1e20"><circle cx="494" cy="224" r="27"/><circle cx="850" cy="224" r="27"/></g><g fill="#cfd5d6"><circle cx="494" cy="224" r="13"/><circle cx="850" cy="224" r="13"/></g><rect x="924" y="176" width="16" height="16" rx="5" fill="#fff3c4"/><rect x="390" y="172" width="9" height="24" fill="#c4372b"/>
+</svg></div><div class="road"></div></header>
+<main><section class="band"><div class="in"><h2>Durakta bekleyenler</h2><p class="sub" id="say" role="status">Seçimlerin yükleniyor…</p>
+<div class="bar" id="bar"><button data-f="hepsi" aria-pressed="true">Hepsi</button><button data-f="sec" aria-pressed="false">Seçtiklerim</button><button data-f="Orta" aria-pressed="false">Orta boy</button><button data-f="Büyük" aria-pressed="false">Büyük</button></div><div id="list"></div></div></section>
+<section class="band teal"><div class="in"><h2>Yapımı sürüyor</h2><p class="sub">Bir kısmı oyunda, kalanı bekliyor.</p><ul id="run"></ul></div></section>
+<section class="band"><div class="in"><h2>Oyuna girenler</h2><p class="sub">Soldaki, fikrin geldiği sürüm.</p><dl id="in"></dl></div></section>
+<section class="band" style="background:var(--sky)"><div class="in"><h2>Yeni fikir bırak</h2><p class="sub">Kaydettiğin fikir yukarıdaki listeye girer.</p><form id="f"><label for="ad">Fikrin adı</label><input id="ad" maxlength="80" required><label for="ne">Ne olsun?</label><textarea id="ne" maxlength="600" required></textarea><div><button id="ekle" disabled>Havuza ekle</button></div></form></div></section></main>
+<script type="module">
+{const $=i=>document.getElementById(i),el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
+let base=[],picks={},own=[],db=null,live=false,f='hepsi';const cards=new Map();
+const say=t=>$('say').textContent=t;
+const count=()=>{const n=Object.values(picks).filter(p=>p.on).length,w=base.length+own.length;$('led').textContent=`${w} FİKİR BEKLİYOR`;if(live)say(n?`${w} fikrin ${n} tanesini seçtin.`:`${w} fikir var, henüz seçtiğin yok.`)};
+const save=async(id,change)=>{const now={on:false,note:'',...picks[id],...change};picks[id]=now;paint(id);count();try{await db.doc('picks/'+id).set(now)}catch{say('Kaydedilemedi, bağlantını deneyip yeniden dokun.')}};
+function card(q,mine){const c=el('article','card'),h=el('h3','',q.ad),p=el('p','',q.ne),s=el('span','size',mine?'Senin fikrin':q.boy+' boy iş'),b=el('button','pick'),n=el('button','flat','Not yaz'),t=el('textarea');t.hidden=true;t.id='not-'+q.id;t.maxLength=500;t.setAttribute('aria-label',q.ad+' için not');
+ b.onclick=()=>save(q.id,{on:!picks[q.id]?.on});n.onclick=()=>{t.hidden=false;n.hidden=true;t.focus()};t.onchange=()=>save(q.id,{note:t.value.trim()});c.append(s,h,p,t,b,n);if(mine){const d=el('button','flat','Havuzdan çıkar');d.onclick=()=>db.doc('own/'+q.id).delete().catch(()=>say('Çıkarılamadı, yeniden dokun.'));c.append(d)}cards.set(q.id,{c,b,n,t,q});return c}
+function paint(id){const k=cards.get(id);if(!k)return;const p=picks[id]||{};k.c.classList.toggle('on',!!p.on);k.b.textContent=p.on?'Seçildi, vazgeç':'Bunu yap';k.b.setAttribute('aria-pressed',!!p.on);k.b.disabled=k.n.disabled=!live;if(document.activeElement!==k.t){k.t.value=p.note||'';k.t.hidden=!p.note;k.n.hidden=!!p.note}k.c.hidden=!(f==='hepsi'||(f==='sec'?p.on:k.q.boy===f))}
+const all=()=>{for(const id of cards.keys())paint(id);count()};
+$('bar').onclick=e=>{const b=e.target.closest('button');if(!b)return;f=b.dataset.f;for(const o of $('bar').children)o.setAttribute('aria-pressed',o===b);all()};
+$('f').onsubmit=async e=>{e.preventDefault();$('ekle').disabled=true;try{await db.collection('own').add({ad:$('ad').value.trim(),ne:$('ne').value.trim(),at:Date.now()});$('f').reset();say('Fikrin havuza girdi.')}catch{say('Fikir kaydedilemedi, yeniden dene.')}$('ekle').disabled=false};
+const hot=window.claude?.hot;hot?.snapshot?.(()=>({ad:$('ad').value,ne:$('ne').value}));hot?.ready?.(d=>{if(d?.ad)$('ad').value=d.ad;if(d?.ne)$('ne').value=d.ne});
+const [d]=await(await fetch('fikirler.json')).json();base=d.bekleyen;
+for(const q of base)$('list').append(card(q));for(const q of d.suren){const l=el('li');l.append(el('h3','',q.ad),el('p','',q.ne));$('run').append(l)}for(const q of d.oyunda)$('in').append(el('dt','',q.surum),el('dd','',q.ne));
+if(!base.length)$('list').textContent='Bekleyen fikir kalmadı.';all();
+const slow=setTimeout(()=>{if(!live)say('Seçimler şu an açılamıyor, liste yine de okunur.')},10000);
+db=await window.claude?.use?.('db');if(db){db.collection('picks').onSnapshot(s=>{clearTimeout(slow);picks=Object.fromEntries(s.docs.map(x=>[x.id,x.data()]));live=true;$('ekle').disabled=false;all()},()=>say('Seçimler okunamadı, sayfayı yenile.'));
+ db.collection('own').onSnapshot(s=>{own=s.docs.map(x=>({id:x.id,...x.data()})).sort((a,b)=>a.at-b.at);const ids=new Set(own.map(q=>q.id));for(const[id,k]of cards)if(k.mine&&!ids.has(id)){k.c.remove();cards.delete(id)}for(const q of own)if(!cards.has(q.id)){$('list').append(card(q,true));cards.get(q.id).mine=true}all()},()=>0)}else{clearTimeout(slow);say('Seçim yapmak için sayfayı Claude hesabınla aç.')}}
+</script></body></html>

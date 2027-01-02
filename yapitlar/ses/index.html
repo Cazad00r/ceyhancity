@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="tr"><head><meta charset="utf-8">
+<title>Müsait Bir Yerde sesleri</title>
+<meta name="claude:search" content="Müsait Bir Yerde sesleri is the sound room of a dolmuş driving game. Play every engine, door, horn, street and radio recording used in the game, mark each one as good or to be changed, and read and approve the passengers' spoken lines. Drawn like a minibus dashboard with a cassette radio. Also called soundboard or audio review page.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Doto:wght@900&family=Saira+Semi+Condensed:wght@400;600;700&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f6f1e4,#10292b);--ink:light-dark(#173033,#f3ecdb);--dim:light-dark(#4f6567,#b3c4c0);--card:light-dark(#ffffff,#183a3c);--line:light-dark(#d9d0bb,#2c5557);--teal:#0e7f84;--red:#c4372b}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 "Saira Semi Condensed",system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(24px,4vw,44px) max(5vw,16px)}.in{max-width:1180px;margin:auto}
+header{background:var(--teal);color:#fff;padding:28px max(5vw,16px) 30px}h1{font-size:clamp(32px,6vw,48px);line-height:1.05;margin:0 0 6px}header p{margin:0 0 18px;max-width:60ch}
+#radio{background:#2a1d17;border-radius:18px;padding:18px;box-shadow:inset 0 0 0 3px #4a352a,0 10px 0 #0a5c60;display:grid;grid-template-columns:auto 1fr auto;gap:14px;align-items:center}
+#radio i{width:58px;height:58px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#f4ead2,#a99c80);border:5px solid #17100c}
+#lcd{background:#14110f;color:#ffb52e;border-radius:10px;padding:12px 14px;min-height:86px}#lcd b{display:block;font:900 clamp(20px,4.6vw,32px)/1.1 Doto,monospace;overflow-wrap:anywhere}#lcd span{font-size:15px;color:#f2d9a5}#lcd div{height:6px;background:#3a2b18;border-radius:3px;margin-top:10px}#lcd div i{display:block;width:0;height:100%;background:#ffb52e;border:0;border-radius:3px}
+button{font:inherit;font-weight:700;min-height:44px;border:0;border-radius:10px;padding:8px 14px;cursor:pointer;background:var(--red);color:#fff}button:disabled{opacity:.5;cursor:default}:focus-visible{outline:3px solid #e8a33a;outline-offset:2px}
+@media(max-width:560px){#radio{grid-template-columns:1fr}#radio i.k{display:none}}
+h2{font-size:28px;line-height:1.1;margin:0 0 2px}.sub{color:var(--dim);margin:0 0 14px}.groups{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,350px),1fr));gap:36px 32px;align-items:start}
+.row{display:grid;grid-template-columns:44px 1fr auto;gap:10px;align-items:center;padding:7px 0;border-top:1px solid var(--line)}.play{padding:0;width:44px;background:var(--ink);color:var(--bg)}.play.on{background:var(--red);color:#fff}
+.m{display:flex;gap:6px}.m button{background:var(--card);color:var(--ink);border:1px solid var(--line);font-weight:600;padding:6px 10px;font-size:15px}.m [aria-pressed=true].y{background:var(--teal);color:#fff;border-color:var(--teal)}.m [aria-pressed=true].n{background:var(--red);color:#fff;border-color:var(--red)}
+.say{grid-template-columns:1fr auto}.say small{display:block;color:var(--dim);font-size:14px}.say em{display:block;font-style:normal;color:var(--dim)}select{font:inherit;font-size:16px;min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);padding:0 10px;margin-bottom:12px}
+#says{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));column-gap:36px}.src{background:#0a5c60;color:#fff}.src a{color:#ffd58a}.src p{max-width:75ch}#note{font-weight:600}
+</style></head><body>
+<header><div class="in"><h1>Oyunun sesleri</h1><p>Hepsi gerçek kayıt. Dinle, beğendiğine “İyi”, beğenmediğine “Değişsin” de. İşaretlerin burada saklanır, sonraki çalışmada okunur.</p>
+<div id="radio"><i class="k"></i><div id="lcd"><b id="now">SESİ SEÇ</b><span id="from">Aşağıdan bir sese dokun</span><div><i id="pos"></i></div></div><button id="stop" disabled>Durdur</button></div></div></header>
+<main><section class="band"><div class="in"><p id="note" role="status">İşaretlerin yükleniyor…</p><div class="groups" id="groups"></div></div></section>
+<section class="band" style="background:var(--card)"><div class="in"><h2>Yolcuların sözleri</h2><p class="sub">Bu sözlerin ses kayıtları bu projede yok, oyunda da çalmıyorlar. Hangi sözler kalsın, hangileri değişsin, buradan işaretle.</p><label for="kim">Konuşan </label><select id="kim"></select><div id="says"></div></div></section>
+<section class="band src"><div class="in"><h2>Kaynaklar</h2><p>Motor, kapı, vites, fren, sinyal, korna ve şehir sesleri: Freesound ve BigSoundBank, CC0. Dolmuş motoru: Freesound 505519, Aldergrove_Studios, <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. Gece böcekleri, ağustos böceği, karpuzcu, davul ve ezan: radio aporee, kamu malı.</p><p>Müzik: Turku, Nomads of the Silk Road, <a href="https://freemusicarchive.org/music/Turku_Nomads_of_the_Silk_Road">Free Music Archive</a>, <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. Bütün kayıtlar kesildi, ses düzeyleri eşitlendi.</p></div></section></main>
+<script type="module">
+{const $=i=>document.getElementById(i),el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e},au=new Audio();
+let marks={},db=null,live=false,on=null,list=[];const rows=new Map();
+const halt=()=>{au.pause();on?.classList.remove('on');if(on){on.textContent='▶';on=null}$('stop').disabled=true;$('pos').style.width='0'};
+const play=(b,s,g)=>{if(on===b)return halt();halt();on=b;b.classList.add('on');b.textContent='■';au.src=s.dosya;au.loop=!!s.don;$('now').textContent=s.ad.toLocaleUpperCase('tr');$('from').textContent=g+(s.don?', döngüde':'');$('stop').disabled=false;au.play().catch(e=>{if(e.name!=='AbortError'){halt();$('from').textContent='Bu ses açılamadı, yeniden dokun.'}})};
+au.onended=halt;au.ontimeupdate=()=>{if(au.duration)$('pos').style.width=au.currentTime/au.duration*100+'%'};$('stop').onclick=halt;
+const paint=id=>{const r=rows.get(id);if(!r)return;for(const b of r)b.disabled=!live,b.setAttribute('aria-pressed',marks[id]?.v===b.v)};
+const tell=()=>{if(!live)return;const v=Object.values(marks),g=v.filter(m=>m.v==='iyi').length,d=v.filter(m=>m.v==='degis').length;$('note').textContent=g+d?`${g} iyi, ${d} değişsin işaretin var.`:'Henüz işaret koymadın.'};
+const mark=id=>{const m=el('div','m'),two=[['iyi','İyi','y'],['degis','Değişsin','n']].map(([v,t,c])=>{const b=el('button',c,t);b.v=v;b.onclick=async()=>{const x={v:marks[id]?.v===v?'':v};marks[id]=x;paint(id);tell();try{await db.doc('marks/'+id).set(x)}catch{$('note').textContent='İşaret kaydedilemedi, yeniden dokun.'}};m.append(b);return b});rows.set(id,two);paint(id);return m};
+const get=async f=>(await fetch(f)).json(),[G,L]=await Promise.all([get('sesler.json'),get('sozler.json')]);
+for(const g of G){const s=el('section');s.append(el('h2','',g.baslik),el('p','sub',g.alt));for(const q of g.ses){const r=el('div','row'),b=el('button','play','▶');b.setAttribute('aria-label',`${g.baslik}, ${q.ad}: dinle`);b.onclick=()=>play(b,q,g.baslik);r.append(b,el('span','',q.ad),mark(q.id));s.append(r)}$('groups').append(s)}
+const show=()=>{for(const q of L)rows.delete('soz-'+q.id);$('says').replaceChildren(...L.filter(q=>q.kim===$('kim').value).map(q=>{const r=el('div','row say'),t=el('div');t.append(el('small','',q.an),el('span','',q.soz));if(q.cevap)t.append(el('em','','Sen: '+q.cevap));r.append(t,mark('soz-'+q.id));return r}))};
+for(const k of new Set(L.map(q=>q.kim)))$('kim').append(el('option','',k));$('kim').onchange=show;show();
+const slow=setTimeout(()=>{if(!live)$('note').textContent='İşaretler şu an açılamıyor, sesler yine de çalar.'},10000);
+db=await window.claude?.use?.('db');clearTimeout(slow);if(db)db.collection('marks').onSnapshot(s=>{marks=Object.fromEntries(s.docs.map(x=>[x.id,x.data()]));live=true;for(const id of rows.keys())paint(id);tell()},()=>$('note').textContent='İşaretler okunamadı, sayfayı yenile.');else $('note').textContent='İşaret koymak için sayfayı Claude hesabınla aç.'}
+</script></body></html>

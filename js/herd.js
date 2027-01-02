@@ -91,6 +91,11 @@ export class Herd {
   shadows(t, h) {   // only what stands still; called again when the shadow picture has moved
     const r = this.dark, Q = h * 1.44, l = this.shade * this.kinds; if (!r) return; r.n = 0; this.around(t.x, t.z, Q, c => { const p = c.p; for (let i = 0; i < c.n; i++) if (this.cast[c.k[i]] && (p[i * 3] - t.x) ** 2 + (p[i * 3 + 2] - t.z) ** 2 < Q * Q) r.add(l + c.k[i], c.id[i]); }); this.end(r);
   }
+  // only the k-th of n parts of them, with about as many triangles as the others; k 0 comes right after shadows()
+  slice(k, n) {
+    const r = this.dark; if (!r || (k && !this.many)) return; if (!k) { const N = this.many = r.n, a = this.dark2 ||= { g: new Uint8Array(0), id: new Uint32Array(0) }; if (a.g.length < N) { a.g = new Uint8Array(N * 2); a.id = new Uint32Array(N * 2); } a.g.set(r.g.subarray(0, N)); a.id.set(r.id.subarray(0, N)); let t = 0; for (let i = 0; i < N; i++) t += this.count[a.g[i]]; this.work = t; }
+    const a = this.dark2, lo = this.work * k / n, hi = this.work * (k + 1) / n; r.n = 0; for (let i = 0, at = 0; i < this.many; i++) { if (at >= lo && at < hi) r.add(a.g[i], a.id[i]); at += this.count[a.g[i]]; } this.end(r);
+  }
   // the moving ones, every frame
   casts() { const r = this.run; if (!r) return; r.n = 0; this.movers(r, false, this.levels > 1 ? this.shade : undefined); this.end(r); }
   // sends what has changed, before anything is drawn

@@ -1,6 +1,13 @@
 // What changed in each version, newest first, in the player's words. Shown once after an update and from the menu.
 // Every published version gets an entry here (rule in AGENTS.md).
 export const NEWS = [
+  { name: 'Sürüm 0.30', date: '2 Ocak 2027', items: [
+    'Yolda giderken gelen küçük takılmaların sebebi bulundu ve giderildi. Ağaç ve araç gölgeleri artık parça parça hazırlanıyor.',
+    'Görüntü netliği sürerken değişmiyor, ayar yalnız dolmuş dururken yapılıyor.',
+    'Kaldırımlarda duran ince yeşil çizgiler ve boşluklar kapandı.',
+    'Sokaktaki dağıtım kutularının eksik çini süsleri yerine geldi.',
+    'Hız testi artık sürüşü de ölçüyor: kaç kare geç kaldı, en uzunu kaç saniye sürdü.',
+  ] },
   { name: 'Sürüm 0.29', date: '2 Ocak 2027', items: [
     'Göbekte ve kavşakta diğer araçlar doğru şeritten çıkıyor, önüne kırmıyor.',
     'Yağmurda kaldırım diplerinde su birikiyor, yağmur bitince yavaşça kuruyor.',

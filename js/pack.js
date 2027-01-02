@@ -162,13 +162,18 @@ export class Pack {
     }
     for (const k of this.kinds.values()) { let l = k.lists[0]; if (k.lists.length > 1) { l = k.all ||= new List(); l.n = 0; for (const q of k.lists) for (let i = 0; i < q.n; i++) l.add(q.s[i], q.c[i]); } k.mesh.userData.list = l; k.mesh.visible = l.n > 0; }
   }
+  // only the k-th of n parts of that, with about as many faces as the others
+  get solid() { return true; }
+  slice(k, n) {
+    for (const m of this.extra || []) if (m.castShadow) { const L = m.userData.full, Q = m.userData.list = m.userData.part ||= new List(); Q.n = 0; let all = 0, at = 0; for (let i = 0; i < L.n; i++) all += L.c[i]; const a = all * k / n, b = all * (k + 1) / n; for (let i = 0; i < L.n; i++) { if (at >= a && at < b) Q.add(L.s[i], L.c[i]); at += L.c[i]; } m.visible = Q.n > 0; }
+  }
   // what throws a shadow into the square of the shadow picture: middle t, half side h, its two directions R and P
   shadows(t, h, R, P) {
     const A = this.shade, B = this.shade2; this.last = { x: t.x, y: t.y, z: t.z, h }; A.n = B.n = 0; if (!this.geo) return; const a = t.dot(R), b = t.dot(P), hit = q => Math.abs(q.x * R.x + q.y * R.y + q.z * R.z - a) < h + q.r && Math.abs(q.x * P.x + q.y * P.y + q.z * P.z - b) < h + q.r;
-    for (const p of this.live) { if (p.sent < p.F.n || !hit(p)) continue; for (const q of p.parts) if (q.cast && hit(q)) (q.list.k.two ? B : A).add(q.first, q.n * 6); } for (const m of this.extra || []) if (m.castShadow) m.visible = m.userData.list.n > 0;
+    for (const p of this.live) { if (p.sent < p.F.n || !hit(p)) continue; for (const q of p.parts) if (q.cast && hit(q)) (q.list.k.two ? B : A).add(q.first, q.n * 6); } for (const m of this.extra || []) if (m.castShadow) { m.userData.list = m.userData.full; m.visible = m.userData.list.n > 0; }
   }
   // stand-ins without colour: layer 5 throws the shadows
-  proxies(mats) { const mk = (list, mat, layer, cast) => { const m = jobs(new T.Mesh(this.geo || undefined, mat)); m.userData.list = list; m.layers.set(layer); m.castShadow = cast; if (cast) { m.customDepthMaterial = new T.MeshDepthMaterial(); m.customDepthMaterial.colorWrite = false; } this.scene.add(m); return m; }; this.extra = [mk(this.shade, mats.one, 5, true), mk(this.shade2, mats.two, 5, true)]; }
+  proxies(mats) { const mk = (list, mat, layer, cast) => { const m = jobs(new T.Mesh(this.geo || undefined, mat)); m.userData.list = m.userData.full = list; m.layers.set(layer); m.castShadow = cast; if (cast) { m.customDepthMaterial = new T.MeshDepthMaterial(); m.customDepthMaterial.colorWrite = false; } this.scene.add(m); return m; }; this.extra = [mk(this.shade, mats.one, 5, true), mk(this.shade2, mats.two, 5, true)]; }
 }
 
 // several pictures in one: every kind of ground takes its own layer. Small ones are repeated, so their corners have to be scaled by the returned factor.
