@@ -106,8 +106,10 @@ export function addLife(city, solid, fine) {
 }
 
 // ---------- small scenes of Ceyhan ----------
-const ACTORS = [];   // who sells, and who plays tavla: posed in Animals.update
+const ACTORS = []; let PARTY = null;   // who sells, who plays tavla and who is at the wedding (only in a dry night): posed in Animals.update
 const actor = (city, kind, k, x, y, z, yaw, act, g) => { let l; for (let i = 0, n = 0; ; i++) { l = look((i * .618 + .05) % 1); if (l.kind === kind && n++ === k) break; } const m = wear(l, false); m.position.set(x, y, z); m.rotation.y = yaw; g.add(m); ACTORS.push({ m, act, h: hash(x * 10, z * 10) * 30 }); };
+// halay: all with the same foot, the row goes three steps to one side and back
+const guest = (q, t) => { const m = q.m, u = (t + q.h) % 7, k = Math.max(0, Math.min(1, u * 2, (4 - u) * 2)); if (q.act === 'talks') return m.pose(0, 0, k > .02 ? doing(0, 0, 4, k) : 0); if (q.act === 'rests') return m.pose(0, 0, doing(1, .6 * Math.sin(t * .5 + q.h))); const o = .3 * Math.sin(t * 1.05), y = .035 * Math.abs(Math.sin(t * 4.2)); m.position.set(q.x + q.ux * o, .01 + y, q.z + q.uz * o); m.pose(t * 4.2, .55, q.act === 'leads' ? doing(0, 0, 1, 1) : 0); };
 const stage = (city, x, z, r, near) => { const g = new T.Group(); city.scene.add(g); city.far.push({ g, x, z, r, near }); return g; };
 // the flag as the law of 1983 measures it: G = 128 high, the middle of the crescent G/2 from the pole, its circles G/2 and 2G/5 wide, G/16 apart, the star G/4 wide, G/3 from the inner circle
 let ayyildiz; const flag = () => ayyildiz ||= paint(192, 128, (g, w, h) => { g.fillStyle = '#e30a17'; g.fillRect(0, 0, w, h); disc(g, 64, 64, 32, '#fff'); disc(g, 72, 64, 25.6, '#e30a17'); g.fillStyle = '#fff'; g.beginPath(); for (let i = 0; i < 10; i++) { const r = i % 2 ? 6.11 : 16, a = Math.PI * (1 + i / 5); g.lineTo(105.1 + Math.cos(a) * r, 64 + Math.sin(a) * r); } g.fill(); });
@@ -146,6 +148,15 @@ function addScenes(city) {
   // a wedding in the side street: bulbs from house to house, and the flag on the wall of the bride's house
   const street = [-271, 775, -225, 755]; [20, 24, 28, 32, 36, 40].forEach((s, k) => { const f = across(street, s, 5.9, .8); if (!f) return; const n = Math.floor(f.len / .8); for (let i = 1; i < n; i++) { const p = f(i / n); const c = ['#ff6a4a', '#ffd05a', '#6aff9a', '#6ab4ff', '#ff8ad0'][(i + k) % 5]; city.lights.push([1, p[0], p[1], p[2], 0, 1.05, 1.05, c], [4, p[0], p[1], p[2], 0, .5, 1, c]); } const cord = new Buf(); for (let i = 0; i < 12; i++) { const p = f(i / 12), q = f((i + 1) / 12); for (const [u, v] of [[p, q], [q, p]]) cord.quad(u, v, [v[0], v[1] + .025, v[2]], [u[0], u[1] + .025, u[2]], rgb('#3a3632')); } city.add(cord, 'plain', 40, 45); });
   { const f = across(street, 30, 6.3, 0); if (f) { const p = f(0), q = f(1), d = Math.hypot(q[0] - p[0], q[2] - p[2]), nx = (q[0] - p[0]) / d, nz = (q[2] - p[2]) / d; poster(flag(), flat, at(p[0] + nx * .1, 8.3, p[2] + nz * .1, Math.atan2(nx, nz), 2.7, 1.8), 200); } }
+  // the guests, on the pavement across from the flag: a small halay, the first one waves, two who talk, and the old ones on chairs. By day only the chairs are there
+  { const f = across(street, 28.7, 2, 0); if (f) {
+    const p = f(1), q = f(0), d = Math.hypot(q[0] - p[0], q[2] - p[2]), nx = (q[0] - p[0]) / d, nz = (q[2] - p[2]) / d, ux = nz, uz = -nx, P = (u, o) => [p[0] + ux * u + nx * o, p[2] + uz * u + nz * o], a = Math.atan2(-uz, ux), b = new Buf(), C = ['#f1efe8', '#b8342c'].map(rgb), out = Math.atan2(-nx, -nz);
+    const ok = (u, o) => clear(...P(u, o), .32), seat = (u, k) => { const [x, z] = P(u, .55), [x1, z1] = P(u, .33); b.box(x, .44, .49, z, .21, .21, a, C[k]); b.box(x1, .49, .9, z1, .21, .02, a, C[k], true); for (const e of [-.17, .17]) for (const o of [.38, .72]) { const [x2, z2] = P(u + e, o); b.box(x2, 0, .44, z2, .018, .018, a, shade(C[k], .8)); } };
+    const S = [-3.5, -2.8, -2.1, 1.5, 2.2, 2.9].filter(u => ok(u, .7)); S.forEach((u, i) => seat(u, i % 3 === 1 ? 1 : 0)); city.add(b, 'plain', 40, 70);
+    const room = stage(city, ...P(0, 1.5), 5, 62), g = new T.Group(); g.visible = false; room.add(g); PARTY = g; const put = (kind, k, u, o, yaw, act) => { if (ok(u, o)) { const [x, z] = P(u, o); actor(city, kind, k, x, .01, z, yaw, act, g); const q = ACTORS[ACTORS.length - 1]; q.x = x; q.z = z; q.ux = ux; q.uz = uz; } };
+    [[1, 1], [3, 2], [0, 7], [4, 1], [0, 4]].forEach(([kind, k], i) => put(kind, k, -1.5 + i * .74, 2.05, out, i === 4 ? 'leads' : 'dances')); put(2, 3, S[0], .6, out, 'rests'); put(4, 3, S[1], .6, out, 'rests'); put(2, 5, S[S.length - 1], .6, out, 'rests');
+    const east = Math.atan2(-ux, -uz); put(3, 5, 2.55, 1.75, east, 'talks'); put(4, 5, 3.4, 1.75, east + Math.PI, 'talks');
+  } }
 }
 
 // ---------- lights of the night: models of one herd, drawn on top of the picture (they only add light) ----------
@@ -192,7 +203,8 @@ export class Animals {
   // between begin and finish of the herds. bus: where it is, how fast, and its horn
   update(herd, spots, eye, bus) {
     const t = U.uTime.value, dt = Math.min(.1, Math.max(0, t - this.t)); this.t = t; if (!bus) return; const R = 46 * 46, rain = U.uRain.value > .3;
-    for (const q of ACTORS) { const m = q.m; if (!m.parent.visible) continue; const u = (t + q.h) % 9, k = Math.max(0, Math.min(1, u * 2.5, (2.4 - u) * 2.5)); m.near((m.position.x - eye.x) ** 2 + (m.position.z - eye.z) ** 2 < 200); m.pose(0, 0, q.act === 'sells' ? u < 5 ? doing(0, 0, 4, Math.min(1, u, 5 - u)) : 0 : (q.act === 'plays' ? k : u > 4.5 ? Math.max(0, Math.min(1, (u - 4.5) * 2.5, (6.9 - u) * 2.5)) : 0) > .02 ? doing(1, 0, 5, q.act === 'plays' ? k : Math.min(1, (u - 4.5) * 2.5, (6.9 - u) * 2.5)) : 1); }
+    if (PARTY) PARTY.visible = PARTY.parent.visible && U.uNight.value > .35 && !rain;
+    for (const q of ACTORS) { const m = q.m; if (!m.parent.visible) continue; if (q.ux !== undefined) { guest(q, t); m.near((q.x - eye.x) ** 2 + (q.z - eye.z) ** 2 < 200); continue; } const u = (t + q.h) % 9, k = Math.max(0, Math.min(1, u * 2.5, (2.4 - u) * 2.5)); m.near((m.position.x - eye.x) ** 2 + (m.position.z - eye.z) ** 2 < 200); m.pose(0, 0, q.act === 'sells' ? u < 5 ? doing(0, 0, 4, Math.min(1, u, 5 - u)) : 0 : (q.act === 'plays' ? k : u > 4.5 ? Math.max(0, Math.min(1, (u - 4.5) * 2.5, (6.9 - u) * 2.5)) : 0) > .02 ? doing(1, 0, 5, q.act === 'plays' ? k : Math.min(1, (u - 4.5) * 2.5, (6.9 - u) * 2.5)) : 1); }
     for (const c of this.cats) {
       const d = (c.x - eye.x) ** 2 + (c.z - eye.z) ** 2; if (d > R || rain && c.h > .25) continue; const coat = COATS[Math.floor(c.h * 97) % 6], yaw = Math.atan2(-c.dx, -c.dz); let x = c.x, z = c.z, a = yaw + 1.57 * (c.h * 40 % 2 > 1 ? 1 : -1), k = c.h * 23 % 1 > .5 ? SIT : LOAF;
       if (k === LOAF) a = yaw; if (c.walk) { const L = Math.hypot(c.dx, c.dz), go = L / .55, rest = 9 + c.h * 22, T2 = 2 * (go + rest), u = (t + c.h * 900) % T2, there = u < go ? u / go : u < go + rest ? 1 : u < 2 * go + rest ? 1 - (u - go - rest) / go : 0, moves = u < go || u >= go + rest && u < 2 * go + rest; x += c.dx * there; z += c.dz * there; if (moves) { k = WALK + (Math.floor(t * 5.5 + c.h * 9) & 1); a = u < go ? yaw : yaw + Math.PI; } else { k = SIT; const w = u < go + rest ? u - go : u - 2 * go - rest; a = (u < go + rest ? yaw : yaw + Math.PI) + Math.min(1, w * 2) * 1.3; } }

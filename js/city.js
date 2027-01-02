@@ -1,7 +1,7 @@
 // Builds everything you see of the map. Flat ground is painted in layers (no depth test, fixed order),
 // so streets, squares and water never flicker against each other. Houses and trees load around the camera.
 import * as T from '../vendor/three.module.min.js';
-import { W, hillAt, inCity, nearAt, openAt, buildingAt, groundAt, asphaltAt } from './world.js';
+import { W, hillAt, inCity, nearAt, openAt, buildingAt, groundAt, asphaltAt, inRing } from './world.js';
 import { breathe } from './breathe.js';
 import { Buf, rgb, shade } from './buf.js';
 import * as X from './textures.js';
@@ -147,7 +147,21 @@ export class City {
         const e = [.68, .61, .53], o = [1, 1, 1], f = .5 + .38 * (1 + Math.sin(a[0] * .31 + a[2] * .23)) / 2; c.a.quad(at(b, B, -f, .02), at(a, A, -f, .02), at(a, A, 0, .02), at(b, B, 0, .02), [o, o, e, e]);   // dust gathers at the kerb
       }
     }
-    this.add(c.b, 'kerb', 32, 330); this.add(c.a, 'ao', 33, 110);
+    this.puddles(); this.add(c.b, 'kerb', 32, 330); this.add(c.a, 'ao', 33, 110);
+  }
+  // After rain water stands in the gutter. A puddle is a piece of the road itself, laid over it with the same picture: as long as it is dry nobody sees it, and it costs no second layer.
+  // How deep it is goes into the length of the normals (1 = none), look.js reads it
+  puddles() {
+    const small = new Buf(), big = new Buf(), N = 7, wide = new Set(W.plan.road.filter(q => q.big).map(q => q.rings)); for (const k of W.kerbs) { const p = k.map(q => [q[0], 0, q[1]]), s = this.sides(p); let run = 20 * hash(p[0][0] * 10, p[0][2] * 10);
+      for (let i = 1; i < p.length; i++) {
+        const a = p[i - 1], b = p[i], L = Math.hypot(b[0] - a[0], b[2] - a[2]); run += L; if (L < 3.4 || run < 17 || !nearAt(a[0], a[2])) continue; const h = hash(a[0] * 10 + 3, a[2] * 10), h2 = hash(a[2] * 10, a[0] * 10 + 5); run = h2 * -14;
+        const l = Math.min(L * .9, 3.2 + h * 5), w = .75 + h2 * .95, m = l / 2 + .05 * L + (L * .9 - l) * h2, O = (t, o) => { const u = Math.min(1, Math.max(0, (m + (t - .5) * l) / L)), A = s[i - 1], B = s[i]; return [a[0] + (b[0] - a[0]) * u - (A[0] + (B[0] - A[0]) * u) * o, a[2] + (b[2] - a[2]) * u - (A[1] + (B[1] - A[1]) * u) * o]; };
+        const road = [[0, .15], [.5, .15], [1, .15], [.25, w], [.75, w], [.5, w]].map(q => { const [x, z] = O(...q); return W.carriage.at(x, z).filter(r => x > r.x0 && x < r.x1 && z > r.z0 && z < r.z1 && r.rings.reduce((o, g) => o !== inRing(g, x, z), false)); }); if (road.some(r => r.length !== 1 || wide.has(r[0].rings) !== wide.has(road[0][0].rings))) continue;
+        const on = wide.has(road[0][0].rings), buf = on ? big : small, c = on ? ASPHALT : OLD, k0 = buf.p.length / 3, v = (t, o, d) => { const [x, z] = O(t, o); buf.v(x, 0, z, 0, 1 - d, 0, x / 9, -z / 9, c); };
+        for (let j = 0; j < N; j++) { const t = j / (N - 1), f = Math.sqrt(Math.max(0, 1 - (2 * t - 1) ** 2)), e = w * (.25 + .75 * f) * (.8 + .4 * hash(i * 7 + j, k.length)); v(t, 0, .95 * f); v(t, e * .5, .62 * f); v(t, e, 0); }
+        const turn = (b[2] - a[2]) * -s[i - 1][0] - (b[0] - a[0]) * -s[i - 1][1] > 0; for (let j = 0; j < N - 1; j++) for (const r of [0, 1]) { const q = k0 + j * 3 + r, f = turn ? [q, q + 3, q + 4, q + 1] : [q, q + 1, q + 4, q + 3]; buf.i.push(f[0], f[1], f[2], f[0], f[2], f[3]); }
+      } }
+    this.add(small, 'road', 10.3, 110); this.add(big, 'road', 10.4, 110);
   }
   // left and right offset of every point of a line, mitred at corners
   sides(p, o = 0, h = 1) {

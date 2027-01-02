@@ -30,7 +30,7 @@ vGive=0.;
 if(uFocus.w>0.){ vec2 k=(GIVE)[int(grp+.5)%KINDS]*length(herdM[0].xyz), o=herdM[3].xz-cameraPosition.xz, l=uHeadP.xz-uHeadD.xz*3.5-cameraPosition.xz; float t=clamp(dot(o,l)/dot(l,l),0.,.8); vGive=(1.-smoothstep(0.,.2,length(o-l*t)-k.x-.9))*step(mix(cameraPosition.y,uHeadP.y,t),herdM[3].y+k.y+.4); if(vGive>=1.) gl_Position=vec4(2.,2.,2.,1.); }
 #endif
 #endif
-` + '#ifdef USE_FOG\nvFogDepth=-mvPosition.z; vRay=(vec4(mvPosition.xyz,0.)*viewMatrix).xyz;\n#endif\n#ifdef LAYERS\n{ int la=int(vColor.a*255.+.5); vKind=vec2(LM[la],LW[la]); }\n#endif\n#ifdef FLOOR\ngl_Position.z=gl_Position.w*.999999;\n#endif';   // FLOOR: painted ground, behind everything solid
+` + '#ifdef USE_FOG\nvFogDepth=-mvPosition.z; vRay=(vec4(mvPosition.xyz,0.)*viewMatrix).xyz;\n#endif\n#ifdef LAYERS\n{ int la=int(vColor.a*255.+.5); vKind=vec2(LM[la],LW[la]); if(la==3) vKind.y+=.45*max(0.,1.-length(normal)); }   // a puddle at the kerb is a piece of road with shorter normals (city.js, puddles); above 1.5 it would be a stream\n#endif\n#ifdef FLOOR\ngl_Position.z=gl_Position.w*.999999;\n#endif';   // FLOOR: painted ground, behind everything solid
 S.normal_fragment_begin = S.normal_fragment_begin.replace('float faceDirection = gl_FrontFacing ? 1.0 : - 1.0;', '#ifdef LEAF\nfloat faceDirection = 1.0;\n#else\nfloat faceDirection = gl_FrontFacing ? 1.0 : - 1.0;\n#endif');
 S.normal_fragment_begin = S.normal_fragment_begin.replace('vec3 normal = normalize( vNormal );', 'vec3 normal = normalize( vNormal + vec3(0.,0.,1e-6) );');   // never of length 0
 S.begin_vertex += `
@@ -108,7 +108,7 @@ outgoingLight+=diffuseColor.rgb*(uSunCol*vec3(1.05,1.08,.5)*pow(max(dot(rd,uSun)
 #ifdef WETS
 // a wet road is darker and mirrors the sky, most of all in the puddles and far away
 if(float(WETS)>1.5){ vec2 q=wp.xz+uTime*vec2(.25,.1), wv=texture2D(tNoise,q*.11).gb+texture2D(tNoise,q.yx*.37-uTime*.03).gb-1.; vec3 nn=normalize(vec3(wv.x*.16,1.,wv.y*.16)), rf=reflect(rd,nn); rf.y=abs(rf.y); float fr=.06+.94*pow(1.-clamp(dot(-rd,nn),0.,1.),3.); outgoingLight=mix(outgoingLight,skyAt(rf)*vec3(.62,.82,.66),fr*.62); outgoingLight+=uSunCol*pow(max(dot(rf,uSun),0.),220.)*(1.-uNight)*2.; }   // water of streams and canals
-else if(uWet>0.&&float(WETS)>0.){ float pu=smoothstep(.5,.6,texture2D(tNoise,wp.xz*.043).r*.7+texture2D(tNoise,wp.zx*.21).g*.3), rn=uRain*smoothstep(40.,8.,vFogDepth); vec2 rp=(texture2D(tNoise,wp.xz*.9+uTime*vec2(.31,.17)).gb+texture2D(tNoise,wp.zx*1.3-uTime*vec2(.23,.29)).gb-1.)*rn*.16; vec3 rf=normalize(reflect(rd,normalize(vec3(rp.x,1.,rp.y)))); float fr=pow(1.-clamp(-rd.y,0.,1.),4.), m=uWet*float(WETS)*(.1+.8*fr)*(.22+.78*pu); outgoingLight*=1.-uWet*(.24+.16*pu); outgoingLight=mix(outgoingLight,skyAt(rf),m); }
+else if(uWet>0.&&float(WETS)>0.){ float sm=texture2D(tNoise,wp.zx*.21).g, pk=max(0.,gWet-1.)*2.2, ke=pk>0.?smoothstep(.3,.42,pk+(sm-.5)*.5)*smoothstep(.0,.3,uWet):0., pu=max(ke,smoothstep(.5,.6,texture2D(tNoise,wp.xz*.043).r*.7+sm*.3)), wt=max(uWet,ke), rn=uRain*smoothstep(40.,8.,vFogDepth); vec2 rp=(texture2D(tNoise,wp.xz*.9+uTime*vec2(.31,.17)).gb+texture2D(tNoise,wp.zx*1.3-uTime*vec2(.23,.29)).gb-1.)*rn*.16; vec3 rf=normalize(reflect(rd,normalize(vec3(rp.x,1.,rp.y)))); float fr=pow(1.-clamp(-rd.y,0.,1.),4.), m=wt*min(1.,float(WETS))*(.1+.34*ke+.8*fr)*(.22+.78*pu); outgoingLight*=1.-wt*(.24+.16*pu); outgoingLight=mix(outgoingLight,skyAt(rf),m); }
 #endif
 #if defined(GLASS) || defined(GLOSS)
 #ifdef GLASS
