@@ -135,15 +135,15 @@ for i, b in enumerate(real):
     g = Polygon(ring(b[3]))
     if g.is_valid and g.area > 20 and pn.contains(g.centroid): hood["b", i] = orient(g)
 
-# single houses seen in photos: {"x","y" a point in or beside the house, "fl" floors, "c" "wall/balcony", "k" "shed"}
+# single houses seen in photos: {"x","y" a point in or beside the house, "fl" floors, "c" "wall/balcony", "k" "shed" or "fuel" (canopy of a petrol station)}
 own = {}; ht0 = STRtree([hood[k] for k in hood]); hk0 = list(hood)
 for h in cfg["houses"]:
     p = Point(h["x"], h["y"]); i = int(ht0.nearest(p)); k = hk0[i]
     if hood[k].distance(p) > 14: print("no house at", h); continue
     c = h.get("c", "")
     if c and c not in cols: cols.append(c)
-    own[k] = [h.get("fl", 0), cols.index(c) if c else -1, 1 if h.get("k") == "shed" else 0]
-    if k[0] == "f": look[k[1]] = [h.get("fl") or fills[k[1]][5], cols.index(c) if c else (look.get(k[1]) or [0, -1])[1]]
+    own[k] = [h.get("fl", 0), cols.index(c) if c else -1, dict(shed=1, fuel=2).get(h.get("k"), 0)]
+    if k[0] == "f": look[k[1]] = [h.get("fl") or fills[k[1]][5], cols.index(c) if c else (look.get(k[1]) or [0, -1])[1]] + ([2] if own[k][2] == 2 else [])
 rlook = {k[1]: v for k, v in own.items() if k[0] == "b"}
 # schools, kindergartens and parks: the boards with a "site" in tools/details.json get their own building and yard
 siteb = {}
@@ -165,7 +165,7 @@ MAINS = ("trunk", "primary", "secondary", "tertiary"); walls = []      # [outlin
 for k, g in hood.items():
     if k[0] == "f" and fills[k[1]][6] == 2 and g.area < 400: continue
     if k[0] == "b" and real[k[1]][0] in (2, 6, 7, 9): continue      # mosque, roof, greenhouse, station
-    if k in siteb: continue
+    if k in siteb or own.get(k, [0, 0, 0])[2] == 2: continue
     q = list(g.exterior.coords)
     for e, (a, b) in enumerate(zip(q, q[1:])):
         L = math.dist(a, b)

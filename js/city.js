@@ -494,6 +494,7 @@ export class City {
       const roof = (k = roofC) => this.poly(P, [b.p], top, k, 4);
       const e = b.p[0], f = b.p[1], ang = b.rect ? b.rect.a : Math.atan2(-(f[1] - e[1]), f[0] - e[0]);
       if (!nearAt(b.x, b.z)) { const g = rgb(r < .5 ? '#c6c3bb' : '#bcbab4'); this.wall(P, b, y, top, 9, g, 1); this.poly(P, [b.p], top, shade(g, .93), 4); continue; } // closed neighbourhood: a plain mass
+      if (b.fuel) { this.station(P, F, b, c, bal); continue; }
       if (b.k === 'roof') { P.box(b.x, 4.6, 5.2, b.z, 1, 1, ang, W2); this.poly(P, [b.p], 5.2, W2, 4); this.poly(P, [b.p.slice().reverse()], 5.2, W2, 4); this.wall(P, b, 4.6, 5.2, 9, rgb('#b5433a'), 1); P.box(b.x, 0, 4.6, b.z, .25, .25, ang, W2); continue; }
       if (b.k === 'shed' || b.k === 'industrial') {
         const k = b.look ? c : rgb(['#d9dcdb', '#b9c7cf', '#d8cdb8', '#c6cfc4'][Math.floor(r * 4)]); this.wall(B.metal, b, y, top, 4, k, 1);
@@ -587,6 +588,17 @@ export class City {
     for (const e of pick) {
       if (e.L < 7) continue; const ux = (e.q[0] - e.p[0]) / e.L, uz = (e.q[1] - e.p[1]) / e.L, n = Math.max(1, Math.round(e.L / 6.6)), a = Math.atan2(-uz, ux), t = e.L / n, dark = shade(c, .8);
       for (let i = n > 2 ? hash(b.id, 9) < .5 ? 0 : 1 : 0; i < n; i += n > 3 ? 2 : 1) { const s = (i + .5) * t, x = e.p[0] + ux * s - uz * .6, z = e.p[1] + uz * s + ux * .6, w = Math.min(1.75, t * .42); for (let k = this.shopBy(e.p[0] + ux * s, e.p[1] + uz * s, w) ? 2 : 1; k < fl; k++) { const h = y + k * 3.1; const q = hash(b.id + k * 7, 35 + i); this.tray(P, F, x, h - .12, h + .92, z, w, a, bal, k < 4, kind < .34, win, q < (kind > .66 ? .5 : .12), q > .84 ? cloth : null, k, q > .7 && q < .84, doors); if (q > (kind > .66 ? .5 : .12) && q < .7 && hash(b.id + k * 5, 61 + i) < .3) this.sitter(x, h + .02, z, a, w, Math.floor(q * 9973)); } this.tray(P, F, x, y + fl * 3.1 - .05, y + fl * 3.1 + .12, z, w, a, dark, true); }
+    }
+  }
+  // petrol station: a canopy on four posts, two islands with pumps, no name on it
+  station(P, F, b, c, trim) {
+    const { a, at } = b.pumps, ca = Math.cos(a), sa = Math.sin(a), q = (i, u, v) => [at[i][0] + ca * u + sa * v, at[i][1] - sa * u + ca * v], grey = rgb('#c9c6bd'), dark = rgb('#2b3136');
+    this.poly(P, [b.p], 5.5, rgb('#dfe3df'), 4); this.poly(P, [b.p.slice().reverse()], 4.7, trim, 4); this.wall(P, b, 4.95, 5.5, 9, c, 1); this.wall(P, b, 4.7, 4.95, 9, trim, 1);
+    for (let i = 0; i < 4; i++) {
+      const [x, z] = at[i], [px, pz] = q(i, i % 2 ? -1.15 : 1.15, 0); P.box(px, .16, 4.7, pz, .17, .17, a, trim); P.box(px, .16, 1.1, pz, .2, .2, a, c); F.box(x, 0, .16, z, 2.1, .62, a, grey, false);
+      P.box(x, .16, 1.75, z, .42, .25, a, trim); P.box(x, 1.75, 2.05, z, .46, .28, a, c);
+      for (const g of [-1, 1]) { const [sx, sz] = q(i, 0, g * .255); F.box(sx, 1.22, 1.58, sz, .28, .012, a, dark); for (const u of [-.3, .3]) { const [hx, hz] = q(i, u, g * .29); F.box(hx, .72, 1.08, hz, .05, .05, a, u < 0 ? c : dark); } }
+      const [bx, bz] = q(i, i % 2 ? .95 : -.95, 0); F.geo(new T.CylinderGeometry(.19, .17, .55, 9), M(bx, .43, bz), rgb('#3f7f6a'));
     }
   }
   // somebody sits on the balcony in the evening: only what shows above the wall, and a glass of tea on it

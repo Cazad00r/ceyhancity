@@ -98,6 +98,7 @@ export function addLife(city, solid, fine) {
   }
   // the tea gardens have coloured bulbs on their strings
   const GAY = ['#ff6a4a', '#ffd05a', '#6aff9a', '#6ab4ff', '#fff0d0']; for (const t of W.things) if (t.k === 'cafe') { const c = Math.cos(t.a), s = Math.sin(t.a); for (let k = 0; k < 18; k++) { const u = -8 + k * .94, y = 3.3 - .7 * (1 - (u / 8.4) ** 2); lights.push([1, t.x + c * u, y, t.z - s * u, 0, 1, 1, GAY[k % 5]]); } }
+  for (const b of W.buildings) if (b.fuel) for (const [x, z] of b.pumps.at) lights.push([LAMP.sheet, x, 4.68, z, b.pumps.a, 1.5, .5, '#c9d2c4'], [LAMP.halo, x, 4.62, z, 0, .8, .8, '#8f9a8c']);
   // ---------- kerb: leaves, and stains where engines stood ----------
   const stain = new Buf(); let run = 0; for (const q of W.kerbs) for (let i = 1; i < q.length; i++) {
     const [ax, az] = q[i - 1], [bx, bz] = q[i], L = Math.hypot(bx - ax, bz - az); run += L; if (L < 2.5 || run < 26) continue; const h = hash(ax * 10, az * 10); run = h * 9; if (!nearAt(ax, az)) continue; const ux = (bx - ax) / L, uz = (bz - az) / L, mx = (ax + bx) / 2, mz = (az + bz) / 2, g = asphaltAt(mx - uz * .8, mz + ux * .8) ? 1 : -1, P = o => [mx - uz * o * g, mz + ux * o * g];

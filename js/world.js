@@ -10,6 +10,11 @@ export const W = {};
 // Math.hypot is slow and leaves garbage behind, this is called some ten thousand times a second
 export const hyp = (a, b, c = 0) => Math.sqrt(a * a + b * b + c * c);
 
+// petrol station: two islands along the long side of the canopy, { a: direction, at: [[x, z] of four pumps and posts] }
+function pumps(b) {
+  let L = 0, a = 0; b.p.forEach((q, i) => { const r = b.p[(i + 1) % b.p.length], l = Math.hypot(r[0] - q[0], r[1] - q[1]); if (l > L) { L = l; a = Math.atan2(-(r[1] - q[1]), r[0] - q[0]); } });
+  const c = Math.cos(a), s = Math.sin(a), at = []; for (const v of [-2.7, 2.7]) for (const u of [-L * .24, L * .24]) at.push([b.x + c * u + s * v, b.z - s * u + c * v]); return { a, at };
+}
 export async function load(onProgress) {
   const r = await fetch(FILE + (globalThis.STAMP?.[FILE.replace('./', '')] || '')); if (!r.ok) throw new Error(`${FILE}: ${r.status}`); let raw;
   if (!r.body) raw = await r.json(); else {
@@ -78,14 +83,14 @@ function prepare(raw) {
   const door = q => q.length ? { x: q[0] / 10, z: -q[1] / 10, a: q[2] / 1000, nx: Math.cos(q[2] / 1000), nz: -Math.sin(q[2] / 1000), L: (q[3] || 0) / 10 } : null;
   W.sites = dt.sites.map(q => ({ k: q[0], name: q[1], gate: door(q[2]), ent: door(q[3]), p: ring(q[4]), items: q[5].map(t => ({ k: t[0], x: t[1] / 10, z: -t[2] / 10, a: t[3] / 1000, r: t[4] / 10, d: (t[5] || 0) / 10 })), b: [] }));
   const gone = new Set(dt.gone), colors = dt.colors.map(c => c.split('/'));
-  for (const i in dt.realLook) { const [fl, c, shed] = dt.realLook[i], b = W.buildings[i]; if (fl) { b.fl = fl; b.h = fl * 3.1 + .5; } if (c >= 0) b.look = colors[c]; if (shed) { b.k = 'shed'; b.h = 5.5; } }
+  for (const i in dt.realLook) { const [fl, c, shed] = dt.realLook[i], b = W.buildings[i]; if (fl) { b.fl = fl; b.h = fl * 3.1 + .5; } if (c >= 0) b.look = colors[c]; if (shed === 1) { b.k = 'shed'; b.h = 5.5; } if (shed === 2) { b.k = 'roof'; b.h = 5.2; b.fuel = true; } }
   const settle = (b, key) => { const n = dt.siteOf[key]; if (n !== undefined) { b.k = 'school'; b.site = W.sites[n]; W.sites[n].b.push(b); } return b; };
   W.buildings.forEach((b, i) => settle(b, 'b' + i));
   raw.fills.forEach((f, i) => {
-    if (gone.has(i)) return; const k = dt.look[i], n = k ? k[0] : f[5];
+    if (gone.has(i)) return; const k = dt.look[i], n = k ? k[0] : f[5], fuel = k?.[2] === 2;
     const x = f[0] / 10, z = -f[1] / 10, w = f[2] / 20, dd = f[3] / 20, ang = f[4] / 1000, co = Math.cos(ang), s = Math.sin(ang);
     const pt = (u, v) => [x + co * u - s * v, z - (s * u + co * v)], shed = f[6] === 2 && dt.siteOf['f' + i] === undefined;
-    W.buildings.push(settle({ k: shed ? 'shed' : 'fill', h: shed ? 6.5 : n * 3.1 + (f[6] ? .7 : .4), fl: n, look: k && colors[k[1]], p: f[7] ? ring(f[7]) : [pt(-w, -dd), pt(w, -dd), pt(w, dd), pt(-w, dd)], rect: f[7] ? null : { x, z, w, d: dd, a: ang } }, 'f' + i));
+    W.buildings.push(settle({ k: fuel ? 'roof' : shed ? 'shed' : 'fill', fuel, h: fuel ? 5.2 : shed ? 6.5 : n * 3.1 + (f[6] ? .7 : .4), fl: n, look: k && colors[k[1]], p: f[7] ? ring(f[7]) : [pt(-w, -dd), pt(w, -dd), pt(w, dd), pt(-w, dd)], rect: f[7] ? null : { x, z, w, d: dd, a: ang } }, 'f' + i));
   });
   // shop fronts: a strip along a wall, with one kind of shop per slot; garden walls; street objects; name boards
   W.shopKinds = dt.shopKinds; W.shops = dt.shops.map(q => ({ a: [q[0] / 10, -q[1] / 10], b: [q[2] / 10, -q[3] / 10], k: q.slice(4) }));
@@ -107,6 +112,7 @@ function prepare(raw) {
   }
   const post = (x, z, r) => W.post.add(x - 3, z - 3, x + 3, z + 3, [x, z, r]);
   for (const t of W.things) { const co = Math.cos(t.a), s = -Math.sin(t.a), row = t.k === 'ceyhan' ? [-4, -2, 0, 2, 4] : t.k === 'cafe' ? [-6, -2, 2, 6] : [0]; for (const u of row) post(t.x + co * u, t.z + s * u, t.k === 'cabin' ? 1.3 : t.k === 'cafe' ? 1.5 : t.k === 'ceyhan' ? .8 : .3); }
+  for (const b of W.buildings) if (b.fuel) { b.pumps = pumps(b); for (const [x, z] of b.pumps.at) post(x, z, .75); }
   for (const l of W.lights) for (const q of l.ins) post(q.px, q.pz, .15);
   for (const q of W.posts) post(q.x, q.z, q.k === 'box' ? .4 : .15); for (const q of W.boards) post(q.x, q.z, .3);
   for (const y of W.yards) for (let i = 1; i < 4; i++) { const [ax, az] = y.p[i - 1], [bx, bz] = y.p[i]; W.fence.add(Math.min(ax, bx) - 3, Math.min(az, bz) - 3, Math.max(ax, bx) + 3, Math.max(az, bz) + 3, [ax, az, bx, bz]); }
