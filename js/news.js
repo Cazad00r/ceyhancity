@@ -1,6 +1,14 @@
 // What changed in each version, newest first, in the player's words. Shown once after an update and from the menu.
 // Every published version gets an entry here (rule in AGENTS.md).
 export const NEWS = [
+  { name: 'Sürüm 0.27', date: '2 Ocak 2027', items: [
+    'Yol ve zemin artık her noktada bir kez çiziliyor. Aynı görüntü, çok daha az yük, daha serin telefon.',
+    'Kaldırımda simit arabası ve kesmece karpuz tezgâhı, kahvehanede tavla oynayan amcalar.',
+    'Balkonlarda kilimler ve kurutulan biberler, caddede bayraklar, bir sokakta ışıklı düğün evi.',
+    'Durakta bekleyenler sana el kaldırıyor, yaşlılar bastonla yavaş yürüyor, yolcular camdan bakıyor.',
+    'Ayarlar sadeleşti: Görüntü, Sürüş, Oyun ve Ses.',
+    'Dış kamera park etmiş araçların ve durak çatılarının üstünden yumuşakça geçiyor, seçtiğin açı değişmiyor.',
+  ] },
   { name: 'Sürüm 0.26', date: '2 Ocak 2027', items: [
     'Oyun iki kattan fazla çabuk açılıyor. Uzaktaki evler sen menüdeyken arkada hazırlanıyor.',
     'Gece daha aydınlık: gök, ay ışığı ve farlar yolu daha iyi gösteriyor, yağmurda da.',
