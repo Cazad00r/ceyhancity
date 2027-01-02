@@ -88,7 +88,7 @@ function start(def, back = false) {
 }
 // goes on with the trip that was cut off; false when that is not possible
 function resume() {
-  const k = save.trip, def = fresh(k) && LINES.find(d => d.id === k.line); if (!def) return false; if (v.spec.id !== k.car && !choose(k.car)) return false; const line = getLine(def, !!k.back); if (!line || line.stops.length !== k.wait.length) return false;
+  const k = save.trip, def = fresh(k) && LINES.find(d => d.id === k.line); if (!def) return false; if (v.spec.id !== k.car && !choose(k.car)) return false; const line = getLine(def, !!k.back); if (!line || line.stops.length !== k.wait.length) return false; /* an update may have moved the line to other streets */ { const q = pointAt(line, k.s); if (k.len ? Math.abs(k.len - line.length) > 2 : Math.hypot(q.x - k.x, q.z - k.z) > 30) return false; }
   v.reset(k.x, k.z, k.yaw); hud.later = null; trip = new Trip(line, event, v.spec, bus.k.seats); trip.desk = till.desk = new Desk(); trip.desk.best = k.n[10]; goOn(k, trip); trip.soft = eco.softness * trip.rest; talk.begin(); lost.at = null; { const o = trip.line.stops.find(s => s.wait.some(p => p.owner)); if (o) lost.at = o; }
   stops.show(line); stops.target(trip.stop); bus.board(title = k.title); weather.set(save.sky, true); live = true; weather.clock = k.clock; weather.rain = k.rain ?? weather.want(); weather.wet = Math.max(k.wet, weather.rain); weather.look.weather(weather.rain); U.uWet.value = weather.wet; bus.used = true; snap(); play(); const n = trip.aboard.length; hud.say(`Kaldığın yerden: ${n ? `${n} yolcunla ` : ''}${trip.stop.name} durağına devam`, 6); return true;
 }

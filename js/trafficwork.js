@@ -297,7 +297,7 @@ const STEP = 3.95, { W, load, hillAt, groundAt, collide, push, buildingAt, nearA
 
 
 
-const LEVELS = { yok: [0, 0], az: [12, 10], normal: [26, 24], yogun: [44, 40] };
+const LEVELS = { yok: [0, 0], az: [16, 12], normal: [34, 28], yogun: [52, 44] };
 const SPEED = { motorway: 27, motorway_link: 14, trunk: 20, trunk_link: 12, primary: 14, primary_link: 10, secondary: 13, secondary_link: 9, tertiary: 11.5, residential: 8, living_street: 6.5, unclassified: 11 };
 const RANK = { motorway: 9, trunk: 8, primary: 7, secondary: 6, tertiary: 5, unclassified: 3, residential: 3, living_street: 2 };
 const rank = r => RANK[r.c.replace('_link', '')] ?? 1;
@@ -341,11 +341,11 @@ function prepareTraffic(stops) {
   for (const r of W.roads) if (r.city && !r.one && /^(residential|living_street|tertiary)$/.test(r.c) && r.w > 5) for (let i = 1; i < r.n.length; i++) {
     const a = r.n[i - 1], b = r.n[i], dx0 = W.nx[b] - W.nx[a], dz0 = W.nz[b] - W.nz[a], L = hyp(dx0, dz0); if (L < 9 || !nearAt(W.nx[a], W.nz[a]) || W.nh[a] + W.nh[b] > .05) continue;
     for (let s = 4, k = 0; s < L - 3; s += 6.2, k++) for (const g of [1, -1]) {
-      const h = hash(a * 31 + k, b * 7 + g); if (h > .24) continue; const dx = dx0 / L * g, dz = dz0 / L * g, o = r.w / 2 + 1.08, x = W.nx[a] + dx0 * s / L - dz * o, z = W.nz[a] + dz0 * s / L + dx * o;
+      const h = hash(a * 31 + k, b * 7 + g); if (h > .3) continue; const dx = dx0 / L * g, dz = dz0 / L * g, o = r.w / 2 + 1.08, x = W.nx[a] + dx0 * s / L - dz * o, z = W.nz[a] + dz0 * s / L + dx * o;
       if (nearJ(x, z) || stops.some(q => hyp(q.px - x, q.pz - z) < 17) || W.zebras.some(q => hyp(q.x - x, q.z - z) < 11) || W.buildings.some(q => q.k === 'mosque' && hyp(q.x - x, q.z - z) < q.r + 3)) continue;   // nobody parks in front of the door of a mosque
       if ([-1.5, 0, 1.5].some(u => collide(x + dx * u, z + dz * u, .95, 0) || groundAt(x - dz * .95 + dx * u, z + dx * .95 + dz * u, 0).road)) continue;
       if ([-1.9, 0, 1.9].some(u => asphaltAt(x + dx * u, z + dz * u)) || W.medians.some(m => Math.abs(m.p[0][0] - x) < 300 && inRing(m.p, x, z))) continue;
-      const kind = h < .016 ? 2 : h < .03 ? 5 : h < .07 ? 6 : h < .125 ? 0 : h < .138 ? 8 : h < .15 ? 9 : 1, C = TINTS[kind] || PAINT; W.parked.push({ x, z, yaw: Math.atan2(-dx, -dz), kind, color: C[Math.floor(hash(a + k, g * 77 + b) * C.length)] });
+      const kind = h < .02 ? 2 : h < .038 ? 5 : h < .088 ? 6 : h < .165 ? 0 : h < .181 ? 8 : h < .196 ? 9 : 1, C = TINTS[kind] || PAINT; W.parked.push({ x, z, yaw: Math.atan2(-dx, -dz), kind, color: C[Math.floor(hash(a + k, g * 77 + b) * C.length)] });
       for (const u of kind > 7 ? [0] : [-1.15, 1.15]) W.post.add(x + dx * u - 3, z + dz * u - 3, x + dx * u + 3, z + dz * u + 3, [x + dx * u, z + dz * u, .86]);
     }
   }
@@ -439,6 +439,8 @@ class Traffic {
       if (v.v > .5 && v.v < 7 && al < .8 && (al > -.8 || Math.abs(v.turn) > .12) && !(F > 2 && Math.abs(S) < 2.8)) see(SOON, 1.25, SPAN, SOON.fx, SOON.fz, 0);
       // the bus comes the other way: keep well to the right, and slowly where the street is narrow
       if (al < -.3 && f > -6 && f < 42 && Math.abs(-dx * c.fz + dz * c.fx) < 7 && !c.road?.one) { c.hug = clamp(w / 4 - .97, 0, .9); if (w < 7.5 && f > 0 && f < 24) goal = Math.min(goal, 6.5); }
+      // side by side with the standing bus and nobody gets on: after a while move over and leave it room
+      const aside = -dx * c.fz + dz * c.fx; c.pin = !v.doorOpen && Math.abs(v.v) < .5 && c.v < .3 && al > .7 && Math.abs(f) < 7 && Math.abs(aside) > .9 && Math.abs(aside) < 2.7 ? (c.pin || 0) + dt : 0; if (c.pin > 5) c.hug = aside < 0 ? .9 : -.9;
     }
     for (const d of this.cars) if (d !== c && Math.abs(d.y - c.y) < 3 && !(c.ghost > 0)) see(d, d.wide, along(d), d.fx, d.fz, d.v);
     for (const w of this.walkers) if (w.onRoad || w.waiting && (w.x - c.x) * c.fx + (w.z - c.z) * c.fz > 4 + c.v * c.v / 6) see(w, w.waiting ? 1.5 : .55, MAN, 0, 0, 0);
@@ -450,7 +452,7 @@ class Traffic {
     const J = P.p.find(q => q.node >= 0 && q.s > c.s - 2 && q.s < c.s + 26); c.yield = false;
     if (J && J.s - c.s > half + 2) {
       const jx = W.nx[J.node], jz = W.nz[J.node], mine = rank(c.road || J.r); c.jt = c.v < 1 ? c.jt + dt : Math.max(0, c.jt - dt * .5);
-      const clash = o => { const ring = o.road?.round; if (c.road?.round && !ring) return false; const dx = jx - o.x, dz = jz - o.z, d = hyp(dx, dz), dir = o.fx * c.fx + o.fz * c.fz, al = dir > .75 && o.road !== c.road && Math.abs(-(o.x - c.x) * c.fz + (o.z - c.z) * c.fx) > 2.2 ? 0 : Math.abs(dir); /* two streets that run together at a sharp angle cross too */ const sp = Math.abs(o.v); if (ring && !c.road?.round && d < 17 && sp > .4) return c.jt < 14; if (al > .75) return false; if (d < 8 && sp > .4) return c.jt < 9; if (c.jt > 6) return false; const to = (dx * o.fx + dz * o.fz) / (d || 1); if (to < .6 || d > 10 + sp * 2.6 || sp < .6) return false; if (o === v && sp > 5.5) return true; const his = rank(o.road || J.r); return his > mine || his === mine && o.fx * -c.fz + o.fz * c.fx < 0; };   // equal streets: the right goes first
+      const clash = o => { const ring = o.road?.round; if (c.road?.round && !ring) return false; const dx = jx - o.x, dz = jz - o.z, d = hyp(dx, dz), dir = o.fx * c.fx + o.fz * c.fz, al = dir > .75 && o.road !== c.road && Math.abs(-(o.x - c.x) * c.fz + (o.z - c.z) * c.fx) > 2.2 ? 0 : Math.abs(dir); /* two streets that run together at a sharp angle cross too */ const sp = Math.abs(o.v); if (ring && !c.road?.round && d < 17 && sp > .4) return c.jt < 14; if (al > .75) return false; if (d < 8 && sp > .4) return c.jt < 9; if (c.jt > 6) return false; const to = (dx * o.fx + dz * o.fz) / (d || 1); if (to < .6 || d > 10 + sp * 2.6 || sp < .6) return false; if (o === v && (sp > 5.5 || (c.road?.w || 6) < 7.5)) return true; /* in a narrow side street the two do not fit round one corner: the bus goes first */ const his = rank(o.road || J.r); return his > mine || his === mine && o.fx * -c.fz + o.fz * c.fx < 0; };   // equal streets: the right goes first
       const vx = jx - v.x, vz = jz - v.z, vd = hyp(vx, vz), wide = vd < 17 && v.v > .5 && (Math.abs(v.turn) > .1 || v.signal) && v.fx * c.fx + v.fz * c.fz < .75 && (vx * v.fx + vz * v.fz > -3) && c.jt < 10;   // the bus turns here
       if (wide || clash(v) || this.cars.some(o => o !== c && hyp(o.x - jx, o.z - jz) < 60 && clash(o))) { const stop = J.s - c.s - half - Math.max(wide ? 7.5 : 5, W.crossW.get(J.node) || 0, vd < 45 ? Math.min(8, 4.6 / Math.sqrt(Math.max(.1, 1 - (v.fx * c.fx + v.fz * c.fz) ** 2))) : 0); if (stop > -3) { c.yield = true; goal = Math.min(goal, Math.sqrt(2 * 2.2 * Math.max(0, stop))); } }
     } else c.jt = 0;
@@ -524,7 +526,7 @@ class Traffic {
     this.tick++; this.clock += dt; this.signal(v); if ((this.wait -= dt) <= 0) { this.wait = .12; this.populate(v, false); }
     for (let i = this.cars.length - 1; i >= 0; i--) {
       const c = this.cars[i]; if ((this.tick + i) % 4 === 0) { this.grow(c); this.think(c, v, dt * 4); c.path.trim(c.s - 12); }
-      c.halt = Math.max(0, c.halt - dt); c.v = Math.max(0, c.v + c.a * dt); c.s += c.v * dt; if (c.back > 0) { c.back = Math.max(0, c.back - dt); const bx = c.x - c.fx * (c.len / 2 + 2), bz = c.z - c.fz * (c.len / 2 + 2); if (c.s > c.path.p[0].s + c.len && !this.cars.some(o => o !== c && hyp(o.x - bx, o.z - bz) < 3)) c.s -= 1.7 * dt; } c.spin += c.v * dt / .32; const dl = c.latT + (c.passing ? 0 : c.hug) - c.lat; c.lat += clamp(dl, -1, 1) * Math.min(1, c.v * .3 + (c.hug > c.lat ? .12 : 0) + (c.path.end ? .3 : 0) + (c.back ? .9 : 0)) * dt * 1.9; if (!c.halt) { c.ox *= 1 - dt * .6 * Math.min(1, c.v); c.oz *= 1 - dt * .6 * Math.min(1, c.v); } const yaw = c.yaw; this.pose(c); let tw = c.yaw - yaw; if (tw > 3.14) tw -= 6.28319; else if (tw < -3.14) tw += 6.28319; const q5 = Math.min(1, dt * 5); c.nod += (clamp(c.v < .05 ? 0 : c.a * .0045, -.022, .01) - c.nod) * q5; c.lean += (clamp(-tw / dt * c.v * .007, -.03, .03) - c.lean) * q5;
+      c.halt = Math.max(0, c.halt - dt); c.v = Math.max(0, c.v + c.a * dt); c.s += c.v * dt; if (c.back > 0) { c.back = Math.max(0, c.back - dt); const bx = c.x - c.fx * (c.len / 2 + 2), bz = c.z - c.fz * (c.len / 2 + 2); if (c.s > c.path.p[0].s + c.len && !this.cars.some(o => o !== c && hyp(o.x - bx, o.z - bz) < 3)) c.s -= 1.7 * dt; } c.spin += c.v * dt / .32; const dl = c.latT + (c.passing ? 0 : c.hug) - c.lat; c.lat += clamp(dl, -1, 1) * Math.min(1, c.v * .3 + (c.hug > c.lat || c.pin > 5 ? .12 : 0) + (c.path.end ? .3 : 0) + (c.back ? .9 : 0)) * dt * 1.9; if (!c.halt) { c.ox *= 1 - dt * .6 * Math.min(1, c.v); c.oz *= 1 - dt * .6 * Math.min(1, c.v); } const yaw = c.yaw; this.pose(c); let tw = c.yaw - yaw; if (tw > 3.14) tw -= 6.28319; else if (tw < -3.14) tw += 6.28319; const q5 = Math.min(1, dt * 5); c.nod += (clamp(c.v < .05 ? 0 : c.a * .0045, -.022, .01) - c.nod) * q5; c.lean += (clamp(-tw / dt * c.v * .007, -.03, .03) - c.lean) * q5;
       if (c.a < -1 || c.v < .15) c.stop = true; else if (c.a > -.35) c.stop = false;   // brake lamps do not flicker
       const d = hyp(c.x - v.x, c.z - v.z); if (d > this.radius + 50 || (c.path.end && c.path.last - c.s < 8 || c.still > 30 && c.still < 1e9) && d > 60 && this.hidden(v, c.x, c.z, false)) this.cars.splice(i, 1);
     }

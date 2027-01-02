@@ -7,10 +7,15 @@ const FARE = 25, PUPIL = 17.5;   // TL
 // Each line is a list of real places; the way between them is found on the real streets.
 // A line with a place in a closed neighbourhood shows up as "Geliştiriliyor" until that neighbourhood opens.
 export const LINES = [
-  { id: 'cumhuriyet', name: 'Orhan Ekinci Bulvarı – Cumhuriyet – Devlet Hastanesi', via: [[165, 215], [340, 520], [700, 500], [1480, 262]], viaBack: [[1480, 262], [165, 215]], kind: 'dolmus' },
-  { id: 'namikkemal', name: 'Namık Kemal – Uğur Mumcu Bulvarı', via: [[165, 215], [75, 690], [-235, 870], [-300, 1180], [-560, 330]], kind: 'dolmus' },
-  { id: 'ikimahalle', name: 'Uğur Mumcu Bulvarı – Devlet Hastanesi', via: [[-560, 330], [-300, 1180], [340, 520], [700, 500], [1480, 262]], viaBack: [[1480, 262], [-160, 860], [-300, 1180], [-560, 330]], kind: 'dolmus' },
+  { id: 'cumhuriyet', name: 'Orhan Ekinci Bulvarı – 113. Sokak – Devlet Hastanesi', via: [[165, 215], [340, 520], [440, 510], [500, 520], [620, 430], [590, 380], [745, 288], [740, 400], [850, 378], [950, 392], [1000, 280], [1480, 262]], viaBack: [[1480, 262], [1000, 280], [960, 400], [850, 375], [745, 330], [620, 430], [500, 520], [440, 510], [375, 395], [300, 300], [230, 265], [165, 215]], kind: 'dolmus' },
+  { id: 'namikkemal', name: 'Bakü Sokak – Aşık Sefai – Uğur Mumcu Bulvarı', via: [[90, 130], [75, 367], [10, 390], [0, 500], [-20, 580], [-190, 680], [-300, 690], [-250, 830], [-370, 870], [-345, 980], [-510, 975], [-515, 700], [-300, 590], [-400, 480], [-560, 330]], viaBack: [[-560, 330], [-400, 480], [-300, 590], [-300, 690], [-190, 680], [-175, 560], [-20, 590], [0, 500], [10, 390], [15, 310], [75, 205], [-15, 95], [45, 75], [165, 215]], kind: 'dolmus' },
+  { id: 'ikimahalle', name: 'Uğur Mumcu Bulvarı – Şehitler – Devlet Hastanesi', via: [[-560, 330], [-300, 690], [-190, 685], [-175, 560], [-20, 590], [60, 590], [375, 590], [500, 520], [620, 430], [590, 380], [745, 288], [740, 400], [850, 378], [950, 392], [1000, 280], [1480, 262]], viaBack: [[1480, 262], [1000, 280], [960, 400], [850, 375], [745, 330], [620, 430], [500, 520], [390, 590], [390, 705], [250, 770], [95, 830], [-60, 905], [-190, 985], [-250, 830], [-300, 690], [-560, 330]], kind: 'dolmus' },
   { id: 'ortaokul', name: 'Öğrenci servisi – Ş. H. Birimen Ortaokulu', via: [[-400, 1380], [-400, 560], [100, 300], [880, 450], [483, 705]], kind: 'servis', time: 600 },
+  { id: 'silistre', name: 'Silistre Sokak – Elçibey Parkı – Orhan Ekinci', via: [[-560, 330], [-440, 312], [-250, 272], [-125, 240], [-90, 237], [-70, 178], [15, 140], [-15, 95], [45, 75], [165, 215], [340, 520], [440, 510], [500, 520], [375, 580], [480, 745]], viaBack: [[500, 770], [380, 590], [450, 510], [340, 330], [300, 300], [255, 190], [150, 195], [45, 60], [-190, 150], [-250, 272], [-440, 312], [-560, 330]], kind: 'dolmus' },
+  { id: 'ziyapasa', name: 'Muhammed Salih Sokak – Ziya Paşa Caddesi', via: [[165, 215], [60, 590], [95, 830], [250, 770], [320, 880], [160, 945], [185, 1005], [370, 915], [430, 1000], [490, 1015], [640, 950], [790, 920]], viaBack: [[790, 920], [640, 950], [490, 1015], [430, 1000], [370, 915], [185, 1005], [160, 945], [320, 880], [250, 770], [95, 830], [60, 590], [165, 215]], kind: 'dolmus' },
+  { id: 'kemaldal', name: 'Prof. Dr. Kemal Dal Caddesi – Devlet Hastanesi', via: [[90, 130], [255, 190], [255, 105], [330, 70], [450, 15], [690, 45], [1040, 100], [1000, 200], [980, 290], [1110, 210], [1480, 262]], viaBack: [[1480, 262], [1110, 210], [980, 290], [1000, 200], [1040, 100], [690, 45], [450, 15], [330, 70], [255, 105], [255, 190], [165, 215]], kind: 'dolmus' },
+  { id: 'sokak47', name: '47. Sokak – 50. Sokak – Fahrettin Paşa Camii', via: [[-560, 330], [-400, 390], [-310, 475], [-145, 420], [-190, 685], [-300, 690], [-250, 830], [-370, 870], [-450, 980], [-200, 985], [-290, 1040], [-280, 1200], [-140, 1180], [75, 1065], [180, 1010], [95, 830], [60, 590], [165, 215]], kind: 'dolmus' },
+  { id: 'sokak137', name: '137. Sokak – Orhan Ekinci Bulvarı', via: [[1480, 262], [1100, 210], [1060, 360], [950, 390], [930, 540], [1000, 575], [960, 760], [830, 780], [790, 870], [750, 915], [530, 815], [380, 590], [165, 215]], viaBack: [[165, 215], [380, 590], [530, 815], [710, 905], [790, 870], [830, 780], [960, 760], [1000, 575], [930, 540], [950, 390], [1060, 360], [1100, 210], [1480, 262]], kind: 'dolmus' },
   { id: 'otogar', name: 'Otogar – Meydan – Gar', via: [[1470, -800], [0, 18], [-400, 160]], kind: 'dolmus' },
   { id: 'hastane', name: 'Stadyum – Çarşı – Devlet Hastanesi', via: [[-800, -3180], [-330, -1400], [-270, -790], [0, 18], [1470, 170]], kind: 'dolmus' },
   { id: 'mangit', name: 'Çarşı – Büyükmangıt köy hattı', via: [[-270, -790], [-1490, -1400], [-4811, -2110]], kind: 'dolmus' },
@@ -29,7 +34,7 @@ export function buildLine(def, back) {
   const used = new Set();
   for (let i = 0; i <= n; i++) {
     const want = 30 + (L - 60) * i / n; let s = null;
-    for (let d = 0; d < 180 && !s; d = d <= 0 ? -d + 12 : -d) { const q = want + d; if (q > 15 && q < L - 10) s = spot(line, q); }
+    for (const [far, free] of [[50, [-9, -4, 0, 4, 8]], [180, [-4, 0, 4]]]) for (let d = 0; d < far && !s; d = d <= 0 ? -d + 12 : -d) { const q = want + d; if (q > 15 && q < L - 10) s = spot(line, q, free); }   // first a place with a whole pavement, not the tip between two streets
     if (!s || line.stops.length && s.s - line.stops[line.stops.length - 1].s < 120) continue;
     s.name = nameFor(s, used); used.add(s.name); s.i = line.stops.length; line.stops.push(s);
   }
@@ -42,21 +47,24 @@ export function pointAt(line, s) {
   return { x: a[0] + (b[0] - a[0]) * t, z: a[1] + (b[1] - a[1]) * t, dx: (b[0] - a[0]) / l, dz: (b[1] - a[1]) / l };
 }
 // A stop needs a straight piece of flat road and free pavement on the right-hand side.
-function spot(line, s) {
+function spot(line, s, free = [-4, 0, 4]) {
   const p = pointAt(line, s), a = pointAt(line, s - 14), b = pointAt(line, s + 14);
   if (a.dx * b.dx + a.dz * b.dz < .96) return null;
   const { road, y } = groundAt(p.x, p.z, 1); if (!road || y > .1 || road.w < 5.5) return null; // groundAt reuses one result object
   const w = road.w / 2, rx = -p.dz, rz = p.dx, o = { x: p.x + rx * (w + 2), z: p.z + rz * (w + 2) };
-  for (const k of [-4, 0, 4]) { const x = o.x + p.dx * k, z = o.z + p.dz * k; if (buildingAt(x, z) || groundAt(x, z, 1).road) return null; }
+  for (const k of free) { const x = o.x + p.dx * k, z = o.z + p.dz * k; if (buildingAt(x, z) || groundAt(x, z, 1).road) return null; }
   return { s, px: p.x + rx * Math.max(0, w - 1.3), pz: p.z + rz * Math.max(0, w - 1.3), x: o.x, z: o.z, dx: p.dx, dz: p.dz, rx, rz, road: road.name, wait: [] };
 }
 const GOOD = { square: 9, hospital: 8, station: 8, train_station: 8, bus_station: 8, stadium: 7, park: 7, school: 6, place_of_worship: 6, courthouse: 6, community_centre: 7, clinic: 5, pharmacy: 4, bakery: 3, social_facility: 5 };
-const short = n => n.replace(/ (İlkokulu|Ortaokulu|Anaokulu|Mesleki ve Teknik Anadolu Lisesi|Anadolu Lisesi)$/, ' Okulu').replace(/^Ceyhan (?=.{9})/, '');
+const short = n => n.replace(/ (İlkokulu|Ortaokulu|Anaokulu|Mesleki ve Teknik Anadolu Lisesi|Anadolu Lisesi)$/, ' Okulu').replace(/^Ceyhan (?=.{9})/, '').replace(/^Ceyhan$/, 'Ceyhan Garı').replace('Saglıgı', 'Sağlığı').replace('Camlıyol', 'Çamlıyol');
 function nameFor(s, used) {
   let best = null, bs = 0;
   for (const p of W.places) { const q = GOOD[p.k]; if (!q) continue; const d = Math.hypot(p.x - s.x, p.z - s.z), v = q - d / 40, n = short(p.name); if (d < 200 && v > bs && !used.has(n) && n.length < 27) { bs = v; best = n; } }
   if (best) return best;
-  for (const n of [s.road, hoodAt(s.x, s.z) + ' Mah.']) if (n && !used.has(n)) return n;
+  if (s.road && !used.has(s.road)) return s.road;
+  // a street without a name on the map: the named street at the next corner tells where it is, as people would say it
+  let cn = null, cd = 260; for (const r of W.roads) if (r.name && r.name !== s.road && !/Bulvarı/.test(r.name) && !used.has(r.name + ' Köşesi')) for (const k of r.n) { const d = Math.hypot(W.nx[k] - s.x, W.nz[k] - s.z); if (d < cd) { cd = d; cn = r.name; } }
+  if (cn) return cn + ' Köşesi'; const hood = hoodAt(s.x, s.z) + ' Mah.'; if (!used.has(hood)) return hood;
   for (let i = 2; ; i++) { const n = `${s.road || hoodAt(s.x, s.z)} ${i}`; if (!used.has(n)) return n; }
 }
 

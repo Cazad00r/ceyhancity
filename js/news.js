@@ -1,6 +1,12 @@
 // What changed in each version, newest first, in the player's words. Shown once after an update and from the menu.
 // Every published version gets an entry here (rule in AGENTS.md).
 export const NEWS = [
+  { name: 'Sürüm 0.41', date: '2 Ocak 2027', items: [
+    'Beş yeni ara sokak hattı: Silistre Sokak ve Elçibey Parkı, Muhammed Salih ve Ziya Paşa, Prof. Dr. Kemal Dal Caddesi, 47. ve 50. Sokak, 137. Sokak.',
+    'Cumhuriyet, Namık Kemal ve Uğur Mumcu hatları artık yalnız bulvardan gitmiyor, ara sokaklara da uğruyor. Duraklar en yakın sokağın adını taşıyor.',
+    'Trafik biraz arttı: yolda daha çok araç, kaldırımda daha çok yürüyen, sokaklarda daha çok park etmiş araç var.',
+    'Dar sokak köşesinde karşıdan gelen araç dolmuşa yol verir.',
+  ] },
   { name: 'Sürüm 0.40', date: '2 Ocak 2027', items: [
     'Yolcuların tam anlaşılmayan 174 sözü yeniden kaydedildi, en temiz olanları oyuna kondu.',
   ] },

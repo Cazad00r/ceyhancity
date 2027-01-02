@@ -4,7 +4,7 @@ const R1 = n => Math.round(n * 100) / 100, one = p => [p.to, p.look, p.pupil ? 1
 export const OLD = 24 * 3600e3;   // who comes back after a day starts at the menu
 export function keep(trip, v, title, clock, wet, rain = 0) {
   if (!trip || trip.done || !trip.line) return null; const L = trip.line;
-  return { at: Date.now(), line: L.def.id, back: L.back ? 1 : 0, title, car: v.spec.id, x: R1(v.x), z: R1(v.z), yaw: R1(v.yaw), next: trip.next, served: trip.served === trip.stop ? 1 : 0, s: R1(trip.s), t: R1(trip.t), clock: R1(clock), wet: R1(wet), rain: R1(rain),
+  return { at: Date.now(), line: L.def.id, len: Math.round(L.length), back: L.back ? 1 : 0, title, car: v.spec.id, x: R1(v.x), z: R1(v.z), yaw: R1(v.yaw), next: trip.next, served: trip.served === trip.stop ? 1 : 0, s: R1(trip.s), t: R1(trip.t), clock: R1(clock), wet: R1(wet), rain: R1(rain),
     n: [trip.cash, trip.tips, trip.carried, trip.missed, R1(trip.comfort), trip.silk || 0, trip.silkBest || 0, trip.crashes || 0, trip.wish.asked, trip.wish.kept, trip.desk?.best || 0, trip.rest ?? 1, trip.dodged || 0], aboard: trip.aboard.map(one), wait: L.stops.map(s => s.wait.map(one)) };
 }
 export const fresh = k => !!k && k.line && Date.now() - k.at < OLD && Array.isArray(k.aboard);

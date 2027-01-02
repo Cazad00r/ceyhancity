@@ -102,6 +102,9 @@ Bir iş bu dört maddeden birine hizmet etmiyorsa sıraya girmez.
 | 83 | Radyoyu açınca bazen ezan ve sokak sesi geliyor, onarılsın; bu sesler gezerken rastgele, sokaktan, dışarıdan duyulsun, radyodan değil | Yapıldı (0.38): `js/sound.js` street ve hear, `js/main.js` around, deneme `tools/street.mjs` |
 | 84 | Oyuna cami eklensin, ezan sesi oradan gelsin | Yapıldı (0.38): dört cami gerçek yerinde, ezan en yakın caminin minaresinden |
 | 85 | Araç içi kamerasında eksik, yarım, çizgisi yanlış nesne ve kaplamalar düzeltilsin; aşağı bakınca zeminden yol görünmesin; kusursuza yakın modeller | Yapıldı (0.39): zemin, tavan, pedallar, koltuk, kapı döşemesi, şoförün gövdesi (`js/busbody.js`, `js/driver.js`), deneme `tools/cockpit.mjs` |
+| 86 | Trafik ve araç yoğunluğu biraz artsın | Yapıldı (0.41): normalde 26 yerine 34 araç, 24 yerine 28 yürüyen, park etmiş araç 1662 yerine 2012 (`js/traffic.js` LEVELS) |
+| 87 | Ara sokaklardan geçen yeni hatlar | Yapıldı (0.41): silistre, ziyapasa, kemaldal, sokak47, sokak137 (`js/line.js` LINES) |
+| 88 | Hatlar ara yollara ve sokaklara da uğrasın | Yapıldı (0.41): üç eski dolmuş hattının yolu yenilendi, yolun %42-71'i ara sokak |
 
 ## Sıradaki aşamalar
 
