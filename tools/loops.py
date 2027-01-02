@@ -25,6 +25,7 @@ def horn(n, src, a, l, steady, hold=.6, lo=150, hi=12000, peak=.8):
     """a horn that can be held: its own start, then the steady part (steady: from, length, in seconds after a) laid on itself wave on wave. The game repeats .5 to .5+hold"""
     x = band(read(src, a, l), lo, hi); i, m = int(steady[0] * S), int(steady[1] * S); b = x[i:i + m]; f = int(.05 * S); k = np.arange(m // 2, m - f); w = b[:f]
     c = [np.dot(b[j:j + f], w) / (np.linalg.norm(b[j:j + f]) + 1e-9) for j in k]; p = int(k[int(np.argmax(c))]); r = b[:p].copy(); u = np.linspace(0, 1, f); r[:f] = b[p:p + f] * (1 - u) + b[:f] * u   # one turn of p samples that ends where it begins
+    g = np.sqrt(np.convolve(np.tile(r ** 2, 3), np.ones(1200) / 1200, 'same')[p:2 * p]); r *= g.mean() / g   # and is equally loud all the way round
     L = int(hold * S); t = np.arange(int(1.5 * S)) * (round(L / p) * p / L); body = np.interp(t % p, np.arange(p + 1), np.append(r, r[0])).astype(np.float32); y = np.concatenate([x[:i], body]); y[:200] *= np.linspace(0, 1, 200); y[-int(.08 * S):] *= np.linspace(1, 0, int(.08 * S)); write(n, y, peak)
 def engine(n, src, a, l, lo=35, hi=9000, peak=.6):
     """an engine loop of l seconds: it closes where the wave fits itself best, so the note runs on without a beat. In the game it repeats .12 to .12+l"""
@@ -44,21 +45,13 @@ only = sys.argv[2:]
 def do(n, f, *a, **k):
     if not only or n in only: f(n, *a, **k)
 do('avuc', shot, 'fs-coin5', .5, .8, 300); do('kagit', shot, 'fs-note1', 0, .55, 200); do('lastik', shot, 'fs-skid1', 0, 1.5, 200, 9000, .7); do('sehir', loop, 'fs-park', 1, 30, 120)
-# second round, after Patron's marks of 2 January 2027. '+' are the other choices, heard only on the sound page (yapitlar/ses)
-do('@dolmus-hand', shot, 'fs-574251', .45, .55, 90); do('+dolmus-hand-b', shot, 'fs-439251', 9.9, .9, 90); do('+dolmus-hand-c', shot, 'fs-636520', 10.9, .9, 90)
-do('@dolmus-brake', shot, 'fs-803190', 3.84, 1.1, 250, 7000); do('+dolmus-brake-b', shot, 'fs-706273', 9.9, 1.95, 250); do('+dolmus-brake-c', shot, 'fs-715711', 3.2, 2.2, 120)
-do('@dolmus-tick', shot, 'fs-830200', 1.40, .2, 150); do('@dolmus-tock', shot, 'fs-830200', 1.74, .2, 150); do('+dolmus-tick-b', shot, 'fs-195994', 1.34, .2, 150); do('+dolmus-tock-b', shot, 'fs-195994', 1.68, .2, 150)
-do('+dolmus-tick-c', shot, 'fs-446322', .76, .2, 150); do('+dolmus-tock-c', shot, 'fs-446322', 1.11, .2, 150)
-do('+dolmus-sinyal', pair, 'sound/dolmus-tick.mp3', 'sound/dolmus-tock.mp3'); do('+dolmus-sinyal-b', pair, 'yapitlar/ses/secenek/dolmus-tick-b.mp3', 'yapitlar/ses/secenek/dolmus-tock-b.mp3'); do('+dolmus-sinyal-c', pair, 'yapitlar/ses/secenek/dolmus-tick-c.mp3', 'yapitlar/ses/secenek/dolmus-tock-c.mp3')
-do('@dolmus-horn', horn, 'fs-379034', 1.28, .7, (.15, .42)); do('+dolmus-horn-b', shot, 'fs-457425', 1.05, .55, 150); do('+dolmus-horn-c', shot, 'fs-719428', 1.95, .45, 150)
-do('@dolmus-2', engine, 'fs-448217', 83.3, 2, peak=.85); do('+dolmus-2-b', higher, 'dolmus-1', .12, 2, 4 / 3)
-do('bozuk', shot, 'fs-419469', 2.8, 1.2, 120); do('+ortak-bozuk-b', shot, 'fs-563264', 3.15, .9, 300)
-do('korna', shot, 'fs-436589', 0, .65, 150); do('+ortak-korna-b', shot, 'fs-719428', .98, .35, 150); do('korna2', shot, 'fs-457425', 4.28, .5, 150); do('+ortak-korna2-b', shot, 'fs-349922', 1.38, .9, 150)
-do('carpma', shot, 'fs-237375', .38, 2.6, 40); do('+ortak-carpma-b', shot, 'fs-592388', 0, 2, 40); do('+ortak-carpma-c', shot, 'fs-862565', .6, 2.6, 40)
-do('silecek', shot, 'fs-797982', 4.66, .66, 120, 6000, .6); do('+ortak-silecek-b', shot, 'fs-863187', 2.15, 1.75, 120, 8000, .6); do('+ortak-silecek-c', shot, 'fs-573586', .9, 1.2, 120, 8000, .6)
-do('yagmur', loop, 'fs-46525', 0, 8.5, 80); do('+ortak-yagmur-b', loop, 'fs-829349', 50, 12, 80); do('+ortak-yagmur-c', loop, 'fs-698500', 6, 12, 80)
-do('gece', loop, 'fs-402734', 0, 18, 700); do('+ortak-gece-b', loop, 'fs-746366', 0, 20, 150); do('+ortak-gece-c', loop, 'fs-495396', 10, 20, 400)
-do('cicek', loop, 'fs-320113', .5, 9, 700); do('+ortak-cicek-b', loop, 'fs-272169', .3, 9, 700)
+# second round, after Patron's marks of 2 January 2027: this is what Patron marked as good on the sound page
+do('@dolmus-hand', shot, 'fs-636520', 10.9, .9, 90); do('@dolmus-brake', shot, 'fs-715711', 3.2, 2.2, 120)
+do('@dolmus-tick', shot, 'fs-446322', .76, .2, 150); do('@dolmus-tock', shot, 'fs-446322', 1.11, .2, 150)
+do('@dolmus-horn', horn, 'fs-457425', 1.05, .6, (.09, .2)); do('@dolmus-2', higher, 'dolmus-1', .12, 2, 4 / 3)
+do('bozuk', shot, 'fs-563264', 3.15, .9, 300); do('korna', shot, 'fs-436589', 0, .65, 150); do('korna2', shot, 'fs-457425', 4.28, .5, 150)
+do('carpma', shot, 'fs-862565', .6, 2.6, 40); do('silecek', shot, 'fs-863187', 2.15, 1.75, 120, 8000, .6); do('yagmur', loop, 'fs-829349', 50, 12, 80)
+do('gece', loop, 'fs-495396', 10, 20, 400); do('cicek', loop, 'fs-272169', .3, 9, 700)
 for n, s in [('sut-ictim', 'sut'), ('uskudar', 'uskudar'), ('rampi', 'rampi'), ('saza-niye', 'saza')]: do(n, song, 'tk-' + s)
 do('menu', song, 'fs-115227', .2, 79, lufs=-18); do('ud', song, 'fs-126098', .2, 87.5, fade=3)
 do('ezan', song, 'aporee_73529_85933', q='48k', lufs=-20, fade=3, af='highpass=f=150,'); do('karpuz', song, 'aporee_37486_42923', 0, 44, q='48k', lufs=-20, fade=5, af='highpass=f=150,'); do('davul', song, 'aporee_64324_74220', 20, 50, q='48k', lufs=-20, fade=8, af='highpass=f=70,')

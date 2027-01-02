@@ -16,17 +16,9 @@
     "don": 1
    },
    {
-    "id": "dolmus-2-r2",
-    "ad": "Motor, yüksek devir: oyunda, VW dizel",
-    "dosya": "sound/dolmus-2.mp3",
-    "don": 1,
-    "yeni": 1
-   },
-   {
     "id": "dolmus-2-b-r2",
-    "ad": "Motor, yüksek devir: 2. seçenek, dolmuşun kendi motoru, hızlandırılmış",
-    "dosya": "secenek/dolmus-2-b.mp3",
-    "yeni": 1,
+    "ad": "Motor, yüksek devir",
+    "dosya": "sound/dolmus-2.mp3",
     "don": 1
    },
    {
@@ -50,79 +42,25 @@
     "dosya": "sound/dolmus-gear.mp3"
    },
    {
-    "id": "dolmus-hand-r2",
-    "ad": "El freni: oyunda",
-    "dosya": "sound/dolmus-hand.mp3",
-    "yeni": 1
-   },
-   {
-    "id": "dolmus-hand-b-r2",
-    "ad": "El freni: 2. seçenek, çekip bırakma",
-    "dosya": "secenek/dolmus-hand-b.mp3",
-    "yeni": 1
-   },
-   {
     "id": "dolmus-hand-c-r2",
-    "ad": "El freni: 3. seçenek, gıcırtılı",
-    "dosya": "secenek/dolmus-hand-c.mp3",
-    "yeni": 1
-   },
-   {
-    "id": "dolmus-brake-r2",
-    "ad": "Fren: oyunda, gıcırtı",
-    "dosya": "sound/dolmus-brake.mp3",
-    "yeni": 1
-   },
-   {
-    "id": "dolmus-brake-b-r2",
-    "ad": "Fren: 2. seçenek, okul otobüsü, ince gıcırtı",
-    "dosya": "secenek/dolmus-brake-b.mp3",
-    "yeni": 1
+    "ad": "El freni",
+    "dosya": "sound/dolmus-hand.mp3"
    },
    {
     "id": "dolmus-brake-c-r2",
-    "ad": "Fren: 3. seçenek, otobüs durağa yanaşıyor",
-    "dosya": "secenek/dolmus-brake-c.mp3",
-    "yeni": 1
-   },
-   {
-    "id": "dolmus-sinyal-r2",
-    "ad": "Sinyal: oyunda, Jeep",
-    "dosya": "secenek/dolmus-sinyal.mp3",
-    "don": 1,
-    "yeni": 1
-   },
-   {
-    "id": "dolmus-sinyal-b-r2",
-    "ad": "Sinyal: 2. seçenek, Toyota",
-    "dosya": "secenek/dolmus-sinyal-b.mp3",
-    "don": 1,
-    "yeni": 1
+    "ad": "Fren",
+    "dosya": "sound/dolmus-brake.mp3"
    },
    {
     "id": "dolmus-sinyal-c-r2",
-    "ad": "Sinyal: 3. seçenek, kuru tık",
-    "dosya": "secenek/dolmus-sinyal-c.mp3",
-    "don": 1,
-    "yeni": 1
-   },
-   {
-    "id": "dolmus-horn-r2",
-    "ad": "Korna: oyunda, basılı tutulabilen",
-    "dosya": "sound/dolmus-horn.mp3",
-    "yeni": 1
+    "ad": "Sinyal",
+    "dosya": "secenek/dolmus-sinyal.mp3",
+    "don": 1
    },
    {
     "id": "dolmus-horn-b-r2",
-    "ad": "Korna: 2. seçenek, Alfa Romeo",
-    "dosya": "secenek/dolmus-horn-b.mp3",
-    "yeni": 1
-   },
-   {
-    "id": "dolmus-horn-c-r2",
-    "ad": "Korna: 3. seçenek, kısa korna",
-    "dosya": "secenek/dolmus-horn-c.mp3",
-    "yeni": 1
+    "ad": "Korna",
+    "dosya": "sound/dolmus-horn.mp3"
    }
   ]
  },
@@ -270,80 +208,27 @@
     "don": 1
    },
    {
-    "id": "ortak-gece-r2",
-    "ad": "Gece böcekleri: oyunda, cırcır korosu",
-    "dosya": "sound/ortak-gece.mp3",
-    "don": 1,
-    "yeni": 1
-   },
-   {
-    "id": "ortak-gece-b-r2",
-    "ad": "Gece böcekleri: 2. seçenek, yaz akşamı",
-    "dosya": "secenek/ortak-gece-b.mp3",
-    "yeni": 1,
-    "don": 1
-   },
-   {
     "id": "ortak-gece-c-r2",
-    "ad": "Gece böcekleri: 3. seçenek, yakında tek cırcır",
-    "dosya": "secenek/ortak-gece-c.mp3",
-    "yeni": 1,
+    "ad": "Gece böcekleri",
+    "dosya": "sound/ortak-gece.mp3",
     "don": 1
-   },
-   {
-    "id": "ortak-cicek-r2",
-    "ad": "Ağustos böceği: oyunda, koro",
-    "dosya": "sound/ortak-cicek.mp3",
-    "don": 1,
-    "yeni": 1
    },
    {
     "id": "ortak-cicek-b-r2",
-    "ad": "Ağustos böceği: 2. seçenek, yakında tek böcek",
-    "dosya": "secenek/ortak-cicek-b.mp3",
-    "yeni": 1,
+    "ad": "Ağustos böceği",
+    "dosya": "sound/ortak-cicek.mp3",
     "don": 1
-   },
-   {
-    "id": "ortak-yagmur-r2",
-    "ad": "Yağmur, araç içi: oyunda, sağanak",
-    "dosya": "sound/ortak-yagmur.mp3",
-    "don": 1,
-    "yeni": 1
    },
    {
     "id": "ortak-yagmur-b-r2",
-    "ad": "Yağmur, araç içi: 2. seçenek, Renault içinde",
-    "dosya": "secenek/ortak-yagmur-b.mp3",
-    "yeni": 1,
+    "ad": "Yağmur, araç içi",
+    "dosya": "sound/ortak-yagmur.mp3",
     "don": 1
-   },
-   {
-    "id": "ortak-yagmur-c-r2",
-    "ad": "Yağmur, araç içi: 3. seçenek, gök gürültülü",
-    "dosya": "secenek/ortak-yagmur-c.mp3",
-    "yeni": 1,
-    "don": 1
-   },
-   {
-    "id": "ortak-silecek-r2",
-    "ad": "Silecek: oyunda, hızlı silecek",
-    "dosya": "sound/ortak-silecek.mp3",
-    "don": 1,
-    "yeni": 1
    },
    {
     "id": "ortak-silecek-b-r2",
-    "ad": "Silecek: 2. seçenek, gidiş dönüş",
-    "dosya": "secenek/ortak-silecek-b.mp3",
-    "yeni": 1,
-    "don": 1
-   },
-   {
-    "id": "ortak-silecek-c-r2",
-    "ad": "Silecek: 3. seçenek, lastik sürtmesi",
-    "dosya": "secenek/ortak-silecek-c.mp3",
-    "yeni": 1,
+    "ad": "Silecek",
+    "dosya": "sound/ortak-silecek.mp3",
     "don": 1
    },
    {
@@ -354,57 +239,23 @@
    },
    {
     "id": "ortak-korna-r2",
-    "ad": "Trafik kornası 1: oyunda, Mini",
-    "dosya": "sound/ortak-korna.mp3",
-    "yeni": 1
-   },
-   {
-    "id": "ortak-korna-b-r2",
-    "ad": "Trafik kornası 1: 2. seçenek, çok kısa",
-    "dosya": "secenek/ortak-korna-b.mp3",
-    "yeni": 1
+    "ad": "Trafik kornası 1",
+    "dosya": "sound/ortak-korna.mp3"
    },
    {
     "id": "ortak-korna2-r2",
-    "ad": "Trafik kornası 2: oyunda, Alfa Romeo",
-    "dosya": "sound/ortak-korna2.mp3",
-    "yeni": 1
-   },
-   {
-    "id": "ortak-korna2-b-r2",
-    "ad": "Trafik kornası 2: 2. seçenek, çift basış",
-    "dosya": "secenek/ortak-korna2-b.mp3",
-    "yeni": 1
-   },
-   {
-    "id": "ortak-carpma-r2",
-    "ad": "Çarpma: oyunda, cam kırığıyla",
-    "dosya": "sound/ortak-carpma.mp3",
-    "yeni": 1
-   },
-   {
-    "id": "ortak-carpma-b-r2",
-    "ad": "Çarpma: 2. seçenek, sac sesi",
-    "dosya": "secenek/ortak-carpma-b.mp3",
-    "yeni": 1
+    "ad": "Trafik kornası 2",
+    "dosya": "sound/ortak-korna2.mp3"
    },
    {
     "id": "ortak-carpma-c-r2",
-    "ad": "Çarpma: 3. seçenek, ağır çarpma",
-    "dosya": "secenek/ortak-carpma-c.mp3",
-    "yeni": 1
-   },
-   {
-    "id": "ortak-bozuk-r2",
-    "ad": "Bozuk para: oyunda, masaya düşen",
-    "dosya": "sound/ortak-bozuk.mp3",
-    "yeni": 1
+    "ad": "Çarpma",
+    "dosya": "sound/ortak-carpma.mp3"
    },
    {
     "id": "ortak-bozuk-b-r2",
-    "ad": "Bozuk para: 2. seçenek, tek düşüş",
-    "dosya": "secenek/ortak-bozuk-b.mp3",
-    "yeni": 1
+    "ad": "Bozuk para",
+    "dosya": "sound/ortak-bozuk.mp3"
    },
    {
     "id": "ortak-avuc",
@@ -425,14 +276,12 @@
    {
     "id": "muzik-baglama",
     "ad": "Bağlama (menüde ve radyoda)",
-    "dosya": "muzik/menu.mp3",
-    "yeni": 1
+    "dosya": "muzik/menu.mp3"
    },
    {
     "id": "muzik-ud",
     "ad": "Ud ile bir şarkı, Asım Tokel",
-    "dosya": "muzik/ud.mp3",
-    "yeni": 1
+    "dosya": "muzik/ud.mp3"
    },
    {
     "id": "muzik-uskudar",

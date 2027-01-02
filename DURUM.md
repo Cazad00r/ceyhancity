@@ -15,6 +15,7 @@ Yeni bir oturum veya başka bir yapay zekâ [AGENTS.md](AGENTS.md) ile başlar. 
 
 ### Yapılan işin günlüğü (en yenisi üstte)
 
+- **2 Ocak 10.25, Sürüm 0.34:** Patron'un ses sayfasında "İyi" dediği seçenekler oyuna kondu (`tools/loops.py`, ikinci tur). Patron yolcu seslerinin daha doğal ve duygulu olmasını, İyi işaretliler dahil hepsinin yenilenip doğrudan oyuna konmasını istedi; VoxCPM2 ile yapılıyor.
 - **2 Ocak 09.50, Sürüm 0.33:** Patron'un 21 "Değişsin" işareti uygulandı: 14 araç, hava ve sokak sesi yeni gerçek kayıtlardan kesildi, 7 parça çıktı, bağlama ve ud girdi. "Kendi müziğim" (IndexedDB) denendi: ekleme, çalma, yeniden açma, silme çalışıyor. 186 yolcu kaydı ses sayfasında, onay bekliyor. Rastgele oynama denemesi (bir tohum) hatasız.
 - **Sürüm 0.32 (2 Ocak):** iPhone 13, 0.31 testi 54 kareydi; sebep her sürümde ağır basamağa dönülmesi. Basamak ve fazla gelen ayar artık saklanır. Denendi: benzetim (kayıtlı telefonda geç kare 0), `screen`, `speed`. Yeni araç: `calls.mjs`.
 - **Sürüm 0.31 (2 Ocak):** Patron'un 0.30 hız testi hata verdi: telefonda iki sürümün dosyaları karışmıştı. Her dosya içerik özetiyle istenir ve denetlenir. Denendi: `update.mjs` (yarım yüklenen sürüm alınmıyor, tam olan alınıyor, çevrimdışı açılıyor), `speed.mjs` baştan sona.

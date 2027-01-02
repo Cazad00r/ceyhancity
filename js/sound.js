@@ -2,7 +2,7 @@
 // Short sounds are fetched and decoded while the game loads, so the first tap already plays them; a browser only lets them out after that tap.
 import { Radio, Menu, MENU, Player } from './radio.js';
 // engine loops: [firing frequency in Hz, length of the loop in seconds]; four-stroke, four cylinders: Hz = rpm / 30
-const ENGINE = {"dolmus": [[22.0, 2.9091], [46, 2.0], [72.4, 2.0]], "midibus": [[29.0, 2.8966], [48, 2.0], [88, 2.0]], "servis": [[25.8, 2.3301], [50, 0.72], [80, 0.95]]};
+const ENGINE = {"dolmus": [[22.0, 2.9091], [46, 2.0], [61.33, 3.0]], "midibus": [[29.0, 2.8966], [48, 2.0], [88, 2.0]], "servis": [[25.8, 2.3301], [50, 0.72], [80, 0.95]]};
 const TOP = { dolmus: 92, midibus: 108, servis: 112 };      // firing frequency at the red line
 const SHOTS = ['open', 'close', 'start', 'gear', 'hand', 'brake', 'tick', 'tock', 'horn'], NONE = { servis: ['start'] };
 const HELD = { dolmushorn: [.5, 1.1] };   // a held horn goes round this seamless part of its file (horn in tools/loops.py)
@@ -10,7 +10,7 @@ const LEVEL = { dolmus: { eng: 1, open: .95, close: .8, start: .5, gear: .4, han
 // sounds of the town and the cash box: [file, level, loop]. Loops hold on to themselves over one second (tools/loops.py), see ring()
 export const COMMON = {
   coin: ['ortak-bozuk', .3], till: ['ortak-avuc', .5], note: ['ortak-kagit', .4], honk: ['ortak-korna', .34], honk2: ['ortak-korna2', .3], crash: ['ortak-carpma', .8], skid: ['ortak-lastik', .3], wipe: ['ortak-silecek', .3],
-  rain: ['ortak-yagmur', .55, 8.5], town: ['ortak-sehir', .3, 30], night: ['ortak-gece', .22, 18], heat: ['ortak-cicek', .12, 9],
+  rain: ['ortak-yagmur', .55, 12], town: ['ortak-sehir', .3, 30], night: ['ortak-gece', .22, 20], heat: ['ortak-cicek', .12, 9],
 };
 // what comes past now and then, streamed from muzik/: [file, level, seconds it lasts]
 const STREET = { karpuz: ['karpuz.mp3', .5, 44], davul: ['davul.mp3', .5, 50], ezan: ['ezan.mp3', .5, 154] };
