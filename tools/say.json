@@ -1,0 +1,203 @@
+{
+ "sesler": {
+  "a1": {
+   "kisi": "An 80 year old village grandfather, natural trembling breathy old man's voice, slow warm storytelling, real conversation",
+   "cumle": "Ah evladım, biz bu yaşa kolay gelmedik. Çok çalıştık, çok şükür bugünümüze.",
+   "tohum": 34
+  },
+  "a2": {
+   "kisi": "Male voice. A retired gentleman, 64, low calm resonant voice, slow and kind conversation",
+   "cumle": "Evladım, emekli olduk artık, sabah gazetemi alırım, parkta şöyle bir yürürüm.",
+   "tohum": 12
+  },
+  "a3": {
+   "kisi": "A 70 year old Turkish man, joking, grumpy but lovable, thin nasal cracking old voice, natural everyday native Turkish conversation, clear close recording",
+   "cumle": "Eskiden bu yolu yürürdük be, şimdi iki adım atınca nefesimiz kesiliyor!",
+   "tohum": 1
+  },
+  "c1": {
+   "kisi": "An 11 year old Turkish schoolboy, excited, energetic, high child voice, natural everyday native Turkish conversation, clear close recording",
+   "cumle": "Bugün okulda maç yaptık, üç tane gol attım, annem çok sevinecek!",
+   "tohum": 1
+  },
+  "c2": {
+   "kisi": "A 10 year old Turkish schoolgirl, cheerful, curious, high sweet child voice, natural everyday native Turkish conversation, clear close recording",
+   "cumle": "Öğretmenim resmimi çok beğendi, panoya astı, ben de çok mutlu oldum.",
+   "tohum": 1
+  },
+  "e1": {
+   "kisi": "A 40 year old Turkish working man, tired but warm, medium deep voice, slightly husky, natural everyday native Turkish conversation, clear close recording",
+   "cumle": "Akşama kadar ayaktaydık be usta, neyse, şükür, ekmek parası işte.",
+   "tohum": 1
+  },
+  "e2": {
+   "kisi": "Male voice. A big man, 40, deep low-pitched rough voice, cheerful conversation",
+   "cumle": "Kaptan nasılsın ya, iyi gördüm seni, hadi bakalım, hayırlı işler olsun!",
+   "tohum": 24
+  },
+  "e3": {
+   "kisi": "Male voice. An old farmer, 58, very deep hoarse gravelly low-pitched voice, slow conversation",
+   "cumle": "Bizim tarlada bu sene pamuk iyi gelişti, bakalım, fiyat ne olacak.",
+   "tohum": 12
+  },
+  "e4": {
+   "kisi": "A 30 year old man chatting politely with a friend, natural soft voice, breaths and pauses, real conversation",
+   "cumle": "Kolay gelsin, toplantıya yetişmem lazım da, kaç dakikaya varırız acaba?",
+   "tohum": 31
+  },
+  "g1": {
+   "kisi": "A 20 year old Turkish young man from Adana, casual, friendly street talk, relaxed and lively, natural native Turkish conversation, clear close recording",
+   "cumle": "Abi valla bugün hava çok güzel ya, hadi bir çay içelim, sonra eve geçerim ben.",
+   "tohum": 1
+  },
+  "g2": {
+   "kisi": "A 17 year old Turkish high school girl, light, polite, slightly shy and sweet, natural native Turkish conversation, clear close recording",
+   "cumle": "Merhaba, ben okuldan yeni çıktım da, eve gidiyorum, annem beni bekliyor.",
+   "tohum": 2
+  },
+  "g3": {
+   "kisi": "A 26 year old Turkish man, calm, low soft voice, relaxed and a little sleepy, natural everyday native Turkish conversation, clear close recording",
+   "cumle": "Dün gece vardiyadaydım da, hiç uyumadım ya, eve gidip yatacağım direkt.",
+   "tohum": 1
+  },
+  "g4": {
+   "kisi": "A 22 year old Turkish university student woman, bubbly, fast, bright laughing voice, natural everyday native Turkish conversation, clear close recording",
+   "cumle": "Ya inanmıyorum, sınavdan geçmişim, hemen annemi arayacağım şimdi!",
+   "tohum": 1
+  },
+  "g5": {
+   "kisi": "Male voice. A teenage boy, 16, slightly breaking young voice, energetic conversation",
+   "cumle": "Abi bugün okul erken bitti, arkadaşlarla top oynamaya gideceğiz, sahada bekliyorlar.",
+   "tohum": 12
+  },
+  "k1": {
+   "kisi": "A 32 year old Turkish woman, polite, warm, clear and friendly, natural everyday native Turkish conversation, clear close recording",
+   "cumle": "Kolay gelsin, ben çarşıya kadar gidecektim de, akşama misafirimiz var.",
+   "tohum": 1
+  },
+  "k2": {
+   "kisi": "A 42 year old Turkish mother, energetic, hurried, expressive, slightly breathless, natural everyday native Turkish conversation, clear close recording",
+   "cumle": "Ay vallahi koşa koşa geldim, çocuk okuldan çıkacak, yemek de ocakta kaldı!",
+   "tohum": 1
+  },
+  "k3": {
+   "kisi": "A 25 year old Turkish woman, cheerful, soft high voice, smiling, natural everyday native Turkish conversation, clear close recording",
+   "cumle": "Arkadaşımın düğünü var bu akşam, daha kuaföre uğrayacağım, çok heyecanlıyım.",
+   "tohum": 1
+  },
+  "k4": {
+   "kisi": "A 50 year old Turkish woman teacher, calm, composed, lower warm voice, natural everyday native Turkish conversation, clear close recording",
+   "cumle": "Yirmi beş senedir öğretmenim, çocuklar büyüyor, selam veriyorlar, tanıyamıyorum.",
+   "tohum": 1
+  },
+  "t1": {
+   "kisi": "A 78 year old Turkish grandmother, very tender, loving, soft trembling thin old voice, natural everyday native Turkish conversation, clear close recording",
+   "cumle": "Ah kuzum, Allah senden razı olsun, dizlerim tutmuyor artık, yavaş yavaş gidiyoruz işte.",
+   "tohum": 1
+  },
+  "t2": {
+   "kisi": "A 60 year old Turkish village woman from Çukurova, big-hearted, loud, chatty, full chest voice, natural everyday native Turkish conversation, clear close recording",
+   "cumle": "Oğlum sabahın köründe pazara çıktım, biber aldım, patlıcan aldım, kollarım koptu vallahi!",
+   "tohum": 1
+  },
+  "t3": {
+   "kisi": "A 70 year old grandmother chatting and laughing, natural raspy old woman's voice, real conversation",
+   "cumle": "Kızım, ben bu dolmuşa bindim mi gençleşiyorum. Herkesle konuşuyorum vallahi, çok güzel oluyor.",
+   "tohum": 31
+  },
+  "s": {
+   "kisi": "Male voice. A man, 36, minibus driver, warm medium-low chest voice, cheerful and friendly conversation with lively intonation",
+   "cumle": "Buyur abi, geç otur, arkada yer var. Şimdi kalkıyoruz, acele etme, yetişiriz.",
+   "tohum": 24
+  }
+ },
+ "an": {
+  "ask": "calling out to the driver politely, warm request, natural rhythm",
+  "on": "cheerful greeting, smiling",
+  "pupil": "casual, short, handing over money",
+  "pay": "casual polite request, handing over money",
+  "right": "pleased, grateful, short",
+  "tip": "generous, smiling",
+  "off": "warm goodbye, smiling",
+  "thanks": "truly grateful, happy, heartfelt",
+  "grumble": "annoyed, disappointed, complaining",
+  "rough": "startled, worried, scolding",
+  "crash": "shocked and frightened, loud exclamation",
+  "missed": "alarmed, raising voice, urgent",
+  "late": "reminding, slightly impatient",
+  "short": "slightly suspicious, polite",
+  "back": "honest, friendly",
+  "dawdle": "impatient, fed up, sighing",
+  "rain": "sighing, chatting, reflective",
+  "chat": "relaxed chatting, natural storytelling"
+ },
+ "soz": {
+  "g1-ask3-1": "a bit lazy and joking",
+  "g1-chat1-1": "talking on the phone, lively, loud",
+  "g1-thanks1-1": "delighted, enthusiastic",
+  "g1-grumble1-1": "frustrated, whining",
+  "g1-rough1-1": "startled, complaining",
+  "g1-chat2-1": "asking a favour, hot and bothered",
+  "g2-ask3-1": "shy, hesitating, quiet",
+  "g2-chat1-1": "on the phone with mother, sweet and reassuring",
+  "g2-rough1-1": "startled, gasping",
+  "g2-grumble1-1": "sad, disappointed, hurt",
+  "g2-short1-1": "shy, hesitating",
+  "e1-chat1-1": "exhausted, sighing deeply",
+  "e1-chat1-2": "comforting, warm, sympathetic",
+  "e1-crash1-1": "shouting in alarm",
+  "e1-dawdle1-1": "impatient, annoyed, sighing",
+  "e1-grumble1-1": "angry, reproachful",
+  "e2-ask1-1": "shouting from the back seat, loud",
+  "e2-ask2-1": "shouting loudly to be heard",
+  "e2-ask3-1": "shouting from the back, cheerful",
+  "e2-ask4-1": "shouting from the back seat, loud",
+  "e2-rough1-1": "sarcastic, teasing, annoyed",
+  "e2-crash1-1": "furious, shouting",
+  "e2-chat1-1": "overwhelmed by heat, puffing",
+  "e2-chat1-2": "laughing, teasing",
+  "e2-thanks1-1": "delighted, praising loudly",
+  "e2-off1-1": "cheerful, loud goodbye",
+  "a1-thanks1-1": "deeply moved, grateful, tired",
+  "a1-grumble1-1": "weary, reproachful, sighing",
+  "a1-rough1-1": "stern, scolding like a grandfather",
+  "a1-chat2-1": "nostalgic, slow, dreaming of old days",
+  "a1-chat1-1": "curious, chatty",
+  "a1-rain1-1": "content, peaceful",
+  "a2-grumble1-1": "resigned, sighing, slightly hurt",
+  "a2-chat1-1": "proud, telling a story, hot",
+  "a2-rain1-1": "relieved, chuckling",
+  "a2-rough1-1": "calm but warning",
+  "a2-missed1-1": "surprised, regretful",
+  "k1-grumble1-1": "offended, cold, annoyed",
+  "k1-crash1-1": "frightened, gasping",
+  "k1-chat1-1": "on the phone, cheerful",
+  "k1-rain1-1": "upset with herself, sighing",
+  "k1-rough1-1": "nervous, polite but tense",
+  "k2-on1-1": "out of breath, relieved, laughing",
+  "k2-ask2-1": "hurried, apologetic",
+  "k2-grumble1-1": "angry, stressed, raising voice",
+  "k2-rough1-1": "alarmed, protective, loud",
+  "k2-crash1-1": "furious, shouting",
+  "k2-dawdle1-1": "very impatient, stressed",
+  "k2-thanks1-1": "greatly relieved, grateful",
+  "k2-chat1-1": "on the phone, worried, suspicious",
+  "t1-ask3-1": "pleading sweetly",
+  "t1-on1-1": "relieved, thankful",
+  "t1-off1-1": "blessing, praying tenderly",
+  "t1-off2-1": "blessing, praying tenderly",
+  "t1-thanks1-1": "blessing from the heart, moved",
+  "t1-grumble1-1": "sorrowful, helpless, sighing",
+  "t1-crash1-1": "terrified, crying out",
+  "t1-chat1-1": "gently asking, bothered by noise",
+  "t1-chat2-1": "overjoyed, proud, smiling",
+  "t2-on1-1": "exhausted, letting out a deep breath of relief",
+  "t2-ask1-1": "calling loudly across the bus",
+  "t2-ask4-1": "calling loudly across the bus",
+  "t2-grumble1-1": "angry and despairing, loud",
+  "t2-rough1-1": "alarmed, scolding loudly, comic",
+  "t2-crash1-1": "terrified, breathless",
+  "t2-chat1-1": "indignant, outraged, gossiping",
+  "t2-chat1-2": "agreeing, sighing, sympathetic"
+ }
+}
