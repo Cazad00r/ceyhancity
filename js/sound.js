@@ -2,14 +2,15 @@
 // Short sounds are fetched and decoded while the game loads, so the first tap already plays them; a browser only lets them out after that tap.
 import { Radio, Menu, MENU, Player } from './radio.js';
 // engine loops: [firing frequency in Hz, length of the loop in seconds]; four-stroke, four cylinders: Hz = rpm / 30
-const ENGINE = {"dolmus": [[22.0, 2.9091], [46, 2.0], [61, 1.9672]], "midibus": [[29.0, 2.8966], [48, 2.0], [88, 2.0]], "servis": [[25.8, 2.3301], [50, 0.72], [80, 0.95]]};
+const ENGINE = {"dolmus": [[22.0, 2.9091], [46, 2.0], [72.4, 2.0]], "midibus": [[29.0, 2.8966], [48, 2.0], [88, 2.0]], "servis": [[25.8, 2.3301], [50, 0.72], [80, 0.95]]};
 const TOP = { dolmus: 92, midibus: 108, servis: 112 };      // firing frequency at the red line
 const SHOTS = ['open', 'close', 'start', 'gear', 'hand', 'brake', 'tick', 'tock', 'horn'], NONE = { servis: ['start'] };
+const HELD = { dolmushorn: [.5, 1.1] };   // a held horn goes round this seamless part of its file (horn in tools/loops.py)
 const LEVEL = { dolmus: { eng: 1, open: .95, close: .8, start: .5, gear: .4, hand: .5, brake: .14, tick: .22, tock: .2, horn: .5 }, midibus: { eng: 1.05, open: .95, close: .7, start: .5, gear: .3, hand: .45, brake: .12, tick: .16, tock: .14, horn: .5 }, servis: { eng: 1.25, open: .8, close: .6, gear: .3, hand: .4, brake: .1, tick: .18, tock: .16, horn: .45 } };
 // sounds of the town and the cash box: [file, level, loop]. Loops hold on to themselves over one second (tools/loops.py), see ring()
 export const COMMON = {
   coin: ['ortak-bozuk', .3], till: ['ortak-avuc', .5], note: ['ortak-kagit', .4], honk: ['ortak-korna', .34], honk2: ['ortak-korna2', .3], crash: ['ortak-carpma', .8], skid: ['ortak-lastik', .3], wipe: ['ortak-silecek', .3],
-  rain: ['ortak-yagmur', .55, 12], town: ['ortak-sehir', .3, 30], night: ['ortak-gece', .22, 20], heat: ['ortak-cicek', .12, 20],
+  rain: ['ortak-yagmur', .55, 8.5], town: ['ortak-sehir', .3, 30], night: ['ortak-gece', .22, 18], heat: ['ortak-cicek', .12, 9],
 };
 // what comes past now and then, streamed from muzik/: [file, level, seconds it lasts]
 const STREET = { karpuz: ['karpuz.mp3', .5, 44], davul: ['davul.mp3', .5, 50], ezan: ['ezan.mp3', .5, 154] };
@@ -84,7 +85,7 @@ export class Sound {
     const b = this.set?.[n] || this.common[n]; if (!b || !this.c || this.resting) return false; const c = this.c, s = c.createBufferSource(), g = c.createGain(), t = c.currentTime, group = GROUP[n] || n;
     // the same sound again lets the one before fade; with too many at once the oldest gives way
     const same = this.live.filter(l => l.group === group); if (same.length > (GROUP[n] ? 0 : 1)) same[0].end(); if (this.live.length >= MOST) this.live.find(l => !l.loop)?.end();
-    s.buffer = b; s.playbackRate.value = rate; g.gain.value = (LEVEL[this.id][n] ?? COMMON[n]?.[1] ?? .4) * k; s.connect(g).connect(to); if (loop) { s.loop = true; s.loopStart = b.duration * .3; s.loopEnd = b.duration * .7; }
+    s.buffer = b; s.playbackRate.value = rate; g.gain.value = (LEVEL[this.id][n] ?? COMMON[n]?.[1] ?? .4) * k; s.connect(g).connect(to); if (loop) { s.loop = true; [s.loopStart, s.loopEnd] = this.set?.[n] === b && HELD[this.id + n] || [b.duration * .3, b.duration * .7]; }
     const l = { group, loop, end: () => { const i = this.live.indexOf(l); if (i < 0) return; this.live.splice(i, 1); const u = c.currentTime; g.gain.setTargetAtTime(0, u, .03); s.stop(u + .2); } }; s.onended = () => { const i = this.live.indexOf(l); if (i >= 0) this.live.splice(i, 1); g.disconnect(); }; s.start(t); this.live.push(l); return l.end;
   }
   // a sound of the surroundings that goes on for as long as its level is above nothing

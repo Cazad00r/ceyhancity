@@ -1,6 +1,11 @@
 // What changed in each version, newest first, in the player's words. Shown once after an update and from the menu.
 // Every published version gets an entry here (rule in AGENTS.md).
 export const NEWS = [
+  { name: 'Sürüm 0.33', date: '2 Ocak 2027', items: [
+    'Korna, sinyal, fren, el freni, silecek, yağmur, gece böcekleri, ağustos böceği, çarpma ve bozuk para sesleri değişti. Dolmuşun yüksek devir sesi de yeni.',
+    'Radyoda ve menüde bağlama, radyoda ud ile söylenen bir şarkı var. Beğenilmeyen parçalar çıktı.',
+    'Ayarlar, Ses bölümünde “Kendi müziğim”: telefonundaki şarkıları seç, dolmuşun radyosunda çalsın. Şarkılar yalnızca senin cihazında kalır.',
+  ] },
   { name: 'Sürüm 0.32', date: '2 Ocak 2027', items: [
     'Oyun telefonunda akıcı çalışan ayarı artık hatırlıyor. Her güncellemeden sonra ağır ayardan başlayıp yolda takılmıyor.',
     'Ayar ağır gelirse daha çabuk hafifliyor, yeniden ağırlaştırmayı uzun süre denemiyor.',

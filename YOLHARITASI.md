@@ -89,6 +89,9 @@ Bir iş bu dört maddeden birine hizmet etmiyorsa sıraya girmez.
 | 70 | Günün önceliği: yolda giderken görüntü hiç bozulmasın, akıcılık hiç gitmesin; en az 60 kare, iyi grafik | 0.30'da gölge işi yayıldı; telefonda ölçüm bekleniyor |
 | 71 | Kaplama yüklenmemesi, eksik yükleme ve model hataları iyice denensin, hepsi onarılsın | 0.30: üç hat tarandı (`tools/whole.mjs`), bulunan kusurlar onarıldı |
 | 72 | Öbür ajanların yapıtları (fikir havuzu, sesler) bu projeye kurulsun | Yapıldı: [fikir havuzu](https://claude.ai/artifact/BT2pixfN5U27Ki6JiVswEZ), [sesler](https://claude.ai/artifact/1G38hseZVt7u7AoYtcZxi5); eski yolcu kayıtları Patron'da |
+| 73 | Ses sayfasında "iyi" ve "değişsin" dedikleri uygulansın | 0.33: 14 ses yenilendi, her birine 1-2 seçenek kondu; yeni işaretler bekleniyor |
+| 74 | Yolcu sesleri öbürleri gibi dinlenebilsin, ona göre karar verilsin | 186 kayıt ses sayfasında; onay bekliyor, oyunda yok |
+| 75 | Radyo dolmuşlarda çalan, arabesk ağırlıklı karışık istasyon gibi olsun (Müslüm Gürses, Ferdi Tayfur havası); şarkıları Patron sonra seçip indirecek, şimdilik eklenebilen eklensin | 0.33: beğenilmeyenler çıktı, bağlama ve ud girdi, "Kendi müziğim" yapıldı; arabesk parçalar Patron'dan bekleniyor |
 
 ## Sıradaki aşamalar
 

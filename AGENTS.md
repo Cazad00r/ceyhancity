@@ -81,5 +81,5 @@ Patron yalnız koordinatörle konuşur. İki ajan aynı anda, ayrı dallarda ve 
 
 ## Yapıtlar (Patron'un sayfaları)
 - Fikir havuzu: https://claude.ai/artifact/BT2pixfN5U27Ki6JiVswEZ, kaynağı `yapitlar/fikir/`. Liste `fikirler.json` dosyasındadır, FIKIRLER.md ile birlikte güncellenir. Patron'un seçimleri veritabanında: `picks/<fikir kimliği>` (on, note), kendi fikirleri `own`.
-- Sesler: https://claude.ai/artifact/1G38hseZVt7u7AoYtcZxi5, kaynağı `yapitlar/ses/`; sesler depodaki `sound/` ve `muzik/` ile aynı yolda yüklenir. İşaretler `marks/<ses kimliği>` (v: iyi, degis), sözler `marks/soz-<satır>`. İşe başlarken iki sayfadaki işaretler okunur.
+- Sesler: https://claude.ai/artifact/1G38hseZVt7u7AoYtcZxi5, kaynağı `yapitlar/ses/`; sesler depodaki `sound/` ve `muzik/` ile aynı yolda yüklenir. Seçenekler `secenek/`, yolcu sesleri `konusma/<ses>.json`. İşaretler `marks/<ses kimliği>` (v: iyi, degis); ikinci turda değişen seslerin kimliği `-r2` ile biter, yolcu sesleri `marks/ses-<satır>`. Eski kimlikler ilk turun kaydıdır, silinmez. İşe başlarken iki sayfadaki işaretler okunur.
 - Başka hesapta çalışan ajan sayfaları açamazsa bu kaynaklardan kendi hesabında yeniden kurar.
