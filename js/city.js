@@ -504,7 +504,9 @@ export class City {
       F.box(m[0], y, y + H, m[1], w, .07, e.a, trim); this.plate(F, e, s, w - .16, y + .1, y + H - .2, .15, leaf);
       if (big) { for (const u of [-1, 1]) this.plate(F, e, s + u * (w - .16) * .5, (w - .16) * .36, y + .75, y + H - .36, .18, glass); } else this.plate(F, e, s, .2, y + 1.35, y + 1.95, .18, glass);
       F.box(f[0], y, y + .1, f[1], w + .1, .32, e.a, rgb('#b9b2a6')); F.box(k[0], y + H, y + H + .14, k[1], w + .15, .5, e.a, big ? shade(bal, .8) : trim, true);
-      if (big && open) { const top = y + fl * 3.1 + .35; this.plate(P, e, s, .92, y + H + .1, top, .06, bal.map((v, i) => v * .75 + c[i] * .25)); for (let j = 1; j < fl; j++) this.plate(F, e, s, .46, y + j * 3.1 + .35, y + j * 3.1 + 2.15, .1, glass); }
+      if (big && open) { const top = y + fl * 3.1 + .35; this.plate(P, e, s, .92, y + H + .1, top, .06, bal.map((v, i) => v * .75 + c[i] * .25)); 
+        // the stairs: one tall strip of glass in a pale frame, darker towards the foot of each landing, with a parapet on every floor
+        const g0 = y + 3.45, g1 = y + (fl - 1) * 3.1 + 2.15, lit = rgb('#a9c3cd'), dim = rgb('#4f6670'); this.plate(F, e, s, .56, g0 - .1, g1 + .1, .08, rgb('#ece8df')); this.plate(F, e, s, .46, g0, g1, .1, [dim, dim, lit, lit]); for (let j = 2; j < fl; j++) this.plate(F, e, s, .56, y + j * 3.1 - .95, y + j * 3.1 + .35, .12, bal); }
       return;
     }
   }
@@ -512,7 +514,7 @@ export class City {
   hall(P, F, b, y, top, c) {
     const E = this.fronts(b), dark = rgb('#52626b'), gate = rgb(['#5b7486', '#7c5a48', '#6f7d6a', '#8a8f92'][Math.floor(hash(b.id, 5) * 4)]); let done = false;
     for (const e of E) {
-      this.plate(F, e, e.L / 2, e.L / 2 + .06, y, y + .9, .06, rgb('#a9a59c')); for (const s of [.12, e.L - .12]) this.plate(F, e, s, .14, y, top, .08, shade(c, .72));
+      this.plate(F, e, e.L / 2, e.L / 2 + .06, y, y + .9, .06, rgb('#a9a59c')); this.plate(F, e, e.L / 2, e.L / 2 + .07, top - .42, top + .02, .1, gate); this.plate(F, e, e.L / 2, e.L / 2 + .05, 1.5, 1.95, .05, gate); for (const s of [.12, e.L - .12]) this.plate(F, e, s, .14, y, top, .08, shade(c, .72));
       const n = Math.floor(e.L / 4.5); for (let k = 0; k < n; k++) this.plate(F, e, (k + .5) * e.L / n, 1.35, top - 1.5, top - .55, .07, dark);
       if (done || e.L < 5.5) continue; const w = Math.min(2.1, e.L * .3), H = Math.min(4, top - y - 1.7), s = e.L * .5; if (!this.free(e, s, w)) continue; done = true;
       this.plate(F, e, s, w + .2, y, y + H + .2, .1, rgb('#e7e4dc')); for (let k = 0; k < 6; k++) this.plate(F, e, s, w, y + .05 + k * (H - .05) / 6, y + (k + 1) * (H - .05) / 6, .13, shade(gate, k % 2 ? 1 : .88));
