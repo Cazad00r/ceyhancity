@@ -2,7 +2,7 @@
 // Three levels: 0 close by (up to about 20 m), 1 in the street, 2 far away. Paint takes the colour of the copy, what own() marks keeps its own shade.
 import * as T from '../vendor/three.module.min.js';
 import { Buf, rgb } from './buf.js';
-import { OWN } from './herd.js';
+import { OWN } from './herd.js'; import { haulers } from './haulers.js';
 
 const one = new T.Vector3(1, 1, 1), PI = Math.PI, at = (x, y, z, rx = 0, ry = 0, rz = 0) => new T.Matrix4().compose(new T.Vector3(x, y, z), new T.Quaternion().setFromEuler(new T.Euler(rx, ry, rz)), one);
 const own = (c, f = 1) => rgb(c).map(v => v * f + OWN), WHITE = [1, 1, 1], DARK = '#1d1f21', CHROME = '#c4c9cc', mix = (a, b, t) => a + (b - a) * t, mix3 = (p, q, t) => p.map((v, i) => v + (q[i] - v) * t);
@@ -116,13 +116,13 @@ function crate(b, x, y, z, kind, full = true) {
   if (lod < 2 && full) for (let i = 0; i < 3; i++) for (let j = 0; j < (lod ? 1 : 2); j++) { const o = ((i * 7 + j * 5) % 4) * .006; b.geo(lod ? new T.IcosahedronGeometry(.085, 0) : new T.SphereGeometry(.078, 7, 4), at(x - .15 + i * .15, y + h * .84 + o, z + (lod ? 0 : -.075 + j * .15), i, j), own(kind ? ['#4d7f33', '#3c6b28', '#6a9440'][(i + j) % 3] : ['#ee8a1d', '#f29a2e', '#e67a14'][(i + j) % 3])); }
 }
 const melon = (b, x, y, z, r, a) => b.geo(new T.SphereGeometry(r, lod ? 6 : 12, lod ? 4 : 7).scale(1.2, .95, 1), at(x, y, z, 0, a), lod ? own('#2f6a2b') : (X, Y, Z) => own(Math.sin(Math.atan2(Y - y, (Z - z) * Math.cos(a) + (X - x) * Math.sin(a)) * 6) > .1 ? '#2b6128' : '#6f9f45'));
-function pickup(b) {
+function pickup(b, load) {
   const c = PICK; shell(b, c.S); cabin(b, c); const long = { ...c, S: [...c.S.slice(0, -1), [2.4, .3, .86, .66, .9, 1.04, .84]] }; arches(b, long.S, [c.ax[0]], c.ar, c.r);
   const W = .87, y0 = .42, y1 = .98, z0 = .5, z1 = 2.38, p = [.94, .94, .94]; b.box(0, .56, .66, (z0 + z1) / 2, W, (z1 - z0) / 2, 0, own('#33373a'), true); b.box(0, .36, .5, 1.3, .35, 1.05, 0, own(DARK), true); for (const s of [-1, 1]) b.box(s * (W - .02), y0 + .12, y1, (z0 + z1) / 2, .025, (z1 - z0) / 2, 0, p); b.box(0, y0 + .12, y1 + .04, z0, W, .025, 0, p); b.box(0, y0 + .12, y1, z1, W, .025, 0, p);
   for (const s of [-1, 1]) { if (lod < 2) { const n = lod ? 8 : 12; for (let i = 0; i < n; i++) { const A = k => mix(0, PI, k / n), P = (k, x, r) => [s * x, .36 + Math.sin(A(k)) * r, c.ax[1] - Math.cos(A(k)) * r], q = [P(i, .97, .43), P(i + 1, .97, .43), P(i + 1, .84, .43), P(i, .84, .43)], h = [P(i, .97, .43), P(i, .97, .33), P(i + 1, .97, .33), P(i + 1, .97, .43)]; b.quad(...(s > 0 ? q : q.reverse()), own('#26292b')); b.quad(...(s > 0 ? h.reverse() : h), own('#26292b')); } } plate(b, s * .78, .72, .07, .12, z1 + .03, 1, own('#9a1d19')); if (!lod) { plate(b, s * .78, .76, .064, .03, z1 + .034, 1, own('#d9791a')); for (let i = 0; i < 5; i++) box(b, s * (W + .01), .78, z0 + .2 + i * .37, .02, .34, .03, p); limb(b, [s * .72, 1.02, z0 + .03], [s * .72, 1.62, z0 + .03], .022, .022, own('#3a3f42')); } }
   if (!lod) { limb(b, [-.72, 1.62, z0 + .03], [.72, 1.62, z0 + .03], .022, .022, own('#3a3f42')); box(b, 0, .46, z1 + .06, 1.5, .11, .07, own('#2a2d30')); } tag(b, .8, z1 + .032, 1);
   const g = new Buf(); trim(g, { ...c, S: [...c.S.slice(0, -1), [2.34, .3, .86, .66, .9, 1.04, .84]] }); { const q = g.p, m = []; for (let i = 0; i < g.i.length; i += 3) if (Math.max(q[g.i[i] * 3 + 2], q[g.i[i + 1] * 3 + 2], q[g.i[i + 2] * 3 + 2]) < .5) m.push(g.i[i], g.i[i + 1], g.i[i + 2]); g.i = m; b.join(g); } doors(b, c); wheels(b, c.wx, c.ax, c.r, .11, 1);
-  for (let i = 0; i < 3; i++) for (let j = 0; j < 3; j++) for (let k = 0; k < (i < 2 ? 2 : 1); k++) if (lod < 2 || k || i === 2) crate(b, -.53 + j * .53, .66 + k * .235, .74 + i * .37, 0, k || i === 2);
+  if (load) return load(b); for (let i = 0; i < 3; i++) for (let j = 0; j < 3; j++) for (let k = 0; k < (i < 2 ? 2 : 1); k++) if (lod < 2 || k || i === 2) crate(b, -.53 + j * .53, .66 + k * .235, .74 + i * .37, 0, k || i === 2);
   for (let i = 0; i < 9; i++) if (lod < 2 || i % 2) melon(b, -.6 + (i % 4) * .4 + (i > 3 ? .1 : 0), .8 + (i > 7 ? .22 : 0), i > 7 ? 1.98 : 1.82 + (i > 3 ? .33 : 0), .165, i * 1.3);
 }
 // ---------- people who sit outside ----------
@@ -157,8 +157,8 @@ function moto(b) {
   const A = [-.9, -.66, -.42].map(z => [-.07, .6 - Math.abs(z + .66) * .2, z]); skin(b, A.map(p => [p, [.07, p[1], p[2]]]), WHITE, [0, .3, -.66]); disc(b, 0, .88, .095, -.53, -1, own(CHROME), 12); disc(b, 0, .88, .08, -.54, -1, own('#f3efe2'), 12); plate(b, 0, .74, .07, .035, .84, 1, own('#a3201c')); if (lod < 2) plate(b, 0, .58, .1, .07, .83, 1, own('#f1f1ec'));
   b.box(0, .92, 1.36, .66, .24, .23, 0, own('#c8442d')); b.quad([-.24, .92, .43], [.24, .92, .43], [.24, .92, .89], [-.24, .92, .89], blk); if (!lod) { b.box(0, 1.36, 1.385, .66, .25, .24, 0, own('#8e2c1c')); for (const s of [-1, 1]) { const z = .66, x = s * .243, p = [[x, 1.05, z + .1], [x, 1.15, z], [x, 1.25, z + .1], [x, 1.15, z + .2]], q = [[x, 1.05, z - .1], [x, 1.15, z - .2], [x, 1.25, z - .1], [x, 1.15, z]]; for (const r of [p, q]) b.quad(...(s > 0 ? [r[0], r[3], r[2], r[1]] : r), own('#f2e3c4')); } plate(b, 0, 1.15, .2, .012, .893, 1, own('#f2e3c4')); }
 }
-function courier(b) {
-  const J = own('#c8442d'), K = own('#33363c'), G = own('#1f2124'); limb(b, [0, .86, .22], [0, 1.36, .02], .16, .19, J); ball(b, 0, 1.36, .02, .2, J, 1.05, .5, .75); ball(b, 0, 1.63, -.06, .15, own('#e8e6df'), .95, 1.05, 1.08, 14); skin(b, [-.9, -.3, .3, .9].map(a => [[Math.sin(a) * .15, 1.56, -.07 - Math.cos(a) * .158], [Math.sin(a) * .15, 1.68, -.06 - Math.cos(a) * .162]]), G, [0, 1.62, 0]); limb(b, [0, 1.38, 0], [0, 1.55, -.04], .07, .07, own('#a87a5c'));
+function courier(b, J = own('#c8442d'), hat = own('#e8e6df')) {
+  const K = own('#33363c'), G = own('#1f2124'); limb(b, [0, .86, .22], [0, 1.36, .02], .16, .19, J); ball(b, 0, 1.36, .02, .2, J, 1.05, .5, .75); ball(b, 0, 1.63, -.06, .15, hat, .95, 1.05, 1.08, 14); skin(b, [-.9, -.3, .3, .9].map(a => [[Math.sin(a) * .15, 1.56, -.07 - Math.cos(a) * .158], [Math.sin(a) * .15, 1.68, -.06 - Math.cos(a) * .162]]), G, [0, 1.62, 0]); limb(b, [0, 1.38, 0], [0, 1.55, -.04], .07, .07, own('#a87a5c'));
   for (const s of [-1, 1]) { limb(b, [s * .1, .88, .2], [s * .18, .8, -.2], .1, .08, K); limb(b, [s * .18, .8, -.2], [s * .17, .4, -.02], .075, .06, K); box(b, s * .17, .36, -.08, .1, .1, .26, G); limb(b, [s * .21, 1.36, .02], [s * .31, 1.1, -.1], .075, .06, J); limb(b, [s * .31, 1.1, -.1], [s * .29, 1.03, -.3], .06, .05, J); ball(b, s * .28, 1.02, -.33, .055, G); ball(b, s * .18, .81, -.21, .085, K); }
 }
 function bicycle(b) {
@@ -174,9 +174,10 @@ function taxi(b) {
   if (!lod) for (const f of [-1, 1]) { const z = .2 + f * .103, c1 = own('#1a1c1e'), X = f < 0 ? 1 : -1, R = (x, y, w, h) => plate(b, X * x, y, w, h, z, f, c1); let u = .17; for (const q of ['t', 'a', 'k', 's', 'i']) { if (q === 't') { R(u, 1.56, .032, .007); R(u, 1.52, .008, .045); } if (q === 'a') { R(u + .025, 1.515, .008, .04); R(u - .025, 1.515, .008, .04); R(u, 1.56, .032, .007); R(u, 1.52, .025, .006); } if (q === 'k') { R(u + .025, 1.52, .008, .046); R(u, 1.52, .018, .007); R(u - .022, 1.545, .008, .02); R(u - .022, 1.495, .008, .02); } if (q === 's') { R(u, 1.56, .032, .007); R(u, 1.52, .032, .007); R(u, 1.48, .032, .007); R(u + .026, 1.54, .007, .02); R(u - .026, 1.5, .007, .02); } if (q === 'i') R(u + .012, 1.52, .008, .046); u -= .085; } }
 }
 // what traffic.js calls by number (KINDS), then what trafficview.js adds to them: trailer, riders, drivers behind the glass
-const MAKE = [b => car(b, SEDAN), b => car(b, HATCH), b => car(b, VAN), taxi, b => tractor(b), pickup, b => car(b, OLD), b => tractor(b, -1.75), moto, bicycle, trailer, courier, cyclist, b => driver(b, SEDAN), b => driver(b, HATCH), b => driver(b, VAN), b => driver(b, PICK), b => driver(b, OLD)];
-export const TRAILER = 10, RIDER = { 8: 11, 9: 12 }, GLASS = { 0: 13, 1: 14, 2: 15, 3: 13, 5: 16, 6: 17 };
+const BIG = haulers({ T, own, box, limb, ball, plate, disc, skin, wheel, wheels, tag, crate, at, mix, pickup, ring, courier, WHITE, CHROME, get lod() { return lod; } });
+const MAKE = [b => car(b, SEDAN), b => car(b, HATCH), b => car(b, VAN), taxi, b => tractor(b), b => pickup(b), b => car(b, OLD), b => tractor(b, -1.75), moto, bicycle, BIG.bus, BIG.refuse, BIG.hurda, BIG.trike, b => tractor(b, -1.75), trailer, BIG.cotton, courier, cyclist, b => driver(b, SEDAN), b => driver(b, HATCH), b => driver(b, VAN), b => driver(b, PICK), b => driver(b, OLD)];
+export const TRAILER = { 7: 15, 14: 16 }, RIDER = { 8: 17, 9: 18 }, GLASS = { 0: 19, 1: 20, 2: 21, 3: 19, 5: 22, 6: 23, 12: 22 };
 const KEPT = [];   // asked for twice, by the parked ones and by the traffic
 export const LEVELS = [0, 1, 2].map(l => () => { const q = KEPT[l]; KEPT[l] = q ? null : MAKE.map(f => { const b = new Buf(); lod = l; f(b); lod = 0; return b.build(); }); return q || KEPT[l]; }), COUNT = MAKE.length;
 // lamps: x of the pair (0: only one in the middle), height in front, height at the back, seen from traffic's length
-const at5 = (x, y, t = y, tx = x, w = 1) => ({ x, y, t, tx, w }); export const LAMPS = [at5(.56, .635, .76), at5(.54, .65, .84, .62), at5(.66, .78, 1, .74), at5(.56, .635, .76), at5(.17, 1.1, 1.28, .86, .45), at5(.6, .74, .72, .78), at5(.6, .68, .72), at5(.17, 1.1, .76, .68, .45), at5(0, .88, .74, 0, .7), null];
+const at5 = (x, y, t = y, tx = x, w = 1) => ({ x, y, t, tx, w }); export const LAMPS = [at5(.56, .635, .76), at5(.54, .65, .84, .62), at5(.66, .78, 1, .74), at5(.56, .635, .76), at5(.17, 1.1, 1.28, .86, .45), at5(.6, .74, .72, .78), at5(.6, .68, .72), at5(.17, 1.1, .76, .68, .45), at5(0, .88, .74, 0, .7), null, at5(.84, .84, 1.12, .95), at5(.85, .9, .7, 1), at5(.6, .74, .72, .78), at5(0, .9, .72, .5, .7), at5(.17, 1.1, .77, .8, .45)];

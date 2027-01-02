@@ -8,9 +8,12 @@ const SPEED = { motorway: 27, motorway_link: 14, trunk: 20, trunk_link: 12, prim
 const RANK = { motorway: 9, trunk: 8, primary: 7, secondary: 6, tertiary: 5, unclassified: 3, residential: 3, living_street: 2 };
 const rank = r => RANK[r.c.replace('_link', '')] ?? 1;
 const NOCAR = new Set(['service', 'track', 'road', 'footway', 'path', 'steps', 'pedestrian']);
-export const KINDS = [{ n: 'sedan', len: 4.4 }, { n: 'hatch', len: 3.9 }, { n: 'van', len: 5 }, { n: 'taxi', len: 4.4 }, { n: 'tractor', len: 3.5, max: 7 }, { n: 'pickup', len: 4.8 }, { n: 'old', len: 4.3, max: 15 }, { n: 'trailer', len: 7.6, max: 6 }, { n: 'moto', len: 2, wide: .36 }, { n: 'bicycle', len: 1.8, max: 4.6, wide: .34 }];
+export const KINDS = [{ n: 'sedan', len: 4.4 }, { n: 'hatch', len: 3.9 }, { n: 'van', len: 5 }, { n: 'taxi', len: 4.4 }, { n: 'tractor', len: 3.5, max: 7 }, { n: 'pickup', len: 4.8 }, { n: 'old', len: 4.3, max: 15 }, { n: 'trailer', len: 7.6, max: 6 }, { n: 'moto', len: 2, wide: .36 }, { n: 'bicycle', len: 1.8, max: 4.6, wide: .34 },
+  { n: 'bus', len: 10.4, max: 13, wide: 1.26, road: 7 }, { n: 'refuse', len: 7.8, max: 9, wide: 1.22, road: 6 }, { n: 'scrap', len: 4.8, max: 6.5 }, { n: 'trike', len: 2.8, max: 10, wide: .66 }, { n: 'cotton', len: 7.6, max: 6, wide: 1 }];   // road: narrower ones it turns into only if there is no other way
 const PAINT = ['#e9e9e6', '#e9e9e6', '#c3c7ca', '#8d9499', '#3c4247', '#22272c', '#7d2b2b', '#2f4d73', '#d8cdb4', '#4d6650'];
-const TINTS = { 3: ['#f0b91c'], 4: ['#b5392c', '#2f66a3', '#3d7a43'], 5: ['#eeeeea', '#eeeeea', '#3d6ea3', '#a9382d', '#c9ccce'], 6: ['#efe9d8', '#efe9d8', '#7d2b2b', '#33553f', '#8fb0c4', '#c9a25c'], 7: ['#b5392c', '#2f66a3'], 8: ['#b8322a', '#26292d', '#2f4d73'], 9: ['#2f66a3', '#7d2b2b', '#33553f', '#26292d'] };
+const TINTS = { 3: ['#f0b91c'], 4: ['#b5392c', '#2f66a3', '#3d7a43'], 5: ['#eeeeea', '#eeeeea', '#3d6ea3', '#a9382d', '#c9ccce'], 6: ['#efe9d8', '#efe9d8', '#7d2b2b', '#33553f', '#8fb0c4', '#c9a25c'], 7: ['#b5392c', '#2f66a3'], 8: ['#b8322a', '#26292d', '#2f4d73'], 9: ['#2f66a3', '#7d2b2b', '#33553f', '#26292d'], 10: ['#1f8f95', '#2b62a8'], 11: ['#e08a24', '#2f8a55'], 12: ['#3d6ea3', '#a9382d', '#7f8a5c', '#eeeeea'], 13: ['#b8322a', '#2f66a3', '#3d7a43'], 14: ['#b5392c', '#2f66a3', '#3d7a43'] };
+// where the circles lie that stand for a car: two, or four for a long one
+const along = c => c.pts ||= (c.wide > 1.1 ? [-.4, -.14, .14, .4] : [-.28, .28]).map(k => k * c.len);
 const R = Math.random, pick = a => a[Math.floor(R() * a.length)], clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const hash = (a, b) => { let h = Math.imul(a | 0, 374761393) + Math.imul(b | 0, 668265263); h = Math.imul(h ^ (h >>> 13), 1274126177); return ((h ^ (h >>> 16)) >>> 0) / 4294967296; };
 
@@ -108,16 +111,16 @@ export class Traffic {
     }
   }
   addCar(n, e) {
-    const rural = !e.r.city && /tertiary|unclassified|residential/.test(e.r.c), h = R(), kind = rural && R() < .2 ? R() < .5 ? 7 : 4 : h < .12 ? 3 : h < .25 ? 2 : h < .34 ? 5 : h < .46 ? 6 : h < .53 ? 8 : h < .56 && e.r.city && e.r.w >= 7 && rank(e.r) < 7 ? 9 : h < .78 ? 0 : 1, K = KINDS[kind], lane = R() < .5 ? 1 : -1;
-    const off = r => kind === 9 ? r.w / 2 - .6 : kind === 4 || kind === 7 ? Math.max(r.one ? 0 : r.w / 4, r.w / 2 - 1.2) : r.one ? (r.w >= 8 ? (r.round ? 1 : lane) * r.w / 4 : 0) : r.w / 4;   // on a roundabout everybody keeps to the outer lane: who left it from the inner one cut across the bus
-    const c = { kind, len: K.len, max: K.max || 99, wide: K.wide || .92, color: pick(TINTS[kind] || PAINT), path: new Path(n, e, off), s: K.len * .6, v: 0, a: 0, lat: 0, latT: 0, style: .85 + R() * .3, hug: 0, nod: 0, lean: 0, stop: false, halt: 0, still: 0, ghost: 0, jt: 0, ox: 0, oz: 0, spin: 0, passing: null, honk: 0, seed: R() };
+    const rural = !e.r.city && /tertiary|unclassified|residential/.test(e.r.c), h = R(), wide = e.r.w >= 7, sole = k => !this.cars.some(c => c.kind === k), rare = (k, ok, or) => ok && sole(k) ? k : or, kind = rural && R() < .22 ? h < .33 ? 7 : h < .66 ? 14 : 4 : h > .965 ? rare(10, e.r.city && wide && rank(e.r) < 8, 0) : h > .945 ? rare(11, e.r.city && e.r.w >= 6 && rank(e.r) < 8, 1) : h > .92 ? rare(12, e.r.city && rank(e.r) < 7, 5) : h > .89 ? rare(13, rank(e.r) < 7, 8) : h < .12 ? 3 : h < .25 ? 2 : h < .34 ? 5 : h < .46 ? 6 : h < .53 ? 8 : h < .56 && e.r.city && e.r.w >= 7 && rank(e.r) < 7 ? 9 : h < .78 ? 0 : 1, K = KINDS[kind], lane = R() < .5 ? 1 : -1;
+    const off = r => kind === 9 ? r.w / 2 - .6 : kind === 4 || kind === 7 || kind === 14 ? Math.max(r.one ? 0 : r.w / 4, r.w / 2 - 1.2) : r.one ? (r.w >= 8 ? (r.round ? 1 : lane) * r.w / 4 : 0) : r.w / 4;   // on a roundabout everybody keeps to the outer lane: who left it from the inner one cut across the bus
+    const c = { kind, len: K.len, max: K.max || 99, wide: K.wide || .92, need: K.road || 0, color: pick(TINTS[kind] || PAINT), path: new Path(n, e, off), s: K.len * .6, v: 0, a: 0, lat: 0, latT: 0, style: .85 + R() * .3, hug: 0, nod: 0, lean: 0, stop: false, halt: 0, still: 0, ghost: 0, jt: 0, ox: 0, oz: 0, spin: 0, passing: null, honk: 0, seed: R() };
     this.grow(c); c.v = (SPEED[e.r.c] || 8) * .6; if (c.path.last < 14) return; this.pose(c); this.cars.push(c);
   }
   exits(a, e) { return (W.drive.get(e.to) || []).filter(n => n.to !== a); }
   grow(c) {
     const P = c.path;
     while (!P.end && P.last < c.s + 75) {
-      const u = P.dir(P.a, P.e), o = this.exits(P.a, P.e).map(n => { const v = P.dir(P.e.to, n), d = u[0] * v[0] + u[1] * v[1]; return { n, w: d < -.6 ? 0 : (1 + Math.max(0, d) * 3) * (1 + rank(n.r)) * (n.r === P.e.r || n.r.name && n.r.name === P.e.r.name ? 2 : 1) * (this.exits(P.e.to, n).length ? 1 : .02) }; }).filter(q => q.w > 0);
+      const u = P.dir(P.a, P.e), o = this.exits(P.a, P.e).map(n => { const v = P.dir(P.e.to, n), d = u[0] * v[0] + u[1] * v[1]; return { n, w: d < -.6 ? 0 : (1 + Math.max(0, d) * 3) * (1 + rank(n.r)) * (n.r === P.e.r || n.r.name && n.r.name === P.e.r.name ? 2 : 1) * (this.exits(P.e.to, n).length ? 1 : .02) * (n.r.w < c.need ? .0005 : 1) * (c.need ? Math.max(.01, d ** 3) : 1) }; }).filter(q => q.w > 0);
       let k = R() * o.reduce((s, q) => s + q.w, 0), t = null; for (const q of o) { t = q.n; if ((k -= q.w) <= 0) break; } P.next(t);
     }
   }
@@ -143,7 +146,7 @@ export class Traffic {
       // the bus comes the other way: keep well to the right, and slowly where the street is narrow
       if (al < -.3 && f > -6 && f < 42 && Math.abs(-dx * c.fz + dz * c.fx) < 7 && !c.road?.one) { c.hug = clamp(w / 4 - .97, 0, .9); if (w < 7.5 && f > 0 && f < 24) goal = Math.min(goal, 6.5); }
     }
-    for (const d of this.cars) if (d !== c && Math.abs(d.y - c.y) < 3 && !(c.ghost > 0)) see(d, d.wide, d.pts ||= [-d.len * .28, d.len * .28], d.fx, d.fz, d.v);
+    for (const d of this.cars) if (d !== c && Math.abs(d.y - c.y) < 3 && !(c.ghost > 0)) see(d, d.wide, along(d), d.fx, d.fz, d.v);
     for (const w of this.walkers) if (w.onRoad || w.waiting && (w.x - c.x) * c.fx + (w.z - c.z) * c.fz > 4 + c.v * c.v / 6) see(w, w.waiting ? 1.5 : .55, MAN, 0, 0, 0);
     if (NEAR.n) scan: for (let d = half * .6; d < reach; d += 1.6) {
       P.at(c.s + d, C); const x = C.x - C.dz * c.lat, z = C.z + C.dx * c.lat;
@@ -248,8 +251,8 @@ export class Traffic {
   }
   contact(v) {
     for (const c of this.cars) {
-      if (Math.abs(c.x - v.x) > 7 || Math.abs(c.z - v.z) > 7 || Math.abs(c.y - v.y) > 2) continue;
-      const e = v.spec.length / 2 - 1.1; for (const o of [e, 0, -e]) for (const k of [-c.len * .28, c.len * .28]) {
+      if (Math.abs(c.x - v.x) > 10 || Math.abs(c.z - v.z) > 10 || Math.abs(c.y - v.y) > 2) continue;
+      const e = v.spec.length / 2 - 1.1; for (const o of [e, 0, -e]) for (const k of along(c)) {
         const dx = v.x + v.fx * o - c.x - c.fx * k, dz = v.z + v.fz * o - c.z - c.fz * k, d = hyp(dx, dz) || .01, m = 1.08 + c.wide - d; if (m <= 0) continue; const nx = dx / d, nz = dz / d;
         v.x += nx * m * .45; v.z += nz * m * .45; c.ox -= nx * m * .55; c.oz -= nz * m * .55; c.x -= nx * m * .55; c.z -= nz * m * .55;
         const into = (c.fx * c.v - v.fx * v.v) * nx + (c.fz * c.v - v.fz * v.v) * nz; if (into > .3) { const fwd = -(v.fx * nx + v.fz * nz) * Math.sign(v.v || 1); if (fwd > 0) v.v -= Math.sign(v.v) * Math.min(Math.abs(v.v), into * .6 * fwd); c.v *= .2; if (into > 1.2) { const again = c.halt > 0; c.halt = 3; if (!again && (Math.abs(v.v) > .8 || c.v > 2)) { v.hit = Math.max(v.hit || 0, into); const nf = v.fx * nx + v.fz * nz, side = v.fz * nx - v.fx * nz; v.kx += (nx - v.fx * nf) * into * .3; v.kz += (nz - v.fz * nf) * into * .3; v.kw += side * o * into * .03; v.knock(into, nf, side); c.knock = into * (k > 0 ? 1 : -1); } } }

@@ -682,7 +682,7 @@ export class City {
   }
   // room: for the cars that drive, see trafficview.js
   parked(list) {
-    const c = new T.Color(), wild = ANIMAL.map(f => f()), levels = CARS.map(f => [...f(), ...wild]); this.cars = new Herd(this.scene, { models: levels, shade: 2, items: list.map(t => ({ k: t.kind, x: t.x, z: t.z, m: M(t.x, .06, t.z, 1, 1, 1, t.yaw), c: c.set(t.color).clone() })), mat: carMat, cells: 4, defines: { HERD_TINT: '' }, steps: [22, 60], casts: () => true, size: 2.6, room: 190 });
+    const c = new T.Color(), wild = ANIMAL.map(f => f()), levels = CARS.map(f => [...f(), ...wild]); this.cars = new Herd(this.scene, { models: levels, shade: 2, items: list.map(t => ({ k: t.kind, x: t.x, z: t.z, m: M(t.x, .06, t.z, 1, 1, 1, t.yaw), c: c.set(t.color).clone() })), mat: carMat, cells: 4, defines: { HERD_TINT: '' }, steps: [22, 60], casts: () => true, size: 2.6, room: 190 }); this.cars.sizes = levels[0].map(g => { g.computeBoundingBox(); const b = g.boundingBox; return Math.max(2.6, -b.min.z, b.max.z); });   // a bus is still in the picture when its middle is not
     this.spots = new Herd(this.scene, { models: [[blob()]], items: [...this.dots, ...list.map(t => ({ k: 0, x: t.x, z: t.z, m: M(t.x, .035, t.z, 1.25, 1, 2.75, t.yaw) }))], mat: SOFT, size: 2.6, flat: true, room: 230, order: 2 }); this.dots = null;
   }
   near(cells, S, x, z, R, tag, all, make) {
