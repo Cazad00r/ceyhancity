@@ -36,7 +36,7 @@ document.body.classList.toggle('touch', touch);
 
 // The page must not be mixed with the picture (alpha), and the screen's own picture needs no depth: everything is drawn into look.js's picture first.
 const can = (() => { const g = document.createElement('canvas').getContext('webgl2'), ok = !!g && !!(g.getExtension('EXT_color_buffer_half_float') || g.getExtension('EXT_color_buffer_float')); g?.getExtension('WEBGL_lose_context')?.loseContext(); return ok; })();
-const context = $('#view').getContext('webgl2', { alpha: false, depth: !can, stencil: false, antialias: false, powerPreference: 'high-performance', preserveDrawingBuffer: false }) || undefined, renderer = new T.WebGLRenderer({ canvas: $('#view'), context, antialias: false, powerPreference: 'high-performance' });
+const context = $('#view').getContext('webgl2', { alpha: false, depth: !can, stencil: !can, antialias: false, powerPreference: 'high-performance', preserveDrawingBuffer: false }) || undefined, renderer = new T.WebGLRenderer({ canvas: $('#view'), context, antialias: false, powerPreference: 'high-performance' });
 renderer.shadowMap.type = T.PCFShadowMap;
 const scene = new T.Scene(), cam = new T.PerspectiveCamera(60, 1, .12, 6000); cam.layers.enable(2);
 const look = new Look(renderer, scene), weather = new Weather(scene, look);

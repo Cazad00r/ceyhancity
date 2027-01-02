@@ -224,7 +224,7 @@ export class Look {
     // Tell the chip what it may forget: the four samples of every pixel once they are mixed, and the unused colours of the shadow
     // picture. three.js does this on one headset only; a phone otherwise writes some 100 MB a frame to memory for nothing.
     const gl = renderer.getContext(), blit = gl.blitFramebuffer.bind(gl); this.drop = true;
-    gl.blitFramebuffer = (...a) => { blit(...a); if (this.drop && a[8] & gl.COLOR_BUFFER_BIT && this.inside) gl.invalidateFramebuffer(gl.READ_FRAMEBUFFER, [gl.COLOR_ATTACHMENT0, gl.DEPTH_ATTACHMENT]); };
+    gl.blitFramebuffer = (...a) => { blit(...a); if (this.drop && a[8] & gl.COLOR_BUFFER_BIT && this.inside) gl.invalidateFramebuffer(gl.READ_FRAMEBUFFER, [gl.COLOR_ATTACHMENT0, gl.DEPTH_STENCIL_ATTACHMENT]); };
     // three.js makes a new one after the chip was taken away and given back
     const wrap = () => { const sm = renderer.shadowMap, draw = sm.render; sm.render = (l, sc) => { if (!sm.enabled || !sm.autoUpdate && !sm.needsUpdate || !l.length) return; const s = this.sun.shadow, m = s.map, was = renderer.getRenderTarget(), once = (to, who) => { s.map = to; draw.call(sm, l, sc, who); if (this.drop) { renderer.setRenderTarget(to); gl.invalidateFramebuffer(gl.FRAMEBUFFER, [gl.COLOR_ATTACHMENT0]); } };
       if (this.stale) { this.stale = false; this.phase = 0; this.copy.visible = false; once(this.hold, town); this.copy.visible = true; s.map = m; }
@@ -301,7 +301,7 @@ void main(){ vec3 c=sharp();
   size(w, h, part = 1) {
     w = Math.round(w); h = Math.round(h); U.uBias.value = Math.max(-1, Math.log2(part) * .8 + .1); this.pOut.uniforms.uSharp.value = part > .99 ? .09 : .15; this.pOut.uniforms.uFull.value = part > .99 ? 1 : 0; if (this.rt && this.w === w && this.h === h) return; this.part = part;
     this.w = w; this.h = h; for (const k of ['rt', 'a', 'b', 'c', 'd']) { const t = this[k]; if (!t) continue; t.depthTexture?.dispose(); t.dispose(); this[k] = null; } if (!this.hdr) return; const o = { type: T.HalfFloatType, depthBuffer: false, generateMipmaps: false }, pix = this.small && !(this.wide = this.dof > 0) ? { format: T.RGBFormat, type: T.UnsignedInt101111Type } : { type: T.HalfFloatType }, mk = (k, more) => new T.WebGLRenderTarget(Math.max(2, w / k | 0), Math.max(2, h / k | 0), { ...o, ...more });
-    this.rt = new T.WebGLRenderTarget(w, h, { ...pix, samples: this.msaa ?? 4, resolveDepthBuffer: false }); this.a = mk(4); this.b = mk(4); this.c = mk(8); this.d = mk(8);   // storage is made on first use
+    this.rt = new T.WebGLRenderTarget(w, h, { ...pix, samples: this.msaa ?? 4, resolveDepthBuffer: false, stencilBuffer: true, resolveStencilBuffer: false }); this.a = mk(4); this.b = mk(4); this.c = mk(8); this.d = mk(8);   // storage is made on first use
   }
   renew() { const { w, h, part } = this; this.w = 0; this.size(w, h, part); }
   // The shadow picture stays where it is until its middle is 8 m away from where it should be, then it jumps a little ahead, in whole pixels of
@@ -329,7 +329,7 @@ void main(){ vec3 c=sharp();
     for (const t of types) for (let i = 0; i < all.length; i += 3) { this.touch(cam, all.slice(i, i + 3), t); yield; }
   }
   touch(cam, list, type) {
-    const r = this.r, off = [], had = [this.sun, this.hemi, ...list].map(o => [o, o.layers.mask, o.frustumCulled, o.count]), auto = r.shadowMap.autoUpdate, tone = r.toneMapping, was = r.getRenderTarget(), t = new T.WebGLRenderTarget(16, 8, { ...type, samples: this.msaa ?? 4, generateMipmaps: false });
+    const r = this.r, off = [], had = [this.sun, this.hemi, ...list].map(o => [o, o.layers.mask, o.frustumCulled, o.count]), auto = r.shadowMap.autoUpdate, tone = r.toneMapping, was = r.getRenderTarget(), t = new T.WebGLRenderTarget(16, 8, { ...type, samples: this.msaa ?? 4, generateMipmaps: false, stencilBuffer: true, resolveStencilBuffer: false });
     for (const [o] of had) { o.layers.enable(9); o.frustumCulled = false; if (o.count === 0) o.count = 1; for (let p = o; p; p = p.parent) if (!p.visible) { p.visible = true; off.push(p); } }
     r.shadowMap.autoUpdate = false; r.toneMapping = T.NoToneMapping; r.setRenderTarget(t); TINY.on = true; try { r.render(this.scene, cam); } catch (e) { console.warn(e); } TINY.on = false;
     for (const o of off) o.visible = false; for (const [o, m, f, n] of had) { o.layers.mask = m; o.frustumCulled = f; if (n !== undefined) o.count = n; } r.shadowMap.autoUpdate = auto; r.toneMapping = tone; r.setRenderTarget(was); t.dispose();

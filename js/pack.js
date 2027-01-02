@@ -87,8 +87,9 @@ export class Pack {
   // static things, given as a Buf. near: metres from where on it is not drawn (1e5: as far as one can see, Infinity: always)
   add(kind, buf, { order = 0, near = 1e5, cast = false } = {}) { if (!buf.size) return null; const o = { kind, buf, order: this.def[kind].into ? order : 0, near, castShadow: cast }; this.wait.push(o); return o; }
   kind(name) { let k = this.kinds.get(name); if (!k) { const d = this.def[name], m = jobs(new T.Mesh(this.geo || undefined, d.mat)); m.receiveShadow = d.shadow !== false; m.renderOrder = !d.mat.depthTest ? -100 : d.mat.alphaTest ? .5 : 0; m.userData.list = new List(); m.userData.kind = name; this.kinds.set(name, k = { name, mesh: m, lists: [], solid: !!d.solid, two: d.mat.side === T.DoubleSide }); this.scene.add(m); } return k; }
-  // the list of one painting order; the ground has no depth, so what lies above is painted later
-  list(name, order) { const k = this.kind(name); let l = k.lists.find(q => q.order === order); if (!l) { l = new List(); l.order = order; l.k = k; k.lists.push(l); k.lists.sort((a, b) => a.order - b.order); } return l; }
+  // the list of one painting order. The ground has no depth: what lies on top is painted first, and every point takes paint only once (the stencil of
+  // the material in city.js). Painted from the bottom up, each point of it was worked out four times over, a third of the whole picture's time.
+  list(name, order) { const k = this.kind(name); let l = k.lists.find(q => q.order === order); if (!l) { l = new List(); l.order = order; l.k = k; k.lists.push(l); k.lists.sort((a, b) => b.order - a.order); } return l; }
   // cuts what was added into parcels, and each of them into smaller parts: the smaller a part, the less of it lies outside the picture or too far away
   seal() {
     const cells = new Map(), W = this.wait, made = []; this.wait = []; if (!W.length) return made;
@@ -100,7 +101,7 @@ export class Pack {
         const g = last.from; let r = g[g.length - 1]; if (!r || r.w !== w) g.push(r = { w, d, q: [] }); r.q.push(a, c, e, f);
       });
     }
-    for (const c of cells.values()) { let n = 0; for (const p of c.parts.values()) for (const g of p.from) n += g.q.length / 4; const F = new Faces(n), parts = []; n = 0; for (const p of c.parts.values()) { const a = n; for (const g of p.from) for (let i = 0; i < g.q.length; i += 4, n++) for (let v = 0; v < 4; v++) F.put(n, v, g.w.buf, g.q[i + v], g.d.layer ?? 255, g.d.uv || 1); parts.push(this.part(F, a, n - a, p.name, p.order, c.near, p.cast)); } made.push(this.parcel(F, parts, c.near)); }
+    for (const c of cells.values()) { let n = 0; for (const p of c.parts.values()) for (const g of p.from) n += g.q.length / 4; const F = new Faces(n), parts = []; n = 0; for (const p of c.parts.values()) { const a = n, top = p.name === 'ground'; if (top) { p.from.reverse(); for (const g of p.from) { const q = []; for (let i = g.q.length - 4; i >= 0; i -= 4) q.push(g.q[i], g.q[i + 1], g.q[i + 2], g.q[i + 3]); g.q = q; } } for (const g of p.from) for (let i = 0; i < g.q.length; i += 4, n++) for (let v = 0; v < 4; v++) F.put(n, v, g.w.buf, g.q[i + v], g.d.layer ?? 255, g.d.uv || 1); parts.push(this.part(F, a, n - a, p.name, p.order, c.near, p.cast)); } made.push(this.parcel(F, parts, c.near)); }
     for (const w of W) { const b = w.buf; b.p = []; b.n = []; b.u = []; b.c = []; b.i = []; }   // whoever filled it may still hold it: 65 MB of plain numbers
     this.parcels.push(...made); this.at = null; return made;
   }
