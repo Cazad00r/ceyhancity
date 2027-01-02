@@ -13,6 +13,8 @@ Yeni bir oturum veya başka bir yapay zekâ [AGENTS.md](AGENTS.md) ile başlar. 
 - **Büyük fikirler:** [FIKIRLER.md](FIKIRLER.md). Patron seçmeden yapılmaz.
 - **Patron yeni bir şey demezse** aşağıdaki "Sıradaki iş" listesinin başından devam et.
 
+> **Süren paket (2 Ocak 11.05):** Patron'un havuzdan seçtiği 17 fikir ve yeni yolcu sesleri `paket` dalında, kalem kalem kayıtla yapılıyor. En güncel DURUM.md, AGENTS.md ve kod o daldadır: `git checkout paket`. Hepsi denenince `main`e birleşip tek güncelleme olarak yayınlanacak.
+
 ### Yapılan işin günlüğü (en yenisi üstte)
 
 - **2 Ocak 10.55:** Fikir havuzu genişledi: 44 yeni fikir, 9 başlık, yenilerde telefona yükü. Yolcu konuşmaları baştan yazılıyor (21 ses, 32 olay), sesler VoxCPM2 ile üretiliyor.
