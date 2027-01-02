@@ -1,6 +1,10 @@
 // What changed in each version, newest first, in the player's words. Shown once after an update and from the menu.
 // Every published version gets an entry here (rule in AGENTS.md).
 export const NEWS = [
+  { name: 'Sürüm 0.32', date: '2 Ocak 2027', items: [
+    'Oyun telefonunda akıcı çalışan ayarı artık hatırlıyor. Her güncellemeden sonra ağır ayardan başlayıp yolda takılmıyor.',
+    'Ayar ağır gelirse daha çabuk hafifliyor, yeniden ağırlaştırmayı uzun süre denemiyor.',
+  ] },
   { name: 'Sürüm 0.31', date: '2 Ocak 2027', items: [
     'Güncelleme sırasında telefonda eski ve yeni dosyaların karışması giderildi. Hız testinin yarıda kalması bundandı.',
     'Yeni sürüm artık ancak bütün dosyaları tam ve doğru indiyse açılıyor.',
