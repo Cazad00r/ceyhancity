@@ -52,18 +52,25 @@ export function prepareTraffic(stops) {
   }
 }
 
+// How far from the middle of the street people walk on piece e, right (0) and left (1): on the pavement, not on the asphalt, in a planted median or in a house.
+// 0 = there is no pavement on that side.
+function pavement(a, e) {
+  if (e.pave) return e.pave; const x = W.nx[a], z = W.nz[a], u = (W.nx[e.to] - x) / e.L, v = (W.nz[e.to] - z) / e.L, M = W.medians.filter(m => m.p.some(q => hyp(q[0] - x, q[1] - z) < e.L + 60)), T = [.03, .18, .35, .5, .65, .82, .97];
+  const bad = o => { let n = 0; for (const t of T) { const X = x + u * e.L * t - v * o, Z = z + v * e.L * t + u * o; if (asphaltAt(X, Z) || buildingAt(X, Z) || M.some(m => inRing(m.p, X, Z) || inRing(m.p, X - v * .6, Z + u * .6) || inRing(m.p, X + v * .6, Z - u * .6))) n++; } return n; };
+  return e.pave = [1, -1].map(s => { let best = 0, bn = 3; for (const o of [2, 2.6, 1.5, 3.3, 4.1, 5]) { const n = bad(s * (e.r.w / 2 + o)); if (n < bn) { bn = n; best = e.r.w / 2 + o; if (!n) break; } } return best; });
+}
 // ---------- a path that grows while it is followed ----------
 // off(r) = distance to the right of the street's middle line
 class Path {
-  constructor(a, e, off) { this.p = []; this.off = off; this.a = a; this.e = e; this.end = false; const u = this.dir(a, e), o = off(e.r, this); this.put(W.nx[a] - u[1] * o, W.nz[a] + u[0] * o, W.nh[a], 99, -1, e.r); }
+  constructor(a, e, off) { this.p = []; this.off = off; this.a = a; this.e = e; this.end = false; const u = this.dir(a, e), o = off(e.r, this, e); this.put(W.nx[a] - u[1] * o, W.nz[a] + u[0] * o, W.nh[a], 99, -1, e.r); }
   dir(a, e) { return [(W.nx[e.to] - W.nx[a]) / e.L, (W.nz[e.to] - W.nz[a]) / e.L]; }
   put(x, z, h, cap, node, r) { const q = this.p[this.p.length - 1], d = q ? hyp(x - q.x, z - q.z) : 0; if (q && d < .05) return; const g = hillAt(x, z); this.p.push({ x, z, y: h + (g > .05 ? g + .35 : 0), s: q ? q.s + d : 0, cap, node, r }); }
   get last() { return this.p[this.p.length - 1].s; }
   // add the corner at the far end of the current piece, then move on to piece n (or stop there)
   next(n) {
-    const u = this.dir(this.a, this.e), t = this.e.to, x = W.nx[t], z = W.nz[t], h = W.nh[t], r = this.e.r, o = this.off(r, this), J = W.cross.has(t) ? t : -1;
+    const u = this.dir(this.a, this.e), t = this.e.to, x = W.nx[t], z = W.nz[t], h = W.nh[t], r = this.e.r, o = this.off(r, this, this.e), J = W.cross.has(t) ? t : -1;
     if (!n) { this.put(x - u[1] * o, z + u[0] * o, h, 99, J, r); this.end = true; return; }
-    const v = this.dir(t, n), o2 = this.off(n.r, this), c = clamp(u[0] * v[0] + u[1] * v[1], -1, 1), ang = Math.acos(c), k = Math.max(.55, Math.cos(ang / 2)), cap = ang < .2 ? 99 : clamp(12 * (1 - ang / 2), 3.1, 12);
+    const v = this.dir(t, n), o2 = this.off(n.r, this, n), c = clamp(u[0] * v[0] + u[1] * v[1], -1, 1), ang = Math.acos(c), k = Math.max(.55, Math.cos(ang / 2)), cap = ang < .2 ? 99 : clamp(12 * (1 - ang / 2), 3.1, 12);
     let mx = -u[1] - v[1], mz = u[0] + v[0]; const l = hyp(mx, mz) || 1, m = (o + o2) / 2 / k; mx = x + mx / l * m; mz = z + mz / l * m;
     if (ang > .3) { const q = Math.min(4, this.e.L * .4), w = Math.min(4, n.L * .4); this.put(mx - u[0] * q, mz - u[1] * q, h, cap, J, r); this.put(mx + (v[0] * w - u[0] * q) * .27, mz + (v[1] * w - u[1] * q) * .27, h, cap, -1, n.r); this.put(mx + v[0] * w, mz + v[1] * w, h, cap, -1, n.r); } else this.put(mx, mz, h, cap, J, n.r);
     this.a = t; this.e = n;
@@ -177,12 +184,13 @@ export class Traffic {
 
   // ---------- walkers ----------
   addWalker(n, e) {
-    const w = { side: R() < .5 ? 1 : -1, s: 0, pace: 1.05 + R() * .55, v: 0, swing: 0, phase: R() * 6, seed: R(), onRoad: false, waiting: false, fx: 0, fz: 1, dodge: 0, px: 0, pz: 0, t: 0, lane: (R() - .5) * .8, lat: 0, latT: 0, slow: 9 }; w.lat = w.latT = w.lane; w.path = new Path(n, e, r => { if (r.one && !r.round) w.side = 1; return w.side * (r.w / 2 + 2); }); this.stroll(w); w.s = R() * Math.min(e.L, 30); this.place(w, 0); if (!buildingAt(w.x, w.z) && !this.walkers.some(o => hyp(o.x - w.x, o.z - w.z) < 1.2)) this.walkers.push(w);
+    { const c = pavement(n, e); if (!c[0] && !c[1]) return; }   // a street without pavement
+    const w = { side: R() < .5 ? 1 : -1, s: 0, pace: 1.05 + R() * .55, v: 0, swing: 0, phase: R() * 6, seed: R(), onRoad: false, waiting: false, fx: 0, fz: 1, dodge: 0, px: 0, pz: 0, t: 0, lane: (R() - .5) * .8, lat: 0, latT: 0, slow: 9 }; w.lat = w.latT = w.lane; w.path = new Path(n, e, (r, P, q) => { const c = pavement(q === e && P.p.length === 0 ? n : P.e === q ? P.a : P.e.to, q); if (!c[w.side > 0 ? 0 : 1] && c[w.side > 0 ? 1 : 0]) w.side *= -1; return w.side * (c[w.side > 0 ? 0 : 1] || r.w / 2 + 2); }); this.stroll(w); w.s = R() * Math.min(e.L, 30); this.place(w, 0); if (!buildingAt(w.x, w.z) && !this.walkers.some(o => hyp(o.x - w.x, o.z - w.z) < 1.2)) this.walkers.push(w);
   }
   stroll(w) {
     const P = w.path; while (!P.end && P.last < w.s + 30) {
       const e = P.e, z = e.r.zebra?.get(Math.min(P.a, e.to) + ',' + Math.max(P.a, e.to)); if (z && !e.r.one && R() < .55) { const u = P.dir(P.a, e), o = e.r.w / 2 + 2; P.put(z.x - u[1] * o * w.side, z.z + u[0] * o * w.side, 0, 99, -1, e.r); w.side *= -1; P.put(z.x - u[1] * o * w.side, z.z + u[0] * o * w.side, 0, 99, -1, e.r); }
-      const u = P.dir(P.a, e), o = W.walk.get(e.to).filter(n => n.to !== P.a), ok = o.filter(n => { const v = P.dir(e.to, n), k = u[0] * v[0] + u[1] * v[1], r = -u[1] * v[0] + u[0] * v[1]; return k > .5 || r * w.side > .3; }); P.next(pick(ok.length ? ok : o) || null);
+      const u = P.dir(P.a, e), o = W.walk.get(e.to).filter(n => n.to !== P.a), ok = o.filter(n => { const c = pavement(e.to, n); if (!c[0] && !c[1]) return false; const v = P.dir(e.to, n), k = u[0] * v[0] + u[1] * v[1], r = -u[1] * v[0] + u[0] * v[1]; return k > .5 || r * w.side > .3; }); P.next(pick(ok.length ? ok : o.filter(n => pavement(e.to, n).some(Boolean))) || null);
     }
   }
   place(w, dt) {
@@ -202,7 +210,7 @@ export class Traffic {
     let best = null, bs = 1e9; for (const c of [w.lane, ...B.flat()]) { const k = Math.abs(c - w.lane) * .4 + Math.abs(c - lat) + (c < lat ? .02 : 0); if (k < bs && free(c)) { bs = k; best = c; } } w.latT = best ?? lat;
   }
   // the end of the pavement: turn round and walk back
-  back(w) { const P = w.path, x = w.x, z = w.z, side = w.side; w.side = -side; const Q = new Path(P.e.to, { to: P.a, r: P.e.r, L: P.e.L }, P.off); Q.at(0, A); if (hyp(A.x - P.p.at(-1).x, A.z - P.p.at(-1).z) > .6) { w.side = side; return false; } w.path = Q; w.s = 0; w.lat *= -1; w.latT *= -1; w.lane *= -1; this.stroll(w); return true; }
+  back(w) { const P = w.path, x = w.x, z = w.z, side = w.side; w.side = -side; const Q = new Path(P.e.to, { to: P.a, r: P.e.r, L: P.e.L }, P.off); Q.at(0, A); if (hyp(A.x - P.p.at(-1).x, A.z - P.p.at(-1).z) > .6) { w.side = side; return false; } w.s = Math.max(0, P.last - w.s); w.path = Q; w.fx *= -1; w.fz *= -1; w.lat *= -1; w.latT *= -1; w.lane *= -1; this.stroll(w); return true; }
   road(x, z) { const g = groundAt(x, z, 0); if (!g.seg || NOCAR.has(g.road.c)) return false; const s = g.seg, ax = W.nx[s.a], az = W.nz[s.a], dx = W.nx[s.b] - ax, dz = W.nz[s.b] - az, t = clamp(((x - ax) * dx + (z - az) * dz) / (dx * dx + dz * dz || 1), 0, 1); return hyp(x - ax - dx * t, z - az - dz * t) < g.road.w / 2; }
   mind(w, v) {
     w.onRoad = this.road(w.x, w.z); w.path.at(w.s + 1.1, C); w.waiting = false;
