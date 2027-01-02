@@ -2,3 +2,4 @@ ui-*.png
 /tmp-*.png
 node_modules/
 __pycache__/
+w[0-9]*_*.png
