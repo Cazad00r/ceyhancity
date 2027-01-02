@@ -246,6 +246,12 @@
   "soz": "Abi, az kalsın kaçırıyordum!"
  },
  {
+  "id": "g5-pupil1",
+  "kim": "Öğrenci 1",
+  "an": "Öğrenci ücreti",
+  "soz": "Öğrenci abi."
+ },
+ {
   "id": "g5-pupil2",
   "kim": "Öğrenci 1",
   "an": "Öğrenci ücreti",
@@ -736,6 +742,12 @@
   "kim": "Yolcu 1",
   "an": "Sert sürüşte",
   "soz": "Hop hop, dur bakalım!"
+ },
+ {
+  "id": "e1-crash1",
+  "kim": "Yolcu 1",
+  "an": "Çarpınca",
+  "soz": "Hop, dikkat!"
  },
  {
   "id": "e1-missed1",
@@ -1740,6 +1752,12 @@
   "soz": "İyi akşamlar."
  },
  {
+  "id": "k4-on3",
+  "kim": "Öğretmen",
+  "an": "Binerken",
+  "soz": "Merhaba."
+ },
+ {
   "id": "k4-pay1",
   "kim": "Öğretmen",
   "an": "Para uzatırken",
@@ -2364,6 +2382,12 @@
   "soz": "Matematik."
  },
  {
+  "id": "e2-sinav2b3",
+  "kim": "Yolcu 2",
+  "an": "Olay: sınav",
+  "soz": "Eyvah!"
+ },
+ {
   "id": "a3-sinav2b3",
   "kim": "Dede 2",
   "an": "Olay: sınav",
@@ -2718,6 +2742,12 @@
   "soz": "Gömlek cebinizde amca."
  },
  {
+  "id": "g2-hastane2a2",
+  "kim": "Öğrenci 2",
+  "an": "Olay: hastane",
+  "soz": "Elinizde amca."
+ },
+ {
   "id": "s-hastane2a2",
   "kim": "Şoför (sen)",
   "an": "Olay: hastane",
@@ -2726,6 +2756,12 @@
  {
   "id": "a1-hastane2a3",
   "kim": "Dede 1",
+  "an": "Olay: hastane",
+  "soz": "Hah, buradaymış."
+ },
+ {
+  "id": "a3-hastane2a3",
+  "kim": "Dede 2",
   "an": "Olay: hastane",
   "soz": "Hah, buradaymış."
  },
@@ -3660,6 +3696,12 @@
   "soz": "Dolmuşta kız isteme, çay yok!"
  },
  {
+  "id": "k3-gorucu2a2",
+  "kim": "Yolcu 6",
+  "an": "Olay: görücü",
+  "soz": "Teyze hemen halletti!"
+ },
+ {
   "id": "s-gorucu2a2",
   "kim": "Şoför (sen)",
   "an": "Olay: görücü",
@@ -3736,6 +3778,12 @@
   "kim": "Nine 1",
   "an": "Olay: börek",
   "soz": "Herkese var, uzatın!"
+ },
+ {
+  "id": "k2-bebek1a1",
+  "kim": "Yolcu 5",
+  "an": "Olay: bebek",
+  "soz": "Şşş, uyu annem, uyu."
  },
  {
   "id": "t1-bebek1a2",

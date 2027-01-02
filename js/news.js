@@ -1,6 +1,9 @@
 // What changed in each version, newest first, in the player's words. Shown once after an update and from the menu.
 // Every published version gets an entry here (rule in AGENTS.md).
 export const NEWS = [
+  { name: 'Sürüm 0.40', date: '2 Ocak 2027', items: [
+    'Yolcuların tam anlaşılmayan 174 sözü yeniden kaydedildi, en temiz olanları oyuna kondu.',
+  ] },
   { name: 'Sürüm 0.39', date: '2 Ocak 2027', items: [
     'Kokpit üç araçta da elden geçti: zemin duvardan duvara, ayak ucunda eğimli tabla ve üç pedal var. Aşağı bakınca artık yol görünmez.',
     'Tavandaki açıklık kapandı, kumaş döşeme ve yeni lambalar geldi.',
