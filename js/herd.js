@@ -3,7 +3,7 @@
 // Every frame (or only when the camera has moved) a list says which copies are drawn: roll() in the shader reads it.
 // Layers: 0 everything, 1 only the shadow picture, 2 only the driver's view, 3 only the mirrors, 4 only the picture of distances, 5 only the shadow picture of what stands still.
 import * as T from '../vendor/three.module.min.js';
-import { jobs, Holes } from './pack.js';
+import { jobs, Holes } from './pack.js'; import { veil } from './veil.js';
 
 const S = T.ShaderChunk, W = 256, R = 64;   // width of the picture with the places and of the list, both with four numbers in a pixel
 S.uv_pars_vertex += `
@@ -75,10 +75,10 @@ export class Herd {
   finish() { const t = this.tex, rows = Math.ceil(this.n * this.K / W); if (!this.n && !this.was) return; this.was = this.n; if (this.sent) { t.clearUpdateRanges(); for (let r = 0; r < rows; r++) t.addUpdateRange(r * W * 4, W * 4); } if (rows) t.needsUpdate = true; this.moved = true; }
   // ---------- which copies ----------
   around(x, z, r, f) { const C = this.C, a = Math.floor((x - r) / C), b = Math.floor((x + r) / C), c = Math.floor((z - r) / C), d = Math.floor((z + r) / C); for (let i = a; i <= b; i++) for (let j = c; j <= d; j++) { const q = this.cells.get((i + 500) * 1000 + j + 500); if (q) f(q); } }
-  movers(r, look, level, least = 0) { for (let i = 0; i < this.n; i++) { const p = this.place, o = i * 4; const c = p[o + 3]; if (c === 2 && r !== this.back) continue; if (look) { B.center.set(p[o], p[o + 1] + this.ball, p[o + 2]); B.radius = this.size; if (!F.intersectsSphere(B)) continue; } else if (!c) continue; r.add(level === undefined ? this.move[i] : level * this.kinds + this.move[i] % this.kinds, i); if (least && r.g[r.n - 1] < least * this.kinds) r.g[r.n - 1] += least * this.kinds; } }
+  movers(r, look, level, least = 0) { for (let i = 0; i < this.n; i++) { const p = this.place, o = i * 4; const c = p[o + 3]; if (c === 2 && r !== this.back) continue; if (look) { B.center.set(p[o], p[o + 1] + this.ball, p[o + 2]); B.radius = this.size; if (!F.intersectsSphere(B) || veil.hides(p[o], p[o + 2], this.size, p[o + 1] + this.ball + this.size)) continue; } else if (!c) continue; r.add(level === undefined ? this.move[i] : level * this.kinds + this.move[i] % this.kinds, i); if (least && r.g[r.n - 1] < least * this.kinds) r.g[r.n - 1] += least * this.kinds; } }
   // the driver's view; the ones that stay are picked a little wider than the picture, so that it has to be done again only after a few metres or degrees
   pick(cam, far, more, rear) {
-    if (!this.mat.visible) return; cam.updateMatrixWorld(); PV.multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse); F.setFromProjectionMatrix(PV); const { x, y, z } = cam.position, reach = this.reach ?? 1e4;
+    if (!this.mat.visible) return; cam.updateMatrixWorld(); PV.multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse); F.setFromProjectionMatrix(PV); const { x, y, z } = cam.position; veil.look(x, y, z); const reach = this.reach ?? 1e4;
     if (rear) { const r = this.back, l = this.levels - 1, K = this.kinds; if (!r) return; r.n = 0; const Q = Math.min(130, reach); this.around(x, z, Q, c => { const p = c.p; for (let i = 0; i < c.n; i++) { if ((p[i * 3] - x) ** 2 + (p[i * 3 + 2] - z) ** 2 > Q * Q) continue; B.center.set(p[i * 3], p[i * 3 + 1] + this.ball, p[i * 3 + 2]); B.radius = this.size; if (F.intersectsSphere(B)) r.add(l * K + c.k[i], c.id[i]); } }); this.movers(r, true, undefined, this.least); this.end(r); return; }
     const r = this.view, P = this.seen ||= { p: new T.Vector3(1e9), d: new T.Vector3(), q: new T.Vector3(), R: 0, f: 0 }; cam.getWorldDirection(P.q); let fresh = false;
     if (this.cells.size && (P.p.distanceToSquared(cam.position) > 6 || P.q.dot(P.d) < .9985 || P.R !== reach || Math.abs(P.f - cam.fov) > .5 || P.a !== cam.aspect)) {

@@ -17,6 +17,7 @@ Yeni bir oturum veya başka bir yapay zekâ [AGENTS.md](AGENTS.md) ile başlar. 
 
 ### Yapılan işin günlüğü (en yenisi üstte)
 
+- **Paket, 3:** Öndeki evlerin kapattığı sokak parçaları ekran kartına gitmiyor (`js/veil.js`). 6 yerde şehrin üçgeni %26-56 azaldı, resim nokta nokta aynı (`node tools/veil.mjs`, fark 0), hesabı karede 0,1 ms.
 - **Paket, 1-2:** İki bulvarda 16 binanın katı, rengi ve balkonu sokak fotoğraflarına göre düzeldi (`tools/details.json` houses); Uğur Mumcu'da 68 palmiye yapraklı ağaç oldu (`tools/open.py`). 125 köşede gerçek adlarıyla 37 sokağın mavi levhası (`plates`, `js/details.js`). Kapı numaraları eklenmedi: gerçek numaralar elde yok. Konuşma kuralları (`js/talk.js`, `js/lines.js`) yazıldı, kayıtları bekliyor.
 - **2 Ocak 10.55:** Fikir havuzu genişledi: 44 yeni fikir, 9 başlık, yenilerde telefona yükü. Yolcu konuşmaları baştan yazılıyor (21 ses, 32 olay), sesler VoxCPM2 ile üretiliyor.
 - **2 Ocak 10.25, Sürüm 0.34:** Patron'un ses sayfasında "İyi" dediği seçenekler oyuna kondu (`tools/loops.py`, ikinci tur). Patron yolcu seslerinin daha doğal ve duygulu olmasını, İyi işaretliler dahil hepsinin yenilenip doğrudan oyuna konmasını istedi; VoxCPM2 ile yapılıyor.

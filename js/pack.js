@@ -5,7 +5,7 @@
 // and its place is given to another one when it is far behind.
 import * as T from '../vendor/three.module.min.js';
 import { pass } from './textures.js';
-import { groundAt, hyp } from './world.js';
+import { groundAt, hyp } from './world.js'; import { veil } from './veil.js';
 
 // ---------- many pieces in one order ----------
 let job = null;
@@ -68,7 +68,7 @@ export class Faces {
     const m = this.m; let x = 0, z = 0; for (let i = a * 16; i < (a + n) * 16; i += 16) { x += m[i]; z += m[i + 2]; } const l = Math.hypot(x, z); if (l < n * 30) return null; x /= l; z /= l; let w = 1;
     for (let i = a * 16; i < (a + n) * 16; i += 16) w = Math.min(w, (m[i] * x + m[i + 2] * z) / (Math.hypot(m[i], m[i + 1], m[i + 2]) || 1)); return w < .3 ? null : [x, z, Math.sqrt(1 - w * w) + .02];
   }
-  ball(a, n) { const p = this.p; let x0 = 1e9, y0 = 1e9, z0 = 1e9, x1 = -1e9, y1 = -1e9, z1 = -1e9; for (let i = a * 12; i < (a + n) * 12; i += 3) { const x = p[i], y = p[i + 1], z = p[i + 2]; if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; if (z < z0) z0 = z; if (z > z1) z1 = z; } return { x: (x0 + x1) / 2, y: (y0 + y1) / 2, z: (z0 + z1) / 2, r: Math.hypot(x1 - x0, y1 - y0, z1 - z0) / 2 }; }
+  ball(a, n) { const p = this.p; let x0 = 1e9, y0 = 1e9, z0 = 1e9, x1 = -1e9, y1 = -1e9, z1 = -1e9; for (let i = a * 12; i < (a + n) * 12; i += 3) { const x = p[i], y = p[i + 1], z = p[i + 2]; if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; if (z < z0) z0 = z; if (z > z1) z1 = z; } return { x: (x0 + x1) / 2, y: (y0 + y1) / 2, z: (z0 + z1) / 2, top: y1, w: Math.hypot(x1 - x0, z1 - z0) / 2, r: Math.hypot(x1 - x0, y1 - y0, z1 - z0) / 2 }; }
 }
 
 // free places in a long row: take n in a line (-1: there is no such place), give them back
@@ -108,7 +108,7 @@ export class Pack {
   }
   part(F, a, n, name, order, near, cast) { const list = this.list(name, order); return { ...F.ball(a, n), a, n, near, cast, list, c: list.k.solid && !list.k.two ? F.cone(a, n) : null }; }
   // all that pick() has to know about the parts, as plain numbers in one row: it asks some thousands of them every frame, and objects would leave a heap of rubbish behind
-  box(p) { const B = new Float32Array(p.parts.length * 9); p.parts.forEach((q, i) => { const k = q.list.k, c = q.c; B.set([q.x, q.y, q.z, q.r, q.near, k.solid ? 1 : k.name === 'ground' ? -1 : 0, c ? c[0] : 0, c ? c[1] : 0, c ? c[2] : -9], i * 9); }); return B; }
+  box(p) { const B = new Float32Array(p.parts.length * 11); p.parts.forEach((q, i) => { const k = q.list.k, c = q.c; B.set([q.x, q.y, q.z, q.r, q.near, k.solid ? 1 : k.name === 'ground' ? -1 : 0, c ? c[0] : 0, c ? c[1] : 0, c ? c[2] : -9, q.w + .2, q.top + .2], i * 11); }); return B; }
   parcel(F, parts, near) { const b = F.ball(0, F.n); return { ...b, F, parts, near, on: false, at: -1, keep: true }; }
   // ---------- room in the buffers ----------
   // no place: what is out of sight leaves first, because larger buffers have to be sent again as a whole, which is seen as a jerk
@@ -150,13 +150,15 @@ export class Pack {
     for (let i = 0; i < 4; i++) { const s = i & 1 ? -1 : 1, r = i >> 1, a = e[3] + s * e[r], b = e[7] + s * e[4 + r], c = e[11] + s * e[8 + r], d = e[15] + s * e[12 + r], l = Math.hypot(a, b, c); L[i * 4] = a / l; L[i * 4 + 1] = b / l; L[i * 4 + 2] = c / l; L[i * 4 + 3] = d / l; }
     for (const k of this.kinds.values()) for (const l of k.lists) l.n = 0;
     const flat = Math.max(280, (Y - groundAt(X, Z).y) * 110);
+    veil.look(X, Y, Z);
     for (const p of this.live) {
       if (p.sent < p.F.n) continue; const d = hyp(p.x - X, p.y - Y, p.z - Z) - p.r; if (d > far + more && p.near < Infinity || d > p.near) continue; let all = true, out = false; for (let i = 0; i < 16; i += 4) { const s = L[i] * p.x + L[i + 1] * p.y + L[i + 2] * p.z + L[i + 3]; if (s < -p.r) { out = true; break; } if (s < p.r) all = false; } if (out) continue;
       const B = p.box ||= this.box(p);
-      for (let i = 0, o = 0; i < p.parts.length; i++, o += 9) { const x = B[o] - X, y = B[o + 1] - Y, z = B[o + 2] - Z, r = B[o + 3], near = B[o + 4], kind = B[o + 5], w = Math.sqrt(x * x + y * y + z * z);
+      for (let i = 0, o = 0; i < p.parts.length; i++, o += 11) { const x = B[o] - X, y = B[o + 1] - Y, z = B[o + 2] - Z, r = B[o + 3], near = B[o + 4], kind = B[o + 5], w = Math.sqrt(x * x + y * y + z * z);
         if (near < Infinity && (w - r > (kind > 0 ? far + more : far) || w - r > near)) continue; if (!all) { let k = 0; for (; k < 16; k += 4) if (L[k] * B[o] + L[k + 1] * B[o + 1] + L[k + 2] * B[o + 2] + L[k + 3] < -r) break; if (k < 16) continue; }
         if (kind < 0 && near < Infinity && w - r > flat) continue;   // painted ground that is a line of a few points at the horizon
         if (B[o + 8] > -2 && B[o + 6] * x + B[o + 7] * z > B[o + 8] * w + r) continue;   // all of it looks away
+        if (veil.hides(B[o], B[o + 2], B[o + 9], B[o + 10])) continue;   // houses in front
         p.parts[i].list.part(p, i);
       }
     }
