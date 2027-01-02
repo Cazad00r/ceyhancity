@@ -66,8 +66,8 @@ export class Vehicle {
     this.v += a * dt;
     const dv = (Math.abs(drag) + stop) * dt; this.v = Math.abs(this.v) <= dv && (Math.abs(a) < stop + .35) ? 0 : this.v - Math.sign(this.v) * dv;
 
-    // steering: the weight of the wheel itself is in controls.js; the front wheels push wide when the turn is too fast
-    const k = (input.steer - this.steer) * Math.min(1, dt * 40), most = (2.4 + Math.min(3.6, sp * .9)) * dt; this.steer += clamp(k, -most, most);
+    // steering: the road wheels follow the hand within a picture or two; they push wide when the turn is too fast
+    const k = (input.steer - this.steer) * (1 - Math.exp(-dt * 45)), most = 9 * dt; this.steer += clamp(k, -most, most);
     // The faster, the less the front wheels turn: at full lock the tyres are then just past their limit, so the wheel feels the same at every speed
     const reach = Math.min(this.spec.lock, Math.atan(this.spec.grip * 1.25 * this.spec.base * (1 + sp * sp * .0016) / (sp * sp + .1)) + .015), ang = this.ang = this.steer * reach;
     let w = -this.v * Math.tan(ang) / (this.spec.base * (1 + sp * sp * .0016)); const grip = this.spec.grip * (1 - .18 * (this.slick || 0)) * Math.sqrt(1 - Math.min(.6, (stop / 12) ** 2)) * (off ? .8 : 1) / Math.max(1, sp), ask = Math.abs(w) / grip; this.slide = Math.max(0, ask - 1); w = Math.sign(w) * grip * (ask < .7 ? ask : .7 + .3 * Math.tanh((ask - .7) / .3));

@@ -31,7 +31,7 @@
 
 ## Patron'un seçtikleri (1-2 Ocak 2027)
 - **Arayüz:** Kaptan Köşkü teması (üç tasarımdan seçildi). İç ve dış kameranın kendi düzeni var, hiçbir ekranda düğmeler üst üste binmez. Yatay ve dikey oynanır.
-- **Direksiyon:** ekranda çevrilen gerçek direksiyon, her yana yaklaşık 270 derece, dururken ağır, yol alınca hafif.
+- **Direksiyon:** ekranda çevrilen gerçek direksiyon, her yana yaklaşık 270 derece. Parmağa birebir bağlıdır (Patron, 2 Ocak 2027: eski ağırlık hantal geldi): ekrandaki direksiyon, kabindeki direksiyon (`v.rim`) ve şoförün elleri aynı karede aynı açıdadır, ön tekerler bir iki kare içinde uyar. Gecikme, hız sınırı ya da ağırlık geri konmaz. Ağırlık yalnız bırakınca: direksiyon hıza göre kendi toplar.
 - **Kamera:** dış kamera bırakılan açıda kalır, kendiliğinden düzelmez; hazır geniş ve üst açılar var.
 - **Aynalar:** yan aynalar hız için biraz bulanık olabilir, iç ayna yolcuları gösterir.
 - **Para üstü:** Bozukluk Kasası.

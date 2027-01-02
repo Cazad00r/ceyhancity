@@ -72,6 +72,8 @@ export class Driver {
   // turn: angle of the wheel, seen from the driver, left is +
   update(dt, turn, gear, cabin, lookAt = 0) {
     this.head.only = cabin; /* only the mirrors see it */ this.body.position.z = this.head.position.z + (cabin ? .03 : -.06); /* out of his own sight */ this.head.rotation.y += (clamp(turn * .16 + lookAt, -.6, .6) - this.head.rotation.y) * Math.min(1, dt * 5);
+    // the faster the wheel turns, the quicker the hands change their hold
+    this.haste = (this.haste || 0) + (Math.min(12, Math.abs(turn - (this.last ?? turn)) / Math.max(dt, .004)) - (this.haste || 0)) * Math.min(1, dt * 12); this.last = turn;
     const [lh, rh] = this.arms, to = SLOT[gear] || SLOT[0]; if (this.gear === undefined) { this.slot = [...to]; this.place(); this.gear = gear; } if (gear !== this.gear) { this.gear = gear; this.task = .07; }
     // the right hand: to the knob, move the stick, a moment there, back to the rim
     if (this.task > 0 && lh.t >= 1) this.reach = Math.min(1, this.reach + dt / .27); else if (this.task <= 0 && this.reach > 0) { if (this.reach === 1) rh.grip = rh.base - turn; this.reach = Math.max(0, this.reach - dt / .3); }
@@ -82,7 +84,7 @@ export class Driver {
       // hold the rim while it turns; when the arm is at its end, let go and take a fresh hold, one hand after the other
       let ang = a.grip + turn, lift = 0; const off = ang - a.base; if (Math.abs(off) > LIMIT) { ang = a.base + Math.sign(off) * LIMIT; if (a.t >= 1) a.grip = ang - turn; }
       if (a.t >= 1 && !away && Math.abs(off) > HOLD && o.t >= 1 && this.reach === 0) { a.t = 0; a.from = ang; a.to = a.base - Math.sign(off) * .42 - turn; }
-      if (a.t < 1) { a.t = Math.min(1, a.t + dt / .24); ang = a.from + (a.to + turn - a.from) * ease(a.t); lift = S(a.t * Math.PI) * .04; if (a.t >= 1) a.grip = a.to; }
+      if (a.t < 1) { a.t = Math.min(1, a.t + dt / (.24 / (1 + this.haste * .22))); ang = a.from + (a.to + turn - a.from) * ease(a.t); lift = S(a.t * Math.PI) * .04; if (a.t >= 1) a.grip = a.to; }
       e.set(C(ang), S(ang), 0).applyQuaternion(this.q0); t.set(-S(ang), C(ang), 0).applyQuaternion(this.q0); p.copy(this.at).addScaledVector(e, this.w.r + lift * .5).addScaledVector(z, lift);
       // the hand rolls round the rim until the wrist points at the elbow
       if (!a.el) a.el = v3(a.sh.x + a.s * .08, a.sh.y - .27, a.sh.z - .1); d.copy(a.el).sub(p).normalize(); const f = clamp(Math.atan2(-d.dot(e), Math.max(.05, d.dot(z))), -.6, 1.25), g = clamp(Math.asin(clamp(d.dot(t), -1, 1)), -.45, .45);
