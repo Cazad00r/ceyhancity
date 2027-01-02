@@ -1,7 +1,7 @@
 // Starts everything and runs the loop. Physics runs once per drawn frame, or more often when a frame is long,
 // so that motion is equally smooth on 60 Hz and 120 Hz screens. No step is longer than 1/60 s.
 import * as T from '../vendor/three.module.min.js';
-import { load, W, nearestNode, hillAt, buildingAt, groundAt, hoodAt } from './world.js';
+import { load, W, nearestNode, hillAt, buildingAt, groundAt, hoodAt, hyp } from './world.js';
 import { City } from './city.js';
 import { Field } from './field.js'; import { breathe, through } from './breathe.js'; import { Look, U } from './look.js';
 import { Vehicle } from './vehicle.js';
@@ -206,6 +206,16 @@ function round() {
   const f = photo, s = Math.cos(f.up), o = v.yaw + f.a; PQ.set(v.x, v.y + f.high, v.z); let d = f.d; for (let k = 2.4; k <= f.d; k += .5) { const x = v.x + Math.sin(o) * s * k, z = v.z + Math.cos(o) * s * k, b = buildingAt(x, z); if (b && b.h + hillAt(b.x, b.z) > v.y + f.high + Math.sin(f.up) * k - .4) { d = Math.max(3, k - .8); break; } }
   cam.position.set(v.x + Math.sin(o) * s * d, v.y + f.high + Math.sin(f.up) * d, v.z + Math.cos(o) * s * d); cam.position.y = Math.max(cam.position.y, hillAt(cam.position.x, cam.position.z) + .35); cam.up.set(0, 1, 0); cam.lookAt(PQ); cam.near = .25; cam.fov = cam.aspect < 1 ? 62 : 44; cam.updateProjectionMatrix(); cam.updateMatrixWorld(true);
 }
+// A parked car or the roof of a stop between the camera and the vehicle, or right in front of the lens: how much higher the camera has to be to look over it.
+// It grows softly as the thing comes near, and the angle the player chose stays as it is.
+function over(a, d, rise) {
+  let up = 0; const s = Math.sin(a), c = Math.cos(a), S = (trip?.line.stops || []).filter(q => hyp(q.x - v.x, q.z - v.z) < d + 5);
+  for (let k = 3.2; k < d + 1; k += .7) {
+    const x = v.x + s * k, z = v.z + c * k, y = v.y + 1.1 + Math.max(0, rise * d - 1.1) * k / d, need = (top, l, r) => { if (l < r + 1.2) { const w = Math.min(1, (r + 1.2 - l) / 1.1); up = Math.max(up, (hillAt(x, z) + top + .4 - y) * Math.min(2, d / k) * w * w * (3 - 2 * w)); } };
+    if (y - v.y < 2.5) for (const p of W.post.at(x, z)) if (p[2] === .86) need(1.8, hyp(p[0] - x, p[1] - z), 1); for (const q of S) need(2.8, hyp(q.x - x, q.z - z), 2.1);
+  }
+  return Math.min(3.2, up);
+}
 function camera(dt) {
   if (!running && stage) { lens[0] = 0; if (stage === 'photo') round(); else pose(stage); look.follow(v.x, v.y, v.z, 0, 0); const L2 = v.spec.length / 2; U.uHeadP.value.set(v.x + v.fx * L2, v.y + .9, v.z + v.fz * L2); U.uHeadD.value.set(v.fx, -.07, v.fz).normalize(); U.uHeadI.value = stage === 'settings' ? 0 : stage === 'photo' ? v.lights || U.uNight.value > .5 ? .12 + U.uNight.value * 1.5 : 0 : .6; return; }
   // the head looks a little into the bend before the body gets there, and the picture widens a little with speed. The angle the player chose stays as it is
@@ -216,7 +226,7 @@ function camera(dt) {
   } else {
     const q = seen(), a = v.yaw - L.x, up = cam.aspect < 1, p = q.p * L.z * (up ? 1.13 : 1), h = Math.max(.6, q.h * (1 + L.y * (q.h > 12 ? .9 : 1.75)) * L.z); const on = 2.5 + (q.ahead - 2.5) * (up ? .62 : 1) * Math.max(0, Math.cos(L.x)) + rush * 2; tgt.set(v.x + v.fx * on, v.y + (up ? .9 : 1.1), v.z + v.fz * on); { const s = gaze * 5.5 * Math.max(0, Math.cos(L.x)); tgt.x -= v.fz * s; tgt.z += v.fx * s; } let d = p;
     for (let k = 3.5; k <= p; k += .8) { const X = v.x + Math.sin(a) * k, Z = v.z + Math.cos(a) * k, m = q.x ? k * .16 : 0, ox = Math.cos(a) * m, oz = -Math.sin(a) * m, b = buildingAt(X, Z) || m && (buildingAt(X + ox, Z + oz) || buildingAt(X - ox, Z - oz)); if (b && b.h + hillAt(b.x, b.z) > v.y + 1.5 + h * k / p) { d = Math.max(4, k - 1.2); break; } }
-    want.set(v.x + Math.sin(a) * d, v.y + Math.max(1, q.h > 12 ? h : h * (d / p) ** .5), v.z + Math.cos(a) * d); want.y = Math.max(want.y, hillAt(want.x, want.z) + 1); if (!eye || eye.distanceToSquared(want) > 900) { eye = want.clone(); aim.copy(want); } else if (dt > 0) { const k = d < p ? 14 : 7, q = Math.exp(-dt * k), m = (1 - q) / (k * dt); eye.sub(aim).multiplyScalar(q).addScaledVector(aim, m).addScaledVector(want, 1 - m); aim.copy(want); }   // exact for a moving aim, so that uneven frames do not make the vehicle jump in the picture
+    want.set(v.x + Math.sin(a) * d, v.y + Math.max(1, q.h > 12 ? h : h * (d / p) ** .5) + (q.h > 12 ? 0 : over(a, d, h / p)), v.z + Math.cos(a) * d); want.y = Math.max(want.y, hillAt(want.x, want.z) + 1); if (!eye || eye.distanceToSquared(want) > 900) { eye = want.clone(); aim.copy(want); } else if (dt > 0) { const k = d < p ? 14 : 7, q = Math.exp(-dt * k), m = (1 - q) / (k * dt); eye.sub(aim).multiplyScalar(q).addScaledVector(aim, m).addScaledVector(want, 1 - m); aim.copy(want); }   // exact for a moving aim, so that uneven frames do not make the vehicle jump in the picture
     cam.position.copy(eye); cam.lookAt(tgt); cam.near = .6; cam.fov = (up ? tall(.36, 66, 78) : 56) + rush * (q.h > 12 ? 0 : 4);
   }
   // a blow shakes the picture for a moment
