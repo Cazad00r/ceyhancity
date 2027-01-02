@@ -128,7 +128,7 @@ export function addDetails(city, scene) {
     g.fillStyle = '#fff'; g.textAlign = 'center'; let f = 50; do g.font = `700 ${f}px ${FONT}`; while (g.measureText(q.name).width > 470 && (f -= 2) > 20); g.fillText(q.name, 256, y + 50 + f * .36);
   }))) });
   city.mat.board.defines = { PACKED: '1.' }; city.add(shop, 'shop', 40, undefined, true); city.add(board, 'board', 40);
-  city.add(grass, 'earth', 11); city.add(stone, 'walk', 11); city.add(line, 'line', 12.5); city.add(solid.join(kerb), 'plain', 40, 560, true); city.add(fine, 'plain', 40, 230, true);
+  city.add(grass, 'earth', 11); city.add(stone, 'walk', 11); city.add(line, 'line', 12.5); city.addBySize(solid.join(kerb), 'plain', 40, 560, true, [[.07, 120], [.5, 230], [2.2, 340]]); city.add(fine, 'plain', 40, 230, true);
 
   const OFF = ['#3d1412', '#3d3110', '#123a1d'], ON = ['#ff3b2c', '#ffc22e', '#3dff6e']; let last = '';
   return {

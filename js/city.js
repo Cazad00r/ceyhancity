@@ -21,6 +21,9 @@ const TINT = ['#f0e3c8', '#f5f0e6', '#eed9a8', '#e6c3a6', '#dcdcd6', '#cfd9dc', 
 const PEPPER = ['#b3241c', '#c23a1e', '#9a1a1a', '#4a2340'].map(c => rgb(c)), KILIM = [['#8f1f26', '#e9d9b6', '#1f3d5c', '#e0a63c'], ['#1f3d5c', '#e9d9b6', '#a3262a', '#2f7f78']].map(l => l.map(c => rgb(c)));
 // wall and balcony colours of apartment buildings, as seen on the boulevards
 const PAIR = ['#efe4c8/#c98a72', '#f0ece2/#b5543f', '#8f9183/#d08a6c', '#e9a98c/#b5332f', '#f0df9c/#e08a5a', '#ddd3bd/#a9805f', '#f1ede4/#5f86a3', '#e3b9a4/#f4eee2', '#d9dccf/#7f9a7a', '#f3e6cf/#d9a441', '#e7e3da/#8a5a4a', '#d9c3a5/#f2ead9'].map(q => q.split('/'));
+// how far a plain face of a house is drawn: what would be smaller than a few dots on the picture is left out there
+export const area = (buf, a, b, c, d) => { const P = buf.p, x = P[c * 3] - P[a * 3], y = P[c * 3 + 1] - P[a * 3 + 1], z = P[c * 3 + 2] - P[a * 3 + 2], u = P[d * 3] - P[b * 3], v = P[d * 3 + 1] - P[b * 3 + 1], w = P[d * 3 + 2] - P[b * 3 + 2]; return Math.hypot(y * w - z * v, z * u - x * w, x * v - y * u) / 2; };
+const FAR = [1e5, 480, 300], farthest = (...f) => { const s = area(...f); return s < 2.2 ? 300 : s < 5.6 ? 480 : 1e5; };
 const N = 3, SOLID = ['house', 'flat', 'stone', 'metal', 'tile', 'plain'];   // a square of buildings has N x N parts; small things are only drawn in the parts near the camera
 const ASPHALT = rgb('#68686c'), OLD = rgb('#706f6f'), PAVE = rgb('#c3b8a6');
 const WHITE = new T.Color(1, 1, 1), LAMPTINT = new T.Color(1, 1.36, 2.5);   // the herd of lamps glows warm, this takes it back for coloured lights
@@ -77,6 +80,12 @@ export class City {
   }
   // hands static triangles to pack.js. order: place in the stack of painted ground
   add(buf, kind, order, near, cast = false) { return this.pack.add(kind, buf, { order, near, cast }); }
+  // the same, but its small faces only up to a shorter distance: steps [[up to this many square metres, metres], ...]
+  addBySize(buf, kind, order, near, cast, steps) {
+    const by = new Map([...steps.map(q => q[1]), near].map(n => [n, Object.assign(new Buf(), { p: buf.p, n: buf.n, u: buf.u, c: buf.c })]));
+    faces(buf, 0, buf.size, (a, b, c, d) => { const s = area(buf, a, b, c, d), q = steps.find(q => s < q[0]), I = by.get(q ? q[1] : near).i; I.push(a, b, c); if (d !== c) I.push(a, c, d); });
+    for (const [n, b] of by) if (b.size) this.add(b, kind, order, n, cast);
+  }
 
   // ---------- flat ground ----------
   ground() {
@@ -374,8 +383,10 @@ export class City {
     const limb = (b, p, q, r, c = bark) => { if (thin < .2) return; const a = new T.Vector3(...p), d = new T.Vector3(...q).sub(a), L = d.length(); b.geo(new T.CylinderGeometry(r * .5, r, L, 5, 1, true), new T.Matrix4().compose(a.addScaledVector(d, .5), new T.Quaternion().setFromUnitVectors(new T.Vector3(0, 1, 0), d.normalize()), new T.Vector3(1, 1, 1)), c); };
     const crown = (b, list, hex, kind, o = {}) => {
       const own = kind === Lf.flower || kind === Lf.fruit, c = own ? [.8, .8, .8] : rgb(hex), warm = own ? [1, 1, .92] : rgb(o.warm || '#a9bd55'), y0 = Math.min(...list.map(q => q[1] - q[4])), y1 = Math.max(...list.map(q => q[1] + q[4])), mid = list.reduce((a, q) => [a[0] + q[0] / list.length, a[1] + q[1] / list.length, a[2] + q[2] / list.length], [0, 0, 0]), uv = pic(kind); let id = 0; if (list.length > 4) list = list.map(([x, y, z, r, h = r]) => [x * 1.14, y, z * 1.14, r, h]);
+      // beyond 250 metres a tree is a few dots high: two or three large clouds in the same outline and shade
+      if (thin < .1 && list.length > 2) { const l = [...list].sort((p, q) => p[1] - q[1]), n = list.length > 5 ? 3 : 2, out = []; for (let i = 0; i < n; i++) { const g = l.slice(Math.floor(i * l.length / n), Math.floor((i + 1) * l.length / n)), lo = m => Math.min(...g.map(q => q[m] - (m === 1 ? q[4] ?? q[3] : q[3]))), hi = m => Math.max(...g.map(q => q[m] + (m === 1 ? q[4] ?? q[3] : q[3]))), a = [0, 1, 2].map(lo), e = [0, 1, 2].map(hi); out.push([(a[0] + e[0]) / 2, (a[1] + e[1]) / 2, (a[2] + e[2]) / 2, (e[0] - a[0] + e[2] - a[2]) / 4 * .92, (e[1] - a[1]) / 2 * .92]); } list = out; }
       for (const [x, y, z, r, h = r] of list) {
-        const many = list.length > 4; b.geo(many && thin < .5 ? lump : thin < .5 || many ? rough : core, M(x, y, z, ...[r, h, r].map(q => q * (many ? (thin < .2 ? 1.08 : thin < 1 ? .88 : .57) : thin < .2 ? .92 : .74)), id), shade(rgb(hex), thin < .2 ? .78 : own ? .66 : thin < 1 ? .72 : .58)); const n = Math.max(thin < .2 ? (many ? 3 : 5) : 6, Math.round((o.n || 30) * thin));
+        const many = list.length > 4; b.geo(many && thin < .5 ? lump : thin < .5 || many ? rough : core, M(x, y, z, ...[r, h, r].map(q => q * (many ? (thin < .2 ? 1.08 : thin < 1 ? .88 : .57) : thin < .2 ? .92 : .74)), id), shade(rgb(hex), thin < .2 ? .78 : own ? .66 : thin < 1 ? .72 : .58)); const n = thin < .1 ? 3 : Math.max(thin < .2 ? (many ? 3 : 5) : 6, Math.round((o.n || 30) * thin));
         for (let i = 0; i < n; i++) {
           const k = id++, v = 1 - 2 * (i + .5) / n, q = Math.sqrt(1 - v * v), a = i * 2.39996 + x * 3, d = [Math.cos(a) * q, v, Math.sin(a) * q], s = r * (o.s || .62) * (.82 + hash(k, 5) * .4) * (thin < .2 ? 2.05 : thin < 1 ? 1.55 : 1), p = [x + d[0] * r * .86, y + d[1] * h * .86, z + d[2] * r * .86];
           // a slanted square that looks outwards, turned at random
@@ -402,7 +413,7 @@ export class City {
       mk(b => { const c = rgb('#c3b49a'), l = [[.9, 6.2, .5, 1.1, 1], [-.6, 7.1, -.7, 1.15, 1.05], [1.1, 8.1, -.6, 1.05, 1], [-.5, 8.9, .6, 1.1, 1.05], [.7, 10, .1, 1.05, 1], [.1, 11.2, -.1, .8, .9]]; stem(b, .27, 7.2, .08, c, { patch: '#8f7a60' }); boughs(b, 4.6, l, .12, c, .25); crown(b, l, '#6f8f58', Lf.broad, { n: 17, s: .74, warm: '#aebd7c' }); }),
       ...streetKinds(mk, stem, crown, boughs, Lf, M),
     ];
-    this.kinds = all(); thin = .36; this.low = all(); thin = .13; this.mini = all();   // fewer and larger leaves far away
+    this.kinds = all(); thin = .36; this.low = all(); thin = .13; this.mini = all(); thin = .05; this.dot = all();   // fewer and larger leaves far away
     // grass around the camera on everything green
     this.tuft = mk(b => { const uv = pic(Lf.grass), N = [0, 1, 0]; for (let i = 0; i < 3; i++) { const a = i * 1.047, x = Math.cos(a) * .42, z = Math.sin(a) * .42, k = b.p.length / 3, d = [.62, .62, .62], t = [1.1, 1.1, 1.0]; [[-x, 0, -z, d], [x, 0, z, d], [x, .5, z, t], [-x, .5, -z, t]].forEach((p, m) => b.v(p[0], p[1], p[2], ...N, uv[m * 2], uv[m * 2 + 1], p[3])); b.i.push(k, k + 1, k + 2, k, k + 2, k + 3); } });
     this.bloom = mk(b => { const uv = pic(Lf.flower), N = [0, 1, 0]; for (let i = 0; i < 3; i++) { const a = i * 1.047 + .5, x = Math.cos(a) * .5, z = Math.sin(a) * .5, k = b.p.length / 3, d = [1.05, 1.05, 1.05], t = [1.3, 1.3, 1.3]; [[-x, 0, -z, d], [x, 0, z, d], [x, .62, z, t], [-x, .62, -z, t]].forEach((p, m) => b.v(p[0], p[1], p[2], ...N, uv[m * 2], uv[m * 2 + 1], p[3])); b.i.push(k, k + 1, k + 2, k, k + 2, k + 3); } });
@@ -428,7 +439,7 @@ export class City {
       if (!nearAt(p[0], p[1]) || onClinic(this, p[0], p[1], 1)) return; const h = hash(p[0] * 10, p[1] * 10), k = k0 === 0 && hash(p[1] * 7, p[0] * 3) < .2 ? 6 : k0, post = k === 5 || k > 10, s = post ? 1 : .74 + h * .54, h2 = hash(p[1] * 10, p[0] * 10 + 3), y = hillAt(p[0], p[1]), turn = p[2] !== undefined && post ? p[2] : k === 5 ? 0 : h * 6.28;
       all.push({ k, x: p[0], z: p[1], m: M(p[0], y, p[1], s, s * (post ? 1 : .84 + h2 * .42), s * (post ? 1 : 1.1 - h2 * .2), turn), c: post ? WHITE : new T.Color().setRGB(.84 + hash(h * 1e4, 1) * .5, .88 + hash(h * 1e4, 2) * .26, .62 + hash(h * 1e4, 3) * .5), b: !post && y < .1 ? M(p[0], .035, p[1], R[k], 1, R[k]) : null }); if (k === 5 || k === 11) lamps.push([k, p[0], p[1], p[2]]);
     }));
-    this.trees = new Herd(this.scene, { models: [this.kinds, this.low, this.mini], items: all, mat: this.mat.tree, cells: 4, defines: { HERD_TINT: '', KINDS: this.kinds.length, GIVE: `vec2[${this.kinds.length}](${this.kinds.map(g => { g.computeBoundingBox(); const b = g.boundingBox; return `vec2(${(Math.min(b.max.x, -b.min.x) * .8).toFixed(2)},${b.max.y.toFixed(2)})`; }).join()})` }, steps: [55, 150], casts: k => k !== 5 && k < 11, size: 6, order: 1 }); this.dots = all.filter(t => t.b).map(t => ({ k: 0, x: t.x, z: t.z, m: t.b }));
+    this.trees = new Herd(this.scene, { models: [this.kinds, this.low, this.mini, this.dot], shade: 2, items: all, mat: this.mat.tree, cells: 4, defines: { HERD_TINT: '', KINDS: this.kinds.length, GIVE: `vec2[${this.kinds.length}](${this.kinds.map(g => { g.computeBoundingBox(); const b = g.boundingBox; return `vec2(${(Math.min(b.max.x, -b.min.x) * .8).toFixed(2)},${b.max.y.toFixed(2)})`; }).join()})` }, steps: [55, 150, 250], casts: k => k !== 5 && k < 11, size: 6, order: 1 }); this.dots = all.filter(t => t.b).map(t => ({ k: 0, x: t.x, z: t.z, m: t.b }));
     this.grass = new Herd(this.scene, { models: [[this.tuft, this.bloom]], mat: this.mat.tree, cells: 4, defines: { HERD_TINT: '' }, size: .6, plants: 16384, cell: 40, mirror: false, receive: true, order: 1 });
     this.lamps = lamps;
   }
@@ -626,8 +637,8 @@ export class City {
   }
   // turns the collected triangles into pieces: of every part of the square walls, roofs and, drawn only near the camera, the small things. A yield ends the work of this frame.
   *square(B, [i, j]) {
-    const S = this.S, subs = B.sub.filter(Boolean), want = [], take = (buf, from, to, kind, near, cast) => { if (to <= from) return; const P = buf.p, H = near < 1e4 ? 50 : 100, by = new Map(); faces(buf, from, to, (a, b, c, d) => { const k = kind === 'ao' ? 0 : (Math.floor((P[a * 3] + P[c * 3]) / 2 / H) * 1000 + Math.floor((P[a * 3 + 2] + P[c * 3 + 2]) / 2 / H)) * 8 + facing(buf, a); let q = by.get(k); if (!q) by.set(k, q = []); q.push(a, b, c, d); }); for (const k of [...by.keys()].sort((a, b) => a - b)) want.push({ buf, q: by.get(k), kind, near, cast }); };   // small parts that look one way: what is out of sight or turned away is left out
-    for (const k of SOLID) { const n = SOLID.indexOf(k); for (let e = 0; e < subs.length; e++) { take(B[k], subs[e].from[n], e + 1 < subs.length ? subs[e + 1].from[n] : B[k].size, k, 1e5, true); yield; } }
+    const S = this.S, subs = B.sub.filter(Boolean), want = [], take = (buf, from, to, kind, near, cast, size) => { if (to <= from) return; const P = buf.p, H = near < 1e4 ? 50 : 100, by = new Map(); faces(buf, from, to, (a, b, c, d) => { if (size && size(buf, a, b, c, d) !== near) return; const k = kind === 'ao' ? 0 : (Math.floor((P[a * 3] + P[c * 3]) / 2 / H) * 1000 + Math.floor((P[a * 3 + 2] + P[c * 3 + 2]) / 2 / H)) * 8 + facing(buf, a); let q = by.get(k); if (!q) by.set(k, q = []); q.push(a, b, c, d); }); for (const k of [...by.keys()].sort((a, b) => a - b)) want.push({ buf, q: by.get(k), kind, near, cast }); };   // small parts that look one way: what is out of sight or turned away is left out
+    for (const k of SOLID) { const n = SOLID.indexOf(k); for (let e = 0; e < subs.length; e++) { const to = e + 1 < subs.length ? subs[e + 1].from[n] : B[k].size; if (k === 'plain') for (const near of FAR) take(B[k], subs[e].from[n], to, k, near, true, farthest); else take(B[k], subs[e].from[n], to, k, 1e5, true); yield; } }
     for (const q of subs) { take(q.fine, 0, q.fine.size, 'plain', 150, true); take(q.doors, 0, q.doors.size, 'flat', 150, false); take(q.ao, 0, q.ao.size, 'ao', 215, false); yield; }
     let n = 0; for (const w of want) n += w.q.length / 4; const F = new Faces(n), parts = []; n = 0;
     for (const w of want) { const a = n; for (let t = 0; t < w.q.length; t += 4, n++) { for (let v = 0; v < 4; v++) F.put(n, v, w.buf, w.q[t + v], 255, 1); if (n % 400 === 399) yield; } parts.push(this.pack.part(F, a, n - a, w.kind, 0, w.near, w.cast)); }

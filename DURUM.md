@@ -17,6 +17,7 @@ Yeni bir oturum veya başka bir yapay zekâ [AGENTS.md](AGENTS.md) ile başlar. 
 
 ### Yapılan işin günlüğü (en yenisi üstte)
 
+- Uzaktaki sokaklar hafif çiziliyor: ağaçların 250 m'den sonrası için dördüncü, sade hali; evlerin ve sokak eşyasının birkaç noktadan küçük kalan yüzleri (alanına göre 120/230/300/340/480 m'den sonra) çizilmiyor. Bulvarda toplam üçgen 95.700 → 75.300, görüntüde fark görünmüyor.
 - Arkada kalan: sabit ağaçlar ve park etmiş araçlar da evlerin arkasında kalınca çizilmiyor; 6 yerde görüntü farkı sıfır (tools/veil.mjs).
 - **Paket, 3:** Öndeki evlerin kapattığı sokak parçaları ekran kartına gitmiyor (`js/veil.js`). 6 yerde şehrin üçgeni %26-56 azaldı, resim nokta nokta aynı (`node tools/veil.mjs`, fark 0), hesabı karede 0,1 ms.
 - **Paket, 1-2:** İki bulvarda 16 binanın katı, rengi ve balkonu sokak fotoğraflarına göre düzeldi (`tools/details.json` houses); Uğur Mumcu'da 68 palmiye yapraklı ağaç oldu (`tools/open.py`). 125 köşede gerçek adlarıyla 37 sokağın mavi levhası (`plates`, `js/details.js`). Kapı numaraları eklenmedi: gerçek numaralar elde yok. Konuşma kuralları (`js/talk.js`, `js/lines.js`) yazıldı, kayıtları bekliyor.
