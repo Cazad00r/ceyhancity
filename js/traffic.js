@@ -37,7 +37,9 @@ export function prepareTraffic(stops) {
     const q = { x, z, dx: dx / L, dz: dz / L, w: r.w, a, b }; W.zebras.push(q); (r.zebra ||= new Map()).set(Math.min(a, b) + ',' + Math.max(a, b), q);
   }
   // Parked cars stand half on the pavement, always in the same places.
-  W.parked = []; const junction = [...W.cross].map(n => [W.nx[n], W.nz[n]]), jg = new Map(); for (const p of junction) add(jg, Math.floor(p[0] / 20) + ',' + Math.floor(p[1] / 20), p);
+  // Every corner counts here, also that of a service road or of a street behind the border.
+  const arms = new Map(); for (const r of W.roads) if (!/^(footway|path|steps|pedestrian|track)$/.test(r.c)) for (let i = 1; i < r.n.length; i++) for (const [p, q] of [[r.n[i - 1], r.n[i]], [r.n[i], r.n[i - 1]]]) { let l = arms.get(p); if (!l) arms.set(p, l = new Set()); l.add(q); }
+  W.parked = []; const junction = [...arms].filter(([n, l]) => l.size > 2 && W.nodeOpen[n]).map(([n]) => [W.nx[n], W.nz[n]]), jg = new Map(); for (const p of junction) add(jg, Math.floor(p[0] / 20) + ',' + Math.floor(p[1] / 20), p);
   const nearJ = (x, z) => { for (let i = -1; i < 2; i++) for (let j = -1; j < 2; j++) for (const p of jg.get(Math.floor(x / 20 + i) + ',' + Math.floor(z / 20 + j)) || []) if (hyp(p[0] - x, p[1] - z) < 13.5) return true; return false; };
   for (const r of W.roads) if (r.city && !r.one && /^(residential|living_street|tertiary)$/.test(r.c) && r.w > 5) for (let i = 1; i < r.n.length; i++) {
     const a = r.n[i - 1], b = r.n[i], dx0 = W.nx[b] - W.nx[a], dz0 = W.nz[b] - W.nz[a], L = hyp(dx0, dz0); if (L < 9 || !nearAt(W.nx[a], W.nz[a]) || W.nh[a] + W.nh[b] > .05) continue;
