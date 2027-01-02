@@ -22,7 +22,7 @@ vec3 grain(){ return 1.+(fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.067110
 vec2 six(float s){ s*=s; s*=s*s; float t=s*s; t*=t; return vec2(s,t*t); }   // s to the 6th and to the 48th
 vec3 skyAt(vec3 d){ float h=max(d.y,0.); vec3 c=mix(uHor,uMid,smoothstep(0.,.22,h)); c=mix(c,uTop,smoothstep(.12,.8,h)); vec2 s=six(max(dot(d,uSun),0.)); return c+uGlow*(s.x*.16+s.y*.3)*(1.-uNight); }
 `;
-S.fog_pars_vertex = '#ifdef USE_FOG\nvarying float vFogDepth; varying vec3 vRay;\n#ifdef LEAF\nvarying float vGive; uniform vec4 uFocus; uniform vec3 uHeadP, uHeadD;\n#endif\n#endif\n#ifdef LAYERS\nvarying vec2 vKind; const float LM[9]=float[9](.62,.5,.3,.34,.72,0.,0.,.34,.4), LW[9]=float[9](0.,0.,.6,1.,0.,0.,0.,1.,2.);\n#endif\n#ifdef WIND\nuniform float uTime;\n#endif';
+S.fog_pars_vertex = '#ifdef USE_FOG\nvarying float vFogDepth; varying vec3 vRay;\n#ifdef LEAF\nvarying float vGive; uniform vec4 uFocus; uniform vec3 uHeadP, uHeadD;\n#endif\n#endif\n#ifdef LAYERS\nvarying vec2 vKind; const float LM[9]=float[9](1.15,.6,.3,.34,.72,0.,0.,.34,.4), LW[9]=float[9](0.,0.,.6,1.,0.,0.,0.,1.,2.);\n#endif\n#ifdef WIND\nuniform float uTime;\n#endif';
 // a tree or a lamp between the eye and the vehicle gives way as a whole: a crown with a hole of dots in it, or half a trunk, looks worse than none
 S.fog_vertex = `#if defined(USE_FOG) && defined(LEAF)
 vGive=0.;
@@ -71,7 +71,7 @@ if(gGlass>.3){ vec3 rv=normalize(vRay), nv=normalize((vec4(normalize(vNormal),0.
 diffuseColor *= sampledDiffuseColor;
 #endif
 #if defined(MACRO) && defined(USE_FOG)
-{ vec3 w0=cameraPosition+vRay; gField=texture2D(tField,(w0.xz-uField.xy)*uField.zw); diffuseColor.rgb*=1.+(gField.a-.5)*float(MACRO); }
+{ vec3 w0=cameraPosition+vRay; gField=texture2D(tField,(w0.xz-uField.xy)*uField.zw); float ma=(gField.a-.5)*float(MACRO); diffuseColor.rgb*=vec3(1.+ma*1.3,1.+ma*.85,1.+ma*1.1); }   // damp hollows are darker and greener
 #endif`;
 // the light that stands still (field.js): less sky and a little warm light from the walls between the houses, and the shadows of houses beyond the shadow picture
 S.aomap_fragment = `#if defined(USE_FOG) && (defined(MACRO) || defined(FIELD))
