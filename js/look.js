@@ -22,8 +22,15 @@ vec3 grain(){ return 1.+(fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.067110
 vec2 six(float s){ s*=s; s*=s*s; float t=s*s; t*=t; return vec2(s,t*t); }   // s to the 6th and to the 48th
 vec3 skyAt(vec3 d){ float h=max(d.y,0.); vec3 c=mix(uHor,uMid,smoothstep(0.,.22,h)); c=mix(c,uTop,smoothstep(.12,.8,h)); vec2 s=six(max(dot(d,uSun),0.)); return c+uGlow*(s.x*.16+s.y*.3)*(1.-uNight); }
 `;
-S.fog_pars_vertex = '#ifdef USE_FOG\nvarying float vFogDepth; varying vec3 vRay;\n#endif\n#ifdef LAYERS\nvarying vec2 vKind; const float LM[9]=float[9](.62,.5,.3,.34,.72,0.,0.,.34,.4), LW[9]=float[9](0.,0.,.6,1.,0.,0.,0.,1.,2.);\n#endif\n#ifdef WIND\nuniform float uTime;\n#endif';
-S.fog_vertex = '#ifdef USE_FOG\nvFogDepth=-mvPosition.z; vRay=(vec4(mvPosition.xyz,0.)*viewMatrix).xyz;\n#endif\n#ifdef LAYERS\n{ int la=int(vColor.a*255.+.5); vKind=vec2(LM[la],LW[la]); }\n#endif';
+S.fog_pars_vertex = '#ifdef USE_FOG\nvarying float vFogDepth; varying vec3 vRay;\n#ifdef LEAF\nvarying float vGive; uniform vec4 uFocus; uniform vec3 uHeadP, uHeadD;\n#endif\n#endif\n#ifdef LAYERS\nvarying vec2 vKind; const float LM[9]=float[9](1.15,.6,.3,.34,.72,0.,0.,.34,.4), LW[9]=float[9](0.,0.,.6,1.,0.,0.,0.,1.,2.);\n#endif\n#ifdef WIND\nuniform float uTime;\n#endif';
+// a tree or a lamp between the eye and the vehicle gives way as a whole: a crown with a hole of dots in it, or half a trunk, looks worse than none
+S.fog_vertex = `#if defined(USE_FOG) && defined(LEAF)
+vGive=0.;
+#ifdef GIVE
+if(uFocus.w>0.){ vec2 k=(GIVE)[int(grp+.5)%KINDS]*length(herdM[0].xyz), o=herdM[3].xz-cameraPosition.xz, l=uHeadP.xz-uHeadD.xz*3.5-cameraPosition.xz; float t=clamp(dot(o,l)/dot(l,l),0.,.8); vGive=(1.-smoothstep(0.,.2,length(o-l*t)-k.x-.9))*step(mix(cameraPosition.y,uHeadP.y,t),herdM[3].y+k.y+.4); if(vGive>=1.) gl_Position=vec4(2.,2.,2.,1.); }
+#endif
+#endif
+` + '#ifdef USE_FOG\nvFogDepth=-mvPosition.z; vRay=(vec4(mvPosition.xyz,0.)*viewMatrix).xyz;\n#endif\n#ifdef LAYERS\n{ int la=int(vColor.a*255.+.5); vKind=vec2(LM[la],LW[la]); }\n#endif';
 S.normal_fragment_begin = S.normal_fragment_begin.replace('float faceDirection = gl_FrontFacing ? 1.0 : - 1.0;', '#ifdef LEAF\nfloat faceDirection = 1.0;\n#else\nfloat faceDirection = gl_FrontFacing ? 1.0 : - 1.0;\n#endif');
 S.normal_fragment_begin = S.normal_fragment_begin.replace('vec3 normal = normalize( vNormal );', 'vec3 normal = normalize( vNormal + vec3(0.,0.,1e-6) );');   // never of length 0
 S.begin_vertex += `
@@ -36,7 +43,7 @@ ph=herdM[3].x*.37+herdM[3].z*.23;
 #endif
 float w=(.25+smoothstep(.8,6.,transformed.y))*float(WIND)*step(.01,uv.x+uv.y); transformed.x+=(sin(uTime*1.3+ph)*.6+sin(uTime*3.1+ph*2.+position.y*1.7+position.z)*.28)*w; transformed.z+=(cos(uTime*1.1+ph)*.45+sin(uTime*3.7+ph+position.x*1.9)*.25)*w; transformed.y+=sin(uTime*2.7+ph+position.x*2.1+position.z*1.3)*.1*w; }
 #endif`;
-S.fog_pars_fragment = '#ifdef USE_FOG\nuniform vec3 fogColor; varying float vFogDepth; varying vec3 vRay;\n#ifdef FOG_EXP2\nuniform float fogDensity;\n#else\nuniform float fogNear, fogFar;\n#endif\n' + DECL + '\n#endif\nfloat gGlass=0., gOwn=0.;';
+S.fog_pars_fragment = '#ifdef USE_FOG\nuniform vec3 fogColor; varying float vFogDepth; varying vec3 vRay;\n#ifdef LEAF\nvarying float vGive;\n#endif\n#ifdef FOG_EXP2\nuniform float fogDensity;\n#else\nuniform float fogNear, fogFar;\n#endif\n' + DECL + '\n#endif\nfloat gGlass=0., gOwn=0.;';
 S.map_pars_fragment = `#ifdef USE_MAP
 #ifdef LAYERS
 uniform highp sampler2DArray map; varying vec2 vKind;
@@ -64,7 +71,7 @@ if(gGlass>.3){ vec3 rv=normalize(vRay), nv=normalize((vec4(normalize(vNormal),0.
 diffuseColor *= sampledDiffuseColor;
 #endif
 #if defined(MACRO) && defined(USE_FOG)
-{ vec3 w0=cameraPosition+vRay; gField=texture2D(tField,(w0.xz-uField.xy)*uField.zw); diffuseColor.rgb*=1.+(gField.a-.5)*float(MACRO); }
+{ vec3 w0=cameraPosition+vRay; gField=texture2D(tField,(w0.xz-uField.xy)*uField.zw); float ma=(gField.a-.5)*float(MACRO); diffuseColor.rgb*=vec3(1.+ma*1.3,1.+ma*.85,1.+ma*1.1); }   // damp hollows are darker and greener
 #endif`;
 // the light that stands still (field.js): less sky and a little warm light from the walls between the houses, and the shadows of houses beyond the shadow picture
 S.aomap_fragment = `#if defined(USE_FOG) && (defined(MACRO) || defined(FIELD))
@@ -92,8 +99,7 @@ outgoingLight*=mix(.62,1.,smoothstep(-.2,3.6,wp.y))*mix(.94,1.05,smoothstep(2.,2
 #ifdef LEAF
 // a leaf picture seen from its edge is only a row of dark dots: leave it out. At night the town's glow keeps the crowns from being black holes
 if(abs(dot(normalize(cross(dFdx(vRay),dFdy(vRay))),rd))<.09) discard;
-// seen from outside, a crown must not stand between the eye and the vehicle: leaves close to the eye, and those on the line to the vehicle, give way
-if(uFocus.w>0.){ float n=fract(52.98*fract(dot(floor(gl_FragCoord.xy),vec2(.0671,.00584)))), far=length(vRay), to=distance(uHeadP,cameraPosition); if(far<uFocus.w*(.75+.5*n)||far<to*.8&&dot(rd,(uHeadP-cameraPosition)/to)>.975+.02*n) discard; }
+if(vGive>0.&&vGive>fract(52.98*fract(dot(floor(gl_FragCoord.xy),vec2(.0671,.00584))))) discard;   // giving way, see fog_vertex
 outgoingLight+=diffuseColor.rgb*(uSunCol*vec3(1.05,1.08,.5)*pow(max(dot(rd,uSun),0.),2.)*.55*(1.-uNight)+vec3(.1,.085,.07)*uNight);
 #endif
 #ifndef BARE
@@ -133,7 +139,7 @@ if(uHeadI>0.){ vec3 hv=wp-uHeadP; float hd=length(hv); hv/=hd; float cn=smoothst
 #ifdef LEAF
 cn*=.42;
 #endif
-outgoingLight+=diffuseColor.rgb*vec3(1.,.93,.78)*cn*uHeadI*26./(18.+hd*hd*.16)*smoothstep(.2,5.,hd); }
+outgoingLight+=diffuseColor.rgb*vec3(1.,.93,.78)*cn*uHeadI*26./(18.+hd*hd*.1)*smoothstep(.2,5.,hd); }
 #endif
 }
 #endif
@@ -190,7 +196,7 @@ function noise(n = 256) {
 const TIMES = {
   gunduz: { alt: 44, az: 236, sun: '#ffe2b2', si: 4.45, sky: '#93c2f4', soil: '#bd9f70', hi: 1.5, top: '#0f62bd', mid: '#58a9e6', hor: '#e2edee', glow: '#ffecbc', ground: '#9c907a', night: 0, cloud: .55, exp: 1.4 },
   aksam: { alt: 12, az: 262, sun: '#ffa552', si: 4.5, sky: '#b3c2da', soil: '#c99a68', hi: 1.52, top: '#2565c4', mid: '#b4cbdc', hor: '#ffb768', glow: '#ff9d3e', ground: '#8f7a63', night: 0, cloud: .45, exp: 1.38 },
-  gece: { alt: 42, az: 150, sun: '#8fb0ff', si: .6, sky: '#6677a4', soil: '#4c4a50', hi: 1.05, top: '#060d22', mid: '#111f40', hor: '#2c3a5c', glow: '#9fb4e8', ground: '#20242e', night: 1, cloud: .2, exp: 1.7 },
+  gece: { alt: 42, az: 150, sun: '#9db8ff', si: .95, sky: '#7486b4', soil: '#5a565c', hi: 1.5, top: '#060d22', mid: '#111f40', hor: '#2c3a5c', glow: '#9fb4e8', ground: '#20242e', night: 1, cloud: .2, exp: 1.7 },
 };
 
 // pictures of signs, screens and dashboards that were painted again since the last frame
@@ -275,7 +281,8 @@ void main(){ vec3 c=sharp();
   // rain 0..1: a grey sky, little sun, soft light from everywhere
   weather(k) { U.uRain.value = k; if (this.args) this.mix(...this.args); if (this.view) this.range(this.view); }
   cloudy(k) {
-    if (!k) return; const d = 1 - this.night * .9, g = (c, h, a) => c.lerp(GREY.set(h).multiplyScalar(d), k * a); g(U.uTop.value, '#748592', .85); g(U.uMid.value, '#93a2ac', .85); g(U.uHor.value, '#b4bec4', .8); U.uGlow.value.multiplyScalar(1 - .85 * k); U.uCloud.value *= 1 - k; this.sun.intensity *= 1 - .8 * k; g(this.hemi.color, '#c3ced6', .8); g(this.hemi.groundColor, '#8d8a84', .6); this.hemi.intensity *= 1 + .22 * k;
+    if (!k) return; const d = 1 - this.night * .9, g = (c, h, a, f = d) => c.lerp(GREY.set(h).multiplyScalar(f), k * a), low = 1 - this.night * .62;   // at night the clouds send the light of the town back
+    g(U.uTop.value, '#748592', .85); g(U.uMid.value, '#93a2ac', .85); g(U.uHor.value, '#b4bec4', .8); U.uGlow.value.multiplyScalar(1 - .85 * k); U.uCloud.value *= 1 - k; this.sun.intensity *= 1 - .8 * k; g(this.hemi.color, '#c3ced6', .8, low); g(this.hemi.groundColor, '#8d8a84', .6, low); this.hemi.intensity *= 1 + .22 * k;
   }
   mix(a, b, t) {
     this.args = [a, b, t];
