@@ -1,6 +1,14 @@
 // What changed in each version, newest first, in the player's words. Shown once after an update and from the menu.
 // Every published version gets an entry here (rule in AGENTS.md).
 export const NEWS = [
+  { name: 'Sürüm 0.26', date: '2 Ocak 2027', items: [
+    'Oyun iki kattan fazla çabuk açılıyor. Uzaktaki evler sen menüdeyken arkada hazırlanıyor.',
+    'Gece daha aydınlık: gök, ay ışığı ve farlar yolu daha iyi gösteriyor, yağmurda da.',
+    'Yağmur damlaları camdan yolu kapatmıyor.',
+    'Kamerayla araç arasına giren ağaç ve direkler artık noktalara bölünmeden çekiliyor. Üstten kamera çatıların altında kalmıyor.',
+    'Parlak duvarların önünde göstergeler okunuyor, dik ekranda menü aracın üstüne binmiyor.',
+    'Boş depo ve merdiven duvarlarına pencere ve renk kuşakları geldi.',
+  ] },
   { name: 'Sürüm 0.25', date: '2 Ocak 2027', items: [
     'Kabin yenilendi: dikişli ön panel, havalandırma, düğmeler, torpido gözü, bozuk para tablası ve laleli direksiyon göbeği.',
     'Ağaçlar yenilendi: çınar, okaliptüs, palmiye, çam ve zakkum. Dalları görünüyor, gövdeleri kireçli.',
