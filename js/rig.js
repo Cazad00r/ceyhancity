@@ -4,7 +4,7 @@
 // Also here: Sheet, many small pictures on one.
 import * as T from '../vendor/three.module.min.js';
 
-const S = T.ShaderChunk, MAX = 24, LAMPS = 6;
+const S = T.ShaderChunk, MAX = 28, LAMPS = 6;
 // part: number of the matrix, number of the lamp (0 none), gloss, inside (gets the light of the ceiling lamps)
 S.uv_pars_vertex += `\n#ifdef RIG\nattribute vec4 part; uniform mat4 uRig[${MAX}]; uniform vec3 uLamp[${LAMPS}]; uniform float uDome; varying vec4 vRig;\n#endif`;
 S.uv_vertex = `#ifdef RIG\nmat4 rigM=uRig[int(part.x)]; vRig=vec4(uLamp[int(part.y)],part.z/255.); if(part.y<.5) vRig.b=part.w/255.*uDome*(.55+.45*normal.y);\n#endif\n` + S.uv_vertex;
