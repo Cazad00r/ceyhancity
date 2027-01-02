@@ -74,7 +74,7 @@ export class Faces {
 // free places in a long row: take n in a line (-1: there is no such place), give them back
 export class Holes {
   constructor() { this.l = []; }
-  take(n) { const H = this.l; for (let i = 0; i < H.length; i++) if (H[i].n >= n) { const a = H[i].a; H[i].a += n; H[i].n -= n; if (!H[i].n) H.splice(i, 1); return a; } return -1; }
+  take(n) { const H = this.l; let b = -1; for (let i = 0; i < H.length; i++) if (H[i].n >= n && (b < 0 || H[i].n < H[b].n)) b = i; if (b < 0) return -1; const a = H[b].a; H[b].a += n; H[b].n -= n; if (!H[b].n) H.splice(b, 1); return a; }   // the tightest place: the wide ones stay whole for the large parcels
   give(a, n) { const H = this.l; let i = 0; while (i < H.length && H[i].a < a) i++; H.splice(i, 0, { a, n }); for (const j of [i, i - 1]) if (j >= 0 && H[j + 1] && H[j].a + H[j].n === H[j + 1].a) { H[j].n += H[j + 1].n; H.splice(j + 1, 1); } }
 }
 
@@ -113,8 +113,8 @@ export class Pack {
   // ---------- room in the buffers ----------
   // no place: what is out of sight leaves first, because larger buffers have to be sent again as a whole, which is seen as a jerk
   room(n) {
-    let a = this.holes.take(n); if (a >= 0) return a; const W = this.at; if (W?.v) { const far = this.live.filter(p => p.keep && p.near < Infinity).map(p => [hyp(p.x - W.x, p.z - W.z) - p.r - Math.min(W.v, p.near), p]).filter(q => q[0] > 60).sort((p, q) => q[0] - p[0]); for (const [, p] of far) { this.drop(p); a = this.holes.take(n); if (a >= 0) return a; } }
-    this.grow(Math.max(this.cap + n, Math.ceil(this.cap * 1.35))); return this.holes.take(n);
+    let a = this.holes.take(n); if (a >= 0) return a; const W = this.at; if (W?.v) { const far = this.live.filter(p => p.keep && p.near < Infinity).map(p => [hyp(p.x - W.x, p.z - W.z) - p.r - Math.min(W.v, p.near), p]).filter(q => q[0] > 45).sort((p, q) => q[0] - p[0]); for (const [, p] of far) { this.drop(p); a = this.holes.take(n); if (a >= 0) return a; } }
+    this.grow(Math.max(this.cap + n, Math.ceil(this.cap * 1.1))); return this.holes.take(n);
   }
   // the corners of every face in their order; the chip has them, so the phone's memory forgets them again
   order(cap) { const I = new Uint32Array(cap * 6); for (let i = 0, k = 0, v = 0; i < cap; i++, v += 4) { I[k++] = v; I[k++] = v + 1; I[k++] = v + 2; I[k++] = v; I[k++] = v + 2; I[k++] = v + 3; } return I; }

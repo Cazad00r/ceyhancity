@@ -12,7 +12,7 @@ import { addDetails, streetKinds } from './details.js';
 import { onClinic } from './sites.js';
 import { SOFT, BULB, POOL, pool, blob } from './look.js';
 import { Sheet } from './rig.js';
-import { ANIMAL, LAMP, lampKinds } from './life.js';
+import { ANIMAL, LAMP, lampKinds, wipe } from './life.js';
 
 const FOOT = new Set(['footway', 'path', 'steps', 'pedestrian']);
 const MARKED = new Set(['motorway', 'trunk', 'primary', 'secondary', 'tertiary']);
@@ -73,7 +73,7 @@ export class City {
   poster(img, geo, m, o = {}) { (this.posters ||= []).push([img, geo, m, o]); }
   hang() {
     const L = this.posters, all = [...new Set(L.map(p => p[0]))].sort((a, b) => b.height - a.height), w = 2064, s = new Sheet(w, Sheet.need(all, w)); this.posters = null; for (const i of all) s.place(i); this.mat.poster.map = X.later(s.tex);
-    for (const [img, geo, m, { near = 700, both = false, cast = false }] of L) { const b = new Buf(); s.put(b, geo, m, img, both); this.add(b, 'poster', 0, near, cast); }
+    for (const [img, geo, m, { near = 700, both = false, cast = false }] of L) { const b = new Buf(); s.put(b, geo, m, img, both); this.add(b, 'poster', 0, near, cast); } wipe();
   }
   // hands static triangles to pack.js. order: place in the stack of painted ground
   add(buf, kind, order, near, cast = false) { return this.pack.add(kind, buf, { order, near, cast }); }

@@ -20,7 +20,7 @@ await p.addInitScript(() => {
   wrap('renderbufferStorage', (gl, [t, f, w, h]) => W.rb.set(gl.getParameter(G.RENDERBUFFER_BINDING), w * h * bpp(f))); wrap('deleteRenderbuffer', (gl, [t]) => W.rb.delete(t));
   wrap('linkProgram', (gl, [q]) => { W.gl = gl; W.prog.add(q); }); wrap('deleteProgram', (gl, [q]) => W.prog.delete(q));
 });
-await p.goto(`http://localhost:${process.env.PORT || 8123}/`); await p.waitForFunction(() => window.game, null, { timeout: 90000 }); await p.waitForTimeout(17000);   // what goes on behind the menu
+await p.goto(`http://localhost:${process.env.PORT || 8123}/`); await p.waitForFunction(() => window.game, null, { timeout: 90000 }); await p.waitForTimeout(5000); await p.waitForFunction(() => !game.city.mat.poster.map.image.width && !game.city.mat.board?.map?.image?.width, null, { timeout: 45000 }).catch(() => console.log('the signs are not put away yet'));   // what goes on behind the menu
 const out = await p.evaluate(async () => {
   const G = game, W = __w, gl = W.gl, MB = n => +(n / 1048576).toFixed(1), sum = m => [...m.values()].reduce((s, v) => s + (v.n ?? v), 0); G.renderer.setAnimationLoop(null); G.start(G.LINES[0], false); for (const m of ['chase', 'cabin']) { G.mode = m; for (let i = 0; i < 3; i++) G.frame(performance.now() + i * 17); }
   const top = [...W.tex.values()].sort((a, b) => b.n - a.n).slice(0, 14).map(t => `${t.w}x${t.h}${t.d ? 'x' + t.d : ''} ${MB(t.n)}`);
