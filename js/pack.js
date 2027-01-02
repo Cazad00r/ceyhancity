@@ -79,7 +79,7 @@ export class Holes {
 }
 
 // faces that are near at the same time, for a view of so many metres, and a little more
-const ROOM = v => v > 1100 ? 490000 : v > 900 ? 450000 : v > 600 ? 410000 : 340000;
+const ROOM = v => v > 1100 ? 490000 : v > 900 ? 470000 : v > 600 ? 455000 : 340000;
 const NONE = new Uint32Array(0), PV = new T.Matrix4(), CELL = 200, BIG = 150, PIECE = 5000;   // PIECE: faces sent to the chip in one frame
 export class Pack {
   // kinds: name -> { mat, layer (place in the picture stack of the ground), uv, solid: throws shadows and hides things }

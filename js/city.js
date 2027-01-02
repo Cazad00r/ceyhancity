@@ -6,11 +6,11 @@ import { breathe } from './breathe.js';
 import { Buf, rgb, shade } from './buf.js';
 import * as X from './textures.js';
 import { LEVELS as CARS, carMat } from './trafficview.js';
-import { Herd } from './herd.js';
+import { Herd, OWN } from './herd.js';
 import { Pack, facing, Faces, faces, stack } from './pack.js';
 import { addDetails, streetKinds } from './details.js';
 import { onClinic } from './sites.js';
-import { SOFT, BULB, POOL, pool, blob } from './look.js';
+import { SOFT, BULB, POOL, pool, blob, U } from './look.js';
 import { Sheet } from './rig.js';
 import { ANIMAL, LAMP, lampKinds, wipe } from './life.js';
 
@@ -31,6 +31,12 @@ const AWNING = ['#c8553f', '#3f7f6a', '#d79a3a', '#4a739c', '#b9a24a', '#8c4a5e'
 const BLOOM = ['#ffffff', '#ffd08a', '#ffb4a0', '#f2e2ff'];
 const TILE = ['#c9704c', '#b85c40', '#d08358', '#a9573f', '#c27a5a'];
 const BALL = [0, 1].map(k => new T.IcosahedronGeometry(1, k));
+// those who sit on the balconies in the evening: 12 heads (the coat takes the colour of the copy) and a glass of tea
+function drinkers() {
+  const own = c => rgb(c).map(v => v + OWN), put = (b, k, y, z, sx, sy, sz, c) => b.geo(BALL[k], new T.Matrix4().compose(new T.Vector3(0, y, z), new T.Quaternion(), new T.Vector3(sx, sy, sz)), c);
+  const l = Array.from({ length: 12 }, (_, m) => { const b = new Buf(); put(b, 0, .98, 0, .2, .32, .13, [1, 1, 1]); put(b, 1, 1.4, 0, .088, .115, .1, own(['#d9a27c', '#c98f68', '#e2b38f'][m % 3])); put(b, 1, 1.44, -.025, .1, .1, .1, own(['#2c211b', '#4a3526', '#a9a39a', '#1f1b1a'][m % 4])); return b.build(); });
+  const b = new Buf(); b.box(0, .9, .99, 0, .026, .026, 0, own('#a8401c')); b.box(0, .895, .905, 0, .05, .05, 0, [1, 1, 1]); return [...l, b.build()];
+}
 const mix = (a, b, t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t];
 const hash = (a, b = 0) => { let h = Math.imul(a | 0, 374761393) + Math.imul(b | 0, 668265263); h = Math.imul(h ^ (h >>> 13), 1274126177); return ((h ^ (h >>> 16)) >>> 0) / 4294967296; };
 const M = (x, y, z, sx = 1, sy = sx, sz = sx, ry = 0) => new T.Matrix4().compose(new T.Vector3(x, y, z), new T.Quaternion().setFromAxisAngle(new T.Vector3(0, 1, 0), ry), new T.Vector3(sx, sy, sz));
@@ -48,10 +54,10 @@ export class City {
     const PACKED = '1.'; this.mat = {
       ground: lam({ map: tiles.map, depthWrite: false, stencilWrite: true, stencilFunc: T.NotEqualStencilFunc, stencilRef: 1, stencilZPass: T.ReplaceStencilOp, defines: { PACKED, FLOOR: '', LAYERS: '', MACRO: 'gMac', WETS: 'gWet' } }),
       deck: lam({ map: grain, side: T.DoubleSide, defines: { PACKED } }), mark: lam({ polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -4, defines: { PACKED } }),
-      house: lam({ map: half(X.house()), defines: { PACKED, GLASS: '1.', FIELD: '', CELL: 'vec2(2.,2.)' } }), flat: lam({ map: half(X.flat()), defines: { PACKED, GLASS: '1.', FIELD: '', CELL: 'vec2(4.,2.)' } }), shop: lam({ map: X.shops(W.shopKinds), defines: { PACKED, GLASS: '.36', SHOP: '', FIELD: '' } }), stone: lam({ map: X.stone(), defines: { PACKED, FIELD: '' } }), metal: lam({ map: X.metal(), defines: { PACKED, FIELD: '' } }), tile: lam({ map: X.tiles(), defines: { PACKED } }), plain: lam({ defines: { PACKED } }), dusk: lam({ defines: { PACKED, DUSK: '' } }), kerb: lam({ side: T.DoubleSide, defines: { PACKED } }),
+      house: lam({ map: half(X.house()), defines: { PACKED, GLASS: '1.', FIELD: '', CELL: 'vec2(2.,2.)' } }), flat: lam({ map: half(X.flat()), defines: { PACKED, GLASS: '1.', FIELD: '', CELL: 'vec2(4.,2.)' } }), shop: lam({ map: X.shops(W.shopKinds), defines: { PACKED, GLASS: '.36', SHOP: '', FIELD: '' } }), stone: lam({ map: X.stone(), defines: { PACKED, FIELD: '' } }), metal: lam({ map: X.metal(), defines: { PACKED, FIELD: '' } }), tile: lam({ map: X.tiles(), defines: { PACKED } }), plain: lam({ defines: { PACKED } }), dusk: lam({}), kerb: lam({ side: T.DoubleSide, defines: { PACKED } }),
       tree: lam({ side: T.DoubleSide, map: X.leaves(), alphaTest: .42, alphaToCoverage: true, defines: { WIND: '.055', LEAF: '' } }), ao: SOFT.clone(), poster: lam({ alphaTest: .5, defines: { PACKED } }), edge: lam({ map: X.edges(), alphaTest: .42, alphaToCoverage: true, defines: { PACKED } }), wire: new T.LineBasicMaterial({ color: '#3c4145', transparent: true, opacity: .55 }),
     };
-    const m = this.mat, kinds = { ground: { mat: m.ground }, ao: { mat: m.ao, shadow: false } }; m.ao.defines = { PACKED }; GROUND.forEach((k, i) => kinds[k] = { into: 'ground', mat: m.ground, layer: i, uv: (tiles.uv[i] || 1) * (k === 'walk' ? .5 : 1) }); for (const k of ['deck', 'mark', 'house', 'flat', 'shop', 'stone', 'metal', 'tile', 'plain', 'dusk', 'kerb', 'sign', 'board', 'plates', 'poster', 'edge']) kinds[k] = { get mat() { return m[k]; }, solid: k !== 'mark' };
+    const m = this.mat, kinds = { ground: { mat: m.ground }, ao: { mat: m.ao, shadow: false } }; m.ao.defines = { PACKED }; GROUND.forEach((k, i) => kinds[k] = { into: 'ground', mat: m.ground, layer: i, uv: (tiles.uv[i] || 1) * (k === 'walk' ? .5 : 1) }); for (const k of ['deck', 'mark', 'house', 'flat', 'shop', 'stone', 'metal', 'tile', 'plain', 'kerb', 'sign', 'board', 'plates', 'poster', 'edge']) kinds[k] = { get mat() { return m[k]; }, solid: k !== 'mark' };
     this.pack = new Pack(scene, kinds); (scene.userData.sets ||= []).push(this.pack); this.pack.proxies({ one: new T.MeshLambertMaterial(), two: new T.MeshLambertMaterial({ side: T.DoubleSide }) });
   }
   // the town itself, step by step (see breathe.js); tell(0 to 1) moves the bar
@@ -460,6 +466,7 @@ export class City {
       all.push({ k, x: p[0], z: p[1], m: M(p[0], y, p[1], s, s * (post ? 1 : .84 + h2 * .42), s * (post ? 1 : 1.1 - h2 * .2), turn), c: post ? WHITE : new T.Color().setRGB(.84 + hash(h * 1e4, 1) * .5, .88 + hash(h * 1e4, 2) * .26, .62 + hash(h * 1e4, 3) * .5), b: !post && y < .1 ? M(p[0], .035, p[1], R[k], 1, R[k]) : null }); if (k === 5 || k === 11) lamps.push([k, p[0], p[1], p[2]]);
     }));
     this.trees = new Herd(this.scene, { models: [this.kinds, this.low, this.mini, this.dot], shade: 2, items: all, mat: this.mat.tree, cells: 4, defines: { HERD_TINT: '', KINDS: this.kinds.length, GIVE: `vec2[${this.kinds.length}](${this.kinds.map(g => { g.computeBoundingBox(); const b = g.boundingBox; return `vec2(${(Math.min(b.max.x, -b.min.x) * .8).toFixed(2)},${b.max.y.toFixed(2)})`; }).join()})` }, steps: [55, 150, 250], casts: k => k !== 5 && k < 11, size: 6, order: 1 }); this.dots = all.filter(t => t.b).map(t => ({ k: 0, x: t.x, z: t.z, m: t.b }));
+    this.tea = new Herd(this.scene, { models: [drinkers()], mat: this.mat.dusk, cells: 4, defines: { HERD_TINT: '', DUSK: '' }, size: 1.6, plants: 6144, cell: S, mirror: false });
     this.grass = new Herd(this.scene, { models: [[this.tuft, this.bloom]], mat: this.mat.tree, cells: 4, defines: { HERD_TINT: '' }, size: .6, plants: 16384, cell: 40, mirror: false, receive: true, order: 1 });
     this.lamps = lamps;
   }
@@ -481,7 +488,7 @@ export class City {
     const B = into || { sub: [] }, P = B.plain ||= new Buf(); let F = null, A = null; if (!into) for (const k of SOLID) B[k] ||= new Buf();
     const roofC = rgb('#b9b4aa'), W2 = rgb('#f3f1ec');
     for (const b of list) {
-      const q = B.sub[b.sub] ||= { fine: new Buf(), doors: new Buf(), ao: new Buf(), dusk: new Buf(), from: SOLID.map(k => B[k].size) }; F = q.fine; A = q.ao; this.sitters = q.dusk; B.last = b.sub;
+      const q = B.sub[b.sub] ||= { fine: new Buf(), doors: new Buf(), ao: new Buf(), dusk: [], from: SOLID.map(k => B[k].size) }; F = q.fine; A = q.ao; this.sitters = q.dusk; B.last = b.sub;
       const rich = !this.route || this.route.has(Math.floor(b.x / 60) * 4096 + Math.floor(b.z / 60)), r = hash(b.id, 1), r2 = hash(b.id, 2), pair = b.look || (b.h > 9.5 ? PAIR[Math.floor(r * PAIR.length)] : null), c = rgb(pair?.[0] || TINT[Math.floor(r * TINT.length)]), bal = rgb(pair?.[1] || '#f3f1ec'), y = hillAt(b.x, b.z), top = y + b.h;
       if (nearAt(b.x, b.z) && y < 1) this.corner(A, b.p, 1.7, b.k === 'roof' ? .8 : .5);
       const roof = (k = roofC) => this.poly(P, [b.p], top, k, 4);
@@ -584,11 +591,10 @@ export class City {
   }
   // somebody sits on the balcony in the evening: only what shows above the wall, and a glass of tea on it
   sitter(x, y, z, a, w, n) {
-    if (!nearAt(x, z) || this.route && !this.route.has(Math.floor(x / 60) * 4096 + Math.floor(z / 60))) return; const S = this.sitters, c = Math.cos(a), s = Math.sin(a), two = n % 3 === 0 && w > 1.3;
+    if (!nearAt(x, z) || this.route && !this.route.has(Math.floor(x / 60) * 4096 + Math.floor(z / 60))) return; const S = this.sitters, c = Math.cos(a), s = Math.sin(a), up = new T.Vector3(0, 1, 0), one = new T.Vector3(1, 1, 1), put = (k, X, Y, Z, r, col) => S.push({ k, x: X, z: Z, m: new T.Matrix4().compose(new T.Vector3(X, Y, Z), new T.Quaternion().setFromAxisAngle(up, r), one), c: new T.Color(...col) }), two = n % 3 === 0 && w > 1.3;
     for (let k = 0; k < (two ? 2 : 1); k++) {
-      const m = n + k * 7, u = two ? (k ? .55 : -.55) * w : (m % 11 / 10 - .5) * w, v = -.02, at = (U, V) => [x + c * (u + U) - s * (v + V), z - (s * (u + U) + c * (v + V))], [X, Z] = at(0, 0), skin = rgb(['#d9a27c', '#c98f68', '#e2b38f'][m % 3]), hair = rgb(['#2c211b', '#4a3526', '#a9a39a', '#1f1b1a'][m % 4]), coat = rgb(['#b5483d', '#3f6f8f', '#d8c9a8', '#5f7d4c', '#7a5578', '#e6e2d8'][m % 6]), turn = a + (two ? (k ? .5 : -.5) : (m % 5 - 2) * .2);
-      const R = new T.Quaternion().setFromAxisAngle(new T.Vector3(0, 1, 0), turn), put = (U, Y, V, sx, sy, sz, col) => { const [px, pz] = at(U, V); S.geo(BALL[col === coat ? 0 : 1], new T.Matrix4().compose(new T.Vector3(px, y + Y, pz), R, new T.Vector3(sx, sy, sz)), col); };
-      put(0, .98, 0, .2, .32, .13, coat); put(0, 1.4, 0, .088, .115, .1, skin); put(0, 1.44, .025, .1, .1, .1, hair); const [tx, tz] = at(two ? 0 : .3, -.53); if (!k) { S.box(tx, y + .9, y + .99, tz, .026, .026, a, rgb('#a8401c')); S.box(tx, y + .895, y + .905, tz, .05, .05, a, CAP); }
+      const m = n + k * 7, u = two ? (k ? .55 : -.55) * w : (m % 11 / 10 - .5) * w, v = -.02, at = (U, V) => [x + c * (u + U) - s * (v + V), z - (s * (u + U) + c * (v + V))], [X, Z] = at(0, 0), coat = rgb(['#b5483d', '#3f6f8f', '#d8c9a8', '#5f7d4c', '#7a5578', '#e6e2d8'][m % 6]), turn = a + (two ? (k ? .5 : -.5) : (m % 5 - 2) * .2);
+      put(m % 12, X, y, Z, turn, coat); if (!k) { const [tx, tz] = at(two ? 0 : .3, -.53); put(12, tx, y, tz, a, CAP); }
     }
   }
   // One balcony. Front, door and glazing can be seen from far away; sides, floor and inside only from near.
@@ -647,6 +653,7 @@ export class City {
   // ---------- loading around the camera ----------
   // lim: houses only up to there, the others are on their way (fill)
   update(x, z, all, lim = 1e9) {
+    this.tea.mat.visible = U.uEve.value >= .3;   // in js/look.js the shader has the same line
     if (this.posters) this.hang(); const L = this.at ||= [1e9, 1e9, 0], o = this.opt; this.pack.update(x, z, o.view, all); if (this.filling && !all) return; if (!all && !this.busy && !this.job && L[2] === o.view && Math.hypot(L[0] - x, L[1] - z) < 4) return; L[0] = x; L[1] = z; L[2] = o.view;
     const V = o.view; this.busy = false;
     // what is left far behind gives its graphics memory back; three.js loads it again should we return
@@ -668,13 +675,13 @@ export class City {
   *square(B, [i, j]) {
     const S = this.S, subs = B.sub.filter(Boolean), want = [], take = (buf, from, to, kind, near, cast, size) => { if (to <= from) return; const P = buf.p, H = near < 1e4 ? 50 : 100, by = new Map(); faces(buf, from, to, (a, b, c, d) => { if (size && size(buf, a, b, c, d) !== near) return; const k = kind === 'ao' ? 0 : (Math.floor((P[a * 3] + P[c * 3]) / 2 / H) * 1000 + Math.floor((P[a * 3 + 2] + P[c * 3 + 2]) / 2 / H)) * 8 + facing(buf, a); let q = by.get(k); if (!q) by.set(k, q = []); q.push(a, b, c, d); }); for (const k of [...by.keys()].sort((a, b) => a - b)) want.push({ buf, q: by.get(k), kind, near, cast }); };   // small parts that look one way: what is out of sight or turned away is left out
     for (const k of SOLID) { const n = SOLID.indexOf(k); for (let e = 0; e < subs.length; e++) { const to = e + 1 < subs.length ? subs[e + 1].from[n] : B[k].size; if (k === 'plain') for (const near of FAR) take(B[k], subs[e].from[n], to, k, near, true, farthest); else take(B[k], subs[e].from[n], to, k, 1e5, true); yield; } }
-    for (const q of subs) { take(q.fine, 0, q.fine.size, 'plain', 150, true); take(q.doors, 0, q.doors.size, 'flat', 150, false); take(q.dusk, 0, q.dusk.size, 'dusk', 80, false); take(q.ao, 0, q.ao.size, 'ao', 215, false); yield; }
+    for (const q of subs) { take(q.fine, 0, q.fine.size, 'plain', 150, true); take(q.doors, 0, q.doors.size, 'flat', 150, false); take(q.ao, 0, q.ao.size, 'ao', 215, false); yield; }
     let n = 0; for (const w of want) n += w.q.length / 4; const F = new Faces(n), parts = []; n = 0;
     for (const w of want) { const a = n; for (let t = 0; t < w.q.length; t += 4, n++) { for (let v = 0; v < 4; v++) F.put(n, v, w.buf, w.q[t + v], 255, 1); if (n % 400 === 399) yield; } parts.push(this.pack.part(F, a, n - a, w.kind, 0, w.near, w.cast)); }
-    const p = this.pack.parcel(F, parts, 1e5); p.keep = false; return p;
+    this.tea.clear(+i, +j); this.tea.plant(+i, +j, subs.flatMap(q => q.dusk)); const p = this.pack.parcel(F, parts, 1e5); p.keep = false; return p;
   }
   // how far everything can be seen with these settings
-  look() { const o = this.opt; this.trees.reach = this.towers.reach = o.trees; this.towers.reach = o.view * 1.25; if (this.cars) this.cars.reach = o.trees * .7; this.spots.reach = 150; this.grass.reach = o.grass * 1.7; this.pools.reach = this.bulbs.reach = 560; }
+  look() { const o = this.opt; this.trees.reach = this.towers.reach = o.trees; this.towers.reach = o.view * 1.25; if (this.cars) this.cars.reach = o.trees * .7; this.spots.reach = 150; this.grass.reach = o.grass * 1.7; this.tea.reach = 85; this.pools.reach = this.bulbs.reach = 560; }
   // at night every lamp throws a round light on the street
   lampLight(list) {
     const a = [], b = [], col = new T.Color(); for (const t of list) { const r = t[3] || 0, co = Math.cos(r), s = Math.sin(r); for (const e of [-1, 1]) { const u = t[0] === 5 ? e * 1.2 : 0, v = t[0] === 5 ? 0 : e * 2, x = t[1] + co * u + s * v, z = t[2] - s * u + co * v, y = hillAt(x, z); a.push({ k: 0, x, z, m: M(x, y + .05, z, 9.5, 1, 9.5) }); const h = t[0] === 5 ? 7.28 : 8.88; b.push({ k: 0, x, z, m: M(x, y + h, z, 1.5, .7, 1.5) }, { k: LAMP.halo, x, z, m: M(x, y + h - .05, z, 1.9, 1, 1) }); if (y < .1) b.push({ k: LAMP.streak, x, z, m: M(x, 0, z, 1, h, 1) }); } } for (const [k, x, y, z, r, sx, sy, c] of this.lights || []) b.push({ k, x, z, m: M(x, y, z, sx, sy, k === LAMP.dot ? sx : 1, r), c: col.set(c).multiply(LAMPTINT).clone() });
@@ -688,7 +695,7 @@ export class City {
   near(cells, S, x, z, R, tag, all, make) {
     const n = Math.ceil(R / S), ci = Math.floor(x / S), cj = Math.floor(z / S); let best = null, bd = 1e9;
     for (const [k, c] of this.chunks) if (c.tag === tag) {
-      const d = Math.hypot(c.x - x, c.z - z); if (d > R + S * (tag === 'b' ? 1.3 : 2.5)) { if (c.parcel) this.pack.remove(c.parcel); else this.grass.clear(c.g.i, c.g.j); this.chunks.delete(k); }
+      const d = Math.hypot(c.x - x, c.z - z); if (d > R + S * (tag === 'b' ? 1.3 : 2.5)) { if (c.parcel) { this.pack.remove(c.parcel); this.tea.clear(Math.floor(c.x / this.S), Math.floor(c.z / this.S)); } else this.grass.clear(c.g.i, c.g.j); this.chunks.delete(k); }
     }
     for (let i = ci - n; i <= ci + n; i++) for (let j = cj - n; j <= cj + n; j++) {
       const key = i + ',' + j, l = cells.get(key); if (!l || this.chunks.has(tag + key)) continue;

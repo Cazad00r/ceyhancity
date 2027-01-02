@@ -94,9 +94,11 @@ Bir iş bu dört maddeden birine hizmet etmiyorsa sıraya girmez.
 | 75 | Radyo dolmuşlarda çalan, arabesk ağırlıklı karışık istasyon gibi olsun (Müslüm Gürses, Ferdi Tayfur havası); şarkıları Patron sonra seçip indirecek, şimdilik eklenebilen eklensin | 0.33: beğenilmeyenler çıktı, bağlama ve ud girdi, "Kendi müziğim" yapıldı; arabesk parçalar Patron'dan bekleniyor |
 | 76 | Yolcu sesleri robotik değil, daha Türkçe, tonlamalı, duruma göre duygulu olsun; "İyi" işaretliler de yenileriyle değişsin | Yapılıyor: VoxCPM2 ile 21 yolcu ve şoför (`js/lines.js`, `tools/say.py`) |
 | 77 | Diyaloglar rastgele olay örgüsüyle gelişsin, üst üste binmesin, ses karışmasın, her oyunda aynı olmasın, hep aynı ses duyulmasın | Yapılıyor: 32 dallanan olay, oyunlar arası hatırlama, araçtaki herkese ayrı ses (`js/talk.js`, `tools/talk.mjs`) |
-| 78 | Fikir havuzuna grafik, model, kaplama, detay, performans gibi başlıklarda yeni fikirler eklensin | Yapıldı: 44 yeni, toplam 59 fikir, 9 başlık (`yapitlar/fikir`, `FIKIRLER.md`); Patron'un seçimi bekleniyor |
-| 79 | Havuzdan seçtiği fikirler yapılsın, denensin, sorunsuz tek güncelleme paketi olarak yayınlansın; sesler arkada üretilirken bunlara odaklanılsın | Yapılıyor (`paket` dalı). Sıra: bulvar eşleştirme, sokak adları, arkada kalanı çizmeme, uzak sokaklar, kaplama sıkıştırma, trafik ayrı kolda, kaldığın yerden, yaşanmış asfalt, bulut gölgeleri, pencere hayatı, toz ve duman, yaylanan gövde, bozuk yolda yol seçmek; en son yolcu çeşitleri, yüz ifadesi, yeni araçlar, yolcunun elindekiler |
+| 78 | Fikir havuzuna grafik, model, kaplama, detay, performans gibi başlıklarda yeni fikirler eklensin | Yapıldı: 44 yeni, 9 başlık (`yapitlar/fikir`, `FIKIRLER.md`); Patron 17 fikir seçti (79), 42 fikir bekliyor |
+| 79 | Havuzdan seçtiği fikirler yapılsın, denensin, sorunsuz tek güncelleme paketi olarak yayınlansın; sesler arkada üretilirken bunlara odaklanılsın | Yapıldı: 17 fikir, Sürüm 0.36 |
 | 80 | Her yapılan iş aşama aşama GitHub'a ve agent dosyalarına yazılsın | Sürekli kural |
+| 81 | Direksiyon hantal; ekranda döndükçe kabindeki direksiyon aynı hızda, eşzamanlı dönsün | Yapıldı (0.35) |
+| 82 | Şoförün kolları ve elleri gerçeğe yakın yeniden çizilsin; direksiyon tutuşu, vites atarkenki duruş ve hareket iyileşsin (0.36'dan sonra yeni iş) | Yapılıyor (`kollar` dalı: `tools/hands.py`, `js/hands.js`, `js/driver.js`) |
 
 ## Sıradaki aşamalar
 
