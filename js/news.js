@@ -1,6 +1,10 @@
 // What changed in each version, newest first, in the player's words. Shown once after an update and from the menu.
 // Every published version gets an entry here (rule in AGENTS.md).
 export const NEWS = [
+  { name: 'Sürüm 0.35', date: '2 Ocak 2027', items: [
+    'Direksiyon artık parmağınla birebir döner: ekranda ne kadar ve ne hızla çevirirsen kabindeki direksiyon da aynı anda o kadar döner. Eski ağırlık ve gecikme kalktı.',
+    'Hızlı çevirince şoförün elleri direksiyonda daha çabuk yer değiştirir, bırakınca direksiyon daha çabuk toplanır.',
+  ] },
   { name: 'Sürüm 0.34', date: '2 Ocak 2027', items: [
     'Ses sayfasında seçilen sesler oyunda: dolmuşun kendi motorundan yüksek devir, yeni korna, sinyal, fren, el freni, silecek, yağmur, böcekler, çarpma ve bozuk para.',
   ] },
