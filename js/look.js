@@ -139,7 +139,7 @@ if(uHeadI>0.){ vec3 hv=wp-uHeadP; float hd=length(hv); hv/=hd; float cn=smoothst
 #ifdef LEAF
 cn*=.42;
 #endif
-outgoingLight+=diffuseColor.rgb*vec3(1.,.93,.78)*cn*uHeadI*26./(18.+hd*hd*.16)*smoothstep(.2,5.,hd); }
+outgoingLight+=diffuseColor.rgb*vec3(1.,.93,.78)*cn*uHeadI*26./(18.+hd*hd*.1)*smoothstep(.2,5.,hd); }
 #endif
 }
 #endif
@@ -196,7 +196,7 @@ function noise(n = 256) {
 const TIMES = {
   gunduz: { alt: 44, az: 236, sun: '#ffe2b2', si: 4.45, sky: '#93c2f4', soil: '#bd9f70', hi: 1.5, top: '#0f62bd', mid: '#58a9e6', hor: '#e2edee', glow: '#ffecbc', ground: '#9c907a', night: 0, cloud: .55, exp: 1.4 },
   aksam: { alt: 12, az: 262, sun: '#ffa552', si: 4.5, sky: '#b3c2da', soil: '#c99a68', hi: 1.52, top: '#2565c4', mid: '#b4cbdc', hor: '#ffb768', glow: '#ff9d3e', ground: '#8f7a63', night: 0, cloud: .45, exp: 1.38 },
-  gece: { alt: 42, az: 150, sun: '#8fb0ff', si: .6, sky: '#6677a4', soil: '#4c4a50', hi: 1.05, top: '#060d22', mid: '#111f40', hor: '#2c3a5c', glow: '#9fb4e8', ground: '#20242e', night: 1, cloud: .2, exp: 1.7 },
+  gece: { alt: 42, az: 150, sun: '#9db8ff', si: .95, sky: '#7486b4', soil: '#5a565c', hi: 1.5, top: '#060d22', mid: '#111f40', hor: '#2c3a5c', glow: '#9fb4e8', ground: '#20242e', night: 1, cloud: .2, exp: 1.7 },
 };
 
 // pictures of signs, screens and dashboards that were painted again since the last frame
