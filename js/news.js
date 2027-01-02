@@ -2,7 +2,7 @@
 // Every published version gets an entry here (rule in AGENTS.md).
 export const NEWS = [
   { name: 'Sürüm 0.38', date: '2 Ocak 2027', items: [
-    'Yolcular artık sesli konuşuyor: 21 yolcunun ve şoförün kendi sesi var, 731 söz. Sevinen sevinçli, yorulan yorgun, kızan kızgın konuşur.',
+    "Yolcular artık sesli konuşuyor: 21 yolcunun ve şoförün kendi sesi var, 700'den fazla söz. Sevinen sevinçli, yorulan yorgun, kızan kızgın konuşur.",
     '32 küçük olay: torun müjdesi, sınav telaşı, düğün yolu, maç sohbeti… Nasıl gelişeceği her seferinde değişir, diğer yolcular söze karışır.',
     'Sözler üst üste binmez, konuşma olurken radyo kısılır. Duyduğun olaylar hatırlanır, sonraki oyunda başkaları öne geçer.',
     'Radyoyu açınca ezan ya da sokak sesi gelmesi onarıldı. Ezan artık en yakın caminin minaresinden, karpuzcu ve davul sokaktan duyulur; yaklaştıkça artar, geçince arkanda kalır.',

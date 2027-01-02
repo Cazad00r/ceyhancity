@@ -1,1028 +1,4316 @@
 [
-{
-"id": "g1-ask1",
-"kim": "Genç",
-"an": "İnmek isterken",
-"soz": "Abi, müsait bir yerde."
-},
-{
-"id": "g1-ask2",
-"kim": "Genç",
-"an": "İnmek isterken",
-"soz": "Abi kolay gelsin, müsait bir yerde inecek var."
-},
-{
-"id": "g1-ask3",
-"kim": "Genç",
-"an": "İnmek isterken",
-"soz": "Kaptan, müsait bir yerde inelim ya."
-},
-{
-"id": "g1-ask4",
-"kim": "Genç",
-"an": "İnmek isterken",
-"soz": "Abi, durakta inecek var."
-},
-{
-"id": "g1-on1",
-"kim": "Genç",
-"an": "Binerken",
-"soz": "Selam abi.",
-"cevap": "Selam kardeşim, geç."
-},
-{
-"id": "g1-on2",
-"kim": "Genç",
-"an": "Binerken",
-"soz": "Kolay gelsin abi."
-},
-{
-"id": "g1-pupil1",
-"kim": "Genç",
-"an": "Öğrenci ücreti",
-"soz": "Bir öğrenci, abi."
-},
-{
-"id": "g1-pupil2",
-"kim": "Genç",
-"an": "Öğrenci ücreti",
-"soz": "Abi, öğrenci."
-},
-{
-"id": "g1-right1",
-"kim": "Genç",
-"an": "Para üstü doğruysa",
-"soz": "Eyvallah abi."
-},
-{
-"id": "g1-off1",
-"kim": "Genç",
-"an": "İnerken",
-"soz": "Sağ ol abi."
-},
-{
-"id": "g1-off2",
-"kim": "Genç",
-"an": "İnerken",
-"soz": "Eyvallah kaptan."
-},
-{
-"id": "g1-thanks1",
-"kim": "Genç",
-"an": "İstediği yerde inince",
-"soz": "Adamsın abi, sağ ol."
-},
-{
-"id": "g1-grumble1",
-"kim": "Genç",
-"an": "İndirilmeyince",
-"soz": "Ya abi, indirseydin ya!"
-},
-{
-"id": "g1-rough1",
-"kim": "Genç",
-"an": "Sert sürüşte",
-"soz": "Abi biraz yavaş ya!"
-},
-{
-"id": "g1-chat1",
-"kim": "Genç",
-"an": "Sohbet",
-"soz": "Alo? Kanka, dolmuştayım, geliyorum."
-},
-{
-"id": "g1-chat2",
-"kim": "Genç",
-"an": "Sohbet",
-"soz": "Kaptan, camı açabilir miyiz?",
-"cevap": "Aç aç, rahat ol."
-},
-{
-"id": "g1-late1",
-"kim": "Genç",
-"an": "Para üstü unutulunca",
-"soz": "Abi, para üstünü unuttun."
-},
-{
-"id": "g2-ask1",
-"kim": "Öğrenci",
-"an": "İnmek isterken",
-"soz": "Abi, müsait bir yerde inebilir miyim?"
-},
-{
-"id": "g2-ask2",
-"kim": "Öğrenci",
-"an": "İnmek isterken",
-"soz": "Müsait bir yerde inecek var, abi."
-},
-{
-"id": "g2-ask3",
-"kim": "Öğrenci",
-"an": "İnmek isterken",
-"soz": "Şey, müsait bir yerde lütfen."
-},
-{
-"id": "g2-ask4",
-"kim": "Öğrenci",
-"an": "İnmek isterken",
-"soz": "Durakta inebilir miyim?"
-},
-{
-"id": "g2-on1",
-"kim": "Öğrenci",
-"an": "Binerken",
-"soz": "Merhaba, kolay gelsin."
-},
-{
-"id": "g2-pupil1",
-"kim": "Öğrenci",
-"an": "Öğrenci ücreti",
-"soz": "Bir öğrenci alır mısınız?"
-},
-{
-"id": "g2-pupil2",
-"kim": "Öğrenci",
-"an": "Öğrenci ücreti",
-"soz": "Öğrenci, lütfen."
-},
-{
-"id": "g2-right1",
-"kim": "Öğrenci",
-"an": "Para üstü doğruysa",
-"soz": "Teşekkürler."
-},
-{
-"id": "g2-off1",
-"kim": "Öğrenci",
-"an": "İnerken",
-"soz": "Teşekkür ederim, iyi günler."
-},
-{
-"id": "g2-off2",
-"kim": "Öğrenci",
-"an": "İnerken",
-"soz": "Sağ olun, iyi akşamlar."
-},
-{
-"id": "g2-thanks1",
-"kim": "Öğrenci",
-"an": "İstediği yerde inince",
-"soz": "Çok teşekkür ederim, tam evin önü."
-},
-{
-"id": "g2-grumble1",
-"kim": "Öğrenci",
-"an": "İndirilmeyince",
-"soz": "Ama ben burada inecektim."
-},
-{
-"id": "g2-rough1",
-"kim": "Öğrenci",
-"an": "Sert sürüşte",
-"soz": "Ay, düşüyordum!"
-},
-{
-"id": "g2-chat1",
-"kim": "Öğrenci",
-"an": "Sohbet",
-"soz": "Anne, dolmuştayım. Beş dakikaya evdeyim."
-},
-{
-"id": "g2-short1",
-"kim": "Öğrenci",
-"an": "Para üstü eksikse",
-"soz": "Pardon, para üstü eksik galiba."
-},
-{
-"id": "e1-ask1",
-"kim": "Yolcu (erkek 1)",
-"an": "İnmek isterken",
-"soz": "Kaptan, müsait bir yerde inecek var."
-},
-{
-"id": "e1-ask2",
-"kim": "Yolcu (erkek 1)",
-"an": "İnmek isterken",
-"soz": "Müsait bir yerde, kaptan."
-},
-{
-"id": "e1-ask3",
-"kim": "Yolcu (erkek 1)",
-"an": "İnmek isterken",
-"soz": "Müsait bir yerde bırakıver beni."
-},
-{
-"id": "e1-ask4",
-"kim": "Yolcu (erkek 1)",
-"an": "İnmek isterken",
-"soz": "Durakta inecek var kaptan."
-},
-{
-"id": "e1-on1",
-"kim": "Yolcu (erkek 1)",
-"an": "Binerken",
-"soz": "Hayırlı işler kaptan.",
-"cevap": "Sağ ol abi, geç otur."
-},
-{
-"id": "e1-on2",
-"kim": "Yolcu (erkek 1)",
-"an": "Binerken",
-"soz": "İyi akşamlar."
-},
-{
-"id": "e1-pay1",
-"kim": "Yolcu (erkek 1)",
-"an": "Para uzatırken",
-"soz": "Bir tam uzatır mısınız?"
-},
-{
-"id": "e1-pay2",
-"kim": "Yolcu (erkek 1)",
-"an": "Para uzatırken",
-"soz": "Şuradan bir kişi alır mısın?"
-},
-{
-"id": "e1-right1",
-"kim": "Yolcu (erkek 1)",
-"an": "Para üstü doğruysa",
-"soz": "Sağ ol kaptan."
-},
-{
-"id": "e1-tip1",
-"kim": "Yolcu (erkek 1)",
-"an": "Bahşiş bırakırken",
-"soz": "Kalsın kaptan, çay içersin."
-},
-{
-"id": "e1-off1",
-"kim": "Yolcu (erkek 1)",
-"an": "İnerken",
-"soz": "Hayırlı işler."
-},
-{
-"id": "e1-off2",
-"kim": "Yolcu (erkek 1)",
-"an": "İnerken",
-"soz": "Hadi kolay gelsin."
-},
-{
-"id": "e1-thanks1",
-"kim": "Yolcu (erkek 1)",
-"an": "İstediği yerde inince",
-"soz": "Eyvallah kaptan, iyi oldu."
-},
-{
-"id": "e1-grumble1",
-"kim": "Yolcu (erkek 1)",
-"an": "İndirilmeyince",
-"soz": "Kaptan, duymadın mı? Geçtik işte."
-},
-{
-"id": "e1-rough1",
-"kim": "Yolcu (erkek 1)",
-"an": "Sert sürüşte",
-"soz": "Kaptan, biraz yavaş."
-},
-{
-"id": "e1-crash1",
-"kim": "Yolcu (erkek 1)",
-"an": "Çarpınca",
-"soz": "Hop, dikkat!"
-},
-{
-"id": "e1-missed1",
-"kim": "Yolcu (erkek 1)",
-"an": "Durak kaçınca",
-"soz": "Kaptan, durağı geçtin!"
-},
-{
-"id": "e1-late1",
-"kim": "Yolcu (erkek 1)",
-"an": "Para üstü unutulunca",
-"soz": "Kaptan, para üstünü unuttun."
-},
-{
-"id": "e1-short1",
-"kim": "Yolcu (erkek 1)",
-"an": "Para üstü eksikse",
-"soz": "Kaptan, eksik verdin."
-},
-{
-"id": "e1-dawdle1",
-"kim": "Yolcu (erkek 1)",
-"an": "Durakta bekleyince",
-"soz": "Kaptan, hareket edelim artık."
-},
-{
-"id": "e1-chat1",
-"kim": "Yolcu (erkek 1)",
-"an": "Sohbet",
-"soz": "Bugün çok yorulduk be kaptan.",
-"cevap": "Kolay değil abi, geçer inşallah."
-},
-{
-"id": "e2-ask1",
-"kim": "Yolcu (erkek 2)",
-"an": "İnmek isterken",
-"soz": "Müsait bir yerde inecek var!"
-},
-{
-"id": "e2-ask2",
-"kim": "Yolcu (erkek 2)",
-"an": "İnmek isterken",
-"soz": "Kaptan! Müsait bir yerde!"
-},
-{
-"id": "e2-ask3",
-"kim": "Yolcu (erkek 2)",
-"an": "İnmek isterken",
-"soz": "Arkada inecek var, müsait bir yerde!"
-},
-{
-"id": "e2-ask4",
-"kim": "Yolcu (erkek 2)",
-"an": "İnmek isterken",
-"soz": "Durakta inecek var!"
-},
-{
-"id": "e2-on1",
-"kim": "Yolcu (erkek 2)",
-"an": "Binerken",
-"soz": "Selamünaleyküm.",
-"cevap": "Aleykümselam, hoş geldin."
-},
-{
-"id": "e2-on2",
-"kim": "Yolcu (erkek 2)",
-"an": "Binerken",
-"soz": "Kolay gelsin kaptan."
-},
-{
-"id": "e2-pay1",
-"kim": "Yolcu (erkek 2)",
-"an": "Para uzatırken",
-"soz": "Arkadan bir kişi, uzatır mısınız?"
-},
-{
-"id": "e2-right1",
-"kim": "Yolcu (erkek 2)",
-"an": "Para üstü doğruysa",
-"soz": "Tamamdır kaptan."
-},
-{
-"id": "e2-tip1",
-"kim": "Yolcu (erkek 2)",
-"an": "Bahşiş bırakırken",
-"soz": "Üstü kalsın kaptan."
-},
-{
-"id": "e2-off1",
-"kim": "Yolcu (erkek 2)",
-"an": "İnerken",
-"soz": "Hadi eyvallah!"
-},
-{
-"id": "e2-thanks1",
-"kim": "Yolcu (erkek 2)",
-"an": "İstediği yerde inince",
-"soz": "Helal olsun kaptan!"
-},
-{
-"id": "e2-grumble1",
-"kim": "Yolcu (erkek 2)",
-"an": "İndirilmeyince",
-"soz": "Kaptan, indirsene ya!"
-},
-{
-"id": "e2-rough1",
-"kim": "Yolcu (erkek 2)",
-"an": "Sert sürüşte",
-"soz": "Kaptan, yarışta mıyız?"
-},
-{
-"id": "e2-crash1",
-"kim": "Yolcu (erkek 2)",
-"an": "Çarpınca",
-"soz": "Ne yapıyorsun kaptan?"
-},
-{
-"id": "e2-missed1",
-"kim": "Yolcu (erkek 2)",
-"an": "Durak kaçınca",
-"soz": "Kaptan, durak geride kaldı!"
-},
-{
-"id": "e2-chat1",
-"kim": "Yolcu (erkek 2)",
-"an": "Sohbet",
-"soz": "Hava da amma sıcak.",
-"cevap": "Çukurova burası abi, alışacaksın."
-},
-{
-"id": "e2-back1",
-"kim": "Yolcu (erkek 2)",
-"an": "Para üstü fazlaysa",
-"soz": "Kaptan fazla verdin, al şunu."
-},
-{
-"id": "a1-ask1",
-"kim": "Dede",
-"an": "İnmek isterken",
-"soz": "Evladım, müsait bir yerde indiriver beni."
-},
-{
-"id": "a1-ask2",
-"kim": "Dede",
-"an": "İnmek isterken",
-"soz": "Müsait bir yerde dur hele oğlum.",
-"cevap": "Tamam amca, duruyorum."
-},
-{
-"id": "a1-ask3",
-"kim": "Dede",
-"an": "İnmek isterken",
-"soz": "Oğlum, müsait bir yerde inecek var."
-},
-{
-"id": "a1-ask4",
-"kim": "Dede",
-"an": "İnmek isterken",
-"soz": "Durakta indir beni evladım."
-},
-{
-"id": "a1-on1",
-"kim": "Dede",
-"an": "Binerken",
-"soz": "Selamünaleyküm.",
-"cevap": "Aleykümselam amca, hoş geldin."
-},
-{
-"id": "a1-on2",
-"kim": "Dede",
-"an": "Binerken",
-"soz": "Hastaneye gidiyor değil mi bu?",
-"cevap": "Gidiyor amca, buyur."
-},
-{
-"id": "a1-pay1",
-"kim": "Dede",
-"an": "Para uzatırken",
-"soz": "Al evladım, bir kişi."
-},
-{
-"id": "a1-right1",
-"kim": "Dede",
-"an": "Para üstü doğruysa",
-"soz": "Bereket versin."
-},
-{
-"id": "a1-tip1",
-"kim": "Dede",
-"an": "Bahşiş bırakırken",
-"soz": "Üstü kalsın evladım."
-},
-{
-"id": "a1-off1",
-"kim": "Dede",
-"an": "İnerken",
-"soz": "Eline sağlık evladım."
-},
-{
-"id": "a1-off2",
-"kim": "Dede",
-"an": "İnerken",
-"soz": "Allah yolunu açık etsin."
-},
-{
-"id": "a1-thanks1",
-"kim": "Dede",
-"an": "İstediği yerde inince",
-"soz": "Allah razı olsun, bacaklarım tutmuyor."
-},
-{
-"id": "a1-grumble1",
-"kim": "Dede",
-"an": "İndirilmeyince",
-"soz": "Eh be oğlum, yürüteceksin beni."
-},
-{
-"id": "a1-rough1",
-"kim": "Dede",
-"an": "Sert sürüşte",
-"soz": "Oğlum yavaş, can taşıyorsun."
-},
-{
-"id": "a1-chat1",
-"kim": "Dede",
-"an": "Sohbet",
-"soz": "Bu sene karpuz nasıl kaptan?",
-"cevap": "Bereketli amca, maşallah."
-},
-{
-"id": "a1-chat2",
-"kim": "Dede",
-"an": "Sohbet",
-"soz": "Eskiden buralar hep pamuk tarlasıydı."
-},
-{
-"id": "a1-back1",
-"kim": "Dede",
-"an": "Para üstü fazlaysa",
-"soz": "Evladım fazla verdin, al şunu."
-},
-{
-"id": "a1-rain1",
-"kim": "Dede",
-"an": "Yağmurda",
-"soz": "Yağmur bastırdı, toprağa iyi gelir."
-},
-{
-"id": "a2-ask1",
-"kim": "Amca",
-"an": "İnmek isterken",
-"soz": "Kaptan, müsait bir yerde inecek var evladım."
-},
-{
-"id": "a2-ask2",
-"kim": "Amca",
-"an": "İnmek isterken",
-"soz": "Müsait bir yerde inelim bakalım."
-},
-{
-"id": "a2-ask3",
-"kim": "Amca",
-"an": "İnmek isterken",
-"soz": "Müsait bir yerde, zahmet olmazsa."
-},
-{
-"id": "a2-ask4",
-"kim": "Amca",
-"an": "İnmek isterken",
-"soz": "Kaptan, durakta inecek var."
-},
-{
-"id": "a2-on1",
-"kim": "Amca",
-"an": "Binerken",
-"soz": "Merhaba evladım, kolay gelsin.",
-"cevap": "Sağ ol amca, geç otur."
-},
-{
-"id": "a2-pay1",
-"kim": "Amca",
-"an": "Para uzatırken",
-"soz": "Bir kişi alıver evladım."
-},
-{
-"id": "a2-right1",
-"kim": "Amca",
-"an": "Para üstü doğruysa",
-"soz": "Teşekkür ederim evladım."
-},
-{
-"id": "a2-tip1",
-"kim": "Amca",
-"an": "Bahşiş bırakırken",
-"soz": "Kalsın evladım, harçlık yaparsın."
-},
-{
-"id": "a2-off1",
-"kim": "Amca",
-"an": "İnerken",
-"soz": "Hadi hayırlı işler."
-},
-{
-"id": "a2-off2",
-"kim": "Amca",
-"an": "İnerken",
-"soz": "Sağlıcakla kal evladım."
-},
-{
-"id": "a2-thanks1",
-"kim": "Amca",
-"an": "İstediği yerde inince",
-"soz": "Sağ ol evladım, tam yerinde durdun."
-},
-{
-"id": "a2-grumble1",
-"kim": "Amca",
-"an": "İndirilmeyince",
-"soz": "Geçtik evladım, geçtik. Neyse, yürürüz."
-},
-{
-"id": "a2-rough1",
-"kim": "Amca",
-"an": "Sert sürüşte",
-"soz": "Acelemiz yok evladım."
-},
-{
-"id": "a2-missed1",
-"kim": "Amca",
-"an": "Durak kaçınca",
-"soz": "Evladım, durak orasıydı."
-},
-{
-"id": "a2-chat1",
-"kim": "Amca",
-"an": "Sohbet",
-"soz": "Otuz sene memurluk yaptım, böyle sıcak görmedim."
-},
-{
-"id": "a2-rain1",
-"kim": "Amca",
-"an": "Yağmurda",
-"soz": "Yağmur bastırdı, iyi ki bindik."
-},
-{
-"id": "k1-ask1",
-"kim": "Yolcu (kadın 1)",
-"an": "İnmek isterken",
-"soz": "Müsait bir yerde inebilir miyim?"
-},
-{
-"id": "k1-ask2",
-"kim": "Yolcu (kadın 1)",
-"an": "İnmek isterken",
-"soz": "Kaptan, müsait bir yerde lütfen."
-},
-{
-"id": "k1-ask3",
-"kim": "Yolcu (kadın 1)",
-"an": "İnmek isterken",
-"soz": "Pardon, müsait bir yerde inecek var."
-},
-{
-"id": "k1-ask4",
-"kim": "Yolcu (kadın 1)",
-"an": "İnmek isterken",
-"soz": "Durakta inecek var."
-},
-{
-"id": "k1-on1",
-"kim": "Yolcu (kadın 1)",
-"an": "Binerken",
-"soz": "Kolay gelsin."
-},
-{
-"id": "k1-on2",
-"kim": "Yolcu (kadın 1)",
-"an": "Binerken",
-"soz": "Günaydın, kolay gelsin.",
-"cevap": "Günaydın, buyurun."
-},
-{
-"id": "k1-pay1",
-"kim": "Yolcu (kadın 1)",
-"an": "Para uzatırken",
-"soz": "Bir kişi uzatır mısınız?"
-},
-{
-"id": "k1-right1",
-"kim": "Yolcu (kadın 1)",
-"an": "Para üstü doğruysa",
-"soz": "Teşekkür ederim."
-},
-{
-"id": "k1-off1",
-"kim": "Yolcu (kadın 1)",
-"an": "İnerken",
-"soz": "Teşekkürler, kolay gelsin."
-},
-{
-"id": "k1-off2",
-"kim": "Yolcu (kadın 1)",
-"an": "İnerken",
-"soz": "İyi günler."
-},
-{
-"id": "k1-thanks1",
-"kim": "Yolcu (kadın 1)",
-"an": "İstediği yerde inince",
-"soz": "Çok naziksiniz, teşekkür ederim."
-},
-{
-"id": "k1-grumble1",
-"kim": "Yolcu (kadın 1)",
-"an": "İndirilmeyince",
-"soz": "Beyefendi, inecek var demiştim."
-},
-{
-"id": "k1-rough1",
-"kim": "Yolcu (kadın 1)",
-"an": "Sert sürüşte",
-"soz": "Biraz yavaş gidebilir miyiz?"
-},
-{
-"id": "k1-crash1",
-"kim": "Yolcu (kadın 1)",
-"an": "Çarpınca",
-"soz": "Ay, ne oluyor?"
-},
-{
-"id": "k1-missed1",
-"kim": "Yolcu (kadın 1)",
-"an": "Durak kaçınca",
-"soz": "Ben inecektim ama!"
-},
-{
-"id": "k1-short1",
-"kim": "Yolcu (kadın 1)",
-"an": "Para üstü eksikse",
-"soz": "Pardon, para üstü eksik sanırım."
-},
-{
-"id": "k1-chat1",
-"kim": "Yolcu (kadın 1)",
-"an": "Sohbet",
-"soz": "Alo? Geliyorum, dolmuştayım. Çayı koy sen."
-},
-{
-"id": "k1-rain1",
-"kim": "Yolcu (kadın 1)",
-"an": "Yağmurda",
-"soz": "Şemsiyeyi de evde unuttum ya."
-},
-{
-"id": "k2-ask1",
-"kim": "Yolcu (kadın 2)",
-"an": "İnmek isterken",
-"soz": "Kaptan, müsait bir yerde inecek var!"
-},
-{
-"id": "k2-ask2",
-"kim": "Yolcu (kadın 2)",
-"an": "İnmek isterken",
-"soz": "Müsait bir yerde, acelem var da."
-},
-{
-"id": "k2-ask3",
-"kim": "Yolcu (kadın 2)",
-"an": "İnmek isterken",
-"soz": "Müsait bir yerde ineyim ben!"
-},
-{
-"id": "k2-ask4",
-"kim": "Yolcu (kadın 2)",
-"an": "İnmek isterken",
-"soz": "Durakta inecek var kaptan!"
-},
-{
-"id": "k2-on1",
-"kim": "Yolcu (kadın 2)",
-"an": "Binerken",
-"soz": "Ay, yetiştim! Kolay gelsin.",
-"cevap": "Hoş geldin abla, geç."
-},
-{
-"id": "k2-pay1",
-"kim": "Yolcu (kadın 2)",
-"an": "Para uzatırken",
-"soz": "Şuradan bir kişi alır mısın?"
-},
-{
-"id": "k2-right1",
-"kim": "Yolcu (kadın 2)",
-"an": "Para üstü doğruysa",
-"soz": "Sağ olun."
-},
-{
-"id": "k2-off1",
-"kim": "Yolcu (kadın 2)",
-"an": "İnerken",
-"soz": "Hadi kolay gelsin."
-},
-{
-"id": "k2-thanks1",
-"kim": "Yolcu (kadın 2)",
-"an": "İstediği yerde inince",
-"soz": "Hay Allah razı olsun, yetiştim."
-},
-{
-"id": "k2-grumble1",
-"kim": "Yolcu (kadın 2)",
-"an": "İndirilmeyince",
-"soz": "Kaptan, geçtin ya! Geç kaldım zaten."
-},
-{
-"id": "k2-rough1",
-"kim": "Yolcu (kadın 2)",
-"an": "Sert sürüşte",
-"soz": "Yavaş kaptan, çocuk var!"
-},
-{
-"id": "k2-crash1",
-"kim": "Yolcu (kadın 2)",
-"an": "Çarpınca",
-"soz": "Dikkat etsene kaptan!"
-},
-{
-"id": "k2-dawdle1",
-"kim": "Yolcu (kadın 2)",
-"an": "Durakta bekleyince",
-"soz": "Kaptan, gidelim hadi, geç kalıyorum."
-},
-{
-"id": "k2-late1",
-"kim": "Yolcu (kadın 2)",
-"an": "Para üstü unutulunca",
-"soz": "Para üstü vardı kaptan."
-},
-{
-"id": "k2-chat1",
-"kim": "Yolcu (kadın 2)",
-"an": "Sohbet",
-"soz": "Alo? Ocağın altını kapattın mı sen?"
-},
-{
-"id": "t1-ask1",
-"kim": "Nine",
-"an": "İnmek isterken",
-"soz": "Evladım, müsait bir yerde indiriver beni, olur mu?",
-"cevap": "Olur teyzem, duruyorum."
-},
-{
-"id": "t1-ask2",
-"kim": "Nine",
-"an": "İnmek isterken",
-"soz": "Yavrum, müsait bir yerde ineyim ben."
-},
-{
-"id": "t1-ask3",
-"kim": "Nine",
-"an": "İnmek isterken",
-"soz": "Müsait bir yerde, kurban olayım."
-},
-{
-"id": "t1-ask4",
-"kim": "Nine",
-"an": "İnmek isterken",
-"soz": "Durakta indir beni yavrum."
-},
-{
-"id": "t1-on1",
-"kim": "Nine",
-"an": "Binerken",
-"soz": "Çok şükür geldin evladım."
-},
-{
-"id": "t1-on2",
-"kim": "Nine",
-"an": "Binerken",
-"soz": "Evladım, bu hastaneye gider mi?",
-"cevap": "Gider teyzem, geç otur."
-},
-{
-"id": "t1-pay1",
-"kim": "Nine",
-"an": "Para uzatırken",
-"soz": "Al yavrum, bir kişi."
-},
-{
-"id": "t1-right1",
-"kim": "Nine",
-"an": "Para üstü doğruysa",
-"soz": "Allah razı olsun evladım."
-},
-{
-"id": "t1-off1",
-"kim": "Nine",
-"an": "İnerken",
-"soz": "Allah kaza bela vermesin."
-},
-{
-"id": "t1-off2",
-"kim": "Nine",
-"an": "İnerken",
-"soz": "Allah seni korusun yavrum."
-},
-{
-"id": "t1-thanks1",
-"kim": "Nine",
-"an": "İstediği yerde inince",
-"soz": "Allah ne muradın varsa versin."
-},
-{
-"id": "t1-grumble1",
-"kim": "Nine",
-"an": "İndirilmeyince",
-"soz": "Ah yavrum, ben nasıl yürüyeceğim şimdi?"
-},
-{
-"id": "t1-rough1",
-"kim": "Nine",
-"an": "Sert sürüşte",
-"soz": "Ay, yavaş evladım."
-},
-{
-"id": "t1-crash1",
-"kim": "Nine",
-"an": "Çarpınca",
-"soz": "Aman Allah'ım!"
-},
-{
-"id": "t1-chat1",
-"kim": "Nine",
-"an": "Sohbet",
-"soz": "Kaptan, şu radyonun sesini biraz kısıver.",
-"cevap": "Hemen teyzem."
-},
-{
-"id": "t1-chat2",
-"kim": "Nine",
-"an": "Sohbet",
-"soz": "Torunum oldu, onu görmeye gidiyorum."
-},
-{
-"id": "t2-ask1",
-"kim": "Teyze",
-"an": "İnmek isterken",
-"soz": "Oğlum, müsait bir yerde inecek var!"
-},
-{
-"id": "t2-ask2",
-"kim": "Teyze",
-"an": "İnmek isterken",
-"soz": "Kaptan, müsait bir yerde dur kurban."
-},
-{
-"id": "t2-ask3",
-"kim": "Teyze",
-"an": "İnmek isterken",
-"soz": "Müsait bir yerde oğlum, elim kolum dolu."
-},
-{
-"id": "t2-ask4",
-"kim": "Teyze",
-"an": "İnmek isterken",
-"soz": "Oğlum, durakta inecek var!"
-},
-{
-"id": "t2-on1",
-"kim": "Teyze",
-"an": "Binerken",
-"soz": "Oh, oturdum çok şükür. Ayaklarıma kara sular indi."
-},
-{
-"id": "t2-on2",
-"kim": "Teyze",
-"an": "Binerken",
-"soz": "Kolay gelsin oğlum.",
-"cevap": "Sağ ol teyzem, hoş geldin."
-},
-{
-"id": "t2-pay1",
-"kim": "Teyze",
-"an": "Para uzatırken",
-"soz": "Oğlum, şunu uzatıver kaptana."
-},
-{
-"id": "t2-right1",
-"kim": "Teyze",
-"an": "Para üstü doğruysa",
-"soz": "Bereket versin oğlum."
-},
-{
-"id": "t2-off1",
-"kim": "Teyze",
-"an": "İnerken",
-"soz": "Hadi hayırlı işler oğlum."
-},
-{
-"id": "t2-thanks1",
-"kim": "Teyze",
-"an": "İstediği yerde inince",
-"soz": "Eline koluna sağlık oğlum."
-},
-{
-"id": "t2-grumble1",
-"kim": "Teyze",
-"an": "İndirilmeyince",
-"soz": "Oğlum, geçtin be! Bu poşetler nasıl taşınacak?"
-},
-{
-"id": "t2-rough1",
-"kim": "Teyze",
-"an": "Sert sürüşte",
-"soz": "Yavaş oğlum, domatesler ezilecek!"
-},
-{
-"id": "t2-crash1",
-"kim": "Teyze",
-"an": "Çarpınca",
-"soz": "Ay, yüreğim ağzıma geldi!"
-},
-{
-"id": "t2-missed1",
-"kim": "Teyze",
-"an": "Durak kaçınca",
-"soz": "Oğlum, durağı geçtin!"
-},
-{
-"id": "t2-chat1",
-"kim": "Teyze",
-"an": "Sohbet",
-"soz": "Pazarda domates ateş pahası, ateş!",
-"cevap": "Sorma teyzem, sorma."
-}
+ {
+  "id": "g1-ask1",
+  "kim": "Genç 1",
+  "an": "İnmek isterken",
+  "soz": "Abi, müsait bir yerde."
+ },
+ {
+  "id": "g1-ask2",
+  "kim": "Genç 1",
+  "an": "İnmek isterken",
+  "soz": "Abi kolay gelsin, müsait bir yerde inecek var."
+ },
+ {
+  "id": "g1-ask3",
+  "kim": "Genç 1",
+  "an": "İnmek isterken",
+  "soz": "Kaptan, müsait bir yerde inelim ya."
+ },
+ {
+  "id": "g1-ask4",
+  "kim": "Genç 1",
+  "an": "İnmek isterken",
+  "soz": "Abi, durakta inecek var."
+ },
+ {
+  "id": "g1-on1",
+  "kim": "Genç 1",
+  "an": "Binerken",
+  "soz": "Selam abi."
+ },
+ {
+  "id": "s-g1-on1",
+  "kim": "Şoför (sen)",
+  "an": "Binerken",
+  "soz": "Selam kardeşim, geç."
+ },
+ {
+  "id": "g1-on2",
+  "kim": "Genç 1",
+  "an": "Binerken",
+  "soz": "Kolay gelsin abi."
+ },
+ {
+  "id": "g1-on3",
+  "kim": "Genç 1",
+  "an": "Binerken",
+  "soz": "Abi bir saniye, geldim, geldim!"
+ },
+ {
+  "id": "g1-pupil1",
+  "kim": "Genç 1",
+  "an": "Öğrenci ücreti",
+  "soz": "Bir öğrenci, abi."
+ },
+ {
+  "id": "g1-pupil2",
+  "kim": "Genç 1",
+  "an": "Öğrenci ücreti",
+  "soz": "Abi, öğrenci."
+ },
+ {
+  "id": "g1-right1",
+  "kim": "Genç 1",
+  "an": "Para üstü doğruysa",
+  "soz": "Eyvallah abi."
+ },
+ {
+  "id": "g1-off1",
+  "kim": "Genç 1",
+  "an": "İnerken",
+  "soz": "Sağ ol abi."
+ },
+ {
+  "id": "g1-off2",
+  "kim": "Genç 1",
+  "an": "İnerken",
+  "soz": "Eyvallah kaptan."
+ },
+ {
+  "id": "g1-off3",
+  "kim": "Genç 1",
+  "an": "İnerken",
+  "soz": "Hadi görüşürüz abi."
+ },
+ {
+  "id": "g1-thanks1",
+  "kim": "Genç 1",
+  "an": "İstediği yerde inince",
+  "soz": "Adamsın abi, sağ ol."
+ },
+ {
+  "id": "g1-grumble1",
+  "kim": "Genç 1",
+  "an": "İndirilmeyince",
+  "soz": "Ya abi, indirseydin ya!"
+ },
+ {
+  "id": "g1-rough1",
+  "kim": "Genç 1",
+  "an": "Sert sürüşte",
+  "soz": "Abi biraz yavaş ya!"
+ },
+ {
+  "id": "g1-rough2",
+  "kim": "Genç 1",
+  "an": "Sert sürüşte",
+  "soz": "Oha, telefonum düşüyordu!"
+ },
+ {
+  "id": "g1-late1",
+  "kim": "Genç 1",
+  "an": "Para üstü unutulunca",
+  "soz": "Abi, para üstünü unuttun."
+ },
+ {
+  "id": "g1-dawdle1",
+  "kim": "Genç 1",
+  "an": "Durakta bekleyince",
+  "soz": "Abi, kalkıyor muyuz?"
+ },
+ {
+  "id": "g3-ask1",
+  "kim": "Genç 2",
+  "an": "İnmek isterken",
+  "soz": "Kaptan, müsait bir yerde ineyim."
+ },
+ {
+  "id": "g3-ask2",
+  "kim": "Genç 2",
+  "an": "İnmek isterken",
+  "soz": "Abi, şurada müsait bir yerde."
+ },
+ {
+  "id": "g3-ask3",
+  "kim": "Genç 2",
+  "an": "İnmek isterken",
+  "soz": "Durakta ineceğim kaptan."
+ },
+ {
+  "id": "g3-on1",
+  "kim": "Genç 2",
+  "an": "Binerken",
+  "soz": "Kolay gelsin."
+ },
+ {
+  "id": "g3-on2",
+  "kim": "Genç 2",
+  "an": "Binerken",
+  "soz": "Günaydın kaptan."
+ },
+ {
+  "id": "s-g3-on2",
+  "kim": "Şoför (sen)",
+  "an": "Binerken",
+  "soz": "Günaydın, hoş geldin."
+ },
+ {
+  "id": "g3-pay1",
+  "kim": "Genç 2",
+  "an": "Para uzatırken",
+  "soz": "Bir kişi alır mısın?"
+ },
+ {
+  "id": "g3-right1",
+  "kim": "Genç 2",
+  "an": "Para üstü doğruysa",
+  "soz": "Sağ ol abi."
+ },
+ {
+  "id": "g3-off1",
+  "kim": "Genç 2",
+  "an": "İnerken",
+  "soz": "Kolay gelsin kaptan."
+ },
+ {
+  "id": "g3-off2",
+  "kim": "Genç 2",
+  "an": "İnerken",
+  "soz": "İyi geceler."
+ },
+ {
+  "id": "g3-thanks1",
+  "kim": "Genç 2",
+  "an": "İstediği yerde inince",
+  "soz": "Çok iyi oldu, eyvallah."
+ },
+ {
+  "id": "g3-grumble1",
+  "kim": "Genç 2",
+  "an": "İndirilmeyince",
+  "soz": "Abi ya, geçtik işte."
+ },
+ {
+  "id": "g3-rough1",
+  "kim": "Genç 2",
+  "an": "Sert sürüşte",
+  "soz": "Hop! Uyandırdın abi."
+ },
+ {
+  "id": "g3-crash1",
+  "kim": "Genç 2",
+  "an": "Çarpınca",
+  "soz": "Abi ne oldu?"
+ },
+ {
+  "id": "g3-dawdle1",
+  "kim": "Genç 2",
+  "an": "Durakta bekleyince",
+  "soz": "Kaptan, bekliyor muyuz?"
+ },
+ {
+  "id": "g3-rain1",
+  "kim": "Genç 2",
+  "an": "Yağmurda",
+  "soz": "Yağmurda da uyunur şimdi."
+ },
+ {
+  "id": "g5-ask1",
+  "kim": "Öğrenci 1",
+  "an": "İnmek isterken",
+  "soz": "Abi, müsait bir yerde inebilir miyim?"
+ },
+ {
+  "id": "g5-ask2",
+  "kim": "Öğrenci 1",
+  "an": "İnmek isterken",
+  "soz": "Müsait bir yerde inecek var abi!"
+ },
+ {
+  "id": "g5-ask3",
+  "kim": "Öğrenci 1",
+  "an": "İnmek isterken",
+  "soz": "Abi durakta ineceğim."
+ },
+ {
+  "id": "g5-on1",
+  "kim": "Öğrenci 1",
+  "an": "Binerken",
+  "soz": "Selam abi!"
+ },
+ {
+  "id": "g5-on2",
+  "kim": "Öğrenci 1",
+  "an": "Binerken",
+  "soz": "Abi, az kalsın kaçırıyordum!"
+ },
+ {
+  "id": "g5-pupil2",
+  "kim": "Öğrenci 1",
+  "an": "Öğrenci ücreti",
+  "soz": "Abi, bir öğrenci alır mısın?"
+ },
+ {
+  "id": "g5-right1",
+  "kim": "Öğrenci 1",
+  "an": "Para üstü doğruysa",
+  "soz": "Sağ ol abi."
+ },
+ {
+  "id": "g5-off1",
+  "kim": "Öğrenci 1",
+  "an": "İnerken",
+  "soz": "Görüşürüz abi!"
+ },
+ {
+  "id": "g5-off2",
+  "kim": "Öğrenci 1",
+  "an": "İnerken",
+  "soz": "İyi akşamlar abi."
+ },
+ {
+  "id": "g5-thanks1",
+  "kim": "Öğrenci 1",
+  "an": "İstediği yerde inince",
+  "soz": "Süpersin abi!"
+ },
+ {
+  "id": "g5-grumble1",
+  "kim": "Öğrenci 1",
+  "an": "İndirilmeyince",
+  "soz": "Abi, söylemiştim ya!"
+ },
+ {
+  "id": "g5-rough1",
+  "kim": "Öğrenci 1",
+  "an": "Sert sürüşte",
+  "soz": "Oha, lunapark gibi!"
+ },
+ {
+  "id": "g5-crash1",
+  "kim": "Öğrenci 1",
+  "an": "Çarpınca",
+  "soz": "Abi, çarptık mı?"
+ },
+ {
+  "id": "g5-short1",
+  "kim": "Öğrenci 1",
+  "an": "Para üstü eksikse",
+  "soz": "Abi, para üstü eksik galiba."
+ },
+ {
+  "id": "g2-ask1",
+  "kim": "Öğrenci 2",
+  "an": "İnmek isterken",
+  "soz": "Abi, müsait bir yerde inebilir miyim?"
+ },
+ {
+  "id": "g2-ask2",
+  "kim": "Öğrenci 2",
+  "an": "İnmek isterken",
+  "soz": "Müsait bir yerde inecek var, abi."
+ },
+ {
+  "id": "g2-ask3",
+  "kim": "Öğrenci 2",
+  "an": "İnmek isterken",
+  "soz": "Şey, müsait bir yerde lütfen."
+ },
+ {
+  "id": "g2-ask4",
+  "kim": "Öğrenci 2",
+  "an": "İnmek isterken",
+  "soz": "Durakta inebilir miyim?"
+ },
+ {
+  "id": "g2-on1",
+  "kim": "Öğrenci 2",
+  "an": "Binerken",
+  "soz": "Merhaba, kolay gelsin."
+ },
+ {
+  "id": "g2-on2",
+  "kim": "Öğrenci 2",
+  "an": "Binerken",
+  "soz": "İyi ki yetiştim."
+ },
+ {
+  "id": "g2-pupil1",
+  "kim": "Öğrenci 2",
+  "an": "Öğrenci ücreti",
+  "soz": "Bir öğrenci alır mısınız?"
+ },
+ {
+  "id": "g2-pupil2",
+  "kim": "Öğrenci 2",
+  "an": "Öğrenci ücreti",
+  "soz": "Öğrenci, lütfen."
+ },
+ {
+  "id": "g2-right1",
+  "kim": "Öğrenci 2",
+  "an": "Para üstü doğruysa",
+  "soz": "Teşekkürler."
+ },
+ {
+  "id": "g2-off1",
+  "kim": "Öğrenci 2",
+  "an": "İnerken",
+  "soz": "Teşekkür ederim, iyi günler."
+ },
+ {
+  "id": "g2-off2",
+  "kim": "Öğrenci 2",
+  "an": "İnerken",
+  "soz": "Sağ olun, iyi akşamlar."
+ },
+ {
+  "id": "g2-thanks1",
+  "kim": "Öğrenci 2",
+  "an": "İstediği yerde inince",
+  "soz": "Çok teşekkür ederim, tam evin önü."
+ },
+ {
+  "id": "g2-grumble1",
+  "kim": "Öğrenci 2",
+  "an": "İndirilmeyince",
+  "soz": "Ama ben burada inecektim."
+ },
+ {
+  "id": "g2-rough1",
+  "kim": "Öğrenci 2",
+  "an": "Sert sürüşte",
+  "soz": "Ay, düşüyordum!"
+ },
+ {
+  "id": "g2-short1",
+  "kim": "Öğrenci 2",
+  "an": "Para üstü eksikse",
+  "soz": "Pardon, para üstü eksik galiba."
+ },
+ {
+  "id": "g4-ask1",
+  "kim": "Öğrenci 3",
+  "an": "İnmek isterken",
+  "soz": "Müsait bir yerde inebilir miyim?"
+ },
+ {
+  "id": "g4-ask2",
+  "kim": "Öğrenci 3",
+  "an": "İnmek isterken",
+  "soz": "Kaptan, müsait bir yerde alabilir miyiz beni?"
+ },
+ {
+  "id": "g4-ask3",
+  "kim": "Öğrenci 3",
+  "an": "İnmek isterken",
+  "soz": "Durakta inecek var!"
+ },
+ {
+  "id": "g4-on1",
+  "kim": "Öğrenci 3",
+  "an": "Binerken",
+  "soz": "Merhaba, kolay gelsin!"
+ },
+ {
+  "id": "g4-on2",
+  "kim": "Öğrenci 3",
+  "an": "Binerken",
+  "soz": "Koştum koştum, yetiştim!"
+ },
+ {
+  "id": "g4-pupil1",
+  "kim": "Öğrenci 3",
+  "an": "Öğrenci ücreti",
+  "soz": "Bir öğrenci, lütfen."
+ },
+ {
+  "id": "g4-pay1",
+  "kim": "Öğrenci 3",
+  "an": "Para uzatırken",
+  "soz": "Bir kişi uzatabilir misiniz?"
+ },
+ {
+  "id": "g4-right1",
+  "kim": "Öğrenci 3",
+  "an": "Para üstü doğruysa",
+  "soz": "Çok sağ olun."
+ },
+ {
+  "id": "g4-off1",
+  "kim": "Öğrenci 3",
+  "an": "İnerken",
+  "soz": "Kolay gelsin, hoşça kalın!"
+ },
+ {
+  "id": "g4-thanks1",
+  "kim": "Öğrenci 3",
+  "an": "İstediği yerde inince",
+  "soz": "Ay, çok tatlısınız, teşekkürler!"
+ },
+ {
+  "id": "g4-grumble1",
+  "kim": "Öğrenci 3",
+  "an": "İndirilmeyince",
+  "soz": "Ya, orası benim durağımdı."
+ },
+ {
+  "id": "g4-rough1",
+  "kim": "Öğrenci 3",
+  "an": "Sert sürüşte",
+  "soz": "Ay, yavaş lütfen!"
+ },
+ {
+  "id": "g4-crash1",
+  "kim": "Öğrenci 3",
+  "an": "Çarpınca",
+  "soz": "Ay! İyi misiniz?"
+ },
+ {
+  "id": "g4-rain1",
+  "kim": "Öğrenci 3",
+  "an": "Yağmurda",
+  "soz": "Saçım gitti, saçım!"
+ },
+ {
+  "id": "c1-ask1",
+  "kim": "Çocuk 1",
+  "an": "İnmek isterken",
+  "soz": "Abi, müsait bir yerde inecek var!"
+ },
+ {
+  "id": "c1-ask2",
+  "kim": "Çocuk 1",
+  "an": "İnmek isterken",
+  "soz": "Abi, ben burada ineceğim!"
+ },
+ {
+  "id": "c1-ask3",
+  "kim": "Çocuk 1",
+  "an": "İnmek isterken",
+  "soz": "Abi, durakta ineceğim!"
+ },
+ {
+  "id": "c1-on1",
+  "kim": "Çocuk 1",
+  "an": "Binerken",
+  "soz": "Selam şoför abi!"
+ },
+ {
+  "id": "s-c1-on1",
+  "kim": "Şoför (sen)",
+  "an": "Binerken",
+  "soz": "Selam koçum, geç otur."
+ },
+ {
+  "id": "c1-on2",
+  "kim": "Çocuk 1",
+  "an": "Binerken",
+  "soz": "Abi, cam kenarı boş mu?"
+ },
+ {
+  "id": "c1-pupil1",
+  "kim": "Çocuk 1",
+  "an": "Öğrenci ücreti",
+  "soz": "Bir öğrenci!"
+ },
+ {
+  "id": "c1-off1",
+  "kim": "Çocuk 1",
+  "an": "İnerken",
+  "soz": "Hoşça kal abi!"
+ },
+ {
+  "id": "c1-off2",
+  "kim": "Çocuk 1",
+  "an": "İnerken",
+  "soz": "Görüşürüz şoför abi!"
+ },
+ {
+  "id": "c1-thanks1",
+  "kim": "Çocuk 1",
+  "an": "İstediği yerde inince",
+  "soz": "Yaşasın, tam bizim sokak!"
+ },
+ {
+  "id": "c1-grumble1",
+  "kim": "Çocuk 1",
+  "an": "İndirilmeyince",
+  "soz": "Abi, evi geçtik!"
+ },
+ {
+  "id": "c1-rough1",
+  "kim": "Çocuk 1",
+  "an": "Sert sürüşte",
+  "soz": "Vay, çok hızlı!"
+ },
+ {
+  "id": "c1-crash1",
+  "kim": "Çocuk 1",
+  "an": "Çarpınca",
+  "soz": "Anne!"
+ },
+ {
+  "id": "c2-ask1",
+  "kim": "Çocuk 2",
+  "an": "İnmek isterken",
+  "soz": "Şoför amca, müsait bir yerde inebilir miyim?"
+ },
+ {
+  "id": "c2-ask2",
+  "kim": "Çocuk 2",
+  "an": "İnmek isterken",
+  "soz": "Müsait bir yerde lütfen!"
+ },
+ {
+  "id": "c2-ask3",
+  "kim": "Çocuk 2",
+  "an": "İnmek isterken",
+  "soz": "Durakta ineceğim ben."
+ },
+ {
+  "id": "c2-on1",
+  "kim": "Çocuk 2",
+  "an": "Binerken",
+  "soz": "Merhaba şoför amca!"
+ },
+ {
+  "id": "s-c2-on1",
+  "kim": "Şoför (sen)",
+  "an": "Binerken",
+  "soz": "Merhaba güzelim, otur bakalım."
+ },
+ {
+  "id": "c2-on2",
+  "kim": "Çocuk 2",
+  "an": "Binerken",
+  "soz": "Kolay gelsin!"
+ },
+ {
+  "id": "c2-pupil1",
+  "kim": "Çocuk 2",
+  "an": "Öğrenci ücreti",
+  "soz": "Öğrenci, lütfen."
+ },
+ {
+  "id": "c2-off1",
+  "kim": "Çocuk 2",
+  "an": "İnerken",
+  "soz": "Teşekkür ederim, hoşça kalın!"
+ },
+ {
+  "id": "c2-off2",
+  "kim": "Çocuk 2",
+  "an": "İnerken",
+  "soz": "Bay bay!"
+ },
+ {
+  "id": "c2-thanks1",
+  "kim": "Çocuk 2",
+  "an": "İstediği yerde inince",
+  "soz": "Annem kapıda, teşekkürler!"
+ },
+ {
+  "id": "c2-grumble1",
+  "kim": "Çocuk 2",
+  "an": "İndirilmeyince",
+  "soz": "Ama annem burada bekliyordu."
+ },
+ {
+  "id": "c2-rough1",
+  "kim": "Çocuk 2",
+  "an": "Sert sürüşte",
+  "soz": "Ay, çantam!"
+ },
+ {
+  "id": "c2-crash1",
+  "kim": "Çocuk 2",
+  "an": "Çarpınca",
+  "soz": "Ay, korktum!"
+ },
+ {
+  "id": "e1-ask1",
+  "kim": "Yolcu 1",
+  "an": "İnmek isterken",
+  "soz": "Kaptan, müsait bir yerde inecek var."
+ },
+ {
+  "id": "e1-ask2",
+  "kim": "Yolcu 1",
+  "an": "İnmek isterken",
+  "soz": "Müsait bir yerde, kaptan."
+ },
+ {
+  "id": "e1-ask3",
+  "kim": "Yolcu 1",
+  "an": "İnmek isterken",
+  "soz": "Müsait bir yerde bırakıver beni."
+ },
+ {
+  "id": "e1-ask4",
+  "kim": "Yolcu 1",
+  "an": "İnmek isterken",
+  "soz": "Durakta inecek var kaptan."
+ },
+ {
+  "id": "e1-on1",
+  "kim": "Yolcu 1",
+  "an": "Binerken",
+  "soz": "Hayırlı işler kaptan."
+ },
+ {
+  "id": "s-e1-on1",
+  "kim": "Şoför (sen)",
+  "an": "Binerken",
+  "soz": "Sağ ol abi, geç otur."
+ },
+ {
+  "id": "e1-on2",
+  "kim": "Yolcu 1",
+  "an": "Binerken",
+  "soz": "İyi akşamlar."
+ },
+ {
+  "id": "e1-on3",
+  "kim": "Yolcu 1",
+  "an": "Binerken",
+  "soz": "Günaydın kaptan."
+ },
+ {
+  "id": "e1-pay1",
+  "kim": "Yolcu 1",
+  "an": "Para uzatırken",
+  "soz": "Bir tam uzatır mısınız?"
+ },
+ {
+  "id": "e1-pay2",
+  "kim": "Yolcu 1",
+  "an": "Para uzatırken",
+  "soz": "Şuradan bir kişi alır mısın?"
+ },
+ {
+  "id": "e1-right1",
+  "kim": "Yolcu 1",
+  "an": "Para üstü doğruysa",
+  "soz": "Sağ ol kaptan."
+ },
+ {
+  "id": "e1-tip1",
+  "kim": "Yolcu 1",
+  "an": "Bahşiş bırakırken",
+  "soz": "Kalsın kaptan, çay içersin."
+ },
+ {
+  "id": "e1-off1",
+  "kim": "Yolcu 1",
+  "an": "İnerken",
+  "soz": "Hayırlı işler."
+ },
+ {
+  "id": "e1-off2",
+  "kim": "Yolcu 1",
+  "an": "İnerken",
+  "soz": "Hadi kolay gelsin."
+ },
+ {
+  "id": "e1-thanks1",
+  "kim": "Yolcu 1",
+  "an": "İstediği yerde inince",
+  "soz": "Eyvallah kaptan, iyi oldu."
+ },
+ {
+  "id": "e1-grumble1",
+  "kim": "Yolcu 1",
+  "an": "İndirilmeyince",
+  "soz": "Kaptan, duymadın mı? Geçtik işte."
+ },
+ {
+  "id": "e1-rough1",
+  "kim": "Yolcu 1",
+  "an": "Sert sürüşte",
+  "soz": "Kaptan, biraz yavaş."
+ },
+ {
+  "id": "e1-rough2",
+  "kim": "Yolcu 1",
+  "an": "Sert sürüşte",
+  "soz": "Hop hop, dur bakalım!"
+ },
+ {
+  "id": "e1-missed1",
+  "kim": "Yolcu 1",
+  "an": "Durak kaçınca",
+  "soz": "Kaptan, durağı geçtin!"
+ },
+ {
+  "id": "e1-late1",
+  "kim": "Yolcu 1",
+  "an": "Para üstü unutulunca",
+  "soz": "Kaptan, para üstünü unuttun."
+ },
+ {
+  "id": "e1-short1",
+  "kim": "Yolcu 1",
+  "an": "Para üstü eksikse",
+  "soz": "Kaptan, eksik verdin."
+ },
+ {
+  "id": "e1-dawdle1",
+  "kim": "Yolcu 1",
+  "an": "Durakta bekleyince",
+  "soz": "Kaptan, hareket edelim artık."
+ },
+ {
+  "id": "e2-ask1",
+  "kim": "Yolcu 2",
+  "an": "İnmek isterken",
+  "soz": "Müsait bir yerde inecek var!"
+ },
+ {
+  "id": "e2-ask2",
+  "kim": "Yolcu 2",
+  "an": "İnmek isterken",
+  "soz": "Kaptan! Müsait bir yerde!"
+ },
+ {
+  "id": "e2-ask3",
+  "kim": "Yolcu 2",
+  "an": "İnmek isterken",
+  "soz": "Arkada inecek var, müsait bir yerde!"
+ },
+ {
+  "id": "e2-ask4",
+  "kim": "Yolcu 2",
+  "an": "İnmek isterken",
+  "soz": "Durakta inecek var!"
+ },
+ {
+  "id": "e2-on1",
+  "kim": "Yolcu 2",
+  "an": "Binerken",
+  "soz": "Selamünaleyküm."
+ },
+ {
+  "id": "s-e2-on1",
+  "kim": "Şoför (sen)",
+  "an": "Binerken",
+  "soz": "Aleykümselam, hoş geldin."
+ },
+ {
+  "id": "e2-on2",
+  "kim": "Yolcu 2",
+  "an": "Binerken",
+  "soz": "Kolay gelsin kaptan."
+ },
+ {
+  "id": "e2-on3",
+  "kim": "Yolcu 2",
+  "an": "Binerken",
+  "soz": "Ooo, yer var mı kaptan?"
+ },
+ {
+  "id": "s-e2-on3",
+  "kim": "Şoför (sen)",
+  "an": "Binerken",
+  "soz": "Olmaz mı, buyur geç."
+ },
+ {
+  "id": "e2-pay1",
+  "kim": "Yolcu 2",
+  "an": "Para uzatırken",
+  "soz": "Arkadan bir kişi, uzatır mısınız?"
+ },
+ {
+  "id": "e2-right1",
+  "kim": "Yolcu 2",
+  "an": "Para üstü doğruysa",
+  "soz": "Tamamdır kaptan."
+ },
+ {
+  "id": "e2-tip1",
+  "kim": "Yolcu 2",
+  "an": "Bahşiş bırakırken",
+  "soz": "Üstü kalsın kaptan."
+ },
+ {
+  "id": "e2-off1",
+  "kim": "Yolcu 2",
+  "an": "İnerken",
+  "soz": "Hadi eyvallah!"
+ },
+ {
+  "id": "e2-off2",
+  "kim": "Yolcu 2",
+  "an": "İnerken",
+  "soz": "Hayırlı işler kaptan!"
+ },
+ {
+  "id": "e2-thanks1",
+  "kim": "Yolcu 2",
+  "an": "İstediği yerde inince",
+  "soz": "Helal olsun kaptan!"
+ },
+ {
+  "id": "e2-grumble1",
+  "kim": "Yolcu 2",
+  "an": "İndirilmeyince",
+  "soz": "Kaptan, indirsene ya!"
+ },
+ {
+  "id": "e2-rough1",
+  "kim": "Yolcu 2",
+  "an": "Sert sürüşte",
+  "soz": "Kaptan, yarışta mıyız?"
+ },
+ {
+  "id": "e2-crash1",
+  "kim": "Yolcu 2",
+  "an": "Çarpınca",
+  "soz": "Ne yapıyorsun kaptan?"
+ },
+ {
+  "id": "e2-missed1",
+  "kim": "Yolcu 2",
+  "an": "Durak kaçınca",
+  "soz": "Kaptan, durak geride kaldı!"
+ },
+ {
+  "id": "e2-back1",
+  "kim": "Yolcu 2",
+  "an": "Para üstü fazlaysa",
+  "soz": "Kaptan fazla verdin, al şunu."
+ },
+ {
+  "id": "e2-dawdle1",
+  "kim": "Yolcu 2",
+  "an": "Durakta bekleyince",
+  "soz": "Kaptan, akşamı burada mı edeceğiz?"
+ },
+ {
+  "id": "e3-ask1",
+  "kim": "Çiftçi",
+  "an": "İnmek isterken",
+  "soz": "Müsait bir yerde iniverelim kaptan."
+ },
+ {
+  "id": "e3-ask2",
+  "kim": "Çiftçi",
+  "an": "İnmek isterken",
+  "soz": "Kaptan, şurada müsait bir yerde."
+ },
+ {
+  "id": "e3-ask3",
+  "kim": "Çiftçi",
+  "an": "İnmek isterken",
+  "soz": "Durakta indiriver beni."
+ },
+ {
+  "id": "e3-on1",
+  "kim": "Çiftçi",
+  "an": "Binerken",
+  "soz": "Selamünaleyküm kaptan."
+ },
+ {
+  "id": "e3-on2",
+  "kim": "Çiftçi",
+  "an": "Binerken",
+  "soz": "Kolay gelsin yeğenim."
+ },
+ {
+  "id": "s-e3-on2",
+  "kim": "Şoför (sen)",
+  "an": "Binerken",
+  "soz": "Sağ ol dayı, buyur."
+ },
+ {
+  "id": "e3-pay1",
+  "kim": "Çiftçi",
+  "an": "Para uzatırken",
+  "soz": "Bir kişi al yeğenim."
+ },
+ {
+  "id": "e3-right1",
+  "kim": "Çiftçi",
+  "an": "Para üstü doğruysa",
+  "soz": "Bereketini gör."
+ },
+ {
+  "id": "e3-tip1",
+  "kim": "Çiftçi",
+  "an": "Bahşiş bırakırken",
+  "soz": "Üstü sende kalsın yeğenim."
+ },
+ {
+  "id": "e3-off1",
+  "kim": "Çiftçi",
+  "an": "İnerken",
+  "soz": "Haydi, kolay gelsin."
+ },
+ {
+  "id": "e3-off2",
+  "kim": "Çiftçi",
+  "an": "İnerken",
+  "soz": "Allah işini rast getirsin."
+ },
+ {
+  "id": "e3-thanks1",
+  "kim": "Çiftçi",
+  "an": "İstediği yerde inince",
+  "soz": "Eline sağlık yeğenim."
+ },
+ {
+  "id": "e3-grumble1",
+  "kim": "Çiftçi",
+  "an": "İndirilmeyince",
+  "soz": "Yeğenim, tarlaya mı götürüyorsun beni?"
+ },
+ {
+  "id": "e3-rough1",
+  "kim": "Çiftçi",
+  "an": "Sert sürüşte",
+  "soz": "Traktör bundan rahat be yeğenim."
+ },
+ {
+  "id": "e3-crash1",
+  "kim": "Çiftçi",
+  "an": "Çarpınca",
+  "soz": "Hoppala!"
+ },
+ {
+  "id": "e3-missed1",
+  "kim": "Çiftçi",
+  "an": "Durak kaçınca",
+  "soz": "Yeğenim, durağı geçtik."
+ },
+ {
+  "id": "e3-rain1",
+  "kim": "Çiftçi",
+  "an": "Yağmurda",
+  "soz": "Yağsın, tarla bunu bekliyordu."
+ },
+ {
+  "id": "e3-back1",
+  "kim": "Çiftçi",
+  "an": "Para üstü fazlaysa",
+  "soz": "Yeğenim, bu fazla, hakkını al."
+ },
+ {
+  "id": "e4-ask1",
+  "kim": "Yolcu 3",
+  "an": "İnmek isterken",
+  "soz": "Müsait bir yerde inebilir miyim, lütfen?"
+ },
+ {
+  "id": "e4-ask2",
+  "kim": "Yolcu 3",
+  "an": "İnmek isterken",
+  "soz": "Kaptan, müsait bir yerde inecek var."
+ },
+ {
+  "id": "e4-ask3",
+  "kim": "Yolcu 3",
+  "an": "İnmek isterken",
+  "soz": "Durakta ineceğim, sağ olun."
+ },
+ {
+  "id": "e4-on1",
+  "kim": "Yolcu 3",
+  "an": "Binerken",
+  "soz": "İyi günler, kolay gelsin."
+ },
+ {
+  "id": "e4-on2",
+  "kim": "Yolcu 3",
+  "an": "Binerken",
+  "soz": "İyi akşamlar."
+ },
+ {
+  "id": "s-e4-on2",
+  "kim": "Şoför (sen)",
+  "an": "Binerken",
+  "soz": "İyi akşamlar, hoş geldiniz."
+ },
+ {
+  "id": "e4-on3",
+  "kim": "Yolcu 3",
+  "an": "Binerken",
+  "soz": "Merhaba."
+ },
+ {
+  "id": "e4-pay1",
+  "kim": "Yolcu 3",
+  "an": "Para uzatırken",
+  "soz": "Bir kişi uzatabilir misiniz, rica etsem?"
+ },
+ {
+  "id": "e4-right1",
+  "kim": "Yolcu 3",
+  "an": "Para üstü doğruysa",
+  "soz": "Teşekkürler."
+ },
+ {
+  "id": "e4-tip1",
+  "kim": "Yolcu 3",
+  "an": "Bahşiş bırakırken",
+  "soz": "Üstü kalsın, kolay gelsin."
+ },
+ {
+  "id": "e4-off1",
+  "kim": "Yolcu 3",
+  "an": "İnerken",
+  "soz": "Teşekkürler, iyi günler."
+ },
+ {
+  "id": "e4-off2",
+  "kim": "Yolcu 3",
+  "an": "İnerken",
+  "soz": "Sağ olun, kolay gelsin."
+ },
+ {
+  "id": "e4-thanks1",
+  "kim": "Yolcu 3",
+  "an": "İstediği yerde inince",
+  "soz": "Çok sağ olun, tam vaktinde."
+ },
+ {
+  "id": "e4-grumble1",
+  "kim": "Yolcu 3",
+  "an": "İndirilmeyince",
+  "soz": "Kaptan, seslenmiştim ama."
+ },
+ {
+  "id": "e4-rough1",
+  "kim": "Yolcu 3",
+  "an": "Sert sürüşte",
+  "soz": "Biraz daha sakin, lütfen."
+ },
+ {
+  "id": "e4-crash1",
+  "kim": "Yolcu 3",
+  "an": "Çarpınca",
+  "soz": "Herkes iyi mi?"
+ },
+ {
+  "id": "e4-late1",
+  "kim": "Yolcu 3",
+  "an": "Para üstü unutulunca",
+  "soz": "Kaptan, para üstü kaldı."
+ },
+ {
+  "id": "e4-dawdle1",
+  "kim": "Yolcu 3",
+  "an": "Durakta bekleyince",
+  "soz": "Kaç dakikaya kalkarız acaba?"
+ },
+ {
+  "id": "a1-ask1",
+  "kim": "Dede 1",
+  "an": "İnmek isterken",
+  "soz": "Evladım, müsait bir yerde indiriver beni."
+ },
+ {
+  "id": "a1-ask2",
+  "kim": "Dede 1",
+  "an": "İnmek isterken",
+  "soz": "Müsait bir yerde dur hele oğlum."
+ },
+ {
+  "id": "s-a1-ask2",
+  "kim": "Şoför (sen)",
+  "an": "İnmek isterken",
+  "soz": "Tamam amca, duruyorum."
+ },
+ {
+  "id": "a1-ask3",
+  "kim": "Dede 1",
+  "an": "İnmek isterken",
+  "soz": "Oğlum, müsait bir yerde inecek var."
+ },
+ {
+  "id": "a1-ask4",
+  "kim": "Dede 1",
+  "an": "İnmek isterken",
+  "soz": "Durakta indir beni evladım."
+ },
+ {
+  "id": "a1-on1",
+  "kim": "Dede 1",
+  "an": "Binerken",
+  "soz": "Selamünaleyküm."
+ },
+ {
+  "id": "s-a1-on1",
+  "kim": "Şoför (sen)",
+  "an": "Binerken",
+  "soz": "Aleykümselam amca, hoş geldin."
+ },
+ {
+  "id": "a1-on2",
+  "kim": "Dede 1",
+  "an": "Binerken",
+  "soz": "Hastaneye gidiyor değil mi bu?"
+ },
+ {
+  "id": "s-a1-on2",
+  "kim": "Şoför (sen)",
+  "an": "Binerken",
+  "soz": "Gidiyor amca, buyur."
+ },
+ {
+  "id": "a1-pay1",
+  "kim": "Dede 1",
+  "an": "Para uzatırken",
+  "soz": "Al evladım, bir kişi."
+ },
+ {
+  "id": "a1-right1",
+  "kim": "Dede 1",
+  "an": "Para üstü doğruysa",
+  "soz": "Bereket versin."
+ },
+ {
+  "id": "a1-tip1",
+  "kim": "Dede 1",
+  "an": "Bahşiş bırakırken",
+  "soz": "Üstü kalsın evladım."
+ },
+ {
+  "id": "a1-off1",
+  "kim": "Dede 1",
+  "an": "İnerken",
+  "soz": "Eline sağlık evladım."
+ },
+ {
+  "id": "a1-off2",
+  "kim": "Dede 1",
+  "an": "İnerken",
+  "soz": "Allah yolunu açık etsin."
+ },
+ {
+  "id": "a1-thanks1",
+  "kim": "Dede 1",
+  "an": "İstediği yerde inince",
+  "soz": "Allah razı olsun, bacaklarım tutmuyor."
+ },
+ {
+  "id": "a1-grumble1",
+  "kim": "Dede 1",
+  "an": "İndirilmeyince",
+  "soz": "Eh be oğlum, yürüteceksin beni."
+ },
+ {
+  "id": "a1-rough1",
+  "kim": "Dede 1",
+  "an": "Sert sürüşte",
+  "soz": "Oğlum yavaş, can taşıyorsun."
+ },
+ {
+  "id": "a1-back1",
+  "kim": "Dede 1",
+  "an": "Para üstü fazlaysa",
+  "soz": "Evladım fazla verdin, al şunu."
+ },
+ {
+  "id": "a1-rain1",
+  "kim": "Dede 1",
+  "an": "Yağmurda",
+  "soz": "Yağmur bastırdı, toprağa iyi gelir."
+ },
+ {
+  "id": "a2-ask1",
+  "kim": "Amca",
+  "an": "İnmek isterken",
+  "soz": "Kaptan, müsait bir yerde inecek var evladım."
+ },
+ {
+  "id": "a2-ask2",
+  "kim": "Amca",
+  "an": "İnmek isterken",
+  "soz": "Müsait bir yerde inelim bakalım."
+ },
+ {
+  "id": "a2-ask3",
+  "kim": "Amca",
+  "an": "İnmek isterken",
+  "soz": "Müsait bir yerde, zahmet olmazsa."
+ },
+ {
+  "id": "a2-ask4",
+  "kim": "Amca",
+  "an": "İnmek isterken",
+  "soz": "Kaptan, durakta inecek var."
+ },
+ {
+  "id": "a2-on1",
+  "kim": "Amca",
+  "an": "Binerken",
+  "soz": "Merhaba evladım, kolay gelsin."
+ },
+ {
+  "id": "s-a2-on1",
+  "kim": "Şoför (sen)",
+  "an": "Binerken",
+  "soz": "Sağ ol amca, geç otur."
+ },
+ {
+  "id": "a2-on2",
+  "kim": "Amca",
+  "an": "Binerken",
+  "soz": "Hayırlı sabahlar evladım."
+ },
+ {
+  "id": "a2-pay1",
+  "kim": "Amca",
+  "an": "Para uzatırken",
+  "soz": "Bir kişi alıver evladım."
+ },
+ {
+  "id": "a2-right1",
+  "kim": "Amca",
+  "an": "Para üstü doğruysa",
+  "soz": "Teşekkür ederim evladım."
+ },
+ {
+  "id": "a2-tip1",
+  "kim": "Amca",
+  "an": "Bahşiş bırakırken",
+  "soz": "Kalsın evladım, harçlık yaparsın."
+ },
+ {
+  "id": "a2-off1",
+  "kim": "Amca",
+  "an": "İnerken",
+  "soz": "Hadi hayırlı işler."
+ },
+ {
+  "id": "a2-off2",
+  "kim": "Amca",
+  "an": "İnerken",
+  "soz": "Sağlıcakla kal evladım."
+ },
+ {
+  "id": "a2-thanks1",
+  "kim": "Amca",
+  "an": "İstediği yerde inince",
+  "soz": "Sağ ol evladım, tam yerinde durdun."
+ },
+ {
+  "id": "a2-grumble1",
+  "kim": "Amca",
+  "an": "İndirilmeyince",
+  "soz": "Geçtik evladım, geçtik. Neyse, yürürüz."
+ },
+ {
+  "id": "a2-rough1",
+  "kim": "Amca",
+  "an": "Sert sürüşte",
+  "soz": "Acelemiz yok evladım."
+ },
+ {
+  "id": "a2-missed1",
+  "kim": "Amca",
+  "an": "Durak kaçınca",
+  "soz": "Evladım, durak orasıydı."
+ },
+ {
+  "id": "a2-rain1",
+  "kim": "Amca",
+  "an": "Yağmurda",
+  "soz": "Yağmur bastırdı, iyi ki bindik."
+ },
+ {
+  "id": "a3-ask1",
+  "kim": "Dede 2",
+  "an": "İnmek isterken",
+  "soz": "Oğlum, müsait bir yerde dur da inelim."
+ },
+ {
+  "id": "a3-ask2",
+  "kim": "Dede 2",
+  "an": "İnmek isterken",
+  "soz": "Kaptan, müsait bir yerde at bizi aşağı."
+ },
+ {
+  "id": "a3-ask3",
+  "kim": "Dede 2",
+  "an": "İnmek isterken",
+  "soz": "Durakta ineceğim, unutma beni."
+ },
+ {
+  "id": "a3-on1",
+  "kim": "Dede 2",
+  "an": "Binerken",
+  "soz": "Of, bu basamak her gün yükseliyor mu?"
+ },
+ {
+  "id": "s-a3-on1",
+  "kim": "Şoför (sen)",
+  "an": "Binerken",
+  "soz": "Sen gençleş dede, basamak aynı."
+ },
+ {
+  "id": "a3-on2",
+  "kim": "Dede 2",
+  "an": "Binerken",
+  "soz": "Selam evlat."
+ },
+ {
+  "id": "a3-pay1",
+  "kim": "Dede 2",
+  "an": "Para uzatırken",
+  "soz": "Al bakalım, bir ihtiyar."
+ },
+ {
+  "id": "a3-right1",
+  "kim": "Dede 2",
+  "an": "Para üstü doğruysa",
+  "soz": "Kuruşu kuruşuna, aferin."
+ },
+ {
+  "id": "a3-off1",
+  "kim": "Dede 2",
+  "an": "İnerken",
+  "soz": "Hadi kaçtım ben."
+ },
+ {
+  "id": "a3-off2",
+  "kim": "Dede 2",
+  "an": "İnerken",
+  "soz": "Sağ salim git gel evlat."
+ },
+ {
+  "id": "a3-thanks1",
+  "kim": "Dede 2",
+  "an": "İstediği yerde inince",
+  "soz": "Hah, şöyle, kapının önü gibi."
+ },
+ {
+  "id": "a3-grumble1",
+  "kim": "Dede 2",
+  "an": "İndirilmeyince",
+  "soz": "Sağır mısın evladım, geçtik!"
+ },
+ {
+  "id": "a3-rough1",
+  "kim": "Dede 2",
+  "an": "Sert sürüşte",
+  "soz": "Oğlum, takma dişim düşecek!"
+ },
+ {
+  "id": "a3-crash1",
+  "kim": "Dede 2",
+  "an": "Çarpınca",
+  "soz": "Ne oluyor be!"
+ },
+ {
+  "id": "a3-dawdle1",
+  "kim": "Dede 2",
+  "an": "Durakta bekleyince",
+  "soz": "Oğlum, ömrüm burada mı geçecek?"
+ },
+ {
+  "id": "a3-rain1",
+  "kim": "Dede 2",
+  "an": "Yağmurda",
+  "soz": "Dizim sabahtan söylemişti yağacağını."
+ },
+ {
+  "id": "k1-ask1",
+  "kim": "Yolcu 4",
+  "an": "İnmek isterken",
+  "soz": "Müsait bir yerde inebilir miyim?"
+ },
+ {
+  "id": "k1-ask2",
+  "kim": "Yolcu 4",
+  "an": "İnmek isterken",
+  "soz": "Kaptan, müsait bir yerde lütfen."
+ },
+ {
+  "id": "k1-ask3",
+  "kim": "Yolcu 4",
+  "an": "İnmek isterken",
+  "soz": "Pardon, müsait bir yerde inecek var."
+ },
+ {
+  "id": "k1-ask4",
+  "kim": "Yolcu 4",
+  "an": "İnmek isterken",
+  "soz": "Durakta inecek var."
+ },
+ {
+  "id": "k1-on1",
+  "kim": "Yolcu 4",
+  "an": "Binerken",
+  "soz": "Kolay gelsin."
+ },
+ {
+  "id": "k1-on2",
+  "kim": "Yolcu 4",
+  "an": "Binerken",
+  "soz": "Günaydın, kolay gelsin."
+ },
+ {
+  "id": "s-k1-on2",
+  "kim": "Şoför (sen)",
+  "an": "Binerken",
+  "soz": "Günaydın, buyurun."
+ },
+ {
+  "id": "k1-pay1",
+  "kim": "Yolcu 4",
+  "an": "Para uzatırken",
+  "soz": "Bir kişi uzatır mısınız?"
+ },
+ {
+  "id": "k1-right1",
+  "kim": "Yolcu 4",
+  "an": "Para üstü doğruysa",
+  "soz": "Teşekkür ederim."
+ },
+ {
+  "id": "k1-off1",
+  "kim": "Yolcu 4",
+  "an": "İnerken",
+  "soz": "Teşekkürler, kolay gelsin."
+ },
+ {
+  "id": "k1-off2",
+  "kim": "Yolcu 4",
+  "an": "İnerken",
+  "soz": "İyi günler."
+ },
+ {
+  "id": "k1-thanks1",
+  "kim": "Yolcu 4",
+  "an": "İstediği yerde inince",
+  "soz": "Çok naziksiniz, teşekkür ederim."
+ },
+ {
+  "id": "k1-grumble1",
+  "kim": "Yolcu 4",
+  "an": "İndirilmeyince",
+  "soz": "Beyefendi, inecek var demiştim."
+ },
+ {
+  "id": "k1-rough1",
+  "kim": "Yolcu 4",
+  "an": "Sert sürüşte",
+  "soz": "Biraz yavaş gidebilir miyiz?"
+ },
+ {
+  "id": "k1-crash1",
+  "kim": "Yolcu 4",
+  "an": "Çarpınca",
+  "soz": "Ay, ne oluyor?"
+ },
+ {
+  "id": "k1-missed1",
+  "kim": "Yolcu 4",
+  "an": "Durak kaçınca",
+  "soz": "Ben inecektim ama!"
+ },
+ {
+  "id": "k1-short1",
+  "kim": "Yolcu 4",
+  "an": "Para üstü eksikse",
+  "soz": "Pardon, para üstü eksik sanırım."
+ },
+ {
+  "id": "k1-rain1",
+  "kim": "Yolcu 4",
+  "an": "Yağmurda",
+  "soz": "Şemsiyeyi de evde unuttum ya."
+ },
+ {
+  "id": "k2-ask1",
+  "kim": "Yolcu 5",
+  "an": "İnmek isterken",
+  "soz": "Kaptan, müsait bir yerde inecek var!"
+ },
+ {
+  "id": "k2-ask2",
+  "kim": "Yolcu 5",
+  "an": "İnmek isterken",
+  "soz": "Müsait bir yerde, acelem var da."
+ },
+ {
+  "id": "k2-ask3",
+  "kim": "Yolcu 5",
+  "an": "İnmek isterken",
+  "soz": "Müsait bir yerde ineyim ben!"
+ },
+ {
+  "id": "k2-ask4",
+  "kim": "Yolcu 5",
+  "an": "İnmek isterken",
+  "soz": "Durakta inecek var kaptan!"
+ },
+ {
+  "id": "k2-on1",
+  "kim": "Yolcu 5",
+  "an": "Binerken",
+  "soz": "Ay, yetiştim! Kolay gelsin."
+ },
+ {
+  "id": "s-k2-on1",
+  "kim": "Şoför (sen)",
+  "an": "Binerken",
+  "soz": "Hoş geldin abla, geç."
+ },
+ {
+  "id": "k2-on2",
+  "kim": "Yolcu 5",
+  "an": "Binerken",
+  "soz": "Dur kaptan, dur, ben de varım!"
+ },
+ {
+  "id": "k2-pay1",
+  "kim": "Yolcu 5",
+  "an": "Para uzatırken",
+  "soz": "Şuradan bir kişi alır mısın?"
+ },
+ {
+  "id": "k2-right1",
+  "kim": "Yolcu 5",
+  "an": "Para üstü doğruysa",
+  "soz": "Sağ olun."
+ },
+ {
+  "id": "k2-off1",
+  "kim": "Yolcu 5",
+  "an": "İnerken",
+  "soz": "Hadi kolay gelsin."
+ },
+ {
+  "id": "k2-thanks1",
+  "kim": "Yolcu 5",
+  "an": "İstediği yerde inince",
+  "soz": "Hay Allah razı olsun, yetiştim."
+ },
+ {
+  "id": "k2-grumble1",
+  "kim": "Yolcu 5",
+  "an": "İndirilmeyince",
+  "soz": "Kaptan, geçtin ya! Geç kaldım zaten."
+ },
+ {
+  "id": "k2-rough1",
+  "kim": "Yolcu 5",
+  "an": "Sert sürüşte",
+  "soz": "Yavaş kaptan, çocuk var!"
+ },
+ {
+  "id": "k2-crash1",
+  "kim": "Yolcu 5",
+  "an": "Çarpınca",
+  "soz": "Dikkat etsene kaptan!"
+ },
+ {
+  "id": "k2-dawdle1",
+  "kim": "Yolcu 5",
+  "an": "Durakta bekleyince",
+  "soz": "Kaptan, gidelim hadi, geç kalıyorum."
+ },
+ {
+  "id": "k2-late1",
+  "kim": "Yolcu 5",
+  "an": "Para üstü unutulunca",
+  "soz": "Para üstü vardı kaptan."
+ },
+ {
+  "id": "k3-ask1",
+  "kim": "Yolcu 6",
+  "an": "İnmek isterken",
+  "soz": "Müsait bir yerde inebilir miyim acaba?"
+ },
+ {
+  "id": "k3-ask2",
+  "kim": "Yolcu 6",
+  "an": "İnmek isterken",
+  "soz": "Kaptan, müsait bir yerde, teşekkürler."
+ },
+ {
+  "id": "k3-ask3",
+  "kim": "Yolcu 6",
+  "an": "İnmek isterken",
+  "soz": "Durakta ineceğim ben."
+ },
+ {
+  "id": "k3-on1",
+  "kim": "Yolcu 6",
+  "an": "Binerken",
+  "soz": "Merhaba, kolay gelsin."
+ },
+ {
+  "id": "k3-on2",
+  "kim": "Yolcu 6",
+  "an": "Binerken",
+  "soz": "Günaydın!"
+ },
+ {
+  "id": "s-k3-on2",
+  "kim": "Şoför (sen)",
+  "an": "Binerken",
+  "soz": "Günaydın, hoş geldin."
+ },
+ {
+  "id": "k3-pay1",
+  "kim": "Yolcu 6",
+  "an": "Para uzatırken",
+  "soz": "Bir kişi alır mısınız?"
+ },
+ {
+  "id": "k3-right1",
+  "kim": "Yolcu 6",
+  "an": "Para üstü doğruysa",
+  "soz": "Sağ olun."
+ },
+ {
+  "id": "k3-off1",
+  "kim": "Yolcu 6",
+  "an": "İnerken",
+  "soz": "Çok teşekkürler, iyi günler!"
+ },
+ {
+  "id": "k3-off2",
+  "kim": "Yolcu 6",
+  "an": "İnerken",
+  "soz": "Kolay gelsin."
+ },
+ {
+  "id": "k3-thanks1",
+  "kim": "Yolcu 6",
+  "an": "İstediği yerde inince",
+  "soz": "Ay, tam kapının önü, sağ olun!"
+ },
+ {
+  "id": "k3-grumble1",
+  "kim": "Yolcu 6",
+  "an": "İndirilmeyince",
+  "soz": "Of, geçtik. Topuklularla yürüyeceğim şimdi."
+ },
+ {
+  "id": "k3-rough1",
+  "kim": "Yolcu 6",
+  "an": "Sert sürüşte",
+  "soz": "Ay, rujum kaydı!"
+ },
+ {
+  "id": "k3-crash1",
+  "kim": "Yolcu 6",
+  "an": "Çarpınca",
+  "soz": "Aman, ne oldu?"
+ },
+ {
+  "id": "k3-rain1",
+  "kim": "Yolcu 6",
+  "an": "Yağmurda",
+  "soz": "Daha yeni fön çektirmiştim."
+ },
+ {
+  "id": "k4-ask1",
+  "kim": "Öğretmen",
+  "an": "İnmek isterken",
+  "soz": "Kaptan, müsait bir yerde inecek var, lütfen."
+ },
+ {
+  "id": "k4-ask2",
+  "kim": "Öğretmen",
+  "an": "İnmek isterken",
+  "soz": "Müsait bir yerde ineyim evladım."
+ },
+ {
+  "id": "k4-ask3",
+  "kim": "Öğretmen",
+  "an": "İnmek isterken",
+  "soz": "Durakta ineceğim, teşekkürler."
+ },
+ {
+  "id": "k4-on1",
+  "kim": "Öğretmen",
+  "an": "Binerken",
+  "soz": "İyi günler, kolay gelsin."
+ },
+ {
+  "id": "k4-on2",
+  "kim": "Öğretmen",
+  "an": "Binerken",
+  "soz": "İyi akşamlar."
+ },
+ {
+  "id": "k4-pay1",
+  "kim": "Öğretmen",
+  "an": "Para uzatırken",
+  "soz": "Bir kişi, lütfen."
+ },
+ {
+  "id": "k4-right1",
+  "kim": "Öğretmen",
+  "an": "Para üstü doğruysa",
+  "soz": "Teşekkür ederim."
+ },
+ {
+  "id": "k4-tip1",
+  "kim": "Öğretmen",
+  "an": "Bahşiş bırakırken",
+  "soz": "Üstü kalsın, kolay gelsin."
+ },
+ {
+  "id": "k4-off1",
+  "kim": "Öğretmen",
+  "an": "İnerken",
+  "soz": "Hayırlı işler."
+ },
+ {
+  "id": "k4-off2",
+  "kim": "Öğretmen",
+  "an": "İnerken",
+  "soz": "Sağ olun, kolay gelsin."
+ },
+ {
+  "id": "k4-thanks1",
+  "kim": "Öğretmen",
+  "an": "İstediği yerde inince",
+  "soz": "Ne kadar incesiniz, sağ olun."
+ },
+ {
+  "id": "k4-grumble1",
+  "kim": "Öğretmen",
+  "an": "İndirilmeyince",
+  "soz": "Ben bunu bir kere söylemiştim."
+ },
+ {
+  "id": "k4-rough1",
+  "kim": "Öğretmen",
+  "an": "Sert sürüşte",
+  "soz": "Kaptan, hız sınırına uyalım."
+ },
+ {
+  "id": "k4-crash1",
+  "kim": "Öğretmen",
+  "an": "Çarpınca",
+  "soz": "Sakin olalım, iyi misiniz?"
+ },
+ {
+  "id": "k4-missed1",
+  "kim": "Öğretmen",
+  "an": "Durak kaçınca",
+  "soz": "Kaptan, durağı geçtiniz."
+ },
+ {
+  "id": "k4-back1",
+  "kim": "Öğretmen",
+  "an": "Para üstü fazlaysa",
+  "soz": "Fazla verdiniz, buyurun."
+ },
+ {
+  "id": "t1-ask1",
+  "kim": "Nine 1",
+  "an": "İnmek isterken",
+  "soz": "Evladım, müsait bir yerde indiriver beni, olur mu?"
+ },
+ {
+  "id": "s-t1-ask1",
+  "kim": "Şoför (sen)",
+  "an": "İnmek isterken",
+  "soz": "Olur teyzem, duruyorum."
+ },
+ {
+  "id": "t1-ask2",
+  "kim": "Nine 1",
+  "an": "İnmek isterken",
+  "soz": "Yavrum, müsait bir yerde ineyim ben."
+ },
+ {
+  "id": "t1-ask3",
+  "kim": "Nine 1",
+  "an": "İnmek isterken",
+  "soz": "Müsait bir yerde, kurban olayım."
+ },
+ {
+  "id": "t1-ask4",
+  "kim": "Nine 1",
+  "an": "İnmek isterken",
+  "soz": "Durakta indir beni yavrum."
+ },
+ {
+  "id": "t1-on1",
+  "kim": "Nine 1",
+  "an": "Binerken",
+  "soz": "Çok şükür geldin evladım."
+ },
+ {
+  "id": "t1-on2",
+  "kim": "Nine 1",
+  "an": "Binerken",
+  "soz": "Evladım, bu hastaneye gider mi?"
+ },
+ {
+  "id": "s-t1-on2",
+  "kim": "Şoför (sen)",
+  "an": "Binerken",
+  "soz": "Gider teyzem, geç otur."
+ },
+ {
+  "id": "t1-pay1",
+  "kim": "Nine 1",
+  "an": "Para uzatırken",
+  "soz": "Al yavrum, bir kişi."
+ },
+ {
+  "id": "t1-right1",
+  "kim": "Nine 1",
+  "an": "Para üstü doğruysa",
+  "soz": "Allah razı olsun evladım."
+ },
+ {
+  "id": "t1-off1",
+  "kim": "Nine 1",
+  "an": "İnerken",
+  "soz": "Allah kaza bela vermesin."
+ },
+ {
+  "id": "t1-off2",
+  "kim": "Nine 1",
+  "an": "İnerken",
+  "soz": "Allah seni korusun yavrum."
+ },
+ {
+  "id": "t1-thanks1",
+  "kim": "Nine 1",
+  "an": "İstediği yerde inince",
+  "soz": "Allah ne muradın varsa versin."
+ },
+ {
+  "id": "t1-grumble1",
+  "kim": "Nine 1",
+  "an": "İndirilmeyince",
+  "soz": "Ah yavrum, ben nasıl yürüyeceğim şimdi?"
+ },
+ {
+  "id": "t1-rough1",
+  "kim": "Nine 1",
+  "an": "Sert sürüşte",
+  "soz": "Ay, yavaş evladım."
+ },
+ {
+  "id": "t1-crash1",
+  "kim": "Nine 1",
+  "an": "Çarpınca",
+  "soz": "Aman Allah'ım!"
+ },
+ {
+  "id": "t2-ask1",
+  "kim": "Teyze",
+  "an": "İnmek isterken",
+  "soz": "Oğlum, müsait bir yerde inecek var!"
+ },
+ {
+  "id": "t2-ask2",
+  "kim": "Teyze",
+  "an": "İnmek isterken",
+  "soz": "Kaptan, müsait bir yerde dur kurban."
+ },
+ {
+  "id": "t2-ask3",
+  "kim": "Teyze",
+  "an": "İnmek isterken",
+  "soz": "Müsait bir yerde oğlum, elim kolum dolu."
+ },
+ {
+  "id": "t2-ask4",
+  "kim": "Teyze",
+  "an": "İnmek isterken",
+  "soz": "Oğlum, durakta inecek var!"
+ },
+ {
+  "id": "t2-on1",
+  "kim": "Teyze",
+  "an": "Binerken",
+  "soz": "Oh, oturdum çok şükür. Ayaklarıma kara sular indi."
+ },
+ {
+  "id": "t2-on2",
+  "kim": "Teyze",
+  "an": "Binerken",
+  "soz": "Kolay gelsin oğlum."
+ },
+ {
+  "id": "s-t2-on2",
+  "kim": "Şoför (sen)",
+  "an": "Binerken",
+  "soz": "Sağ ol teyzem, hoş geldin."
+ },
+ {
+  "id": "t2-pay1",
+  "kim": "Teyze",
+  "an": "Para uzatırken",
+  "soz": "Oğlum, şunu uzatıver kaptana."
+ },
+ {
+  "id": "t2-right1",
+  "kim": "Teyze",
+  "an": "Para üstü doğruysa",
+  "soz": "Bereket versin oğlum."
+ },
+ {
+  "id": "t2-off1",
+  "kim": "Teyze",
+  "an": "İnerken",
+  "soz": "Hadi hayırlı işler oğlum."
+ },
+ {
+  "id": "t2-thanks1",
+  "kim": "Teyze",
+  "an": "İstediği yerde inince",
+  "soz": "Eline koluna sağlık oğlum."
+ },
+ {
+  "id": "t2-grumble1",
+  "kim": "Teyze",
+  "an": "İndirilmeyince",
+  "soz": "Oğlum, geçtin be! Bu poşetler nasıl taşınacak?"
+ },
+ {
+  "id": "t2-rough1",
+  "kim": "Teyze",
+  "an": "Sert sürüşte",
+  "soz": "Yavaş oğlum, domatesler ezilecek!"
+ },
+ {
+  "id": "t2-crash1",
+  "kim": "Teyze",
+  "an": "Çarpınca",
+  "soz": "Ay, yüreğim ağzıma geldi!"
+ },
+ {
+  "id": "t2-missed1",
+  "kim": "Teyze",
+  "an": "Durak kaçınca",
+  "soz": "Oğlum, durağı geçtin!"
+ },
+ {
+  "id": "t3-ask1",
+  "kim": "Nine 2",
+  "an": "İnmek isterken",
+  "soz": "Kaptanım, müsait bir yerde ineyim ben."
+ },
+ {
+  "id": "t3-ask2",
+  "kim": "Nine 2",
+  "an": "İnmek isterken",
+  "soz": "Oğlum, müsait bir yerde indir de kurtul benden."
+ },
+ {
+  "id": "t3-ask3",
+  "kim": "Nine 2",
+  "an": "İnmek isterken",
+  "soz": "Durakta ineceğim kuzum."
+ },
+ {
+  "id": "t3-on1",
+  "kim": "Nine 2",
+  "an": "Binerken",
+  "soz": "Selam gençler, ben geldim!"
+ },
+ {
+  "id": "s-t3-on1",
+  "kim": "Şoför (sen)",
+  "an": "Binerken",
+  "soz": "Hoş geldin, şeref verdin."
+ },
+ {
+  "id": "t3-on2",
+  "kim": "Nine 2",
+  "an": "Binerken",
+  "soz": "Maşallah, tertemiz araba."
+ },
+ {
+  "id": "t3-pay1",
+  "kim": "Nine 2",
+  "an": "Para uzatırken",
+  "soz": "Al kuzum, hayrını gör."
+ },
+ {
+  "id": "t3-right1",
+  "kim": "Nine 2",
+  "an": "Para üstü doğruysa",
+  "soz": "Ömrün uzun olsun."
+ },
+ {
+  "id": "t3-off1",
+  "kim": "Nine 2",
+  "an": "İnerken",
+  "soz": "Hadi bana müsaade."
+ },
+ {
+  "id": "t3-off2",
+  "kim": "Nine 2",
+  "an": "İnerken",
+  "soz": "Kendine iyi bak kuzum."
+ },
+ {
+  "id": "t3-thanks1",
+  "kim": "Nine 2",
+  "an": "İstediği yerde inince",
+  "soz": "Gelinin bol olsun oğlum!"
+ },
+ {
+  "id": "t3-grumble1",
+  "kim": "Nine 2",
+  "an": "İndirilmeyince",
+  "soz": "Unuttun bizi be kuzum."
+ },
+ {
+  "id": "t3-rough1",
+  "kim": "Nine 2",
+  "an": "Sert sürüşte",
+  "soz": "Ay oğlum, kemiklerim birbirine girdi!"
+ },
+ {
+  "id": "t3-crash1",
+  "kim": "Nine 2",
+  "an": "Çarpınca",
+  "soz": "Aman yarabbim!"
+ },
+ {
+  "id": "t3-dawdle1",
+  "kim": "Nine 2",
+  "an": "Durakta bekleyince",
+  "soz": "Oğlum, dolmuş mu bu, çay bahçesi mi?"
+ },
+ {
+  "id": "t3-rain1",
+  "kim": "Nine 2",
+  "an": "Yağmurda",
+  "soz": "Rahmet bu, rahmet."
+ },
+ {
+  "id": "t1-torun1a1",
+  "kim": "Nine 1",
+  "an": "Olay: torun",
+  "soz": "Torunum oldu, onu görmeye gidiyorum."
+ },
+ {
+  "id": "t3-torun1a1",
+  "kim": "Nine 2",
+  "an": "Olay: torun",
+  "soz": "Torunum oldu, onu görmeye gidiyorum."
+ },
+ {
+  "id": "k1-torun1a2",
+  "kim": "Yolcu 4",
+  "an": "Olay: torun",
+  "soz": "Ay, gözünüz aydın!"
+ },
+ {
+  "id": "e1-torun1a2",
+  "kim": "Yolcu 1",
+  "an": "Olay: torun",
+  "soz": "Hayırlı olsun teyze."
+ },
+ {
+  "id": "g4-torun1a2",
+  "kim": "Öğrenci 3",
+  "an": "Olay: torun",
+  "soz": "Ay, çok tatlı!"
+ },
+ {
+  "id": "s-torun1a2",
+  "kim": "Şoför (sen)",
+  "an": "Olay: torun",
+  "soz": "Gözün aydın teyzem!"
+ },
+ {
+  "id": "k2-torun2a1",
+  "kim": "Yolcu 5",
+  "an": "Olay: torun",
+  "soz": "Kız mı, oğlan mı?"
+ },
+ {
+  "id": "k4-torun2a1",
+  "kim": "Öğretmen",
+  "an": "Olay: torun",
+  "soz": "Kız mı, oğlan mı?"
+ },
+ {
+  "id": "s-torun2a1",
+  "kim": "Şoför (sen)",
+  "an": "Olay: torun",
+  "soz": "Kız mı, oğlan mı teyzem?"
+ },
+ {
+  "id": "t1-torun2a2",
+  "kim": "Nine 1",
+  "an": "Olay: torun",
+  "soz": "Kız! Adını da bana benzer koydular."
+ },
+ {
+  "id": "t3-torun2a2",
+  "kim": "Nine 2",
+  "an": "Olay: torun",
+  "soz": "Kız! Adını da bana benzer koydular."
+ },
+ {
+  "id": "k1-torun2b1",
+  "kim": "Yolcu 4",
+  "an": "Olay: torun",
+  "soz": "Adını ne koydunuz?"
+ },
+ {
+  "id": "k3-torun2b1",
+  "kim": "Yolcu 6",
+  "an": "Olay: torun",
+  "soz": "Adını ne koydunuz?"
+ },
+ {
+  "id": "s-torun2b1",
+  "kim": "Şoför (sen)",
+  "an": "Olay: torun",
+  "soz": "Adı ne oldu teyzem?"
+ },
+ {
+  "id": "t1-torun2b2",
+  "kim": "Nine 1",
+  "an": "Olay: torun",
+  "soz": "Daha koyamadılar, kavga ediyorlar."
+ },
+ {
+  "id": "t3-torun2b2",
+  "kim": "Nine 2",
+  "an": "Olay: torun",
+  "soz": "Daha koyamadılar, kavga ediyorlar."
+ },
+ {
+  "id": "g1-telefon1a1",
+  "kim": "Genç 1",
+  "an": "Olay: telefon",
+  "soz": "Alo? Kanka, dolmuştayım, geliyorum."
+ },
+ {
+  "id": "g5-telefon1a1",
+  "kim": "Öğrenci 1",
+  "an": "Olay: telefon",
+  "soz": "Alo? Oğlum, geliyorum, bekleyin!"
+ },
+ {
+  "id": "g1-telefon2a1",
+  "kim": "Genç 1",
+  "an": "Olay: telefon",
+  "soz": "Ne demek başladınız? Ya beş dakika bekleyin!"
+ },
+ {
+  "id": "g5-telefon2a1",
+  "kim": "Öğrenci 1",
+  "an": "Olay: telefon",
+  "soz": "Ne demek başladınız? Ya beş dakika bekleyin!"
+ },
+ {
+  "id": "a3-telefon2a2",
+  "kim": "Dede 2",
+  "an": "Olay: telefon",
+  "soz": "Ben de maçı oradan anladım."
+ },
+ {
+  "id": "s-telefon2a2",
+  "kim": "Şoför (sen)",
+  "an": "Olay: telefon",
+  "soz": "Yetiştiririm, yetiştiririm."
+ },
+ {
+  "id": "g1-telefon2b1",
+  "kim": "Genç 1",
+  "an": "Olay: telefon",
+  "soz": "Topu sen getiriyordun! Ben nereden bileyim?"
+ },
+ {
+  "id": "g5-telefon2b1",
+  "kim": "Öğrenci 1",
+  "an": "Olay: telefon",
+  "soz": "Topu sen getiriyordun! Ben nereden bileyim?"
+ },
+ {
+  "id": "g2-anne1a1",
+  "kim": "Öğrenci 2",
+  "an": "Olay: anne",
+  "soz": "Anne, dolmuştayım. Beş dakikaya evdeyim."
+ },
+ {
+  "id": "c2-anne1a1",
+  "kim": "Çocuk 2",
+  "an": "Olay: anne",
+  "soz": "Anne, dolmuştayım. Beş dakikaya evdeyim."
+ },
+ {
+  "id": "g2-anne2a1",
+  "kim": "Öğrenci 2",
+  "an": "Olay: anne",
+  "soz": "Anne, sarma mı yaptın? Hemen geliyorum!"
+ },
+ {
+  "id": "c2-anne2a1",
+  "kim": "Çocuk 2",
+  "an": "Olay: anne",
+  "soz": "Anne, sarma mı yaptın? Hemen geliyorum!"
+ },
+ {
+  "id": "e2-anne2a2",
+  "kim": "Yolcu 2",
+  "an": "Olay: anne",
+  "soz": "Bize de ayırsınlar!"
+ },
+ {
+  "id": "t2-anne2a2",
+  "kim": "Teyze",
+  "an": "Olay: anne",
+  "soz": "Afiyet olsun kuzum."
+ },
+ {
+  "id": "s-anne2a2",
+  "kim": "Şoför (sen)",
+  "an": "Olay: anne",
+  "soz": "Hadi yine iyisin."
+ },
+ {
+  "id": "g2-anne2b1",
+  "kim": "Öğrenci 2",
+  "an": "Olay: anne",
+  "soz": "Ekmek mi? Tamam anne, alırım."
+ },
+ {
+  "id": "c2-anne2b1",
+  "kim": "Çocuk 2",
+  "an": "Olay: anne",
+  "soz": "Ekmek mi? Tamam anne, alırım."
+ },
+ {
+  "id": "g2-sinav1a1",
+  "kim": "Öğrenci 2",
+  "an": "Olay: sınav",
+  "soz": "Bugün sınavım var, hiçbir şey hatırlamıyorum."
+ },
+ {
+  "id": "g4-sinav1a1",
+  "kim": "Öğrenci 3",
+  "an": "Olay: sınav",
+  "soz": "Bugün sınavım var, hiçbir şey hatırlamıyorum."
+ },
+ {
+  "id": "k4-sinav1a2",
+  "kim": "Öğretmen",
+  "an": "Olay: sınav",
+  "soz": "Derin nefes al, hepsi geri gelir."
+ },
+ {
+  "id": "a2-sinav1a2",
+  "kim": "Amca",
+  "an": "Olay: sınav",
+  "soz": "Heyecan yapma kızım, bilirsin sen."
+ },
+ {
+  "id": "s-sinav1a2",
+  "kim": "Şoför (sen)",
+  "an": "Olay: sınav",
+  "soz": "Yaparsın sen, rahat ol."
+ },
+ {
+  "id": "g2-sinav2a1",
+  "kim": "Öğrenci 2",
+  "an": "Olay: sınav",
+  "soz": "Çukurova, Akdeniz bölgesinde. Tamam, bunu biliyorum."
+ },
+ {
+  "id": "g4-sinav2a1",
+  "kim": "Öğrenci 3",
+  "an": "Olay: sınav",
+  "soz": "Çukurova, Akdeniz bölgesinde. Tamam, bunu biliyorum."
+ },
+ {
+  "id": "e3-sinav2a2",
+  "kim": "Çiftçi",
+  "an": "Olay: sınav",
+  "soz": "Onu bana sor, içindeyiz!"
+ },
+ {
+  "id": "s-sinav2a2",
+  "kim": "Şoför (sen)",
+  "an": "Olay: sınav",
+  "soz": "Camdan bak, kopya serbest."
+ },
+ {
+  "id": "k1-sinav2b1",
+  "kim": "Yolcu 4",
+  "an": "Olay: sınav",
+  "soz": "Hangi dersten?"
+ },
+ {
+  "id": "k2-sinav2b1",
+  "kim": "Yolcu 5",
+  "an": "Olay: sınav",
+  "soz": "Hangi dersten?"
+ },
+ {
+  "id": "s-sinav2b1",
+  "kim": "Şoför (sen)",
+  "an": "Olay: sınav",
+  "soz": "Hangi dersten?"
+ },
+ {
+  "id": "g2-sinav2b2",
+  "kim": "Öğrenci 2",
+  "an": "Olay: sınav",
+  "soz": "Matematik."
+ },
+ {
+  "id": "a3-sinav2b3",
+  "kim": "Dede 2",
+  "an": "Olay: sınav",
+  "soz": "Allah kolaylık versin."
+ },
+ {
+  "id": "s-sinav2b3",
+  "kim": "Şoför (sen)",
+  "an": "Olay: sınav",
+  "soz": "Allah kolaylık versin."
+ },
+ {
+  "id": "c1-karne1a1",
+  "kim": "Çocuk 1",
+  "an": "Olay: karne",
+  "soz": "Öğretmen bugün bana yıldız verdi!"
+ },
+ {
+  "id": "g5-karne1a1",
+  "kim": "Öğrenci 1",
+  "an": "Olay: karne",
+  "soz": "Öğretmen bugün bana yıldız verdi!"
+ },
+ {
+  "id": "t3-karne1a2",
+  "kim": "Nine 2",
+  "an": "Olay: karne",
+  "soz": "Aferin kuzuma!"
+ },
+ {
+  "id": "k4-karne1a2",
+  "kim": "Öğretmen",
+  "an": "Olay: karne",
+  "soz": "Aferin, böyle devam."
+ },
+ {
+  "id": "s-karne1a2",
+  "kim": "Şoför (sen)",
+  "an": "Olay: karne",
+  "soz": "Helal sana, aslanım!"
+ },
+ {
+  "id": "c1-karne2a1",
+  "kim": "Çocuk 1",
+  "an": "Olay: karne",
+  "soz": "Ama camı da kırdım. Anneme söylemeyin."
+ },
+ {
+  "id": "g5-karne2a1",
+  "kim": "Öğrenci 1",
+  "an": "Olay: karne",
+  "soz": "Ama camı da kırdım. Anneme söylemeyin."
+ },
+ {
+  "id": "e1-karne2a2",
+  "kim": "Yolcu 1",
+  "an": "Olay: karne",
+  "soz": "Bizden laf çıkmaz."
+ },
+ {
+  "id": "s-karne2a2",
+  "kim": "Şoför (sen)",
+  "an": "Olay: karne",
+  "soz": "Ben bir şey duymadım."
+ },
+ {
+  "id": "c1-karne2b1",
+  "kim": "Çocuk 1",
+  "an": "Olay: karne",
+  "soz": "Babam bisiklet alacak belki."
+ },
+ {
+  "id": "g5-karne2b1",
+  "kim": "Öğrenci 1",
+  "an": "Olay: karne",
+  "soz": "Babam bisiklet alacak belki."
+ },
+ {
+  "id": "a1-karne2b2",
+  "kim": "Dede 1",
+  "an": "Olay: karne",
+  "soz": "Alır oğlum, alır."
+ },
+ {
+  "id": "s-karne2b2",
+  "kim": "Şoför (sen)",
+  "an": "Olay: karne",
+  "soz": "Hak etmişsin, alır."
+ },
+ {
+  "id": "t2-pazar1a1",
+  "kim": "Teyze",
+  "an": "Olay: pazar",
+  "soz": "Pazarda domates ateş pahası, ateş!"
+ },
+ {
+  "id": "k2-pazar1a2",
+  "kim": "Yolcu 5",
+  "an": "Olay: pazar",
+  "soz": "Sorma abla, biberi hiç sorma."
+ },
+ {
+  "id": "e3-pazar1a2",
+  "kim": "Çiftçi",
+  "an": "Olay: pazar",
+  "soz": "Tarlada ucuz abla, yolda pahalanıyor."
+ },
+ {
+  "id": "s-pazar1a2",
+  "kim": "Şoför (sen)",
+  "an": "Olay: pazar",
+  "soz": "Sorma teyzem, sorma."
+ },
+ {
+  "id": "t2-pazar2a1",
+  "kim": "Teyze",
+  "an": "Olay: pazar",
+  "soz": "Ay, poşet yırtıldı! Domatesler kaçıyor!"
+ },
+ {
+  "id": "g1-pazar2a2",
+  "kim": "Genç 1",
+  "an": "Olay: pazar",
+  "soz": "Tuttum teyze, tuttum!"
+ },
+ {
+  "id": "e4-pazar2a2",
+  "kim": "Yolcu 3",
+  "an": "Olay: pazar",
+  "soz": "Durun, ben toplayayım."
+ },
+ {
+  "id": "s-pazar2a2",
+  "kim": "Şoför (sen)",
+  "an": "Olay: pazar",
+  "soz": "Arkadaşlar, domatese dikkat!"
+ },
+ {
+  "id": "t2-pazar2b1",
+  "kim": "Teyze",
+  "an": "Olay: pazar",
+  "soz": "Ama pazarlığı yaptım, yarısına aldım."
+ },
+ {
+  "id": "a3-pazar2b2",
+  "kim": "Dede 2",
+  "an": "Olay: pazar",
+  "soz": "Helal olsun, beni de yanında götür."
+ },
+ {
+  "id": "s-pazar2b2",
+  "kim": "Şoför (sen)",
+  "an": "Olay: pazar",
+  "soz": "Sana pazarcı dayanmaz teyzem."
+ },
+ {
+  "id": "k3-dugun1a1",
+  "kim": "Yolcu 6",
+  "an": "Olay: düğün",
+  "soz": "Akşama arkadaşımın düğünü var, kuaföre yetişmem lazım."
+ },
+ {
+  "id": "g4-dugun1a1",
+  "kim": "Öğrenci 3",
+  "an": "Olay: düğün",
+  "soz": "Akşama arkadaşımın düğünü var, kuaföre yetişmem lazım."
+ },
+ {
+  "id": "k2-dugun1a2",
+  "kim": "Yolcu 5",
+  "an": "Olay: düğün",
+  "soz": "Kimlerin düğünü?"
+ },
+ {
+  "id": "t2-dugun1a2",
+  "kim": "Teyze",
+  "an": "Olay: düğün",
+  "soz": "Ay, ne güzel, mutlu olsunlar."
+ },
+ {
+  "id": "s-dugun1a2",
+  "kim": "Şoför (sen)",
+  "an": "Olay: düğün",
+  "soz": "Damat hazır mı, damat?"
+ },
+ {
+  "id": "k3-dugun2a1",
+  "kim": "Yolcu 6",
+  "an": "Olay: düğün",
+  "soz": "Ne? Elbisenin fermuarı mı bozuldu?"
+ },
+ {
+  "id": "g4-dugun2a1",
+  "kim": "Öğrenci 3",
+  "an": "Olay: düğün",
+  "soz": "Ne? Elbisenin fermuarı mı bozuldu?"
+ },
+ {
+  "id": "k1-dugun2a2",
+  "kim": "Yolcu 4",
+  "an": "Olay: düğün",
+  "soz": "Çengelli iğne işinizi görür."
+ },
+ {
+  "id": "t3-dugun2a2",
+  "kim": "Nine 2",
+  "an": "Olay: düğün",
+  "soz": "Dik üstüne, kimse anlamaz."
+ },
+ {
+  "id": "s-dugun2a2",
+  "kim": "Şoför (sen)",
+  "an": "Olay: düğün",
+  "soz": "Panik yok, vardık sayılır."
+ },
+ {
+  "id": "e2-dugun2b1",
+  "kim": "Yolcu 2",
+  "an": "Olay: düğün",
+  "soz": "Halaya bizi de yazın!"
+ },
+ {
+  "id": "s-dugun2b1",
+  "kim": "Şoför (sen)",
+  "an": "Olay: düğün",
+  "soz": "Davul sesi gelirse oraya sürerim."
+ },
+ {
+  "id": "k3-dugun2b2",
+  "kim": "Yolcu 6",
+  "an": "Olay: düğün",
+  "soz": "Buyurun gelin, yer çok!"
+ },
+ {
+  "id": "g4-dugun2b2",
+  "kim": "Öğrenci 3",
+  "an": "Olay: düğün",
+  "soz": "Buyurun gelin, yer çok!"
+ },
+ {
+  "id": "e4-is1a1",
+  "kim": "Yolcu 3",
+  "an": "Olay: iş",
+  "soz": "Bugün ilk iş günüm, geç kalırsam rezil olurum."
+ },
+ {
+  "id": "a2-is1a2",
+  "kim": "Amca",
+  "an": "Olay: iş",
+  "soz": "Hayırlı olsun evladım, telaş etme."
+ },
+ {
+  "id": "e1-is1a2",
+  "kim": "Yolcu 1",
+  "an": "Olay: iş",
+  "soz": "Hayırlı olsun kardeşim."
+ },
+ {
+  "id": "s-is1a2",
+  "kim": "Şoför (sen)",
+  "an": "Olay: iş",
+  "soz": "Merak etme, yetişiriz."
+ },
+ {
+  "id": "e4-is2a1",
+  "kim": "Yolcu 3",
+  "an": "Olay: iş",
+  "soz": "Kravatım düzgün mü acaba?"
+ },
+ {
+  "id": "k4-is2a2",
+  "kim": "Öğretmen",
+  "an": "Olay: iş",
+  "soz": "Biraz sola. Hah, şimdi oldu."
+ },
+ {
+  "id": "k2-is2a2",
+  "kim": "Yolcu 5",
+  "an": "Olay: iş",
+  "soz": "Gel, düzelteyim şunu."
+ },
+ {
+  "id": "s-is2a2",
+  "kim": "Şoför (sen)",
+  "an": "Olay: iş",
+  "soz": "Aynadan baktım, jilet gibi."
+ },
+ {
+  "id": "e4-is2b1",
+  "kim": "Yolcu 3",
+  "an": "Olay: iş",
+  "soz": "Alo? Öyle mi, toplantı ertelendi mi? Oh be!"
+ },
+ {
+  "id": "e2-is2b2",
+  "kim": "Yolcu 2",
+  "an": "Olay: iş",
+  "soz": "Şansın bol olsun!"
+ },
+ {
+  "id": "s-is2b2",
+  "kim": "Şoför (sen)",
+  "an": "Olay: iş",
+  "soz": "Bak, boşuna terledin."
+ },
+ {
+  "id": "a1-hastane1a1",
+  "kim": "Dede 1",
+  "an": "Olay: hastane",
+  "soz": "Dizlerime baktıracağım, merdiven çıkamıyorum."
+ },
+ {
+  "id": "a3-hastane1a1",
+  "kim": "Dede 2",
+  "an": "Olay: hastane",
+  "soz": "Doktora gidiyorum, yine tuz yasak diyecek."
+ },
+ {
+  "id": "t3-hastane1a2",
+  "kim": "Nine 2",
+  "an": "Olay: hastane",
+  "soz": "Dert etme, hepimiz aynıyız."
+ },
+ {
+  "id": "k1-hastane1a2",
+  "kim": "Yolcu 4",
+  "an": "Olay: hastane",
+  "soz": "Geçmiş olsun amcacığım."
+ },
+ {
+  "id": "s-hastane1a2",
+  "kim": "Şoför (sen)",
+  "an": "Olay: hastane",
+  "soz": "Geçmiş olsun amca."
+ },
+ {
+  "id": "a1-hastane2a1",
+  "kim": "Dede 1",
+  "an": "Olay: hastane",
+  "soz": "Randevu kâğıdım nerede benim?"
+ },
+ {
+  "id": "a3-hastane2a1",
+  "kim": "Dede 2",
+  "an": "Olay: hastane",
+  "soz": "Randevu kâğıdım nerede benim?"
+ },
+ {
+  "id": "e4-hastane2a2",
+  "kim": "Yolcu 3",
+  "an": "Olay: hastane",
+  "soz": "Gömlek cebinizde amca."
+ },
+ {
+  "id": "s-hastane2a2",
+  "kim": "Şoför (sen)",
+  "an": "Olay: hastane",
+  "soz": "Cebine bir bak amca."
+ },
+ {
+  "id": "a1-hastane2a3",
+  "kim": "Dede 1",
+  "an": "Olay: hastane",
+  "soz": "Hah, buradaymış."
+ },
+ {
+  "id": "a1-hastane2b1",
+  "kim": "Dede 1",
+  "an": "Olay: hastane",
+  "soz": "Hanım tembihledi, doktoru iyi dinle dedi."
+ },
+ {
+  "id": "a3-hastane2b1",
+  "kim": "Dede 2",
+  "an": "Olay: hastane",
+  "soz": "Hanım tembihledi, doktoru iyi dinle dedi."
+ },
+ {
+  "id": "k2-hastane2b2",
+  "kim": "Yolcu 5",
+  "an": "Olay: hastane",
+  "soz": "Hanımlar hep haklı amca."
+ },
+ {
+  "id": "s-hastane2b2",
+  "kim": "Şoför (sen)",
+  "an": "Olay: hastane",
+  "soz": "Dinle amca, sonu kötü olur."
+ },
+ {
+  "id": "k1-ziyaret1a1",
+  "kim": "Yolcu 4",
+  "an": "Olay: ziyaret",
+  "soz": "Kardeşim ameliyat oldu, ona gidiyorum."
+ },
+ {
+  "id": "e3-ziyaret1a1",
+  "kim": "Çiftçi",
+  "an": "Olay: ziyaret",
+  "soz": "Kardeşim ameliyat oldu, ona gidiyorum."
+ },
+ {
+  "id": "t1-ziyaret1a2",
+  "kim": "Nine 1",
+  "an": "Olay: ziyaret",
+  "soz": "Allah şifa versin yavrum."
+ },
+ {
+  "id": "a2-ziyaret1a2",
+  "kim": "Amca",
+  "an": "Olay: ziyaret",
+  "soz": "Geçmiş olsun, acil şifalar."
+ },
+ {
+  "id": "s-ziyaret1a2",
+  "kim": "Şoför (sen)",
+  "an": "Olay: ziyaret",
+  "soz": "Büyük geçmiş olsun."
+ },
+ {
+  "id": "k1-ziyaret2a1",
+  "kim": "Yolcu 4",
+  "an": "Olay: ziyaret",
+  "soz": "Uyandı mı? Çok şükür, çok şükür!"
+ },
+ {
+  "id": "e3-ziyaret2a1",
+  "kim": "Çiftçi",
+  "an": "Olay: ziyaret",
+  "soz": "Uyandı mı? Çok şükür, çok şükür!"
+ },
+ {
+  "id": "t3-ziyaret2a2",
+  "kim": "Nine 2",
+  "an": "Olay: ziyaret",
+  "soz": "Oh, içim rahatladı."
+ },
+ {
+  "id": "e1-ziyaret2a2",
+  "kim": "Yolcu 1",
+  "an": "Olay: ziyaret",
+  "soz": "Çok şükür, gözünüz aydın."
+ },
+ {
+  "id": "s-ziyaret2a2",
+  "kim": "Şoför (sen)",
+  "an": "Olay: ziyaret",
+  "soz": "Çok şükür, gözünüz aydın."
+ },
+ {
+  "id": "e3-karpuz1a1",
+  "kim": "Çiftçi",
+  "an": "Olay: karpuz",
+  "soz": "Bu sene karpuz bol, tadı da yerinde."
+ },
+ {
+  "id": "a1-karpuz1a1",
+  "kim": "Dede 1",
+  "an": "Olay: karpuz",
+  "soz": "Bu sene karpuz bol, tadı da yerinde."
+ },
+ {
+  "id": "e2-karpuz1a2",
+  "kim": "Yolcu 2",
+  "an": "Olay: karpuz",
+  "soz": "Yanında peynir de olsa!"
+ },
+ {
+  "id": "k2-karpuz1a2",
+  "kim": "Yolcu 5",
+  "an": "Olay: karpuz",
+  "soz": "Kilosu ne kadar oldu?"
+ },
+ {
+  "id": "s-karpuz1a2",
+  "kim": "Şoför (sen)",
+  "an": "Olay: karpuz",
+  "soz": "Bereketli olsun."
+ },
+ {
+  "id": "g1-karpuz2a1",
+  "kim": "Genç 1",
+  "an": "Olay: karpuz",
+  "soz": "Karpuzun iyisi nasıl anlaşılır?"
+ },
+ {
+  "id": "s-karpuz2a1",
+  "kim": "Şoför (sen)",
+  "an": "Olay: karpuz",
+  "soz": "İyisini nasıl anlarsın?"
+ },
+ {
+  "id": "e3-karpuz2a2",
+  "kim": "Çiftçi",
+  "an": "Olay: karpuz",
+  "soz": "Vuracaksın, tok ses çıkacak."
+ },
+ {
+  "id": "a1-karpuz2a2",
+  "kim": "Dede 1",
+  "an": "Olay: karpuz",
+  "soz": "Vuracaksın, tok ses çıkacak."
+ },
+ {
+  "id": "a3-karpuz2a3",
+  "kim": "Dede 2",
+  "an": "Olay: karpuz",
+  "soz": "Ben vurdum, pazarcı bana vuracaktı."
+ },
+ {
+  "id": "s-karpuz2a3",
+  "kim": "Şoför (sen)",
+  "an": "Olay: karpuz",
+  "soz": "Bundan sonra vurmadan almam."
+ },
+ {
+  "id": "e3-karpuz2b1",
+  "kim": "Çiftçi",
+  "an": "Olay: karpuz",
+  "soz": "Eskiden buralar hep pamuk tarlasıydı."
+ },
+ {
+  "id": "a1-karpuz2b1",
+  "kim": "Dede 1",
+  "an": "Olay: karpuz",
+  "soz": "Eskiden buralar hep pamuk tarlasıydı."
+ },
+ {
+  "id": "t2-karpuz2b2",
+  "kim": "Teyze",
+  "an": "Olay: karpuz",
+  "soz": "Çok topladık, ellerim hâlâ bilir."
+ },
+ {
+  "id": "s-karpuz2b2",
+  "kim": "Şoför (sen)",
+  "an": "Olay: karpuz",
+  "soz": "Öyle mi? Şimdi hep bina."
+ },
+ {
+  "id": "e2-sicak1a1",
+  "kim": "Yolcu 2",
+  "an": "Olay: sıcak",
+  "soz": "Of, hava da amma sıcak."
+ },
+ {
+  "id": "k2-sicak1a1",
+  "kim": "Yolcu 5",
+  "an": "Olay: sıcak",
+  "soz": "Of, hava da amma sıcak."
+ },
+ {
+  "id": "a2-sicak1a1",
+  "kim": "Amca",
+  "an": "Olay: sıcak",
+  "soz": "Of, hava da amma sıcak."
+ },
+ {
+  "id": "t2-sicak1a2",
+  "kim": "Teyze",
+  "an": "Olay: sıcak",
+  "soz": "Yandık yandık!"
+ },
+ {
+  "id": "g3-sicak1a2",
+  "kim": "Genç 2",
+  "an": "Olay: sıcak",
+  "soz": "Asfalt yapışıyor ayağa."
+ },
+ {
+  "id": "s-sicak1a2",
+  "kim": "Şoför (sen)",
+  "an": "Olay: sıcak",
+  "soz": "Çukurova burası, alışacaksın."
+ },
+ {
+  "id": "e2-sicak2a1",
+  "kim": "Yolcu 2",
+  "an": "Olay: sıcak",
+  "soz": "Şimdi buz gibi bir şalgam olacaktı."
+ },
+ {
+  "id": "k2-sicak2a1",
+  "kim": "Yolcu 5",
+  "an": "Olay: sıcak",
+  "soz": "Şimdi buz gibi bir ayran olacaktı."
+ },
+ {
+  "id": "a2-sicak2a1",
+  "kim": "Amca",
+  "an": "Olay: sıcak",
+  "soz": "Şimdi buz gibi bir ayran olacaktı."
+ },
+ {
+  "id": "g1-sicak2a2",
+  "kim": "Genç 1",
+  "an": "Olay: sıcak",
+  "soz": "Abi, canım çekti ya!"
+ },
+ {
+  "id": "s-sicak2a2",
+  "kim": "Şoför (sen)",
+  "an": "Olay: sıcak",
+  "soz": "Susun, ben de sürüyorum."
+ },
+ {
+  "id": "e2-sicak2b1",
+  "kim": "Yolcu 2",
+  "an": "Olay: sıcak",
+  "soz": "Kaptan, klima çalışıyor mu?"
+ },
+ {
+  "id": "k2-sicak2b1",
+  "kim": "Yolcu 5",
+  "an": "Olay: sıcak",
+  "soz": "Kaptan, klima çalışıyor mu?"
+ },
+ {
+  "id": "a2-sicak2b1",
+  "kim": "Amca",
+  "an": "Olay: sıcak",
+  "soz": "Kaptan, klima çalışıyor mu?"
+ },
+ {
+  "id": "s-sicak2b2",
+  "kim": "Şoför (sen)",
+  "an": "Olay: sıcak",
+  "soz": "Çalışıyor, adı pencere."
+ },
+ {
+  "id": "g1-cam1a1",
+  "kim": "Genç 1",
+  "an": "Olay: cam",
+  "soz": "Kaptan, camı açabilir miyiz?"
+ },
+ {
+  "id": "g4-cam1a1",
+  "kim": "Öğrenci 3",
+  "an": "Olay: cam",
+  "soz": "Kaptan, camı açabilir miyiz?"
+ },
+ {
+  "id": "s-cam1a2",
+  "kim": "Şoför (sen)",
+  "an": "Olay: cam",
+  "soz": "Aç aç, rahat ol."
+ },
+ {
+  "id": "t3-cam2a1",
+  "kim": "Nine 2",
+  "an": "Olay: cam",
+  "soz": "Yavrum, cereyan yapıyor, kapat hele."
+ },
+ {
+  "id": "t1-cam2a1",
+  "kim": "Nine 1",
+  "an": "Olay: cam",
+  "soz": "Yavrum, cereyan yapıyor, kapat hele."
+ },
+ {
+  "id": "a3-cam2a1",
+  "kim": "Dede 2",
+  "an": "Olay: cam",
+  "soz": "Kapat şunu, belim tutulacak!"
+ },
+ {
+  "id": "g1-cam2a2",
+  "kim": "Genç 1",
+  "an": "Olay: cam",
+  "soz": "Tamam, kapattım, kusura bakma."
+ },
+ {
+  "id": "g4-cam2a2",
+  "kim": "Öğrenci 3",
+  "an": "Olay: cam",
+  "soz": "Tamam, kapattım, kusura bakma."
+ },
+ {
+  "id": "g1-cam2b1",
+  "kim": "Genç 1",
+  "an": "Olay: cam",
+  "soz": "Oh be, serinledik."
+ },
+ {
+  "id": "g4-cam2b1",
+  "kim": "Öğrenci 3",
+  "an": "Olay: cam",
+  "soz": "Oh be, serinledik."
+ },
+ {
+  "id": "k4-cam2b2",
+  "kim": "Öğretmen",
+  "an": "Olay: cam",
+  "soz": "İyi oldu gerçekten."
+ },
+ {
+  "id": "s-cam2b2",
+  "kim": "Şoför (sen)",
+  "an": "Olay: cam",
+  "soz": "Klimanın hası bu."
+ },
+ {
+  "id": "t1-radyo1a1",
+  "kim": "Nine 1",
+  "an": "Olay: radyo",
+  "soz": "Kaptan, şu radyonun sesini biraz kısıver."
+ },
+ {
+  "id": "a2-radyo1a1",
+  "kim": "Amca",
+  "an": "Olay: radyo",
+  "soz": "Kaptan, şu radyonun sesini biraz kısıver."
+ },
+ {
+  "id": "s-radyo1a2",
+  "kim": "Şoför (sen)",
+  "an": "Olay: radyo",
+  "soz": "Hemen kısıyorum."
+ },
+ {
+  "id": "t1-radyo2a1",
+  "kim": "Nine 1",
+  "an": "Olay: radyo",
+  "soz": "Eskiden ne güzel türküler çalardı."
+ },
+ {
+  "id": "a2-radyo2a1",
+  "kim": "Amca",
+  "an": "Olay: radyo",
+  "soz": "Eskiden ne güzel türküler çalardı."
+ },
+ {
+  "id": "e3-radyo2a2",
+  "kim": "Çiftçi",
+  "an": "Olay: radyo",
+  "soz": "Ah, o türküler yok artık."
+ },
+ {
+  "id": "s-radyo2a2",
+  "kim": "Şoför (sen)",
+  "an": "Olay: radyo",
+  "soz": "Onlar da var, sırası gelir."
+ },
+ {
+  "id": "e1-sarki1a1",
+  "kim": "Yolcu 1",
+  "an": "Olay: şarkı",
+  "soz": "Kaptan, bu parça güzelmiş, kalsın."
+ },
+ {
+  "id": "g3-sarki1a1",
+  "kim": "Genç 2",
+  "an": "Olay: şarkı",
+  "soz": "Kaptan, bu parça güzelmiş, kalsın."
+ },
+ {
+  "id": "t3-sarki1a1",
+  "kim": "Nine 2",
+  "an": "Olay: şarkı",
+  "soz": "Kaptan, bu parça güzelmiş, kalsın."
+ },
+ {
+  "id": "s-sarki1a2",
+  "kim": "Şoför (sen)",
+  "an": "Olay: şarkı",
+  "soz": "Kalsın, ben de seviyorum."
+ },
+ {
+  "id": "e1-sarki2a1",
+  "kim": "Yolcu 1",
+  "an": "Olay: şarkı",
+  "soz": "Ah ah, eski günler aklıma geldi."
+ },
+ {
+  "id": "g3-sarki2a1",
+  "kim": "Genç 2",
+  "an": "Olay: şarkı",
+  "soz": "Ah ah, eski günler aklıma geldi."
+ },
+ {
+  "id": "t3-sarki2a1",
+  "kim": "Nine 2",
+  "an": "Olay: şarkı",
+  "soz": "Bunu duyunca oynayasım geliyor!"
+ },
+ {
+  "id": "e2-sarki2a2",
+  "kim": "Yolcu 2",
+  "an": "Olay: şarkı",
+  "soz": "Dertlenmek yok, yolumuz uzun."
+ },
+ {
+  "id": "s-sarki2a2",
+  "kim": "Şoför (sen)",
+  "an": "Olay: şarkı",
+  "soz": "Dolmuş dediğin biraz dert ister."
+ },
+ {
+  "id": "g5-sarki2b1",
+  "kim": "Öğrenci 1",
+  "an": "Olay: şarkı",
+  "soz": "Abi, oyun havası yok mu?"
+ },
+ {
+  "id": "c1-sarki2b1",
+  "kim": "Çocuk 1",
+  "an": "Olay: şarkı",
+  "soz": "Abi, oyun havası yok mu?"
+ },
+ {
+  "id": "s-sarki2b1",
+  "kim": "Şoför (sen)",
+  "an": "Olay: şarkı",
+  "soz": "İsteyen varsa değiştiririm."
+ },
+ {
+  "id": "e1-sarki2b2",
+  "kim": "Yolcu 1",
+  "an": "Olay: şarkı",
+  "soz": "Yok, elleme, bu iyi."
+ },
+ {
+  "id": "g3-sarki2b2",
+  "kim": "Genç 2",
+  "an": "Olay: şarkı",
+  "soz": "Yok, elleme, bu iyi."
+ },
+ {
+  "id": "g1-yer1a1",
+  "kim": "Genç 1",
+  "an": "Olay: yer verme",
+  "soz": "Teyze, gel, şöyle otur."
+ },
+ {
+  "id": "g5-yer1a1",
+  "kim": "Öğrenci 1",
+  "an": "Olay: yer verme",
+  "soz": "Teyze, gel, şöyle otur."
+ },
+ {
+  "id": "e4-yer1a1",
+  "kim": "Yolcu 3",
+  "an": "Olay: yer verme",
+  "soz": "Buyurun, siz oturun."
+ },
+ {
+  "id": "k3-yer1a1",
+  "kim": "Yolcu 6",
+  "an": "Olay: yer verme",
+  "soz": "Buyurun, siz oturun."
+ },
+ {
+  "id": "s-yer1a1",
+  "kim": "Şoför (sen)",
+  "an": "Olay: yer verme",
+  "soz": "Gençler, büyüğümüze yer verelim."
+ },
+ {
+  "id": "t1-yer1a2",
+  "kim": "Nine 1",
+  "an": "Olay: yer verme",
+  "soz": "Allah razı olsun yavrum."
+ },
+ {
+  "id": "t2-yer1a2",
+  "kim": "Teyze",
+  "an": "Olay: yer verme",
+  "soz": "Allah razı olsun yavrum."
+ },
+ {
+  "id": "a1-yer1a2",
+  "kim": "Dede 1",
+  "an": "Olay: yer verme",
+  "soz": "Sağ ol evladım, aferin."
+ },
+ {
+  "id": "a2-memur1a1",
+  "kim": "Amca",
+  "an": "Olay: memur",
+  "soz": "Otuz sene memurluk yaptım, bir gün geç kalmadım."
+ },
+ {
+  "id": "k4-memur1a2",
+  "kim": "Öğretmen",
+  "an": "Olay: memur",
+  "soz": "Ne güzel, emeğinize sağlık."
+ },
+ {
+  "id": "a3-memur1a2",
+  "kim": "Dede 2",
+  "an": "Olay: memur",
+  "soz": "Dolmuş varken tabii kalmazsın."
+ },
+ {
+  "id": "s-memur1a2",
+  "kim": "Şoför (sen)",
+  "an": "Olay: memur",
+  "soz": "Maşallah amca."
+ },
+ {
+  "id": "a2-memur2a1",
+  "kim": "Amca",
+  "an": "Olay: memur",
+  "soz": "Emekli oldum, hanım evden kovuyor."
+ },
+ {
+  "id": "t3-memur2a2",
+  "kim": "Nine 2",
+  "an": "Olay: memur",
+  "soz": "Haklı kadın, ayak altında dolaşma!"
+ },
+ {
+  "id": "s-memur2a2",
+  "kim": "Şoför (sen)",
+  "an": "Olay: memur",
+  "soz": "Gez amca, dolmuş bizden."
+ },
+ {
+  "id": "g2-memur2b1",
+  "kim": "Öğrenci 2",
+  "an": "Olay: memur",
+  "soz": "Emeklilik sıkıcı mı amca?"
+ },
+ {
+  "id": "s-memur2b1",
+  "kim": "Şoför (sen)",
+  "an": "Olay: memur",
+  "soz": "Canın sıkılmıyor mu amca?"
+ },
+ {
+  "id": "a2-memur2b2",
+  "kim": "Amca",
+  "an": "Olay: memur",
+  "soz": "Parka giderim, tavla oynarız, gün biter."
+ },
+ {
+  "id": "a2-tavla1a1",
+  "kim": "Amca",
+  "an": "Olay: tavla",
+  "soz": "Dün parkta üç kişiyi yendim tavlada."
+ },
+ {
+  "id": "a3-tavla1a1",
+  "kim": "Dede 2",
+  "an": "Olay: tavla",
+  "soz": "Dün parkta üç kişiyi yendim tavlada."
+ },
+ {
+  "id": "e1-tavla1a2",
+  "kim": "Yolcu 1",
+  "an": "Olay: tavla",
+  "soz": "Zar mı tuttun amca?"
+ },
+ {
+  "id": "e3-tavla1a2",
+  "kim": "Çiftçi",
+  "an": "Olay: tavla",
+  "soz": "Bir de benimle oyna hele."
+ },
+ {
+  "id": "s-tavla1a2",
+  "kim": "Şoför (sen)",
+  "an": "Olay: tavla",
+  "soz": "Zar tutuyorlar diyorlar amca."
+ },
+ {
+  "id": "a2-tavla2a1",
+  "kim": "Amca",
+  "an": "Olay: tavla",
+  "soz": "Zar tutmak bize yakışmaz!"
+ },
+ {
+  "id": "a3-tavla2a1",
+  "kim": "Dede 2",
+  "an": "Olay: tavla",
+  "soz": "Zar tutmak bize yakışmaz!"
+ },
+ {
+  "id": "g3-tavla2a2",
+  "kim": "Genç 2",
+  "an": "Olay: tavla",
+  "soz": "Tamam amca, inandık."
+ },
+ {
+  "id": "s-tavla2a2",
+  "kim": "Şoför (sen)",
+  "an": "Olay: tavla",
+  "soz": "Peki amca, peki."
+ },
+ {
+  "id": "g3-vardiya1a1",
+  "kim": "Genç 2",
+  "an": "Olay: vardiya",
+  "soz": "Gece vardiyasından çıktım, gözüm kapanıyor."
+ },
+ {
+  "id": "e1-vardiya1a1",
+  "kim": "Yolcu 1",
+  "an": "Olay: vardiya",
+  "soz": "Gece vardiyasından çıktım, gözüm kapanıyor."
+ },
+ {
+  "id": "k2-vardiya1a2",
+  "kim": "Yolcu 5",
+  "an": "Olay: vardiya",
+  "soz": "Kolay değil, eve varınca güzel uyu."
+ },
+ {
+  "id": "a1-vardiya1a2",
+  "kim": "Dede 1",
+  "an": "Olay: vardiya",
+  "soz": "Ekmek parası evladım."
+ },
+ {
+  "id": "s-vardiya1a2",
+  "kim": "Şoför (sen)",
+  "an": "Olay: vardiya",
+  "soz": "Uyu sen, durağında seslenirim."
+ },
+ {
+  "id": "g3-vardiya2a1",
+  "kim": "Genç 2",
+  "an": "Olay: vardiya",
+  "soz": "Ha? Geldik mi?"
+ },
+ {
+  "id": "e1-vardiya2a1",
+  "kim": "Yolcu 1",
+  "an": "Olay: vardiya",
+  "soz": "Ha? Geldik mi?"
+ },
+ {
+  "id": "g4-vardiya2a2",
+  "kim": "Öğrenci 3",
+  "an": "Olay: vardiya",
+  "soz": "Yok yok, uyuyabilirsiniz."
+ },
+ {
+  "id": "s-vardiya2a2",
+  "kim": "Şoför (sen)",
+  "an": "Olay: vardiya",
+  "soz": "Daha var, uyu."
+ },
+ {
+  "id": "g3-vardiya2b1",
+  "kim": "Genç 2",
+  "an": "Olay: vardiya",
+  "soz": "Bir çorba, bir yatak, başka bir şey istemem."
+ },
+ {
+  "id": "e1-vardiya2b1",
+  "kim": "Yolcu 1",
+  "an": "Olay: vardiya",
+  "soz": "Bir çorba, bir yatak, başka bir şey istemem."
+ },
+ {
+  "id": "e2-vardiya2b2",
+  "kim": "Yolcu 2",
+  "an": "Olay: vardiya",
+  "soz": "İşkembe iyi gider şimdi."
+ },
+ {
+  "id": "s-vardiya2b2",
+  "kim": "Şoför (sen)",
+  "an": "Olay: vardiya",
+  "soz": "En güzeli o."
+ },
+ {
+  "id": "k4-hoca1a1",
+  "kim": "Öğretmen",
+  "an": "Olay: öğretmen",
+  "soz": "Sen Ali değil misin? Seni ben okuttum!"
+ },
+ {
+  "id": "g1-hoca1a2",
+  "kim": "Genç 1",
+  "an": "Olay: öğretmen",
+  "soz": "Öğretmenim! Sizi tanıyamadım."
+ },
+ {
+  "id": "g3-hoca1a2",
+  "kim": "Genç 2",
+  "an": "Olay: öğretmen",
+  "soz": "Hocam? Ellerinizden öperim."
+ },
+ {
+  "id": "k4-hoca2a1",
+  "kim": "Öğretmen",
+  "an": "Olay: öğretmen",
+  "soz": "Hâlâ yaramazlık yapıyor musun?"
+ },
+ {
+  "id": "g1-hoca2a2",
+  "kim": "Genç 1",
+  "an": "Olay: öğretmen",
+  "soz": "Yok hocam, büyüdük artık."
+ },
+ {
+  "id": "g3-hoca2a2",
+  "kim": "Genç 2",
+  "an": "Olay: öğretmen",
+  "soz": "Yok hocam, büyüdük artık."
+ },
+ {
+  "id": "c2-kedi1a1",
+  "kim": "Çocuk 2",
+  "an": "Olay: kedi",
+  "soz": "Çantamda kedi var, biraz korkuyor."
+ },
+ {
+  "id": "k3-kedi1a1",
+  "kim": "Yolcu 6",
+  "an": "Olay: kedi",
+  "soz": "Çantamda kedi var, biraz korkuyor."
+ },
+ {
+  "id": "g4-kedi1a1",
+  "kim": "Öğrenci 3",
+  "an": "Olay: kedi",
+  "soz": "Çantamda kedi var, biraz korkuyor."
+ },
+ {
+  "id": "t1-kedi1a2",
+  "kim": "Nine 1",
+  "an": "Olay: kedi",
+  "soz": "Ah kıyamam, üşümesin."
+ },
+ {
+  "id": "c1-kedi1a2",
+  "kim": "Çocuk 1",
+  "an": "Olay: kedi",
+  "soz": "Kedi mi? Görebilir miyim?"
+ },
+ {
+  "id": "s-kedi1a2",
+  "kim": "Şoför (sen)",
+  "an": "Olay: kedi",
+  "soz": "O bilet aldı mı?"
+ },
+ {
+  "id": "c2-kedi2a1",
+  "kim": "Çocuk 2",
+  "an": "Olay: kedi",
+  "soz": "Ay, çıktı! Koltuğun altına girdi!"
+ },
+ {
+  "id": "k3-kedi2a1",
+  "kim": "Yolcu 6",
+  "an": "Olay: kedi",
+  "soz": "Ay, çıktı! Koltuğun altına girdi!"
+ },
+ {
+  "id": "g4-kedi2a1",
+  "kim": "Öğrenci 3",
+  "an": "Olay: kedi",
+  "soz": "Ay, çıktı! Koltuğun altına girdi!"
+ },
+ {
+  "id": "e4-kedi2a2",
+  "kim": "Yolcu 3",
+  "an": "Olay: kedi",
+  "soz": "Burada, ayağımın dibinde."
+ },
+ {
+  "id": "s-kedi2a2",
+  "kim": "Şoför (sen)",
+  "an": "Olay: kedi",
+  "soz": "Pedala gelmesin aman!"
+ },
+ {
+  "id": "a3-kedi2b1",
+  "kim": "Dede 2",
+  "an": "Olay: kedi",
+  "soz": "Adı ne bu beyefendinin?"
+ },
+ {
+  "id": "s-kedi2b1",
+  "kim": "Şoför (sen)",
+  "an": "Olay: kedi",
+  "soz": "Adı ne peki?"
+ },
+ {
+  "id": "c2-kedi2b2",
+  "kim": "Çocuk 2",
+  "an": "Olay: kedi",
+  "soz": "Pamuk. Çok uslu aslında."
+ },
+ {
+  "id": "k3-kedi2b2",
+  "kim": "Yolcu 6",
+  "an": "Olay: kedi",
+  "soz": "Pamuk. Çok uslu aslında."
+ },
+ {
+  "id": "g4-kedi2b2",
+  "kim": "Öğrenci 3",
+  "an": "Olay: kedi",
+  "soz": "Pamuk. Çok uslu aslında."
+ },
+ {
+  "id": "k1-anahtar1a1",
+  "kim": "Yolcu 4",
+  "an": "Olay: anahtar",
+  "soz": "Eyvah, anahtarım yok. Evde mi unuttum?"
+ },
+ {
+  "id": "e4-anahtar1a1",
+  "kim": "Yolcu 3",
+  "an": "Olay: anahtar",
+  "soz": "Eyvah, anahtarım yok. Evde mi unuttum?"
+ },
+ {
+  "id": "k4-anahtar1a2",
+  "kim": "Öğretmen",
+  "an": "Olay: anahtar",
+  "soz": "Sakin olun, çantaya bir daha bakın."
+ },
+ {
+  "id": "s-anahtar1a2",
+  "kim": "Şoför (sen)",
+  "an": "Olay: anahtar",
+  "soz": "Koltuğun altına da bak."
+ },
+ {
+  "id": "k1-anahtar2a1",
+  "kim": "Yolcu 4",
+  "an": "Olay: anahtar",
+  "soz": "Buldum, buldum! Elimdeymiş."
+ },
+ {
+  "id": "e4-anahtar2a1",
+  "kim": "Yolcu 3",
+  "an": "Olay: anahtar",
+  "soz": "Buldum, buldum! Elimdeymiş."
+ },
+ {
+  "id": "t2-anahtar2a2",
+  "kim": "Teyze",
+  "an": "Olay: anahtar",
+  "soz": "Olur öyle, ben gözlüğümü gözümde aradım."
+ },
+ {
+  "id": "s-anahtar2a2",
+  "kim": "Şoför (sen)",
+  "an": "Olay: anahtar",
+  "soz": "Olur öyle, hepimize."
+ },
+ {
+  "id": "k1-anahtar2b1",
+  "kim": "Yolcu 4",
+  "an": "Olay: anahtar",
+  "soz": "Alo, kapıda kaldım, çabuk gel ne olur."
+ },
+ {
+  "id": "e4-anahtar2b1",
+  "kim": "Yolcu 3",
+  "an": "Olay: anahtar",
+  "soz": "Alo, kapıda kaldım, çabuk gel ne olur."
+ },
+ {
+  "id": "a2-anahtar2b2",
+  "kim": "Amca",
+  "an": "Olay: anahtar",
+  "soz": "Komşuda bir çay iç, gelirler."
+ },
+ {
+  "id": "s-anahtar2b2",
+  "kim": "Şoför (sen)",
+  "an": "Olay: anahtar",
+  "soz": "Geçmiş olsun, hallolur."
+ },
+ {
+  "id": "t3-gorucu1a1",
+  "kim": "Nine 2",
+  "an": "Olay: görücü",
+  "soz": "Oğlum, sen evli misin?"
+ },
+ {
+  "id": "s-gorucu1a2",
+  "kim": "Şoför (sen)",
+  "an": "Olay: görücü",
+  "soz": "Yok teyzem, dolmuşla evliyim."
+ },
+ {
+  "id": "t3-gorucu2a1",
+  "kim": "Nine 2",
+  "an": "Olay: görücü",
+  "soz": "Bizim komşunun kızı var, öğretmen."
+ },
+ {
+  "id": "a3-gorucu2a2",
+  "kim": "Dede 2",
+  "an": "Olay: görücü",
+  "soz": "Dolmuşta kız isteme, çay yok!"
+ },
+ {
+  "id": "s-gorucu2a2",
+  "kim": "Şoför (sen)",
+  "an": "Olay: görücü",
+  "soz": "Dur teyzem, yola bakıyorum."
+ },
+ {
+  "id": "t3-gorucu2b1",
+  "kim": "Nine 2",
+  "an": "Olay: görücü",
+  "soz": "Gençliğimde peşimden iki dolmuş gelirdi."
+ },
+ {
+  "id": "a1-gorucu2b2",
+  "kim": "Dede 1",
+  "an": "Olay: görücü",
+  "soz": "Biri bendim herhalde."
+ },
+ {
+  "id": "s-gorucu2b2",
+  "kim": "Şoför (sen)",
+  "an": "Olay: görücü",
+  "soz": "İnanırım teyzem."
+ },
+ {
+  "id": "t2-borek1a1",
+  "kim": "Teyze",
+  "an": "Olay: börek",
+  "soz": "Börek yaptım, al oğlum, aç karnına sürme."
+ },
+ {
+  "id": "t1-borek1a1",
+  "kim": "Nine 1",
+  "an": "Olay: börek",
+  "soz": "Börek yaptım, al oğlum, aç karnına sürme."
+ },
+ {
+  "id": "s-borek1a2",
+  "kim": "Şoför (sen)",
+  "an": "Olay: börek",
+  "soz": "Ellerine sağlık, hiç gerek yoktu."
+ },
+ {
+  "id": "g1-borek2a1",
+  "kim": "Genç 1",
+  "an": "Olay: börek",
+  "soz": "Teyze, arkaya da gelir mi?"
+ },
+ {
+  "id": "g5-borek2a1",
+  "kim": "Öğrenci 1",
+  "an": "Olay: börek",
+  "soz": "Teyze, arkaya da gelir mi?"
+ },
+ {
+  "id": "e2-borek2a1",
+  "kim": "Yolcu 2",
+  "an": "Olay: börek",
+  "soz": "Koku arkaya kadar geldi!"
+ },
+ {
+  "id": "s-borek2a1",
+  "kim": "Şoför (sen)",
+  "an": "Olay: börek",
+  "soz": "Çok güzel olmuş bu."
+ },
+ {
+  "id": "t2-borek2a2",
+  "kim": "Teyze",
+  "an": "Olay: börek",
+  "soz": "Herkese var, uzatın!"
+ },
+ {
+  "id": "t1-borek2a2",
+  "kim": "Nine 1",
+  "an": "Olay: börek",
+  "soz": "Herkese var, uzatın!"
+ },
+ {
+  "id": "t1-bebek1a2",
+  "kim": "Nine 1",
+  "an": "Olay: bebek",
+  "soz": "Kaç aylık maşallah?"
+ },
+ {
+  "id": "k3-bebek1a2",
+  "kim": "Yolcu 6",
+  "an": "Olay: bebek",
+  "soz": "Ay, ne kadar tatlı."
+ },
+ {
+  "id": "s-bebek1a2",
+  "kim": "Şoför (sen)",
+  "an": "Olay: bebek",
+  "soz": "Yavaş gidiyorum, uyansın istemem."
+ },
+ {
+  "id": "k2-bebek2a1",
+  "kim": "Yolcu 5",
+  "an": "Olay: bebek",
+  "soz": "Uyudu galiba. Kimse kıpırdamasın."
+ },
+ {
+  "id": "e2-bebek2a2",
+  "kim": "Yolcu 2",
+  "an": "Olay: bebek",
+  "soz": "Nefes bile almıyoruz."
+ },
+ {
+  "id": "s-bebek2a2",
+  "kim": "Şoför (sen)",
+  "an": "Olay: bebek",
+  "soz": "Kornaya dokunmam."
+ },
+ {
+  "id": "k2-bebek2b1",
+  "kim": "Yolcu 5",
+  "an": "Olay: bebek",
+  "soz": "Gece hiç uyumadı, gündüz melek."
+ },
+ {
+  "id": "k4-bebek2b2",
+  "kim": "Öğretmen",
+  "an": "Olay: bebek",
+  "soz": "Hepsi öyle, geçecek."
+ },
+ {
+  "id": "s-bebek2b2",
+  "kim": "Şoför (sen)",
+  "an": "Olay: bebek",
+  "soz": "Dolmuşta herkes uyur."
+ },
+ {
+  "id": "e2-futbol1a1",
+  "kim": "Yolcu 2",
+  "an": "Olay: futbol",
+  "soz": "Akşam maç var, heyecandan duramıyorum."
+ },
+ {
+  "id": "g5-futbol1a1",
+  "kim": "Öğrenci 1",
+  "an": "Olay: futbol",
+  "soz": "Akşam maç var, heyecandan duramıyorum."
+ },
+ {
+  "id": "e3-futbol1a2",
+  "kim": "Çiftçi",
+  "an": "Olay: futbol",
+  "soz": "Siz yine yenilirsiniz."
+ },
+ {
+  "id": "g1-futbol1a2",
+  "kim": "Genç 1",
+  "an": "Olay: futbol",
+  "soz": "Bu sefer alırız!"
+ },
+ {
+  "id": "s-futbol1a2",
+  "kim": "Şoför (sen)",
+  "an": "Olay: futbol",
+  "soz": "Akşam dolmuş boş kalır desene."
+ },
+ {
+  "id": "e2-futbol2a1",
+  "kim": "Yolcu 2",
+  "an": "Olay: futbol",
+  "soz": "Ben konuşmayayım, uğursuzluk getiriyorum."
+ },
+ {
+  "id": "g5-futbol2a1",
+  "kim": "Öğrenci 1",
+  "an": "Olay: futbol",
+  "soz": "Ben konuşmayayım, uğursuzluk getiriyorum."
+ },
+ {
+  "id": "a3-futbol2a2",
+  "kim": "Dede 2",
+  "an": "Olay: futbol",
+  "soz": "Ne olur hep öyle yap."
+ },
+ {
+  "id": "s-futbol2a2",
+  "kim": "Şoför (sen)",
+  "an": "Olay: futbol",
+  "soz": "Sus o zaman, aman sus."
+ },
+ {
+  "id": "e2-futbol2b1",
+  "kim": "Yolcu 2",
+  "an": "Olay: futbol",
+  "soz": "Hakem olmasa şampiyonduk biz."
+ },
+ {
+  "id": "g5-futbol2b1",
+  "kim": "Öğrenci 1",
+  "an": "Olay: futbol",
+  "soz": "Hakem olmasa şampiyonduk biz."
+ },
+ {
+  "id": "e1-futbol2b2",
+  "kim": "Yolcu 1",
+  "an": "Olay: futbol",
+  "soz": "Her sene aynı laf."
+ },
+ {
+  "id": "s-futbol2b2",
+  "kim": "Şoför (sen)",
+  "an": "Olay: futbol",
+  "soz": "Yine mi hakem?"
+ },
+ {
+  "id": "e4-kayip1a1",
+  "kim": "Yolcu 3",
+  "an": "Olay: kayıp eşya",
+  "soz": "Ben yıllardır gelmemiştim, buralar ne kadar değişmiş."
+ },
+ {
+  "id": "a1-kayip1a1",
+  "kim": "Dede 1",
+  "an": "Olay: kayıp eşya",
+  "soz": "Ben yıllardır gelmemiştim, buralar ne kadar değişmiş."
+ },
+ {
+  "id": "t2-kayip1a2",
+  "kim": "Teyze",
+  "an": "Olay: kayıp eşya",
+  "soz": "Değişti ya, her yer bina oldu."
+ },
+ {
+  "id": "e1-kayip1a2",
+  "kim": "Yolcu 1",
+  "an": "Olay: kayıp eşya",
+  "soz": "Çok değişti, ben bile şaşırıyorum."
+ },
+ {
+  "id": "s-kayip1a2",
+  "kim": "Şoför (sen)",
+  "an": "Olay: kayıp eşya",
+  "soz": "Hoş geldin, Ceyhan büyüdü."
+ },
+ {
+  "id": "e4-kayip2a1",
+  "kim": "Yolcu 3",
+  "an": "Olay: kayıp eşya",
+  "soz": "Şurada bir bakkal vardı, çocukken gazoz alırdık."
+ },
+ {
+  "id": "a1-kayip2a1",
+  "kim": "Dede 1",
+  "an": "Olay: kayıp eşya",
+  "soz": "Şurada bir bakkal vardı, çocukken gazoz alırdık."
+ },
+ {
+  "id": "a2-kayip2a2",
+  "kim": "Amca",
+  "an": "Olay: kayıp eşya",
+  "soz": "Hatırlarım, rahmetli veresiye verirdi."
+ },
+ {
+  "id": "s-kayip2a2",
+  "kim": "Şoför (sen)",
+  "an": "Olay: kayıp eşya",
+  "soz": "Hepimizin bir bakkalı vardı."
+ },
+ {
+  "id": "e4-kayip2b1",
+  "kim": "Yolcu 3",
+  "an": "Olay: kayıp eşya",
+  "soz": "Ama insanı hâlâ aynı, çok şükür."
+ },
+ {
+  "id": "a1-kayip2b1",
+  "kim": "Dede 1",
+  "an": "Olay: kayıp eşya",
+  "soz": "Ama insanı hâlâ aynı, çok şükür."
+ },
+ {
+  "id": "t3-kayip2b2",
+  "kim": "Nine 2",
+  "an": "Olay: kayıp eşya",
+  "soz": "Biz değişmeyiz kuzum."
+ },
+ {
+  "id": "s-kayip2b2",
+  "kim": "Şoför (sen)",
+  "an": "Olay: kayıp eşya",
+  "soz": "Ceyhanlıyız, değişmeyiz."
+ },
+ {
+  "id": "e1-uzat1a1",
+  "kim": "Yolcu 1",
+  "an": "Olay: para uzatma",
+  "soz": "Bir kişi öne uzatır mısınız?"
+ },
+ {
+  "id": "k1-uzat1a1",
+  "kim": "Yolcu 4",
+  "an": "Olay: para uzatma",
+  "soz": "Bir kişi öne uzatır mısınız?"
+ },
+ {
+  "id": "g3-uzat1a1",
+  "kim": "Genç 2",
+  "an": "Olay: para uzatma",
+  "soz": "Bir kişi öne uzatır mısınız?"
+ },
+ {
+  "id": "g4-uzat1a2",
+  "kim": "Öğrenci 3",
+  "an": "Olay: para uzatma",
+  "soz": "Arkadan bir kişi, buyurun."
+ },
+ {
+  "id": "a2-uzat1a2",
+  "kim": "Amca",
+  "an": "Olay: para uzatma",
+  "soz": "Ver evladım, ben uzatayım."
+ },
+ {
+  "id": "s-uzat1a2",
+  "kim": "Şoför (sen)",
+  "an": "Olay: para uzatma",
+  "soz": "Uzat, uzat, aldım."
+ },
+ {
+  "id": "e2-gecyol1a1",
+  "kim": "Yolcu 2",
+  "an": "Olay: yol verme",
+  "soz": "Gece Ceyhan başka güzel oluyor."
+ },
+ {
+  "id": "k3-gecyol1a1",
+  "kim": "Yolcu 6",
+  "an": "Olay: yol verme",
+  "soz": "Gece Ceyhan başka güzel oluyor."
+ },
+ {
+  "id": "g1-gecyol1a1",
+  "kim": "Genç 1",
+  "an": "Olay: yol verme",
+  "soz": "Gece Ceyhan başka güzel oluyor."
+ },
+ {
+  "id": "a2-gecyol1a2",
+  "kim": "Amca",
+  "an": "Olay: yol verme",
+  "soz": "Sessiz, serin, yol bomboş."
+ },
+ {
+  "id": "k1-gecyol1a2",
+  "kim": "Yolcu 4",
+  "an": "Olay: yol verme",
+  "soz": "Işıkları seyretmek iyi geliyor."
+ },
+ {
+  "id": "s-gecyol1a2",
+  "kim": "Şoför (sen)",
+  "an": "Olay: yol verme",
+  "soz": "Ben en çok gece seviyorum."
+ },
+ {
+  "id": "e2-gecyol2a1",
+  "kim": "Yolcu 2",
+  "an": "Olay: yol verme",
+  "soz": "Bu saatte açık kebapçı var mı?"
+ },
+ {
+  "id": "k3-gecyol2a1",
+  "kim": "Yolcu 6",
+  "an": "Olay: yol verme",
+  "soz": "Bu saatte açık kebapçı var mı?"
+ },
+ {
+  "id": "g1-gecyol2a1",
+  "kim": "Genç 1",
+  "an": "Olay: yol verme",
+  "soz": "Bu saatte açık kebapçı var mı?"
+ },
+ {
+  "id": "e3-gecyol2a2",
+  "kim": "Çiftçi",
+  "an": "Olay: yol verme",
+  "soz": "Olmaz olur mu, dumanını takip et."
+ },
+ {
+  "id": "s-gecyol2a2",
+  "kim": "Şoför (sen)",
+  "an": "Olay: yol verme",
+  "soz": "Bu şehirde kebapçı kapanmaz."
+ },
+ {
+  "id": "k2-gecyol2b1",
+  "kim": "Yolcu 5",
+  "an": "Olay: yol verme",
+  "soz": "Bizimkiler merak etmiştir şimdi."
+ },
+ {
+  "id": "t2-gecyol2b1",
+  "kim": "Teyze",
+  "an": "Olay: yol verme",
+  "soz": "Bizimkiler merak etmiştir şimdi."
+ },
+ {
+  "id": "s-gecyol2b1",
+  "kim": "Şoför (sen)",
+  "an": "Olay: yol verme",
+  "soz": "Geç oldu, herkes evine yetişsin."
+ },
+ {
+  "id": "e2-gecyol2b2",
+  "kim": "Yolcu 2",
+  "an": "Olay: yol verme",
+  "soz": "Az kaldı, varırız birazdan."
+ },
+ {
+  "id": "k3-gecyol2b2",
+  "kim": "Yolcu 6",
+  "an": "Olay: yol verme",
+  "soz": "Az kaldı, varırız birazdan."
+ },
+ {
+  "id": "g1-gecyol2b2",
+  "kim": "Genç 1",
+  "an": "Olay: yol verme",
+  "soz": "Az kaldı, varırız birazdan."
+ },
+ {
+  "id": "k2-yagmur1a1",
+  "kim": "Yolcu 5",
+  "an": "Olay: yağmur",
+  "soz": "Eyvah, çamaşırlar balkonda kaldı!"
+ },
+ {
+  "id": "t2-yagmur1a1",
+  "kim": "Teyze",
+  "an": "Olay: yağmur",
+  "soz": "Eyvah, çamaşırlar balkonda kaldı!"
+ },
+ {
+  "id": "e1-yagmur1a1",
+  "kim": "Yolcu 1",
+  "an": "Olay: yağmur",
+  "soz": "Eyvah, çamaşırlar balkonda kaldı!"
+ },
+ {
+  "id": "t3-yagmur1a2",
+  "kim": "Nine 2",
+  "an": "Olay: yağmur",
+  "soz": "Bir daha yıkanır, dert etme."
+ },
+ {
+  "id": "e2-yagmur1a2",
+  "kim": "Yolcu 2",
+  "an": "Olay: yağmur",
+  "soz": "Ben de diyorum niye yağdı."
+ },
+ {
+  "id": "s-yagmur1a2",
+  "kim": "Şoför (sen)",
+  "an": "Olay: yağmur",
+  "soz": "Yağmur senin ipi bekliyormuş."
+ },
+ {
+  "id": "k2-yagmur2a1",
+  "kim": "Yolcu 5",
+  "an": "Olay: yağmur",
+  "soz": "Alo, koş, çamaşırları topla!"
+ },
+ {
+  "id": "t2-yagmur2a1",
+  "kim": "Teyze",
+  "an": "Olay: yağmur",
+  "soz": "Alo, koş, çamaşırları topla!"
+ },
+ {
+  "id": "e1-yagmur2a1",
+  "kim": "Yolcu 1",
+  "an": "Olay: yağmur",
+  "soz": "Alo, koş, çamaşırları topla!"
+ },
+ {
+  "id": "g5-yagmur2a2",
+  "kim": "Öğrenci 1",
+  "an": "Olay: yağmur",
+  "soz": "Geçmiş olsun!"
+ },
+ {
+  "id": "s-yagmur2a2",
+  "kim": "Şoför (sen)",
+  "an": "Olay: yağmur",
+  "soz": "Geçmiş olsun, geçmiş."
+ },
+ {
+  "id": "a3-meslek1a1",
+  "kim": "Dede 2",
+  "an": "Olay: meslek",
+  "soz": "Kaptan, kaç senedir bu işi yapıyorsun?"
+ },
+ {
+  "id": "c1-meslek1a1",
+  "kim": "Çocuk 1",
+  "an": "Olay: meslek",
+  "soz": "Abi, dolmuş sürmek zor mu?"
+ },
+ {
+  "id": "k4-meslek1a1",
+  "kim": "Öğretmen",
+  "an": "Olay: meslek",
+  "soz": "Yorucu olmuyor mu bütün gün?"
+ },
+ {
+  "id": "s-meslek1a2",
+  "kim": "Şoför (sen)",
+  "an": "Olay: meslek",
+  "soz": "Yoluna göre, yolcusuna göre değişir."
+ },
+ {
+  "id": "a3-meslek2a1",
+  "kim": "Dede 2",
+  "an": "Olay: meslek",
+  "soz": "Direksiyonun temiz, belli."
+ },
+ {
+  "id": "k4-meslek2a1",
+  "kim": "Öğretmen",
+  "an": "Olay: meslek",
+  "soz": "Direksiyonun temiz, belli."
+ },
+ {
+  "id": "c1-meslek2a1",
+  "kim": "Çocuk 1",
+  "an": "Olay: meslek",
+  "soz": "Ben de büyüyünce şoför olacağım."
+ },
+ {
+  "id": "s-meslek2a2",
+  "kim": "Şoför (sen)",
+  "an": "Olay: meslek",
+  "soz": "Sağ ol, yüzümü kızartma."
+ },
+ {
+  "id": "s-meslek2b1",
+  "kim": "Şoför (sen)",
+  "an": "Olay: meslek",
+  "soz": "En zoru sabah ilk sefer."
+ },
+ {
+  "id": "a3-meslek2b2",
+  "kim": "Dede 2",
+  "an": "Olay: meslek",
+  "soz": "Bizim kuşlar bile o saatte uyuyor."
+ },
+ {
+  "id": "k4-meslek2b2",
+  "kim": "Öğretmen",
+  "an": "Olay: meslek",
+  "soz": "Onu bir de bana sorun."
+ },
+ {
+  "id": "c1-meslek2b2",
+  "kim": "Çocuk 1",
+  "an": "Olay: meslek",
+  "soz": "Onu bir de bana sorun."
+ },
+ {
+  "id": "k1-cicek1a1",
+  "kim": "Yolcu 4",
+  "an": "Olay: çiçek",
+  "soz": "Çiçekler ne güzel, kime?"
+ },
+ {
+  "id": "k3-cicek1a1",
+  "kim": "Yolcu 6",
+  "an": "Olay: çiçek",
+  "soz": "Çiçekler ne güzel, kime?"
+ },
+ {
+  "id": "s-cicek1a1",
+  "kim": "Şoför (sen)",
+  "an": "Olay: çiçek",
+  "soz": "Çiçekler kime, hayırdır?"
+ },
+ {
+  "id": "e4-cicek1a2",
+  "kim": "Yolcu 3",
+  "an": "Olay: çiçek",
+  "soz": "Şey, özel birine."
+ },
+ {
+  "id": "g1-cicek1a2",
+  "kim": "Genç 1",
+  "an": "Olay: çiçek",
+  "soz": "Şey, özel birine."
+ },
+ {
+  "id": "a3-cicek2a1",
+  "kim": "Dede 2",
+  "an": "Olay: çiçek",
+  "soz": "Papatya götürme, seviyor sevmiyor başına iş açar."
+ },
+ {
+  "id": "t3-cicek2a1",
+  "kim": "Nine 2",
+  "an": "Olay: çiçek",
+  "soz": "Ay, kızımız çok şanslı!"
+ },
+ {
+  "id": "s-cicek2a1",
+  "kim": "Şoför (sen)",
+  "an": "Olay: çiçek",
+  "soz": "Hadi hayırlısı."
+ },
+ {
+  "id": "e4-cicek2a2",
+  "kim": "Yolcu 3",
+  "an": "Olay: çiçek",
+  "soz": "Elim ayağım titriyor."
+ },
+ {
+  "id": "g1-cicek2a2",
+  "kim": "Genç 1",
+  "an": "Olay: çiçek",
+  "soz": "Elim ayağım titriyor."
+ },
+ {
+  "id": "e4-cicek2b1",
+  "kim": "Yolcu 3",
+  "an": "Olay: çiçek",
+  "soz": "Sizce bu gömlek oldu mu?"
+ },
+ {
+  "id": "g1-cicek2b1",
+  "kim": "Genç 1",
+  "an": "Olay: çiçek",
+  "soz": "Sizce bu gömlek oldu mu?"
+ },
+ {
+  "id": "k4-cicek2b2",
+  "kim": "Öğretmen",
+  "an": "Olay: çiçek",
+  "soz": "Çok yakışmış, rahat ol."
+ },
+ {
+  "id": "k2-cicek2b2",
+  "kim": "Yolcu 5",
+  "an": "Olay: çiçek",
+  "soz": "Çok yakışmış, rahat ol."
+ },
+ {
+  "id": "s-cicek2b2",
+  "kim": "Şoför (sen)",
+  "an": "Olay: çiçek",
+  "soz": "Damat gibisin."
+ }
 ]
