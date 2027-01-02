@@ -1,5 +1,5 @@
 // Keeps the game at the wanted number of frames a second. No drawing in here, only decisions.
-// A rung is one step of the ladder: [part of the full resolution, level of detail]. Late frames go down a rung after about a second,
+// A rung is one step of the ladder: [part of the full resolution, level of detail]. Late frames go down a rung within a second,
 // a long calm stretch tries one rung up, at most once in five minutes for the same rung, and the rung that was too much is remembered for the next ride. When going all the way down does not help, the picture is not what is slow
 // (a phone in low power mode draws 30 times a second whatever we do), so the sharp picture comes back and stays.
 // The first rung is sharper than the chosen level: a phone that has time to spare gets there by itself after a calm stretch.
@@ -18,17 +18,17 @@ export class Pace {
     const every = Math.max(1, Math.floor(this.hz / want + .15)); if (every > 1 && now - this.shown < (every - .5) * 1000 / this.hz) return false; this.shown = now; return true;
   }
   tick(dt) {
-    this.t += dt; if (this.skip > 0) { this.skip -= dt; return; } if (dt > .25) return; this.w.push(dt); this.sum += dt; const trial = this.tried === this.rung; if (this.sum < (trial && this.calm < 1 ? .35 : 1) || this.w.length < 9) return;
+    this.t += dt; if (this.skip > 0) { this.skip -= dt; return; } if (dt > .25) return; this.w.push(dt); this.sum += dt; const trial = this.tried === this.rung; if (this.sum < (trial && this.calm < 1 ? .35 : .45) || this.w.length < 9) return;
     const s = this.w.sort((a, b) => a - b), n = Math.ceil(s.length * .92); let m = 0; for (let i = 0; i < n; i++) m += s[i]; m /= n; this.fps = s.length / this.sum; const even = s[n - 1] - s[s.length >> 3] < .006; this.w = []; this.sum = 0;
     const goal = 1 / Math.min(this.target, this.hz), last = this.steps.length - 1;
     if (this.stuck) { if (m < goal * 1.06 || m > this.stuck * 1.25) { this.stuck = 0; this.low = false; } return; }
     if (m > goal * 1.06) {
-      this.calm = 0; if (++this.late < (m < goal * 1.15 ? 3 : 2) && m < goal * 1.45 && !trial) return; this.late = 0;
-      this.tried = null; this.hold[this.rung] = this.t + this.wait[this.rung]; this.wait[this.rung] = Math.min(900, this.wait[this.rung] * 5); if (this.first) this.bad = Math.max(this.bad, this.rung); 
+      this.calm = 0; if (++this.late < (m < goal * 1.2 ? 4 : 2) && m < goal * 1.45 && !trial) return; this.late = 0;
+      this.tried = null; this.hold[this.rung] = this.t + this.wait[this.rung]; this.wait[this.rung] = Math.min(3600, this.wait[this.rung] * 5); if (this.first) this.bad = Math.max(this.bad, this.rung); 
       if (!this.first) { this.first = { m, rung: this.rung }; this.was = this.bad; this.bad = this.rung; }
       if (this.rung < last) return this.go(Math.min(last, this.rung + (m > goal * 1.6 && !trial ? 2 : 1)));
       if (m > this.first.m * .92) { this.stuck = m; this.low = even && Math.abs(m - 1 / 30) < .0015; this.bad = this.was; const r = this.first.rung; this.first = null; this.go(this.low ? Math.max(1, Math.min(r, 2)) : Math.min(last, Math.max(r, 3))); }
-    } else { this.late = 0; if (++this.calm < 6) return; this.first = null; this.tried = null; if (this.calm >= (this.hold[this.rung - 1] ? 12 : 7) && this.rung > this.top && this.t > this.hold[this.rung - 1]) { this.calm = 0; this.tried = this.rung - 1; this.go(this.rung - 1); } }
+    } else { this.late = 0; if (++this.calm < 12) return; this.first = null; this.tried = null; if (this.calm >= (this.hold[this.rung - 1] ? 26 : 15) && this.rung > this.top && this.t > this.hold[this.rung - 1]) { this.calm = 0; this.tried = this.rung - 1; this.go(this.rung - 1); } }
   }
   go(r) { this.rung = r; this.rest(.4); this.apply(); }
   get scale() { return this.steps[this.rung][0]; }
