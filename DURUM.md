@@ -2,7 +2,7 @@
 
 Yeni bir oturum veya başka bir yapay zekâ [AGENTS.md](AGENTS.md) ile başlar. İstekler ve hedefler [YOLHARITASI.md](YOLHARITASI.md), kalıcı kararlar [BELLEK.md](BELLEK.md) dosyasında. Her adımda hepsi güncellenir ve kaydedilir.
 
-**Son güncelleme:** 2 Ocak 2027, 06:00. **Sürüm:** 0.27. `main` dalı çalışan son sürümdür.
+**Son güncelleme:** 2 Ocak 2027, 06:20. **Sürüm:** 0.28. `main` dalı çalışan son sürümdür.
 
 ### Devralan için: tam olarak nerede kaldık
 
@@ -13,6 +13,7 @@ Yeni bir oturum veya başka bir yapay zekâ [AGENTS.md](AGENTS.md) ile başlar. 
 
 ### Yapılan işin günlüğü (en yenisi üstte)
 
+- **Sürüm 0.28:** Son denetim. Teknik Şef oyunu eski kayıtla baştan sona oynadı (notlar, menü, sefer, iniş isteği, yağmur, gece, ekran çevirme, radyo, çay, garaj, fotoğraf): hata yok, üç seferde bellek 148 MB'ta sabit, 0.16 önbelleğinden güncelleme karışmıyor. Hafif çarpmaların sebebi, duraktan çıkan dolmuşu sıkışarak geçen araçlardı, düzeldi. Görünüm Şefi bütün ekranları ve 30 yeri iPhone görünümünde inceledi. Görüntü sayaçları 41/37/40 çizim, `specks` 369/167. Telefonda ölçülmedi.
 - **Sürüm 0.27:** Teknik Şef 0.26'yı iPhone 13'te ölçülen 0.16 ile aynı düzenekte karşılaştırdı (`tools/rival.mjs`, `tools/layers.mjs`). Zemin nokta başına yaklaşık 4 kez boyanıyordu, artık evlerden sonra bir kez; gökyüzü en son. Yazılımla çizim süresi 1690×782'de 0.16'nın 0,49 katı (önce 0,93). iPhone 13 TAHMİNİ, ölçüm değil: 1215×562'de 6-7 ms, 1690×782'de 11-12 ms; ekran kartı gizli zemini zaten atlıyorsa 20 ms'ye kadar. Basamak: belirgin geç karede 0,5-0,9 sn içinde iner, yukarı deneme 5, 25, 60 dakika. Görünüm Şefi: insan hareketleri, simitçi, karpuzcu, tavla, kilim, bayrak, düğün ışıkları, sade ayarlar. `specks` 365/172 (0.26 aynı gün 356/166).
 - **Sürüm 0.26:** Teknik Şef: pişirilmiş ışık ayrı işçide (`js/fieldwork.js`), uzak evler ve görünmeyen gölgelendiriciler menü arkasında; `tools/start.mjs` (4 kat yavaş işlemci, 4G): ilk açılış 30,3 yerine 11,6 sn, ikinci 24,4 yerine 11,8, en uzun donma 6,0 yerine 3,0. Bellek 400 yerine 375 MB (hedef 330, tutmadı). Görünüm Şefi: dört hat iki yönde 254 resimle gözden geçirildi; gece ve yağmur, kamera önü, duvarlar, göstergeler onarıldı. `specks` artık ince çizgileri ayrı sayar (koyu 350, titreme 151, ince çizgi 462; eski sayımla koyu yaklaşık 812). Robot 7 sefer. Açık: bazen park etmiş araç veya durak çatısı kameraya yakın kalıyor; karmaşa testinde bir kez artan sayfa öğesi, yeniden olmadı.
 - **Sürüm 0.25:** Teknik Şef: biniş kilidinin sebebi aracın öbür yanında kalan yolcuydu, artık çevresinden dolaşıyor, 7 saniyelik bekçi takılan binişi çözüyor (karmaşa testi 27 tohum, hata 0). Açılış: en uzun donma 7,5 yerine 5,4 sn (4 kat yavaş işlemci, 4G), hazır olma süresi kısalmadı (yaklaşık 24 sn, bu ağır koşulda). Safari: geçişler highp, çoklu çizim veya 11 bit hedef yokken de aynı resim (gerçek Safari'de denenmedi). Bellek yaklaşık 400 MB, hedef 350. Ekonomi: üç saatte 6.100-8.900 TL, 9 geliştirmeden 4-7'si. Görünüm Şefi: kabin, ağaçlar, hastaneler, kamera, gökyüzü. `specks` 804/408 (yarısı yeni kamera açısından). Robot 7 sefer.
