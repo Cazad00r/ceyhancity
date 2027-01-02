@@ -133,7 +133,9 @@ export class Traffic {
     NEAR.n = 0; const far = (reach + 9) ** 2, see = (o, r, pts, fx, fz, sp) => { const ex = o.x - c.x, ez = o.z - c.z; if (ex * ex + ez * ez >= far) return; const q = NEAR[NEAR.n] ||= {}; NEAR.n++; q.o = o; q.r = r; q.pts = pts; q.sp = sp * (fx * c.fx + fz * c.fz); };
     c.hug = 0;
     if (Math.abs(v.y - c.y) < 3) {
-      see(v, 1.15, BUS, v.fx, v.fz, v.v); const dx = v.x - c.x, dz = v.z - c.z, f = dx * c.fx + dz * c.fz, al = v.fx * c.fx + v.fz * c.fz, w = c.road?.w || 6;
+      const dx = v.x - c.x, dz = v.z - c.z, f = dx * c.fx + dz * c.fz, al = v.fx * c.fx + v.fz * c.fz, w = c.road?.w || 6;
+      const left = v.signal < 0, out = v.v > .3 && v.v < (left ? 9 : 7) && al > .8 && f - half - 3.5 > Math.max(0, c.v - v.v) ** 2 / 10;   // the bus pulls out from the kerb: who can still brake does not squeeze past a hand's breadth away, and keeps behind its left indicator
+      see(v, out ? left ? 2 : 1.5 : 1.15, BUS, v.fx, v.fz, v.v);
       const F = -dx * v.fx - dz * v.fz, S = dx * v.fz - dz * v.fx;   // where this car is, seen from the bus; one that is already before it drives on and does not stop there
       if (v.v > .5 && v.v < 7 && al < .8 && (al > -.8 || Math.abs(v.turn) > .12) && !(F > 2 && Math.abs(S) < 2.8)) see(SOON, 1.25, SPAN, SOON.fx, SOON.fz, 0);
       // the bus comes the other way: keep well to the right, and slowly where the street is narrow

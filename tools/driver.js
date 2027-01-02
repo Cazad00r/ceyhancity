@@ -19,6 +19,7 @@ export function driver(game, L, L2) {
     if (M && v.v < .5 && dist < 5) { want = 0; if (!M.off) v.doorOpen = true; } else if (!M && !t.at && v.doorOpen && t.flow.empty) v.doorOpen = false;
     if (t.at && v.v < .5 && serve && dist < 4) { want = 0; if (!v.doorOpen && t.served !== s) v.doorOpen = true; if (v.doorOpen && t.ready) v.doorOpen = false; }
     inp.s = Math.max(-1, Math.min(1, a * 2.2)); inp.g = v.v < want - .3 ? .8 : v.v < want ? .3 : 0; inp.b = v.v > want + .5 || want < .2 ? .45 : 0;
+    if (!v.hazard) v.signal = v.doorOpen ? 0 : left > .3 && left > right ? -1 : right > .3 ? 1 : v.v < 6 && a < -.03 && !serve ? -1 : 0;   // indicates as a good driver does
     D.free = free; D.stuck = Math.abs(v.v) < .2 && stuck < 200 && !v.doorOpen ? stuck + dt : 0; return inp; };
   return D;
 }
