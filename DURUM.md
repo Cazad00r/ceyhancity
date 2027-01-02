@@ -17,6 +17,7 @@ Yeni bir oturum veya başka bir yapay zekâ [AGENTS.md](AGENTS.md) ile başlar. 
 
 ### Yapılan işin günlüğü (en yenisi üstte)
 
+- Kaldığın yerden: oyun kapansa ya da telefon onu kapatsa bile açılışta menü beklemeden aynı yerde, aynı yolcularla, para, konfor, hava ve saatle sürüyor (tools/keep.mjs).
 - Trafik ayrı kolda: en yoğun trafikte ana koldaki hesap orta 0,5 ms yerine 0,1 ms, yüz karenin 95'inde 1,4 ms yerine 0,2 ms. Arabaların adımları hızlarıyla birebir, işçi durursa oyun eski yola dönüyor (tools/beside.mjs).
 - Kaplama sıkıştırma: büyük kaplamalar ayrı kolda ASTC (telefon) ya da BC7 (bilgisayar) biçimine çevriliyor; 15 resim 92 MB yerine 23 MB, yakından bakınca da fark görünmüyor (tools/packed.mjs). Ekran kartı elden alınıp geri verilince de geliyor.
 - Direksiyon (Patron'un isteği): ekrandaki ve kabindeki direksiyon parmakla aynı karede aynı açıda; eski gecikme, hız sınırı ve durma ağırlığı kalktı. Ön tekerler bir iki karede uyuyor, şoförün elleri hızlı çevirmede daha çabuk yer değiştiriyor, bırakınca direksiyon daha çabuk toplanıyor. Ölçüm: fark 0,03 derece (tools/steer.mjs).

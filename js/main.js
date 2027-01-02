@@ -24,6 +24,7 @@ import { values, pixels, bind, FRESH } from './settings.js';
 import { Economy, UPGRADES } from './economy.js';
 import { Sound } from './sound.js'; import { MENU, OWN } from './radio.js'; import { Talk, CAST } from './talk.js'; import { PACK, VOICED } from './voices.js'; import { look as looks } from './people.js';
 import { Traffic, prepareTraffic, LEVELS } from './traffic.js';
+import { keep, fresh, back as goOn } from './keep.js';
 import { FarTraffic, beside } from './trafficfar.js';
 import { TrafficView } from './trafficview.js';
 
@@ -33,7 +34,7 @@ try { Object.assign(save, JSON.parse(localStorage.getItem(KEY) || '{}')); } catc
 save.gfx = { ...FRESH(), ...save.gfx }; save.gfx.since ??= Date.now(); if (Date.now() - save.gfx.since > 2592e5) Object.assign(save.gfx, { since: Date.now(), bad: -1 });   // what the phone could not hold is tried again after three days, one rung at a time and only at a stop. Not after every update: that made the first minutes of each new version stutter (iPhone 13, 0.31)
  delete save.quality; const gfx = save.gfx, known = save.trips > 0 || save.total > 0 || 'seen' in save || !!save.fuel;
 const eco = new Economy(save);
-const store = () => { try { localStorage.setItem(KEY, JSON.stringify(save)); } catch { /* private mode */ } };
+let trip = null, keepT = 0, live = false; const store = () => { if (live) save.trip = keep(trip, v, title, weather.clock, weather.wet, weather.rain); try { localStorage.setItem(KEY, JSON.stringify(save)); } catch { /* private mode */ } };
 document.body.classList.toggle('touch', touch);
 
 // The page must not be mixed with the picture (alpha), and the screen's own picture needs no depth: everything is drawn into look.js's picture first.
@@ -43,7 +44,7 @@ renderer.shadowMap.type = T.PCFShadowMap;
 const scene = new T.Scene(), cam = new T.PerspectiveCamera(60, 1, .12, 6000); cam.layers.enable(2);
 const look = new Look(renderer, scene), weather = new Weather(scene, look);
 
-const v = new Vehicle(), hud = new Hud(), sound = new Sound(); let city, traffic, cars, bus, stops, map, ctl, trip = null, lines = {}, mode = 'chase', running = false, last = 0, clock = 0, wetT = 0, revArm = true;
+const v = new Vehicle(), hud = new Hud(), sound = new Sound(); let city, traffic, cars, bus, stops, map, ctl, lines = {}, mode = 'chase', running = false, last = 0, clock = 0, wetT = 0, revArm = true;
 sound.on = save.sound; sound.music = save.music; sound.voices = save.voices; const talk = new Talk(Math.random, VOICED, save.past ??= {}); let gearWas = 0, spWas = 0; sound.id = carOf(save.car).id; v.auto = save.auto; v.spec = carOf(save.car); save.car = v.spec.id;
 
 // The canvas always has the full resolution of the screen and is only touched when the window changes, because resizing it
@@ -82,9 +83,15 @@ function getLine(def, back) { const k = def.id + (back ? 'b' : ''); return lines
 function start(def, back = false) {
   delete lines[def.id + (back ? 'b' : '')]; const line = getLine(def, back); if (!line) return hud.say('Bu hat geliştiriliyor');
   const s = line.stops[0], p = pointAt(line, Math.max(1, s.s - 24)), o = Math.max(0, (groundAt(p.x, p.z, 1).road?.w || 5) / 2 - 1.5); v.reset(p.x - p.dz * o, p.z + p.dx * o, Math.atan2(-p.dx, -p.dz));
-  hud.later = null; trip = new Trip(line, event, v.spec, bus.k.seats); trip.desk = till.desk = new Desk(); talk.begin(); { const rest = tea.use(); trip.soft = eco.softness * rest; trip.rest = rest; } trip.s = Math.max(0, s.s - 24); lost.begin(trip); stops.show(line); stops.target(s); bus.board(title = def.name.split(' – ').at(back ? 0 : -1).toLocaleUpperCase('tr')); snap(); play(); hud.say(trip.rest < 1 ? `Çay iyi geldi, yolcular daha rahat. ${s.name} durağına yanaş` : first.on && !save.trips ? `Hoş geldin kaptan! Yolcular ileride, ${s.name} durağında` : `${s.name} durağına yanaş, dur ve kapıyı aç`, first.on ? 3.5 : 6);
+  live = true; hud.later = null; trip = new Trip(line, event, v.spec, bus.k.seats); trip.desk = till.desk = new Desk(); talk.begin(); { const rest = tea.use(); trip.soft = eco.softness * rest; trip.rest = rest; } trip.s = Math.max(0, s.s - 24); lost.begin(trip); stops.show(line); stops.target(s); bus.board(title = def.name.split(' – ').at(back ? 0 : -1).toLocaleUpperCase('tr')); snap(); play(); hud.say(trip.rest < 1 ? `Çay iyi geldi, yolcular daha rahat. ${s.name} durağına yanaş` : first.on && !save.trips ? `Hoş geldin kaptan! Yolcular ileride, ${s.name} durağında` : `${s.name} durağına yanaş, dur ve kapıyı aç`, first.on ? 3.5 : 6);
 }
-function free(x = 190, z = 240) { trip = till.desk = null; lost.at = null; if (lost.sign) lost.sign.visible = false; stops.show(getLine(LINES[0])); stops.target(null); bus.board(title = 'SERBEST'); putOnRoad(x, z); play(); }
+// goes on with the trip that was cut off; false when that is not possible
+function resume() {
+  const k = save.trip, def = fresh(k) && LINES.find(d => d.id === k.line); if (!def) return false; if (v.spec.id !== k.car && !choose(k.car)) return false; const line = getLine(def, !!k.back); if (!line || line.stops.length !== k.wait.length) return false;
+  v.reset(k.x, k.z, k.yaw); hud.later = null; trip = new Trip(line, event, v.spec, bus.k.seats); trip.desk = till.desk = new Desk(); trip.desk.best = k.n[10]; goOn(k, trip); trip.soft = eco.softness * trip.rest; talk.begin(); lost.at = null; { const o = trip.line.stops.find(s => s.wait.some(p => p.owner)); if (o) lost.at = o; }
+  stops.show(line); stops.target(trip.stop); bus.board(title = k.title); weather.set(save.sky, true); live = true; weather.clock = k.clock; weather.rain = k.rain ?? weather.want(); weather.wet = Math.max(k.wet, weather.rain); weather.look.weather(weather.rain); U.uWet.value = weather.wet; bus.used = true; snap(); play(); const n = trip.aboard.length; hud.say(`Kaldığın yerden: ${n ? `${n} yolcunla ` : ''}${trip.stop.name} durağına devam`, 6); return true;
+}
+function free(x = 190, z = 240) { live = true; trip = till.desk = null; lost.at = null; if (lost.sign) lost.sign.visible = false; stops.show(getLine(LINES[0])); stops.target(null); bus.board(title = 'SERBEST'); putOnRoad(x, z); play(); }
 // the cash desk: runs beside everything else. Driving off settles what is still open; upright it lies over the pedals, so closing the door puts it away
 const till = new Till({ sound: k => sound.money(k), paid: o => { hear(o.kind === 'right' && o.tip >= 500 ? 'tip' : o.kind === 'much' ? '' : o.kind); trip.tips += o.tip / 100; if (o.kind === 'much') trip.cash = Math.max(0, trip.cash - o.by / 100); if (o.kind === 'short' || o.kind === 'late') trip.comfort = Math.max(0, trip.comfort - (o.kind === 'late' ? 2 : 1)); } });
 function desk(dt) { const d = trip.desk; if (d.now && v.kmh > 5) { const n = d.settle(); if (n) hud.say(n > 1 ? `${n} ödemenin üstünü yolda verdin` : 'Para üstünü yolda verdin'); } till.step(dt); }
@@ -253,6 +260,7 @@ function step(dt) {
     const b = ctl.down('KeyS', 'ArrowDown'); if (!b) revArm = v.kmh < 1; if (b && revArm && v.kmh < 1 && v.gear !== 'R') gear('R'); else if (v.gear === 'R' && ctl.down('KeyW', 'ArrowUp') && v.v > -1) gear(1);
     if (v.gear === 'R') { inp.gas = ctl.kb; inp.brake = ctl.kg; if (ctl.down('Space')) { inp.brake = 1; inp.gas = 0; } }
   }
+  if (trip && (keepT += dt) > 4) { keepT = 0; store(); }   // the phone may close the game at any moment
   const o = v.signal, was = v.turned || 0; v.turned = Math.abs(v.steer) > .25 ? Math.sign(v.steer) : v.turned || 0; if (o && v.turned === o && Math.abs(v.steer) < .06) { v.signal = 0; v.turned = 0; } else if (!o) v.turned = 0;
   if (v.hand && inp.gas > .5 && v.gear && !v.warned) { hud.say('El freni çekili'); v.warned = true; } if (!v.hand) v.warned = false;
   if (v.doorOpen && inp.gas > .5 && !v.dw) { hud.say('Önce kapıyı kapat'); v.dw = true; } if (!v.doorOpen) v.dw = false;
@@ -316,6 +324,6 @@ async function boot() {
     f.onchange = async () => { const l = [...f.files]; f.value = ''; if (!l.length) return; try { await OWN.add(l); show(await radio.mine()); } catch { n.textContent = 'Bu şarkılar kaydedilemedi, cihazda yer kalmamış olabilir.'; } }; }
   { const c = $('#view'); let x = 0, y = 0; c.addEventListener('pointerdown', e => { x = e.clientX; y = e.clientY; }); c.addEventListener('click', e => { const r = c.getBoundingClientRect(); if (running && mode === 'cabin' && radio.ready && Math.hypot(e.clientX - x, e.clientY - y) < 12 && bus.onRadio(cam, (e.clientX - r.left) / r.width * 2 - 1, 1 - (e.clientY - r.top) / r.height * 2, r.width / r.height)) radio.toggle(); }); }   // a tap on the radio in the cabin
   R.onpointerdown = () => { long = false; hold = setTimeout(() => long = true, 450); }; R.onpointercancel = () => { clearTimeout(hold); long = false; }; R.onpointerup = () => { clearTimeout(hold); if (long && radio.on) { radio.next(); hold = 'next'; } else hold = 0; long = false; }; R.onclick = () => { if (hold !== 'next') radio.toggle(); hold = 0; R.blur(); }; R.oncontextmenu = e => e.preventDefault();   // after a long press some phones send no click
-  $('#rescueMenu').onclick = () => { rescue(); play(); }; $('#newsOpen').onclick = () => news(() => sheet('menu'), sheet); $('#ver').textContent = NEWS[0].name; $('#load').remove(); setTimeout(() => sound.radio.ahead(), 1500); if (save.seen !== NEWS[0].name && known) news(() => menu(), sheet); else menu(); save.seen = NEWS[0].name; store(); rest(); window.game = { v, eco, sound, choose, get bus() { return bus; }, save, garage, menu, traffic, W, scene, renderer, cam, city, look, ctl, start, free, LINES, getLine, get trip() { return trip; }, till, set mode(m) { if (m !== mode) setView(m === 'cabin' ? 4 : 0); }, view: i => setView(i), step, frame, pace, gfx, weather, speed }; renderer.setAnimationLoop(tick);
+  $('#rescueMenu').onclick = () => { rescue(); play(); }; $('#newsOpen').onclick = () => news(() => sheet('menu'), sheet); $('#ver').textContent = NEWS[0].name; $('#load').remove(); setTimeout(() => sound.radio.ahead(), 1500); if (save.seen !== NEWS[0].name && known) news(() => resume() || menu(), sheet); else if (!resume()) menu(); save.seen = NEWS[0].name; store(); rest(); window.game = { v, eco, sound, choose, get bus() { return bus; }, save, garage, menu, traffic, W, scene, renderer, cam, city, look, ctl, start, free, LINES, getLine, get trip() { return trip; }, till, set mode(m) { if (m !== mode) setView(m === 'cabin' ? 4 : 0); }, view: i => setView(i), step, frame, pace, gfx, weather, speed }; renderer.setAnimationLoop(tick);
 }
 boot().catch(e => { console.error(e); const t = $('#loadText'); if (t) t.textContent = 'Harita yüklenemedi. Sayfayı yenileyip tekrar dene.'; });
