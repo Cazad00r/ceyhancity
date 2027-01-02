@@ -195,7 +195,7 @@ function noise(n = 256) {
 // sun height and direction (compass), then colours; the night is moonlight
 const TIMES = {
   gunduz: { alt: 44, az: 236, sun: '#ffe2b2', si: 4.45, sky: '#93c2f4', soil: '#bd9f70', hi: 1.5, top: '#0f62bd', mid: '#58a9e6', hor: '#e2edee', glow: '#ffecbc', ground: '#9c907a', night: 0, cloud: .55, exp: 1.4 },
-  aksam: { alt: 12, az: 262, sun: '#ffa552', si: 4.5, sky: '#b3c2da', soil: '#c99a68', hi: 1.52, top: '#2565c4', mid: '#b4cbdc', hor: '#ffb768', glow: '#ff9d3e', ground: '#8f7a63', night: 0, cloud: .45, exp: 1.38 },
+  aksam: { alt: 12, az: 262, sun: '#ffb470', si: 4.5, sky: '#b3c2da', soil: '#bd9f7c', hi: 1.52, top: '#2565c4', mid: '#b4cbdc', hor: '#ffb768', glow: '#ff9d3e', ground: '#8f7a63', night: 0, cloud: .45, exp: 1.38 },
   gece: { alt: 42, az: 150, sun: '#9db8ff', si: .95, sky: '#7486b4', soil: '#5a565c', hi: 1.5, top: '#060d22', mid: '#111f40', hor: '#2c3a5c', glow: '#9fb4e8', ground: '#20242e', night: 1, cloud: .2, exp: 1.7 },
 };
 
