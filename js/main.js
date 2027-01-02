@@ -188,8 +188,9 @@ function gear(g) { if (!running) return; if (v.auto) g = g === 'R' ? 'R' : g ===
 
 // ---------- camera ----------
 // The views of the camera button. p: metres behind the vehicle, h: height, x: angle to the side it starts with, ahead: metres in front of the vehicle it looks at.
+// From behind it looks well past the vehicle, so that the vehicle stands low in the picture and the road fills the middle; seen from the side or the front it looks at the vehicle itself.
 // Every view keeps the angle and distance the player gave it (save.cams), until two quick taps put it back.
-const VIEWS = [{ id: 'takip', name: 'takip', p: 11.5, h: 4, ahead: 2.5 }, { id: 'genis', name: 'geniş', p: 18, h: 7.5, ahead: 4 }, { id: 'ust', name: 'üstten', p: 12, h: 25, ahead: 5 }, { id: 'yan', name: 'yandan, serbest', p: 11, h: 3.2, x: .95, ahead: 1 }, { id: 'kabin', name: 'kabin' }];
+const VIEWS = [{ id: 'takip', name: 'takip', p: 11.5, h: 4.9, ahead: 9 }, { id: 'genis', name: 'geniş', p: 18, h: 8, ahead: 10 }, { id: 'ust', name: 'üstten', p: 12, h: 25, ahead: 7 }, { id: 'yan', name: 'yandan, serbest', p: 11, h: 3.2, x: .95, ahead: 1 }, { id: 'kabin', name: 'kabin' }];
 function seen() { return VIEWS.find(q => q.id === save.cam) || VIEWS[0]; }
 function setView(i) {
   const q = VIEWS[i], cabin = q.id === 'kabin', swap = cabin !== (mode === 'cabin'); save.cam = q.id; save.cams ||= {}; ctl.look = save.cams[q.id] ||= { x: q.x || 0, y: 0, z: 1 }; mode = cabin ? 'cabin' : 'chase';
@@ -213,7 +214,7 @@ function camera(dt) {
     bus.body.updateWorldMatrix(true, false); const up = cam.aspect < 1, e = bus.k.eye; cam.position.set(e[0] + (up ? .06 : 0) - v.lean * .3, e[1] + (up ? .05 : 0), e[2] + (up ? .06 : 0) + v.nod * .3).applyMatrix4(bus.body.matrixWorld); L.x = Math.max(-2.6, Math.min(2.6, L.x)); cam.rotation.set(0, 0, 0);
     cam.quaternion.setFromRotationMatrix(bus.body.matrixWorld).multiply(HQ.setFromEuler(HE.set((up ? -.2 : -.315) - L.y * .8, -L.x - gaze - (up ? .2 : 0), 0))); cam.near = .12; cam.fov = Math.min(104, ((up ? tall(.56, 88, 102) : 66) + rush * 3) * Math.max(.6, Math.min(1.2, L.z)));   // upright: a wide view from a little further back, so that road, dashboard, hands and the inside mirror fit
   } else {
-    const q = seen(), a = v.yaw - L.x, up = cam.aspect < 1, p = q.p * L.z * (up ? 1.13 : 1), h = Math.max(.6, q.h * (1 + L.y * (q.h > 12 ? .9 : 1.75)) * L.z); tgt.set(v.x + v.fx * q.ahead, v.y + (up ? .1 : .7), v.z + v.fz * q.ahead); { const s = gaze * 5.5 * Math.max(0, Math.cos(L.x)); tgt.x -= v.fz * s; tgt.z += v.fx * s; } let d = p;
+    const q = seen(), a = v.yaw - L.x, up = cam.aspect < 1, p = q.p * L.z * (up ? 1.13 : 1), h = Math.max(.6, q.h * (1 + L.y * (q.h > 12 ? .9 : 1.75)) * L.z); const on = 2.5 + (q.ahead - 2.5) * (up ? .62 : 1) * Math.max(0, Math.cos(L.x)) + rush * 2; tgt.set(v.x + v.fx * on, v.y + (up ? .9 : 1.1), v.z + v.fz * on); { const s = gaze * 5.5 * Math.max(0, Math.cos(L.x)); tgt.x -= v.fz * s; tgt.z += v.fx * s; } let d = p;
     for (let k = 3.5; k <= p; k += .8) { const b = buildingAt(v.x + Math.sin(a) * k, v.z + Math.cos(a) * k); if (b && b.h + hillAt(b.x, b.z) > v.y + 1.5 + h * k / p) { d = Math.max(4, k - 1.2); break; } }
     want.set(v.x + Math.sin(a) * d, v.y + Math.max(1, h * (d / p) ** .5), v.z + Math.cos(a) * d); want.y = Math.max(want.y, hillAt(want.x, want.z) + 1); if (!eye) { eye = want.clone(); aim.copy(want); } else if (dt > 0) { const k = d < p ? 14 : 7, q = Math.exp(-dt * k), m = (1 - q) / (k * dt); eye.sub(aim).multiplyScalar(q).addScaledVector(aim, m).addScaledVector(want, 1 - m); aim.copy(want); }   // exact for a moving aim, so that uneven frames do not make the vehicle jump in the picture
     cam.position.copy(eye); cam.lookAt(tgt); cam.near = .6; cam.fov = (up ? tall(.36, 66, 78) : 56) + rush * (q.h > 12 ? 0 : 4);
