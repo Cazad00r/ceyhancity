@@ -15,6 +15,8 @@ export class Flow {
   // places to wait, in the order of the queue: loosely behind each other, some on the bench
   wait(s) {
     let bench = 0; s.wait.forEach((p, k) => { const sits = k > 1 && bench < 2 && p.look * 7 % 1 < .45, along = sits ? -.15 - bench++ * .85 : 1.35 - k * .82 - (p.look * 31 % 1) * .14, side = sits ? .66 : -.1 + (p.look * 53 % 1) * .42; p.stop = s; p.home = { x: s.x + s.dx * along + s.rx * side, z: s.z + s.dz * along + s.rz * side, yaw: Math.atan2(s.rx, s.rz) + (sits ? 0 : (p.look * 17 % 1 - .6) * 1.1), sit: sits ? 1 : 0 }; p.b = { bus: false, x: p.home.x, y: sits ? -.06 : 0, z: p.home.z, yaw: p.home.yaw, phase: p.look * 6, swing: 0, sit: p.home.sit, v: 0 }; p.does = 'waits'; this.people.push(p); });
+    // the second and the third stand together and talk, if neither sits
+    for (let k = 1; k + 1 < s.wait.length; k += 3) { const a = s.wait[k], c = s.wait[k + 1]; if (a.home.sit || c.home.sit || a.look * 91 % 1 > .7) continue; a.pal = 1; c.pal = -1; const t = Math.atan2(s.rx, s.rz); a.home.yaw = a.b.yaw = t + 1.15; c.home.yaw = c.b.yaw = t - 1.15; }
   }
   // ---------- where things are ----------
   out(v, x, z) { const c = Math.cos(v.yaw), s = Math.sin(v.yaw); return [v.x + c * x + s * z, v.z - s * x + c * z]; }        // metres of the vehicle to metres of the map
@@ -59,6 +61,7 @@ export class Flow {
       const far = hyp(p.goal.x - p.b.x, p.goal.z - p.b.z); p.late = open && n === 0 && far > .3 ? (p.late || 0) + dt : 0; if (p.late > 9) { p.b.x = p.goal.x; p.b.z = p.goal.z; p.late = 0; }   // whoever cannot get to the door (something in the way) is helped
       p.b.ready = open && n === 0 && p.b.sit < .05 && far < (p.late > 5 ? .9 : .3);
     });
+    if (s && !near && s.wait[0]?.hail) { const h = s.wait[0].home; s.wait[0].goal = { ...h, x: h.x - s.rx * .85 - s.dx * .3, z: h.z - s.rz * .85 - s.dz * .3, sit: 0 }; }   // one step to the kerb to be seen
     for (const o of this.line.stops) if (o !== s) for (const p of o.wait) p.goal = p.home;
     this.watch(dt, v.door > .95);
     for (const p of this.people) if (p.b.bus) this.inside(p, dt, v); else if (hyp(p.b.x - v.x, p.b.z - v.z) < 190) this.outside(p, dt, v);
@@ -78,10 +81,15 @@ export class Flow {
     let go = pace * (b.x > .6 && b.x < 1.4 ? .72 : 1); for (const o of this.people) if (o !== p && o.b.bus && o.does !== 'sits') { const ex = o.b.x - b.x, ez = o.b.z - b.z, e = hyp(ex, ez); if (e < GAP + .12 && ((ex * dx + ez * dz) / (e * d + 1e-6) > .35 || e < (p.does === 'leaves' ? .52 : .42) && o.does === p.does) && this.ahead(o, p)) go = 0; }
     b.v += (go - b.v) * Math.min(1, dt * 13); const k = Math.min(d, b.v * dt); b.x += dx / d * k; b.z += dz / d * k; if (b.v > .15) b.yaw = turnTo(b.yaw, Math.atan2(-dx, -dz), dt * 8); return false;
   }
+  // arms and eyes: gesture g (see doing() in people.js) comes and goes softly, the eyes turn to face (1 = left, -1 = right)
+  act(b, dt, g, face = 0) { if (g && (b.g === g || !(b.ga > .02))) { b.g = g; b.ga = Math.min(1, (b.ga || 0) + dt * 2.6); } else b.ga = Math.max(0, (b.ga || 0) - dt * 2.6); b.face = (b.face || 0) + (face - (b.face || 0)) * Math.min(1, dt * 2.4); }
   gait(b, dt) { b.swing += (Math.min(1, b.v * 1.1) - b.swing) * Math.min(1, dt * 9); b.phase += b.v * dt * STEP / Math.max(.3, b.swing); }
   rise(p, dt) { const b = p.b, q = p.seat; b.sit = Math.max(0, b.sit - dt * 2.3); const k = b.sit; b.z = q.z - .36 * (1 - k); b.y = FLOOR - .02 * k; b.x = q.x; return k === 0; }
   inside(p, dt, v) {
-    const b = p.b; if (p.does === 'sits') { b.v = 0; this.gait(b, dt); return; }
+    const b = p.b; if (p.does === 'sits') {   // pays with a hand stretched forward ("uzatır mısın?"), then looks out of the window, ahead or at the neighbour, and into every bend
+      b.v = 0; this.gait(b, dt); p.paid = (p.paid || 0) + dt; if (!((p.gaze = (p.gaze || 0) - dt) > 0)) { const k = R(), o = Math.sign(.05 - p.seat.x) || 1; p.gaze = 2 + R() * 5; p.view = k < .55 ? o * (.6 + R() * .35) : k < .82 ? (R() - .5) * .3 : -o * .6; }
+      this.act(b, dt, p.paid > .7 && p.paid < 2.6 ? 5 : 0, clamp(p.view + (v.kmh > 8 ? clamp((v.turn || 0) * 1.6, -.8, .8) : 0), -.95, .95)); return; }
+    this.act(b, dt, b.x < .6 && b.v < .3 && b.sit < .05 && (p.way?.length || p.does === 'yields') ? 2 : 0);
     if (p.does === 'enters') {
       if (!p.way.length) { b.v = 0; b.yaw = turnTo(b.yaw, 0, dt * 7); if (Math.abs(Math.sin(b.yaw / 2)) < .12) { b.yaw = 0; b.sit = Math.min(1, b.sit + dt * 2.3); const k = b.sit; b.x = p.seat.x; b.z = p.seat.z - .36 * (1 - k); b.y = FLOOR - .02 * k; if (k === 1) p.does = 'sits'; } this.gait(b, dt); return; }
       // waits at the door end until the neighbour has made room
@@ -95,13 +103,19 @@ export class Flow {
     }
     b.y = climb(b.x); b.lean = clamp(1 - Math.abs(b.x - .98) / .42, 0, 1); this.gait(b, dt);
   }
+  // at the stop: the first of the queue waves the dolmuş down, neighbours talk, who got off thanks with a hand on the heart
+  greet(p, dt, v) {
+    const b = p.b, s = p.stop, sp = b.v || 0; if (p.does === 'goes') return this.act(b, dt, p.t < 1.9 ? 3 : 0); if (b.sit) { b.ga = 0; return; }
+    const ax = v.x - b.x, az = v.z - b.z, d = hyp(ax, az), come = s && s.wait[0] === p && v.kmh > 6 && d < 62 && d > 7 && (v.fx * ax + v.fz * az) / d < -.6; p.hail = come; if (come) return this.act(b, dt, 1);
+    p.clock = (p.clock ?? p.look * 9) + dt; this.act(b, dt, p.pal && sp < .2 && p.goal === p.home && Math.sin(p.clock * .9 + (p.pal > 0 ? 0 : 3.14)) > .1 ? 4 : 0);
+  }
   // after getting off: away along the pavement, the longer free way
   away(p, v) {
     const rx = Math.cos(v.yaw), rz = -Math.sin(v.yaw), f = R() < .5 ? 1 : -1; let best = null, far = 0;
     for (const g of [f, -f]) { let d = 3; while (d < 26) { const x = p.b.x + v.fx * g * (d + 2) + rx * 1.1, z = p.b.z + v.fz * g * (d + 2) + rz * 1.1; if (buildingAt(x, z) || groundAt(x, z, 1).road) break; d += 2; } if (d > far + 4) { far = d; best = { x: p.b.x + v.fx * g * d + rx * (1 + R() * .8), z: p.b.z + v.fz * g * d + rz * (1 + R() * .8) }; } } p.goal = { ...best, yaw: 0, sit: 0 }; p.t = 0;
   }
   outside(p, dt, v) {
-    const b = p.b, g = p.goal || p.home; let tx = g.x, tz = g.z; if (p.does === 'goes') { p.t += dt; if (p.clear) { [tx, tz] = p.clear; if (hyp(tx - b.x, tz - b.z) < .35) p.clear = null; } }
+    const b = p.b, g = p.goal || p.home; this.greet(p, dt, v); let tx = g.x, tz = g.z; if (p.does === 'goes') { p.t += dt; if (p.clear) { [tx, tz] = p.clear; if (hyp(tx - b.x, tz - b.z) < .35) p.clear = null; } }
     // the vehicle stands between here and there: round its nearer end, never through it
     { const [ax, az] = this.in(v, b.x, b.z), [gx, gz] = this.in(v, tx, tz), e = this.spec.length / 2 + .55; if (ax < 1.2 && gx > 1.2 && Math.abs(az) < e + .5 && ax > -4 && Math.abs(gz) < e + 3) { const k = Math.sign(az) || 1; [tx, tz] = Math.abs(az) < e - .1 ? this.out(v, Math.min(ax, -1.65), k * (e + .1)) : this.out(v, 1.9, k * (e + .1)); } }
     let dx = tx - b.x, dz = tz - b.z; const d = hyp(dx, dz), up = d > .12 || !g.sit; if (up && b.sit > 0) { b.sit = Math.max(0, b.sit - dt * 1.8); b.y = -.06 * b.sit; b.v = 0; this.gait(b, dt); return; }

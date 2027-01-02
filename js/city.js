@@ -18,6 +18,7 @@ const FOOT = new Set(['footway', 'path', 'steps', 'pedestrian']);
 const MARKED = new Set(['motorway', 'trunk', 'primary', 'secondary', 'tertiary']);
 const AREA = { city: '#b9ad97', farm: '#a9a35c', orchard: '#8a9455', scrub: '#94935f', forest: '#6f8050', industry: '#a9a59b', quarry: '#c2b28f', yard: '#bdb3a0', grass: '#7f9558', park: '#748f50', cemetery: '#8a9a66', paved: '#8b8a87', pitch: '#4f8a46', water: '#3f6d68', pool: '#58b4cf' };
 const TINT = ['#f0e3c8', '#f5f0e6', '#eed9a8', '#e6c3a6', '#dcdcd6', '#cfd9dc', '#e9cfc0', '#d9d2b4', '#f2e9d2', '#c9b79b'];
+const PEPPER = ['#b3241c', '#c23a1e', '#9a1a1a', '#4a2340'].map(c => rgb(c)), KILIM = [['#f0e4cc', '#e2b04a', '#1f3d5c', '#a3262a', '#7d1a20'], ['#e2b04a', '#f0e4cc', '#a3262a', '#1f4a4c', '#16343c']].map(l => l.map(c => rgb(c)));
 // wall and balcony colours of apartment buildings, as seen on the boulevards
 const PAIR = ['#efe4c8/#c98a72', '#f0ece2/#b5543f', '#8f9183/#d08a6c', '#e9a98c/#b5332f', '#f0df9c/#e08a5a', '#ddd3bd/#a9805f', '#f1ede4/#5f86a3', '#e3b9a4/#f4eee2', '#d9dccf/#7f9a7a', '#f3e6cf/#d9a441', '#e7e3da/#8a5a4a', '#d9c3a5/#f2ead9'].map(q => q.split('/'));
 const N = 3, SOLID = ['house', 'flat', 'stone', 'metal', 'tile', 'plain'];   // a square of buildings has N x N parts; small things are only drawn in the parts near the camera
@@ -550,6 +551,9 @@ export class City {
     if (rails) { up(P, -w, w, -.6, y1 - .07, y1, STEEL); for (const u of [-.5, .5]) up(F, u * w - .03, u * w + .03, -.6, m, y1, STEEL); }
     if (cloth) { const p = [at(-w, -.95, y0 + 2.2), at(w, -.95, y0 + 2.2), at(w, .58, y0 + 2.85), at(-w, .58, y0 + 2.85)]; F.quad(...p, cloth); F.quad(p[3], p[2], p[1], p[0], shade(cloth, .7)); up(F, -w, w, -.96, y0 + 1.98, y0 + 2.2, CAP); }
     if (wash) for (let i = 0; i < 4; i++) { const u = -w * .8 + i * w * .42, l = .45 + (i * 7 + n) % 3 * .12; up(F, u, u + w * .32, -.72, y1 - l, y1 - .02, LINEN[(i * 2 + n) % 5]); }
+    else if (under && n < 5) { const r = hash(x * 7 + n * 5, z * 7), f = -.67;   // a carpet aired over the rail, or peppers and aubergines threaded to dry
+      if (r < .09) { const u0 = -w * .7 + r * 9 * w * .6, q = .2, h = .15, R = KILIM[Math.floor(r * 1e3) % 2]; for (let i = 0; i < 5; i++) for (let j = 0; j < 5; j++) up(F, u0 + i * q, u0 + (i + 1) * q, f, y1 - (j + 1) * h + .03, y1 - j * h + .03, R[Math.abs(i - 2) + Math.abs(j - 2)]); F.quad(at(u0, f, y1 + .03), at(u0 + 5 * q, f, y1 + .03), at(u0 + 5 * q, -.44, y1 + .03), at(u0, -.44, y1 + .03), R[3]); }
+      else if (r < .2) for (let i = 0; i < 6; i++) { const u = -w * .75 + i * .17 + (r - .09) * 5 * w, c = PEPPER[(i + (r * 300 | 0)) % 4], l = .17 + (i * 5 + n) % 3 * .025; for (let j = 0; j < 3; j++) { const d = [.032, .058, .04][j], e = [.058, .05, .016][j]; F.quad(at(u - e, f, y1 - .02 - (j + 1) * l), at(u + e, f, y1 - .02 - (j + 1) * l), at(u + d, f, y1 - .02 - j * l), at(u - d, f, y1 - .02 - j * l), shade(c, 1 - j * .12)); } } }
   }
   solar(P, F, x, z, y) { P.box(x, y + 1.25, y + 1.7, z - .8, .75, .24, 0, rgb('#eef0f0')); P.quad([x - .95, y + .15, z + .7], [x + .95, y + .15, z + .7], [x + .95, y + 1.2, z - .5], [x - .95, y + 1.2, z - .5], rgb('#26384d')); F.box(x, y, y + 1.25, z - .8, .6, .05, 0, rgb('#8a8f92')); }
   gable(buf, r, y, h, c) {

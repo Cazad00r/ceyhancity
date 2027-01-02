@@ -31,5 +31,6 @@ export function bind(g, { change, back }) {
 const GO = d => `<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="${d < 0 ? 'M15 5l-7 7 7 7' : 'M9 5l7 7-7 7'}"/></svg>`;
 function steppers() {
   for (const s of document.querySelectorAll('.set select')) for (const d of [-1, 1]) { const b = document.createElement('button'); b.type = 'button'; b.innerHTML = GO(d); b.setAttribute('aria-label', `${s.parentNode.firstChild.textContent.trim()}, ${d < 0 ? 'önceki' : 'sonraki'}`); b.onclick = e => { e.preventDefault(); const n = s.options.length; s.selectedIndex = (s.selectedIndex + d + n) % n; s.dispatchEvent(new Event('change', { bubbles: true })); }; d < 0 ? s.before(b) : s.after(b); }
-  const T = [...document.querySelectorAll('#tabs button')], P = [...document.querySelectorAll('#settings .set')]; T.forEach((t, i) => t.onclick = () => { T.forEach((q, j) => q.setAttribute('aria-pressed', j === i)); P.forEach((q, j) => q.hidden = j !== i); });
+  const T = [...document.querySelectorAll('#tabs button')], P = [...document.querySelectorAll('#settings .set')]; T.forEach((t, i) => t.onclick = () => { T.forEach((q, j) => q.setAttribute('aria-pressed', j === i)); P.forEach((q, j) => q.hidden = j !== i); $('#settings footer').hidden = i > 0; $('#settings .sets').scrollTop = 0; });
+  $('#gMore').onclick = e => { const open = $('#gFine').hidden; $('#gFine').hidden = !open; e.currentTarget.setAttribute('aria-expanded', open); };
 }
