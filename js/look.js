@@ -27,7 +27,7 @@ S.fog_pars_vertex = '#ifdef USE_FOG\nvarying float vFogDepth; varying vec3 vRay;
 S.fog_vertex = `#if defined(USE_FOG) && defined(LEAF)
 vGive=0.;
 #ifdef GIVE
-if(uFocus.w>0.){ vec2 k=(GIVE)[int(grp+.5)%KINDS]*length(herdM[0].xyz), o=herdM[3].xz-cameraPosition.xz, l=uHeadP.xz-uHeadD.xz*3.5-cameraPosition.xz; float t=clamp(dot(o,l)/dot(l,l),0.,.8); vGive=(1.-smoothstep(0.,.5,length(o-l*t)-k.x-.3))*step(mix(cameraPosition.y,uHeadP.y,t),herdM[3].y+k.y+.4); if(vGive>=1.) gl_Position=vec4(2.,2.,2.,1.); }
+if(uFocus.w>0.){ vec2 k=(GIVE)[int(grp+.5)%KINDS]*length(herdM[0].xyz), o=herdM[3].xz-cameraPosition.xz, l=uHeadP.xz-uHeadD.xz*3.5-cameraPosition.xz; float t=clamp(dot(o,l)/dot(l,l),0.,.8); vGive=(1.-smoothstep(0.,.2,length(o-l*t)-k.x-.9))*step(mix(cameraPosition.y,uHeadP.y,t),herdM[3].y+k.y+.4); if(vGive>=1.) gl_Position=vec4(2.,2.,2.,1.); }
 #endif
 #endif
 ` + '#ifdef USE_FOG\nvFogDepth=-mvPosition.z; vRay=(vec4(mvPosition.xyz,0.)*viewMatrix).xyz;\n#endif\n#ifdef LAYERS\n{ int la=int(vColor.a*255.+.5); vKind=vec2(LM[la],LW[la]); }\n#endif';
@@ -279,7 +279,8 @@ void main(){ vec3 c=sharp();
   // rain 0..1: a grey sky, little sun, soft light from everywhere
   weather(k) { U.uRain.value = k; if (this.args) this.mix(...this.args); if (this.view) this.range(this.view); }
   cloudy(k) {
-    if (!k) return; const d = 1 - this.night * .9, g = (c, h, a) => c.lerp(GREY.set(h).multiplyScalar(d), k * a); g(U.uTop.value, '#748592', .85); g(U.uMid.value, '#93a2ac', .85); g(U.uHor.value, '#b4bec4', .8); U.uGlow.value.multiplyScalar(1 - .85 * k); U.uCloud.value *= 1 - k; this.sun.intensity *= 1 - .8 * k; g(this.hemi.color, '#c3ced6', .8); g(this.hemi.groundColor, '#8d8a84', .6); this.hemi.intensity *= 1 + .22 * k;
+    if (!k) return; const d = 1 - this.night * .9, g = (c, h, a, f = d) => c.lerp(GREY.set(h).multiplyScalar(f), k * a), low = 1 - this.night * .62;   // at night the clouds send the light of the town back
+    g(U.uTop.value, '#748592', .85); g(U.uMid.value, '#93a2ac', .85); g(U.uHor.value, '#b4bec4', .8); U.uGlow.value.multiplyScalar(1 - .85 * k); U.uCloud.value *= 1 - k; this.sun.intensity *= 1 - .8 * k; g(this.hemi.color, '#c3ced6', .8, low); g(this.hemi.groundColor, '#8d8a84', .6, low); this.hemi.intensity *= 1 + .22 * k;
   }
   mix(a, b, t) {
     this.args = [a, b, t];

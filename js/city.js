@@ -506,7 +506,7 @@ export class City {
       F.box(f[0], y, y + .1, f[1], w + .1, .32, e.a, rgb('#b9b2a6')); F.box(k[0], y + H, y + H + .14, k[1], w + .15, .5, e.a, big ? shade(bal, .8) : trim, true);
       if (big && open) { const top = y + fl * 3.1 + .35; this.plate(P, e, s, .92, y + H + .1, top, .06, bal.map((v, i) => v * .75 + c[i] * .25)); 
         // the stairs: one tall strip of glass in a pale frame, darker towards the foot of each landing, with a parapet on every floor
-        const g0 = y + 3.45, g1 = y + (fl - 1) * 3.1 + 2.15, lit = rgb('#a9c3cd'), dim = rgb('#4f6670'); this.plate(F, e, s, .56, g0 - .1, g1 + .1, .08, rgb('#ece8df')); this.plate(F, e, s, .46, g0, g1, .1, [dim, dim, lit, lit]); for (let j = 2; j < fl; j++) this.plate(F, e, s, .56, y + j * 3.1 - .95, y + j * 3.1 + .35, .12, bal); }
+        const g0 = y + 3.45, g1 = y + (fl - 1) * 3.1 + 2.15, lit = rgb('#c2d7de'), dim = rgb('#7d96a1'); this.plate(F, e, s, .56, g0 - .1, g1 + .1, .08, rgb('#ece8df')); this.plate(F, e, s, .46, g0, g1, .1, [dim, dim, lit, lit]); for (let j = 2; j < fl; j++) this.plate(F, e, s, .56, y + j * 3.1 - .95, y + j * 3.1 + .35, .12, bal); }
       return;
     }
   }
