@@ -1,7 +1,7 @@
 // Money side of the game: fuel, wear, repairs, upgrades and the task of the day. Pure rules, no drawing.
-export const PRICE = { litre: 45, repair: 15 };
+export const PRICE = { litre: 45, repair: 12 };
 export const UPGRADES = [
-  { id: 'motor', name: 'Motor', text: 'Daha güçlü kalkış', cost: [600, 1200, 2200] },
+  { id: 'motor', name: 'Motor', text: 'Daha güçlü kalkış', cost: [500, 1100, 2100] },
   { id: 'susp', name: 'Süspansiyon', text: 'Yolcu daha az sarsılır', cost: [500, 1000, 1800] },
   { id: 'depo', name: 'Büyük depo', text: 'Her seviye 10 litre ekler', cost: [300, 600, 1000] },
 ];
@@ -30,7 +30,7 @@ export class Economy {
     const s = this.s, km = Math.abs(v.v) * dt / 1000; s.fuel = Math.max(0, s.fuel - km * (.75 + .5 * gas) - dt * .0006); s.health = Math.max(0, s.health - km * .5);
     v.pull = (1 + s.up.motor * .09) * (s.health < 30 ? .6 + s.health / 75 : 1); v.limp = s.fuel <= 0;       // out of fuel: crawl, never stranded
   }
-  crash(hit) { this.s.health = Math.max(0, this.s.health - Math.min(12, hit * 1.1)); }
+  crash(hit) { this.s.health = Math.max(0, this.s.health - Math.min(10, hit * .9)); }
   get softness() { return 1 - this.s.up.susp * .15; }
   fuelOffer() { const s = this.s, need = this.tank - s.fuel, l = Math.min(need, s.total / PRICE.litre); return { need, litres: l, cost: Math.min(s.total, Math.ceil(l * PRICE.litre)) }; }
   repairOffer() { const s = this.s, need = 100 - s.health, p = Math.min(need, s.total / PRICE.repair); return { need, percent: p, cost: Math.min(s.total, Math.ceil(p * PRICE.repair)) }; }
