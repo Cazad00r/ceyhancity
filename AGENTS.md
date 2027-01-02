@@ -35,6 +35,9 @@ NODE_MODULES=/yol/node_modules/ node tools/robot.mjs normal   # Playwright başk
 OUT=/tmp node tools/shot.mjs '[["anaokulu",527,-777,-15,4]]'  # bir yerin ekran görüntüsü
 node tools/perf.mjs                     # üçgen ve çizim sayısı
 node tools/load.mjs chase               # yükün dökümü (chase veya cabin); who.mjs en ağır nesneler, spike.mjs en uzun işler
+node tools/talk.mjs                     # konuşmalar: olaylar, tekrar aralığı; heard.mjs gerçekten çalınan sözler (üst üste binme)
+node tools/street.mjs                   # ezan, sokak sesleri ve radyo: yerinden gelme, radyoya karışmama
+node tools/cockpit.mjs /tmp/k           # kabin: üç araç, her yöne bakış; 'delik' boşluk arar, 'upright' dik ekran
 node tools/ui.mjs                       # sürüş ekranı: resimler ve üst üste binen düğmeler
 node tools/update.mjs                   # güncelleme denemesi: yarım yüklenmiş yeni sürüm, iki sürümün dosyaları karışmamalı, çevrimdışı açılış
 node tools/calls.mjs 0 5 300             # bir karede ekran kartına gidenler: çizim, parça, üçgen, yükleme, geçiş ([hat] [basamak] [metre])
