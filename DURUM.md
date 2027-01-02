@@ -17,6 +17,7 @@ Yeni bir oturum veya başka bir yapay zekâ [AGENTS.md](AGENTS.md) ile başlar. 
 
 ### Yapılan işin günlüğü (en yenisi üstte)
 
+- Namık Kemal İlkokulu'nun alçak bahçe duvarı fotoğraftaki gibi pembe (js/sites.js).
 - Akaryakıt istasyonu: Orhan Ekinci ile yan caddenin köşesindeki gri dükkân gerçekte istasyon; yeşil sundurma, dört pompa, tabela ve market oldu, gece ışıklı, marka adı yok (tools/details.json houses k: fuel, js/city.js station).
 - **2 Ocak 13.35, Sürüm 0.37, şoförün kolları ve elleri (istek 82):** eller `tools/hands.py` ile parmak parmak üretiliyor (kavrayan, gevşek, topuzu tutan), ön kol bilekle birlikte dönüyor, gömlek kolu sıvalı, vites kolu itilip çekilirken bilek esniyor. Üç aracın kabininde, dışarıdan ve hızlı direksiyonda denendi: 60 karede bir karelik en büyük el adımı 7 cm, sıçrama yok; direksiyon parmakla 0,000 derece farkta. Bir kol 4.700 üçgen.
 - Sürüm 0.36 yayına hazır: balkon düzeltmesinden sonra whole, veil, calls, fuzz yeniden geçti.
