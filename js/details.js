@@ -2,9 +2,9 @@
 // planted medians with painted kerbs, street furniture, traffic lights and a few landmarks.
 // Photos were only looked at (Mapillary, asturksever, CC BY-SA 4.0). No photo is part of the game.
 import * as T from '../vendor/three.module.min.js';
-import { W, lightOf } from './world.js';
+import { W, lightOf, buildingAt, asphaltAt } from './world.js';
 import { Buf, rgb } from './buf.js';
-import { addSites } from './sites.js';
+import { addSites, addClinics } from './sites.js';
 import { EDGE } from './textures.js';
 import { addLife } from './life.js';
 
@@ -95,12 +95,15 @@ export function addDetails(city, scene) {
     const c = Math.cos(q.a), s = Math.sin(q.a), P = (u, v) => [q.x + c * u + s * v, q.z - s * u + c * v];   // u along the street, v to the right
     if (q.k === 'bin') { fine.geo(new T.CylinderGeometry(.2, .16, .6, 8), at(q.x, .75, q.z), rgb('#3f7d4f')); fine.box(q.x, 0, 1.15, q.z, .03, .03, q.a, steel); }
     else if (q.k === 'bench') { for (const v of [-.18, 0, .18]) { const p = P(0, v); fine.box(p[0], .42, .47, p[1], .8, .07, q.a, rgb('#a4703f'), true); } for (const u of [-.6, .6]) { const p = P(u, 0); fine.box(p[0], 0, .42, p[1], .04, .2, q.a, rgb('#3f4549')); } const b = P(0, .28); fine.box(b[0], .55, .85, b[1], .8, .03, q.a, rgb('#a4703f'), true); }
-    else if (q.k === 'box') { solid.box(q.x, 0, 1.25, q.z, .42, .2, q.a, rgb('#2f7f8a')); solid.box(q.x, 1.25, 1.31, q.z, .47, .25, q.a, rgb('#e9dcc0')); solid.box(q.x, 0, .16, q.z, .45, .23, q.a, rgb('#a5543c')); for (const g of [-1, 1]) { const p = P(0, g * .205); for (const [u, w, h, c] of [[0, .24, .24, '#f4ecd8'], [0, .15, .15, '#b5322b'], [0, .06, .06, '#e0b04a']]) { const d = .003 * (c === '#f4ecd8' ? 0 : c === '#b5322b' ? 1 : 2), y = .72, n = [s * g, c * g], e = [Math.cos(q.a) * g, -Math.sin(q.a) * g], at = (x, v) => [p[0] + e[0] * x + n[0] * d, y + v, p[1] + e[1] * x + n[1] * d]; fine.quad(at(0, -h * 1.3), at(w * 1.3, 0), at(0, h * 1.3), at(-w * 1.3, 0), rgb(c)); } } }
+    else if (q.k === 'box') {
+      // a yellow letter box stands beside some of them
+      { const [x, z] = P(1.35, 0); if ((Math.round(q.x) + 400) % 2 && !buildingAt(x, z) && !asphaltAt(x, z)) { const Y = rgb('#f2c11f'), D = rgb('#2b2f33'), F = (v, y, w, h, c, g) => { const [X, Z] = P(1.35, v * g); solid.box(X, y, y + h, Z, w, .006, q.a, c, true); }; solid.box(x, 0, .55, z, .05, .05, q.a, D); solid.box(x, .55, 1.32, z, .24, .17, q.a, Y); solid.box(x, 1.32, 1.37, z, .27, .2, q.a, rgb('#d9a412')); for (const g of [-1, 1]) { F(.174, 1.16, .16, .035, D, g); F(.174, .74, .13, .17, rgb('#fbf6e6'), g); F(.18, .82, .09, .012, D, g); } } }
+      solid.box(q.x, 0, 1.25, q.z, .42, .2, q.a, rgb('#2f7f8a')); solid.box(q.x, 1.25, 1.31, q.z, .47, .25, q.a, rgb('#e9dcc0')); solid.box(q.x, 0, .16, q.z, .45, .23, q.a, rgb('#a5543c')); for (const g of [-1, 1]) { const p = P(0, g * .205); for (const [u, w, h, c] of [[0, .24, .24, '#f4ecd8'], [0, .15, .15, '#b5322b'], [0, .06, .06, '#e0b04a']]) { const d = .003 * (c === '#f4ecd8' ? 0 : c === '#b5322b' ? 1 : 2), y = .72, n = [s * g, c * g], e = [Math.cos(q.a) * g, -Math.sin(q.a) * g], at = (x, v) => [p[0] + e[0] * x + n[0] * d, y + v, p[1] + e[1] * x + n[1] * d]; fine.quad(at(0, -h * 1.3), at(w * 1.3, 0), at(0, h * 1.3), at(-w * 1.3, 0), rgb(c)); } } }
     else if (q.k === 'pole') { solid.geo(new T.CylinderGeometry(.09, .15, 8.4, 7), at(q.x, 4.2, q.z), rgb('#9b9a94')); solid.box(q.x, 7.7, 7.82, q.z, .05, .8, q.a, rgb('#7f858a'), true); }
     else { const big = q.k === 'direction', y = big ? 4.2 : 2.35; for (const u of big ? [-1.1, 1.1] : [0]) { const p = P(0, u); solid.geo(new T.CylinderGeometry(.04, .04, y, 6, 1, true), at(p[0], y / 2, p[1]), steel); } plates.push({ k: q.k, x: q.x - c * .06, z: q.z + s * .06, y, ry: Math.atan2(-c, s), big }); }
   }
   for (const q of plates) { const w = q.big ? 2.9 : .68; sign(plate(q.k), w, q.big ? 1.45 : .68, q.x, q.y - (q.big ? .4 : 0), q.z, q.ry); }
-  addSites(city, scene, solid, sign, fine); addLife(city, solid, fine);
+  addSites(city, scene, solid, sign, fine); addClinics(city, scene, solid); addLife(city, solid, fine);
   // ---------- name boards ----------
   const board = new Buf(), rows = Math.max(1, W.boards.length);
   W.boards.forEach((q, i) => {

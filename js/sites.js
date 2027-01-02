@@ -3,7 +3,8 @@
 import * as T from '../vendor/three.module.min.js';
 import { W, buildingAt, asphaltAt } from './world.js';
 import { Buf, rgb, shade } from './buf.js';
-import { person, wear, kid as child } from './people.js';
+import { pad } from './bodyparts.js';
+import { person, wear, look, kid as child } from './people.js';
 
 const FONT = '"Barlow Semi Condensed",Arial,sans-serif', GAY = ['#e2503f', '#f4b92f', '#3f9f5c', '#3b82c4', '#8d5bb0', '#f08a3c'].map(rgb), WHITE = rgb('#f4f2ec'), STEEL = rgb('#9aa3a6');
 const paint = (w, h, f) => { const c = document.createElement('canvas'); c.width = w; c.height = h; f(c.getContext('2d'), w, h); const t = new T.CanvasTexture(c); t.colorSpace = T.SRGBColorSpace; t.anisotropy = 8; return t; };
@@ -117,4 +118,36 @@ export function addSites(city, scene, solid, sign, fine) {
     }
   }
   city.add(paintB, 'line', 14); city.add(deck, 'line', 14.5);
+}
+
+// ---------- hospitals: a forecourt with a glazed entrance, the emergency door under a red canopy, an ambulance in its bay, hedges, people ----------
+const CLINIC = [[45, 5, .5, 'DEVLET HASTANESİ'], [50, 1, .5, 'ÖZEL ÇINAR HASTANESİ']];   // house, wall, place along the wall, name
+export const clinics = city => city.clinics ||= CLINIC.flatMap(([id, i, t, name]) => { const b = W.buildings.find(q => q.id === id && q.k === 'hospital'), e = b && city.fronts(b).find(q => q.i === i); return e ? [{ name, x: e.p[0] + e.ux * e.L * t, z: e.p[1] + e.uz * e.L * t, ry: Math.atan2(e.nx, e.nz), nx: e.nx, nz: e.nz }] : []; });
+export const onClinic = (city, x, z, more = 0) => clinics(city).some(c => { const dx = x - c.x, dz = z - c.z, n = dx * c.nx + dz * c.nz, u = dx * c.nz - dz * c.nx; return n > -.5 && n < 8.8 + more && Math.abs(u) < 12.3 + more; });
+export function addClinics(city, scene, solid) {
+  for (const c of clinics(city)) {
+    const q = new Buf(), base = new T.Matrix4().makeRotationY(c.ry).setPosition(c.x, 0, c.z), M = (x, y, z, rx = 0, ry = 0, rz = 0) => new T.Matrix4().makeRotationFromEuler(new T.Euler(rx, ry, rz)).setPosition(x, y, z), col = k => typeof k === 'string' ? rgb(k) : k;
+    const box = (x0, x1, y0, y1, z0, z1, k) => q.geo(new T.BoxGeometry(x1 - x0, y1 - y0, z1 - z0), M((x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2), col(k)), flat = (x0, x1, z0, z1, y, k) => q.quad([x0, y, z1], [x1, y, z1], [x1, y, z0], [x0, y, z0], col(k)), rod = (x, y0, y1, z, r, k, n = 8) => q.geo(new T.CylinderGeometry(r, r, y1 - y0, n), M(x, (y0 + y1) / 2, z), col(k));
+    const text = (w, h, x, y, z, f) => { const g = document.createElement('canvas'); g.width = Math.round(w * 90); g.height = Math.round(h * 90); f(g.getContext('2d'), g.width, g.height); city.poster(g, new T.PlaneGeometry(w, h), base.clone().multiply(M(x, y, z)), { near: 420 }); }, word = (s, ink, bg, x0 = 0) => (g, w, h) => { g.fillStyle = bg; g.fillRect(0, 0, w, h); g.fillStyle = ink; g.textAlign = 'center'; let f = h * .74; do g.font = `700 ${f}px "Barlow Semi Condensed",Arial,sans-serif`; while (g.measureText(s).width > w - x0 - h * .5 && --f > 9); g.fillText(s, x0 + (w - x0) / 2, h / 2 + f * .36); if (x0) { g.fillStyle = '#c0261f'; g.fillRect(h * .14, h * .14, h * .72, h * .72); g.fillStyle = '#fff'; g.font = `700 ${h * .66}px Arial`; g.fillText('H', h * .5, h * .74); } };
+    // paving with joints and a border
+    flat(-12, 12, 0, 8.4, .045, '#c9c1b0'); for (let x = -12; x <= 12; x += 2) flat(x - .02, x + .02, 0, 8.4, .05, '#a79f8f'); for (const z of [2.1, 4.2, 6.3]) flat(-12, 12, z - .02, z + .02, .05, '#a79f8f'); box(-12.15, 12.15, 0, .11, 8.35, 8.5, '#d8d3c6'); for (const x of [-12.1, 12.1]) box(x - .07, x + .07, 0, .11, 0, 8.4, '#d8d3c6');
+    // glazed doors: frame, panes, handles, a mat in front
+    const doors = (x0, x1, h, n, frame) => { box(x0 - .1, x1 + .1, .05, h + .12, 0, .1, frame); const w = (x1 - x0) / n; for (let i = 0; i < n; i++) { box(x0 + w * i + .05, x0 + w * (i + 1) - .05, .14, h * .76, .08, .13, '#4f7482'); box(x0 + w * i + .05, x0 + w * (i + 1) - .05, h * .79, h, .08, .13, '#6c93a0'); box(x0 + w * (i + (i % 2 ? .1 : .84)), x0 + w * (i + (i % 2 ? .16 : .9)), 1, 1.5, .13, .18, '#c9d1d4'); } flat(x0 + .2, x1 - .2, .3, 1.5, .056, '#4b4f52'); };
+    doors(-5.7, -1.3, 2.6, 4, '#eef0ee'); box(-7.1, .1, 2.95, 3.22, 0, 3.8, '#f1efe8'); box(-7.12, .12, 3.0, 3.14, 3.78, 3.83, '#b3201d'); for (const x of [-6.6, -.4]) { rod(x, 0, 2.95, 3.4, .11, '#e6e3da'); rod(x, .04, .3, 3.4, .17, '#9c968a'); } for (const x of [-5.2, -3.5, -1.8]) box(x - .35, x + .35, 2.93, 2.955, 1.5, 2.1, [3, 2.8, 2.2]);
+    box(-7, 0, 3.22, 4.06, 3.5, 3.62, '#dfe2e2'); text(6.9, .78, -3.5, 3.64, 3.63, word(c.name, '#1d3f6e', '#f8f8f5', 70));
+    // emergency: red canopy, sign, sliding door
+    doors(5.2, 8, 2.35, 2, '#c0261f'); box(4.2, 9, 2.75, 3.0, 0, 2.7, '#c0261f'); box(4.18, 9.02, 2.84, 2.9, 2.68, 2.73, '#ffffff'); for (const x of [4.5, 8.7]) rod(x, 0, 2.75, 2.45, .07, '#d9dcdc'); box(4.9, 8.3, 3.0, 3.86, 2.35, 2.5, '#9c1c17'); text(3.3, .8, 6.6, 3.43, 2.51, word('ACİL', '#ffffff', '#c9241d'));
+    // ambulance in a marked bay, nose to the left
+    flat(3.3, 10, 5, 7.9, .053, '#a8463a'); for (const [a, b, d, e] of [[3.3, 10, 5, 5.1], [3.3, 10, 7.8, 7.9], [3.3, 3.4, 5, 7.9], [9.9, 10, 5, 7.9]]) flat(a, b, d, e, .057, '#f4f2ea');
+    { const s = new T.Shape(); [[4.0, .42], [3.97, 1.0], [4.1, 1.2], [4.85, 1.42], [5.5, 2.22], [5.8, 2.42], [9.3, 2.46], [9.42, 2.3], [9.42, .42]].forEach((p, i) => i ? s.lineTo(...p) : s.moveTo(...p)); const g = new T.ExtrudeGeometry(s, { depth: 1.76, bevelSize: .06, bevelThickness: .07, bevelSegments: 2, steps: 1 }); q.geo(g, M(0, 0, 5.57), (x, y) => y < .5 ? rgb('#4a4f52') : rgb('#f5f6f4'));
+      for (const [z, d] of [[7.4, 1], [5.5, -1]]) { const k = (x0, x1, y0, y1, c, t = .012) => box(x0, x1, y0, y1, Math.min(z, z + d * t), Math.max(z, z + d * t), c); k(4.1, 9.4, .98, 1.16, '#d3261f'); k(4.3, 9.4, .88, .93, '#1f5ea8'); k(5.35, 6.1, 1.42, 2.08, '#2b3a42'); k(6.5, 7.5, 1.55, 2.08, '#c9d3d6'); k(6.28, 6.29, .5, 2.25, '#9aa3a6'); k(7.72, 7.73, .5, 2.25, '#9aa3a6'); for (const x of [4.95, 8.35]) { q.geo(new T.CylinderGeometry(.4, .4, .03, 18), M(x, .42, z + d * .004, Math.PI / 2), rgb('#2a2d30')); q.geo(new T.CylinderGeometry(.33, .33, .05, 16), M(x, .36, z + d * .02, Math.PI / 2), rgb('#17191b')); q.geo(new T.CylinderGeometry(.19, .19, .06, 12), M(x, .36, z + d * .024, Math.PI / 2), rgb('#c3c9cb')); } }
+      q.quad([4.83, 1.47, 5.66], [4.83, 1.47, 7.24], [5.43, 2.2, 7.18], [5.43, 2.2, 5.72], rgb('#2b3a42')); box(3.88, 3.96, .5, .72, 5.6, 7.3, '#3a4145'); for (const z of [5.8, 7.1]) box(3.9, 4.0, .82, 1.02, z - .16, z + .16, '#e9eef0'); box(5.95, 6.35, 2.46, 2.6, 5.75, 7.15, '#2a62c9'); box(9.43, 9.5, .6, 2.2, 5.7, 7.2, '#e9ebe8'); text(1.9, .3, 8.25, 1.36, 7.425, word('AMBULANS', '#c9241d', '#f5f6f4')); }
+    // garden: hedges with flowers, two benches, a rail beside the entrance
+    for (const [a, b, d, e] of [[-11.8, -7.8, 7.3, 8.1], [-.6, 2.4, 7.3, 8.1], [-11.8, -8.2, .35, 1.1], [1, 3.6, .35, 1.1]]) { const n = Math.round((b - a) / .8); for (let i = 0; i < n; i++) { const h = .5 + Math.sin(i * 2.7 + a) * .05, x = a + (b - a) * (i + .5) / n; pad(q, x, .2 + h * .5, (d + e) / 2, (b - a) / n + .06, h + .3, .68 + (i % 2) * .06, .12, (X, y, Z) => rgb(y > h * .8 ? (Math.round(X * 9) + Math.round(Z * 9)) % 2 ? '#6c9a44' : '#5f8d3e' : y > .3 ? '#4f7f38' : '#36592b'), 0, (i % 3 - 1) * .05); for (let k = 0; k < 4; k++) { const t = i * 2.1 + k * 1.57; q.geo(new T.OctahedronGeometry(.055), M(x + Math.cos(t) * .28, .36 + h, (d + e) / 2 + Math.sin(t) * .22), rgb(['#e2506b', '#f4c23a', '#f5efe2'][(i + k) % 3])); } } }
+    for (const x of [-10, 2.4]) { for (const z of [2.0, 2.2, 2.4]) box(x - .85, x + .85, .46, .5, z - .08, z + .08, '#a4703f'); box(x - .85, x + .85, .62, .92, 1.86, 1.9, '#a4703f'); for (const s of [-.65, .65]) box(x + s - .03, x + s + .03, .05, .9, 1.86, 2.4, '#3f4549'); }
+    for (const z of [.6, 2.6]) rod(-7.6, .05, .95, z, .025, '#c9d1d4', 6); box(-7.625, -7.575, .92, .97, .5, 2.7, '#c9d1d4'); solid.join(q.turn(base));
+    // a doctor and a nurse talk at the door, one waits beside the ambulance, visitors come and go
+    const g = new T.Group(), put = (l, x, z, a) => { const m = wear(l, false), p = new T.Vector3(x, .05, z).applyMatrix4(base); m.position.copy(p); m.rotation.y = c.ry + a; g.add(m); }, team = (r, top, leg) => ({ ...look(r), kind: 0, model: 1, top, leg });
+    put(team(.31, '#f3f5f4', '#e4e8e7'), -.7, 2.5, 2.2); put(team(.64, '#4a7fa8', '#4a7fa8'), .3, 1.9, -1.1); put(team(.87, '#f3f5f4', '#4a7fa8'), 3.6, 5.5, .4); put(look(.47), -8.6, 4.6, 1.9); put(look(.83), -7.7, 4.9, -1.2); put(look(.12), -3.4, 6.4, 3.1); scene.add(g); city.far.push({ g, x: c.x + c.nx * 4, z: c.z + c.nz * 4, r: 14, near: 90 });
+  }
 }
