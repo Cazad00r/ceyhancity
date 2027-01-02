@@ -17,6 +17,7 @@ Yeni bir oturum veya başka bir yapay zekâ [AGENTS.md](AGENTS.md) ile başlar. 
 
 ### Yapılan işin günlüğü (en yenisi üstte)
 
+- Bulut gölgeleri: büyük yumuşak gölgeler şehrin üstünde geziyor; menüde Parçalı bulutlu hava, değişken havada yağmurdan önce bulut toplanıyor.
 - Asfalt: boru kanalı yamaları, yeni dökülmüş kareler, ziftli çatlaklar, silinen çizgiler; ara sokaklarda yağmurda su dolan çukurlar.
 - Kaldığın yerden: oyun kapansa ya da telefon onu kapatsa bile açılışta menü beklemeden aynı yerde, aynı yolcularla, para, konfor, hava ve saatle sürüyor (tools/keep.mjs).
 - Trafik ayrı kolda: en yoğun trafikte ana koldaki hesap orta 0,5 ms yerine 0,1 ms, yüz karenin 95'inde 1,4 ms yerine 0,2 ms. Arabaların adımları hızlarıyla birebir, işçi durursa oyun eski yola dönüyor (tools/beside.mjs).

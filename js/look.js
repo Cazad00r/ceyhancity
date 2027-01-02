@@ -10,14 +10,14 @@ import { reborn } from './textures.js'; import { hook, TINY } from './pack.js';
 const V = (x, y, z) => new T.Vector3(x, y, z), C = h => new T.Color(h);
 export const U = {
   uTime: { value: 0 }, uSun: { value: V(-.55, .8, .5).normalize() }, uSunCol: { value: C('#fff0d2') }, uTop: { value: C('#3f8fd0') }, uMid: { value: C('#8cc0e2') }, uHor: { value: C('#d6e4ea') }, uGlow: { value: C('#fff1d0') }, uGround: { value: C('#8b8574') },
-  uNight: { value: 0 }, uCloud: { value: .5 }, uHeadP: { value: V(0, 0, 0) }, uHeadD: { value: V(0, 0, -1) }, uHeadI: { value: 0 }, uBias: { value: 0 }, uRain: { value: 0 }, uWet: { value: 0 }, tNoise: { value: null },
+  uNight: { value: 0 }, uCloud: { value: .5 }, uPart: { value: 0 }, uHeadP: { value: V(0, 0, 0) }, uHeadD: { value: V(0, 0, -1) }, uHeadI: { value: 0 }, uBias: { value: 0 }, uRain: { value: 0 }, uWet: { value: 0 }, tNoise: { value: null },
   tField: { value: null }, uField: { value: new T.Vector4(0, 0, 1, 1) }, uHub: { value: V(0, 0, 0) }, uFocus: { value: new T.Vector4(3, 120, 520, 1) },   // field.js, and where the picture starts to blur
 };
 // every material sees the same values
 T.Material.prototype.onBeforeCompile = function (s) { Object.assign(s.uniforms, U, this.own); };
 
 const S = T.ShaderChunk, DECL = `
-uniform float uTime, uNight, uCloud, uHeadI, uBias, uRain, uWet; uniform vec3 uSun, uSunCol, uTop, uMid, uHor, uGlow, uGround, uHeadP, uHeadD, uHub; uniform vec4 uField, uFocus; uniform sampler2D tNoise, tField; vec4 gField;
+uniform float uTime, uNight, uCloud, uPart, uHeadI, uBias, uRain, uWet; uniform vec3 uSun, uSunCol, uTop, uMid, uHor, uGlow, uGround, uHeadP, uHeadD, uHub; uniform vec4 uField, uFocus; uniform sampler2D tNoise, tField; vec4 gField;
 vec3 grain(){ return 1.+(fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))))-.5)*vec3(.011,.011,.02); }   // hides the steps of the 32 bit picture
 vec2 six(float s){ s*=s; s*=s*s; float t=s*s; t*=t; return vec2(s,t*t); }   // s to the 6th and to the 48th
 vec3 skyAt(vec3 d){ float h=max(d.y,0.); vec3 c=mix(uHor,uMid,smoothstep(0.,.22,h)); c=mix(c,uTop,smoothstep(.12,.8,h)); vec2 s=six(max(dot(d,uSun),0.)); return c+uGlow*(s.x*.16+s.y*.3)*(1.-uNight); }
@@ -103,7 +103,7 @@ if(vGive>0.&&vGive>fract(52.98*fract(dot(floor(gl_FragCoord.xy),vec2(.0671,.0058
 outgoingLight+=diffuseColor.rgb*(uSunCol*vec3(1.05,1.08,.5)*pow(max(dot(rd,uSun),0.),2.)*.55*(1.-uNight)+vec3(.1,.085,.07)*uNight);
 #endif
 #ifndef BARE
-{ float cl=texture2D(tNoise,wp.xz*.0019+uTime*vec2(.0026,.0011)).r; outgoingLight*=1.-uCloud*.3*smoothstep(.52,.66,cl); }
+{ float cl=texture2D(tNoise,wp.xz*.0026+uTime*vec2(.0115,.0048)).r; outgoingLight*=1.-vec3(1.,.92,.78)*((uCloud*.3+uPart*(.36-.24*uNight))*(1.-uRain)*smoothstep(.52-.07*uPart,.64-.12*uPart,cl)); }   // the shadows of the clouds wander over the town, larger and deeper when it is partly cloudy (uPart)
 #endif
 #ifdef WETS
 // a wet road is darker and mirrors the sky, most of all in the puddles and far away
@@ -243,7 +243,7 @@ void main(){ vec3 d=normalize(vD); vec3 c=skyAt(d); float s=dot(d,uSun);
  // the Taurus mountains stand in the north
  float az=atan(d.x,-d.z), e=clamp((1.75-abs(az+.1))*1.3,0.,1.); float r1=e*(.072+.021*sin(az*9.+1.)+.013*sin(az*23.)+.007*sin(az*57.)+.003*sin(az*131.)), r2=e*(.041+.014*sin(az*13.+4.)+.009*sin(az*31.+2.)+.004*sin(az*83.)); vec3 m=mix(uHor,uMid*.72,.8); float sn=smoothstep(.066,.088,r1)*smoothstep(r1-.016,r1-.002,d.y)*(1.-uNight)*.5; c=mix(c,mix(mix(uHor,m,.62),uSunCol*.98,sn),smoothstep(r1+.0016,r1-.0016,d.y)*step(0.,d.y)*.92); c=mix(c,mix(uHor,m*.9,.8),smoothstep(r2+.0016,r2-.0016,d.y)*step(0.,d.y)*.9);
  // two layers of round summer clouds, lit from the sun's side
- if(d.y>.015){ vec2 p=d.xz/(d.y+.3)*1.25; vec2 w=uTime*vec2(.0016,.0007); vec2 l=normalize(uSun.xz+1e-4)*.035; vec2 q0=p*.12+w, q1=q0+l*.5; float a1=texture2D(tNoise,q0).r*.5+texture2D(tNoise,q0*2.3+.31).r*.3, a=a1+texture2D(tNoise,q0*5.1).r*.13+texture2D(tNoise,q0*9.).g*.07;  float k=smoothstep(.475-uRain*.28,.56-uRain*.15,a)*smoothstep(.02,.12,d.y); vec3 lit=mix(mix(uSunCol,vec3(1.),.6)*1.08+uGlow*pow(max(s,0.),5.)*.5,vec3(.045,.06,.11),uNight); lit=mix(lit,mix(uMid,uHor,.7),uRain*.85*(1.-uNight));
+ if(d.y>.015){ vec2 p=d.xz/(d.y+.3)*1.25; vec2 w=uTime*vec2(.0016,.0007); vec2 l=normalize(uSun.xz+1e-4)*.035; vec2 q0=p*.12+w, q1=q0+l*.5; float a1=texture2D(tNoise,q0).r*.5+texture2D(tNoise,q0*2.3+.31).r*.3, a=a1+texture2D(tNoise,q0*5.1).r*.13+texture2D(tNoise,q0*9.).g*.07;  float k=smoothstep(.475-uRain*.28-uPart*.045,.56-uRain*.15-uPart*.035,a)*smoothstep(.02,.12,d.y); vec3 lit=mix(mix(uSunCol,vec3(1.),.6)*1.08+uGlow*pow(max(s,0.),5.)*.5,vec3(.045,.06,.11),uNight); lit=mix(lit,mix(uMid,uHor,.7),uRain*.85*(1.-uNight));
  if(k>0.){ float b=textureLod(tNoise,q1,0.).r*.5+textureLod(tNoise,q1*2.3+.31,0.).r*.3, ab=(a1-b)*1.15, li=clamp(ab*7.+.62,0.,1.); vec3 sh=mix(mix(uMid,uHor,.55)*.9,vec3(.02,.03,.06),uNight); sh=mix(sh,uMid*.82,uRain*(1.-uNight)); c=mix(c,mix(sh,lit,li),k*.93); }
   vec2 q2=p*vec2(.03,.055)+w*.5+.4; float h=smoothstep(.52,.78,texture2D(tNoise,q2).r*.6+texture2D(tNoise,q2*2.3+.31).r*.4); c=mix(c,mix(uHor,lit,.5),h*.3*smoothstep(.05,.3,d.y)); }
  gl_FragColor=vec4(c*grain(),1.);
