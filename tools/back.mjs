@@ -2,7 +2,7 @@
 import { createRequire } from 'module'; const { chromium } = createRequire(process.env.NODE_MODULES || import.meta.url)('playwright');
 const b = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--autoplay-policy=no-user-gesture-required'] });
 const p = await (await b.newContext({ viewport: { width: 422, height: 195 }, deviceScaleFactor: 1, hasTouch: true, isMobile: true })).newPage(); p.on('pageerror', e => console.log('ERR', e.stack.slice(0, 400)));
-await p.goto(`http://localhost:${process.env.PORT || 8123}/`); await p.waitForFunction(() => window.game, null, { timeout: 90000 }); await p.click('#signGo'); await p.waitForTimeout(3000);
+await p.goto(`http://localhost:${process.env.PORT || 8123}/`); await p.waitForFunction(() => window.game, null, { timeout: 90000 }); await p.waitForTimeout(+process.env.WAIT || 9000); await p.click('#signGo'); await p.waitForTimeout(3000);
 // 40 x 20 points of the still picture, without traffic
 const look = () => p.evaluate(() => { const G = game; G.traffic.clear(); G.traffic.level = 'yok'; G.v.v = 0; G.frame(performance.now()); const c = document.createElement('canvas'); c.width = 40; c.height = 20; const g = c.getContext('2d'); g.drawImage(G.renderer.domElement, 0, 0, 40, 20); return [...g.getImageData(0, 0, 40, 20).data]; });
 const a = await look(); await p.evaluate(() => { const e = game.renderer.getContext().getExtension('WEBGL_lose_context'); e.loseContext(); setTimeout(() => e.restoreContext(), 300); }); await p.waitForTimeout(8000); const c = await look(); let d = 0; for (let i = 0; i < a.length; i++) d += Math.abs(a[i] - c[i]); d /= a.length;

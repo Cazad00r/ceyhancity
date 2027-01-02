@@ -64,8 +64,8 @@ export class City {
     let B = l.B; if (!B) for (let k = 0; k < l.length || !k; k += 5) { B = this.block(l.slice(k, k + 5), B); await breathe(); if (!go()) return null; }
     const J = this.square(B, [i, j]); let r; while (!(r = J.next()).done) { await breathe(); if (!go()) return null; } this.chunks.set('b' + key, { parcel: r.value, x: cx, z: cz, tag: 'b' }); return r.value;
   }
-  // the large pictures leave the phone's memory, one after the other
-  async putAway(go, nap) { for (const t of [this.mat.poster.map, this.mat.board?.map]) if (t && go()) { await X.file(t); await nap(); } }
+  // the large pictures leave the phone's memory, one after the other, whenever the game rests (quiet)
+  async putAway(quiet) { for (const t of [this.mat.poster.map, this.mat.board?.map]) if (t) { await quiet(); await X.file(t); } }
   // goes on as long as go() says so; update() does the rest while driving
   async fill(x, z, go, came) { this.filling = true; for (const q of this.missing(x, z)) { await breathe(true); const p = go() && await this.whole(q, go); if (!p) break; this.pack.put(p); came(); } this.filling = false; }
   // a picture that hangs somewhere: a sign, a name, a flag. near: metres from where on it is not drawn
