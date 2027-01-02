@@ -2,19 +2,20 @@
 
 Yeni bir oturum veya başka bir yapay zekâ [AGENTS.md](AGENTS.md) ile başlar. İstekler ve hedefler [YOLHARITASI.md](YOLHARITASI.md), kalıcı kararlar [BELLEK.md](BELLEK.md) dosyasında. Her adımda hepsi güncellenir ve kaydedilir.
 
-**Son güncelleme:** 2 Ocak 2027, 09:10. **Sürüm:** 0.30. `main` dalı çalışan son sürümdür.
+**Son güncelleme:** 2 Ocak 2027, 09:10. **Sürüm:** 0.31. `main` dalı çalışan son sürümdür.
 
 ### Devralan için: tam olarak nerede kaldık
 
 - **Son biten işler:** 2 Ocak sabahı 0.30: yoldaki takılma, kaldırım boşlukları, yapıtlar. 1-2 Ocak gecesi 0.11'den 0.29'a: navigasyon, Kaptan Köşkü arayüzü, dikey ekran, 27'den 56 kareye (iPhone 13, 0.16), Bozukluk Kasası, 270 derece direksiyon, yeni kavşaklar, yalnız iki mahalle ve tek araç, radyo ve gerçek sesler, "müsait bir yerde" inişleri, pişirilmiş ışık, yeni kabin, ıslak yol ve gece, yeni insanlar ve araçlar, fotoğraf modu, iki kat çabuk açılış, bir kez boyanan zemin. Ayrıntı aşağıdaki günlükte.
 - **Yayın:** GitHub Pages açıldı ve kuruldu: https://cazad00r.github.io/ceyhancity/ . `main` dalına her gönderimde kendiliğinden yenilenir. Ayrı bir Claude önizleme sayfası da var, onu yalnız Claude günceller, geride kalabilir.
-- **Patron'dan beklenenler:** 1) iPhone 13'te 0.30 ile yeni hız testi: "Sürerken" satırları gerçek yoldaki takılmayı gösterir. 2) Yolcu seslerini dinleyip onaylaması (ses işi ayrı yürüyor). 3) Şehit Tuncay Ateş İmam Hatip'in gerçek yeri (şu an tahmin). 4) Bulvarlar için Mapillary anahtarı, istek gelirse ortamın gizli ayarına.
+- **Patron'dan beklenenler:** 1) iPhone 13'te 0.31 ile yeni hız testi (0.30'daki deneme sürüm karışması yüzünden yarıda kaldı): "Sürerken" satırları gerçek yoldaki takılmayı gösterir. 2) Yolcu seslerini dinleyip onaylaması (ses işi ayrı yürüyor). 3) Şehit Tuncay Ateş İmam Hatip'in gerçek yeri (şu an tahmin). 4) Bulvarlar için Mapillary anahtarı, istek gelirse ortamın gizli ayarına.
 - **Açık sorunlar:** 1) iPhone 13, 0.29 testi (Patron'un resmi): 57 kare (ekran 59 Hz ölçüldü), 1519×702, 4. basamak, bir kare 13,3 ms (sınır 16,6), en uzun ara 27 ms; oyun kodu 1,0, çizim kodu 2,0, ışık efektleri 2,3, kenar yumuşatma 3,0 ms. Yani durarak 60'a yetiyor; yoldaki takılma 0.30'da ele alındı, telefonda henüz ölçülmedi. 2) Bellek yaklaşık 376 MB, hedef 330. 3) Gerçek Safari'de hız, ses, ısınma ve fotoğraf paylaşma denenmedi. 4) Yolcular sessiz: iniş istekleri yazıyla çıkıyor, sohbetler görünmüyor (ses onayı bekliyor). 5) Fotoğrafı olmayan sokaklarda binaların görünüşü tahmin.
 - **Büyük fikirler:** [FIKIRLER.md](FIKIRLER.md). Patron seçmeden yapılmaz.
 - **Patron yeni bir şey demezse** aşağıdaki "Sıradaki iş" listesinin başından devam et.
 
 ### Yapılan işin günlüğü (en yenisi üstte)
 
+- **Sürüm 0.31 (2 Ocak):** Patron'un 0.30 hız testi hata verdi: telefonda iki sürümün dosyaları karışmıştı. Her dosya içerik özetiyle istenir ve denetlenir. Denendi: `update.mjs` (yarım yüklenen sürüm alınmıyor, tam olan alınıyor, çevrimdışı açılıyor), `speed.mjs` baştan sona.
 - **Sürüm 0.30 (2 Ocak):** Duran gölge işi 9 kareye yayıldı (yoldaki düzenli takılma), görüntü basamağı yalnız dururken yükselir, hız testine sürüş ölçümü eklendi. 957 dar çim ve toprak şeridi kaldırıma katıldı, kutu motiflerindeki bozuk köşeler düzeldi. Yapıtlar `yapitlar/` altında yeniden kuruldu. Denendi: dört hat (çarpma 0), `whole.mjs` (geç parça 0), fuzz, screen, specks.
 - **Sürüm 0.29:** Teknik Şef: ikimahalle dönüşündeki çarpma, göbeğin iç şeridinden dolmuşun önüne çıkan araçtandı, düzeldi. Şehir tamponları sürerken büyümüyor (39 MB ve olası bir takılma gitti), duvar resmi tuvalleri bırakılıyor; bellek hâlâ yaklaşık 376 MB artı 22 MB tuval (hedef 330, kalanı riskli biçim değişikliği ister). Görünüm Şefi: su birikintileri, halay, köşe araçları (`roads.mjs` hata 0). Robot 7 sefer, çarpma 0, konfor 91-100. Gecenin son sürümü, telefonda ölçülmedi. Yayından sonra ek deneme: karmaşa 6 tohum çarpma 0, iniş isteği, biniş, kavşaklar (415) ve para üstü (2029 ödeme) temiz.
 - **Sürüm 0.28:** Son denetim. Teknik Şef oyunu eski kayıtla baştan sona oynadı (notlar, menü, sefer, iniş isteği, yağmur, gece, ekran çevirme, radyo, çay, garaj, fotoğraf): hata yok, üç seferde bellek 148 MB'ta sabit, 0.16 önbelleğinden güncelleme karışmıyor. Hafif çarpmaların sebebi, duraktan çıkan dolmuşu sıkışarak geçen araçlardı, düzeldi. Görünüm Şefi bütün ekranları ve 30 yeri iPhone görünümünde inceledi. Görüntü sayaçları 41/37/40 çizim, `specks` 369/167. Telefonda ölçülmedi.

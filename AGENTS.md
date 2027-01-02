@@ -36,6 +36,7 @@ OUT=/tmp node tools/shot.mjs '[["anaokulu",527,-777,-15,4]]'  # bir yerin ekran 
 node tools/perf.mjs                     # üçgen ve çizim sayısı
 node tools/load.mjs chase               # yükün dökümü (chase veya cabin); who.mjs en ağır nesneler, spike.mjs en uzun işler
 node tools/ui.mjs                       # sürüş ekranı: resimler ve üst üste binen düğmeler
+node tools/update.mjs                   # güncelleme denemesi: yarım yüklenmiş yeni sürüm, iki sürümün dosyaları karışmamalı, çevrimdışı açılış
 node tools/road.mjs 0 20                 # sürerken her karenin süresi: takılma arar ([hat] [saniye] [başlangıç m] [GxY])
 OUT=/tmp node tools/whole.mjs 0 60 900 150   # sürerken eksik parça, boş kaplama, bozuk model ve resimler ([hat] [baş] [metre] [resim aralığı] [chase|cabin] [saat])
 node tools/speed.mjs                    # oyun içi hız testini çalıştırır

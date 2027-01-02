@@ -1,7 +1,14 @@
 // Made by tools/app.py from tools/sw.js, do not edit the copy in the root. Keeps one complete version of the game on the phone:
 // a new version is fetched as a whole beside the old one and takes over when the player taps "Yeni sürüm hazır" or reopens the app.
 const V = '__V__', FILES = __FILES__;
-self.addEventListener('install', e => e.waitUntil(caches.open(V).then(c => c.addAll(FILES.map(f => new Request(f, { cache: 'no-cache' }))))));
+// FILES: name -> what its content must add up to. A server may still hand out the old file for some minutes after a new version: such a file is asked for
+// again past every store in between, and if it stays wrong the new version is not taken at all (the old, complete one goes on)
+const sum = async b => [...new Uint8Array(await crypto.subtle.digest('SHA-256', b))].map(x => x.toString(16).padStart(2, '0')).join('');
+async function bring(c, f, want) {
+  for (let i = 0; i < 3; i++) { const r = await fetch(`${f}?v=${want.slice(0, 10)}${i ? '-' + Date.now() : ''}`, { cache: i ? 'reload' : 'no-cache' }).catch(() => null); if (!r?.ok) continue; const b = await r.arrayBuffer(); if (await sum(b) === want) return c.put(f, new Response(b, { headers: { 'Content-Type': r.headers.get('Content-Type') || '' } })); }
+  throw new Error('not the right file: ' + f);
+}
+self.addEventListener('install', e => e.waitUntil(caches.open(V).then(c => Promise.all(Object.entries(FILES).map(([f, want]) => bring(c, f, want)))).catch(async x => { await caches.delete(V); throw x; })));
 self.addEventListener('activate', e => e.waitUntil(caches.keys().then(k => Promise.all(k.filter(n => n !== V).map(n => caches.delete(n)))).then(() => self.clients.claim())));
 self.addEventListener('message', e => { if (e.data === 'go') self.skipWaiting(); });
 self.addEventListener('fetch', e => {

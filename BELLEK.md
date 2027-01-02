@@ -77,3 +77,4 @@
 - `even()` kare adımlarını yumuşatır: ekran 16 ve 17 ms arasında gidip gelince hareket titremesin.
 - `data/details.json` içindeki kaldırım, bina çevresindeki taşla arasında kalan ince çim şeritlerini de kapsar (`streets.py`, "strips closed").
 - Değişken adı gölgeleme tuzağı: `details.js` kutu motifinde `c` renk olmuştu, köşeler NaN çıkıyordu. `whole.mjs` "broken model" diye bulur.
+- **Sürüm karışması (0.31):** Patron'un iPhone'unda 0.30'da eski `main.js` ile yeni `speed.js` birlikte çalıştı ("road is not a function"). Dosyalar 10 dakika önbellekte kalabiliyor ve sunucu yeni sürümü dosya dosya gösteriyor. Artık her dosya içeriğinin özetiyle istenir (`?v=`, `index.html` içindeki importmap, `tools/app.py` yazar) ve `sw.js` her dosyanın özetini denetler, biri yanlışsa yeni sürümü hiç almaz. Bu yüzden `tools/app.py` çalışmadan kaydedilen sürüm telefonlara inmez.

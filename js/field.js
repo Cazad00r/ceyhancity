@@ -14,7 +14,7 @@ export class Field {
     let x0 = 1e9, z0 = 1e9, x1 = -1e9, z1 = -1e9; for (const r of W.near.rings || []) for (const [x, z] of r) { x0 = Math.min(x0, x); z0 = Math.min(z0, z); x1 = Math.max(x1, x); z1 = Math.max(z1, z); }
     this.x = x0 - 70; this.z = z0 - 70; this.w = Math.ceil((x1 - x0 + 140) / CELL); this.h = Math.ceil((z1 - z0 + 140) / CELL); this.noise = noise; this.N = size; this.suns = suns.map(plain); this.known = []; this.at = new T.Vector4(this.x, this.z, 1 / (this.w * CELL), 1 / (this.h * CELL));
     const town = this.town = { x: this.x, z: this.z, w: this.w, h: this.h, houses: W.buildings.map(b => ({ p: b.p, h: b.h })), trees: W.trees.flat().map(t => [t[0], t[1]]), roads: (W.plan?.road || []).map(r => r.rings) };
-    this.beside = new Promise((done, fail) => { const w = this.worker = new Worker(new URL('./fieldwork.js', import.meta.url), { type: 'module' }); w.onmessage = e => done(e.data); w.onerror = e => { e.preventDefault?.(); fail(new Error('worker')); }; w.postMessage({ town, noise, N: size, suns: this.suns }); }).catch(() => null);
+    this.beside = new Promise((done, fail) => { const w = this.worker = new Worker(new URL('./fieldwork.js' + (window.STAMP?.['js/fieldwork.js'] || ''), import.meta.url), { type: 'module' }); w.onmessage = e => done(e.data); w.onerror = e => { e.preventDefault?.(); fail(new Error('worker')); }; w.postMessage({ town, noise, N: size, suns: this.suns }); }).catch(() => null);
   }
   // ready when the worker is; without one it is done here, in slices (breathe.js)
   async make(through) {

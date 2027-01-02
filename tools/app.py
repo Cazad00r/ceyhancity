@@ -5,6 +5,12 @@ import glob, hashlib, json, os, re
 os.chdir(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'))
 NAME, SHORT, SUB = 'Müsait Bir Yerde', 'Müsait', 'Ceyhan Dolmuş Simülatörü'   # full name, name under the icon, line under the title
 h = open('index.html').read()
+# Every file is asked for by its content (?v=...): a browser or a server in between can then never mix files of two versions (2 Jan 2027: a phone ran an old main.js with a new speed.js)
+H = lambda f: hashlib.sha256(open(f, 'rb').read()).hexdigest()
+M = sorted(glob.glob('js/*.js') + glob.glob('vendor/*.js')); stamp = lambda f: f'{f}?v={H(f)[:10]}'
+MEND = '''addEventListener('error',e=>{if(window.game||!navigator.onLine||!(e.target?.tagName==='SCRIPT'||/import|export|module/i.test(e.message||'')))return;try{if(sessionStorage.mend)return;sessionStorage.mend=1}catch{return}(async()=>{try{for(const k of await caches.keys())if(k.startsWith('oyun-'))await caches.delete(k);for(const r of await navigator.serviceWorker.getRegistrations())await r.unregister()}catch{}location.reload()})()},true)'''
+h = re.sub(r'<!--stamp-->.*?<!--/stamp-->', lambda m: '<!--stamp--><script type="importmap">' + json.dumps({'imports': {'./' + f: './' + stamp(f) for f in M}}, separators=(',', ':')) + '</script><script>window.STAMP=' + json.dumps({f: '?v=' + H(f)[:10] for f in ('data/open.json', 'js/fieldwork.js')}, separators=(',', ':')) + ';' + MEND + '</script><!--/stamp-->', h, flags=re.S)
+h = re.sub(r'(<(?:link|script)[^>]* (?:href|src)=")((?:css|js|vendor|data)/[^"?]+)(?:\?v=\w+)?"', lambda m: m[1] + (m[2] if m[2].endswith('.woff2') else stamp(m[2])) + '"', h)
 h = re.sub(r'<title>.*?</title>', f'<title>{NAME}</title>', h)
 h = re.sub(r'(<meta name="apple-mobile-web-app-title" content=")[^"]*', lambda m: m[1] + SHORT, h)
 h = re.sub(r'(<h1 class="name">).*?(</h1>)', lambda m: m[1] + NAME + (f'<small>{SUB}</small>' if SUB else '') + m[2], h)
@@ -17,5 +23,6 @@ json.dump({'id': './', 'name': NAME + (f': {SUB}' if SUB else ''), 'short_name':
 F = ['index.html', 'manifest.json'] + sorted(f for d in ('css', 'js', 'data', 'sound', 'konusma', 'vendor', 'icons') for f in glob.glob(d + '/*') if not f.endswith('.txt') and (not f.startswith('data/') or f == 'data/open.json') and not f.startswith(('sound/midibus', 'sound/servis')))   # the phone gets the open neighbourhoods and the dolmuş only
 T = open('tools/sw.js').read(); d = hashlib.sha256(T.encode())
 for f in F: d.update(f.encode() + open(f, 'rb').read())
-open('sw.js', 'w').write(T.replace('__V__', 'oyun-' + d.hexdigest()[:10]).replace('__FILES__', json.dumps(['./'] + F[1:])))
+L = {f: H(f) for f in F}; L['./'] = L.pop('index.html')
+open('sw.js', 'w').write(T.replace('__V__', 'oyun-' + d.hexdigest()[:10]).replace('__FILES__', json.dumps(L, separators=(',', ':'))))
 print(NAME, len(F), 'files', sum(map(os.path.getsize, F)) // 1024, 'KB')

@@ -11,7 +11,7 @@ export const W = {};
 export const hyp = (a, b, c = 0) => Math.sqrt(a * a + b * b + c * c);
 
 export async function load(onProgress) {
-  const r = await fetch(FILE); if (!r.ok) throw new Error(`${FILE}: ${r.status}`); let raw;
+  const r = await fetch(FILE + (globalThis.STAMP?.[FILE.replace('./', '')] || '')); if (!r.ok) throw new Error(`${FILE}: ${r.status}`); let raw;
   if (!r.body) raw = await r.json(); else {
     const rd = r.body.getReader(), parts = []; let got = 0;
     for (;;) { const { done, value } = await rd.read(); if (done) break; parts.push(value); got += value.length; onProgress(Math.min(1, got / APPROX)); }
