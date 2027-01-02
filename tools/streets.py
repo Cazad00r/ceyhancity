@@ -1,5 +1,6 @@
 # The ground plan of the open neighbourhoods, made once and for all from the street lines: run after tidy.py.  python3 tools/streets.py
 # Writes data/details.json["street"]: asphalt, pavement, medians, kerbs and road paint that fit each other. Running it twice changes nothing. Needs shapely.
+# tools/details.json["drives"]: {"area": [[x, y], ...]} asphalt across the pavement, as at a petrol station
 #   road    pieces of the carriageways [big street?, ring, holes...] in cm, cut into squares; walk the same for the pavement
 #   medians [red and white?, paved?, ring] in dm; kerbs, drops (lowered kerb) lines in cm
 #   paint   [x0, y0, x1, y1, width] in cm, yield [x, y, angle], arrow [x, y, angle, kind 0 ahead, 1 ahead and right, 2 ahead and left]
@@ -104,10 +105,12 @@ def squares(g, size=72):
             for j in range(math.floor(y0 / size), math.floor(y1 / size) + 1):
                 q = p.intersection(box(i * size, j * size, (i + 1) * size, (j + 1) * size)); out += [k for k in polys(q) if k.area > .05]
     return out
-simp = lambda g: g.simplify(.06); big2, small2, walk2 = simp(AB), simp(AS.buffer(.04)), simp(S)
+# asphalt beside the street, written by hand in details.json: where vehicles drive across the pavement, as at the petrol station; the kerb is lowered there
+DRIVE = unary_union([Polygon(q["area"]).buffer(.9).buffer(-.9) for q in json.load(open("tools/details.json")).get("drives", [])]).intersection(near); DRIVE = unary_union([p for p in polys(DRIVE.difference(full)) if p.area > 1]); S = S.difference(DRIVE)
+simp = lambda g: g.simplify(.06); big2, small2, walk2 = simp(AB), simp(unary_union([AS.buffer(.04), DRIVE.buffer(.04).difference(AB)])), simp(S)
 road = pieces(squares(small2), 0) + pieces(squares(big2), 1); walk = pieces(squares(walk2))
 # ---------- road paint ----------
-tree = []; paint = []; yields = []; arrows = []; zebra = []; inner = A.buffer(-.28)
+tree = []; paint = []; yields = []; arrows = []; zebra = [DRIVE.buffer(.5)]; inner = A.buffer(-.28)
 def bar(a, b, w): 
     if inner.contains(LineString([a, b])): paint.append([round(v * 100) for v in (*a, *b, w)])
 def frame(L, s):
@@ -185,7 +188,7 @@ for g in polys(full):
                 if l.geom_type == "LineString" and l.length > (.4 if lo else 1): (drops if lo else kerbs).append(steps(l.coords))
 # ---------- nothing stands on the asphalt ----------
 n = {}; from shapely.prepared import prep
-pa = prep(A.buffer(.15)); pm = prep(M.buffer(-.35))
+A = unary_union([A, DRIVE]); pa = prep(A.buffer(.15)); pm = prep(M.buffer(-.35))
 for s in ("plants", "trees"):
     for k, l in d[s].items():
         keep = [p for p in l if not pa.contains(Point(p[0] / 10, p[1] / 10)) and (s == "trees" or pm.contains(Point(p[0] / 10, p[1] / 10)) or not near.contains(Point(p[0] / 10, p[1] / 10)))]; n[k] = len(l) - len(keep); d[s][k] = keep
@@ -215,6 +218,6 @@ d["noTrees"] = [v for q in sorted(cut) for v in q]
 for p in d["posts"] + d["boards"]:
     o = 1 if p in d["posts"] else 0; q = Point(p[o] / 10, p[o + 1] / 10)
     if pa.contains(q) and not M.contains(q): b = A.boundary; m = b.interpolate(b.project(q)); l = q.distance(m) or 1; p[o] = round((m.x + (m.x - q.x) / l * .7) * 10); p[o + 1] = round((m.y + (m.y - q.y) / l * .7) * 10); n["posts"] = n.get("posts", 0) + 1
-d["street"] = dict(road=road, walk=walk, medians=[[a, b] + [round(v * 10) for xy in s.exterior.coords[:-1] for v in xy] for a, b, s in med], kerbs=kerbs, drops=drops, paint=paint, give=yields, arrow=arrows)
+d["street"] = dict(road=road, walk=walk, medians=[[a, b] + [round(v * 10) for xy in s.exterior.coords[:-1] for v in xy] for a, b, s in med], kerbs=kerbs, drops=drops, paint=paint, give=yields, arrow=arrows, drive=[steps(p.exterior.coords[:-1]) for p in polys(DRIVE)])
 json.dump(D, open("data/details.json", "w"), ensure_ascii=False, separators=(",", ":"))
 pts = lambda l: sum(len(r) // 2 for p in l for r in p if isinstance(r, list)); print("road", len(road), pts(road), "walk", len(walk), pts(walk), "medians", len(med), "paved", sum(m[1] for m in med), "kerbs", len(kerbs), sum(len(k) // 2 for k in kerbs), "drops", len(drops), "paint", len(paint), "give way", len(yields), "arrows", len(arrows), {k: v for k, v in n.items() if v}, "bytes", len(json.dumps(d["street"], separators=(",", ":"))))
