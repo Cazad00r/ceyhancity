@@ -4,9 +4,16 @@ import { Buf, rgb, shade } from './buf.js';
 const lerp = (a, b, t) => a + (b - a) * t, TAU = Math.PI * 2, kept = new Map(), K = '#2c3236';
 export const M = (x, y, z, rx = 0, ry = 0, rz = 0) => new T.Matrix4().compose(new T.Vector3(x, y, z), new T.Quaternion().setFromEuler(new T.Euler(rx, ry, rz)), new T.Vector3(1, 1, 1));
 // box with soft edges: 108 triangles, smooth light on the edges
-export function soft(w, h, d, r) {
+export function soft(w, h, d, r, seg = 1) {
+  if (seg > 1) return plump(w, h, d, r, seg);
   const key = [w, h, d, r].join(); let g = kept.get(key); if (g) return g; g = new T.BoxGeometry(1, 1, 1, 3, 3, 3); const p = g.attributes.position, n = g.attributes.normal, half = [w / 2, h / 2, d / 2], v = new T.Vector3(), q = new T.Vector3();
   for (let i = 0; i < p.count; i++) { for (let a = 0; a < 3; a++) { const t = p.getComponent(i, a), H = half[a], R = Math.min(r, H * .98), e = Math.abs(t) > .3 ? H : H - R; v.setComponent(a, Math.sign(t) * e); q.setComponent(a, Math.sign(t) * Math.min(Math.abs(v.getComponent(a)), H - R)); } v.sub(q); const R = v.length(); v.normalize(); n.setXYZ(i, v.x, v.y, v.z); p.setXYZ(i, q.x + v.x * Math.min(r, R), q.y + v.y * Math.min(r, R), q.z + v.z * Math.min(r, R)); }
+  kept.set(key, g); return g;
+}
+// the same box with edges that stay round from near: seg steps in every edge, one long face between them
+function plump(w, h, d, r, seg) {
+  const key = ['round', w, h, d, r, seg].join(); let g = kept.get(key); if (g) return g; const n = seg * 2 + 1, H = [w / 2, h / 2, d / 2], R = Math.min(r, ...H.map(q => q * .98)); g = new T.BoxGeometry(1, 1, 1, n, n, n); const p = g.attributes.position, N = g.attributes.normal, v = new T.Vector3(), q = new T.Vector3();
+  for (let i = 0; i < p.count; i++) { for (let a = 0; a < 3; a++) { const t = Math.round((p.getComponent(i, a) + .5) * n), low = t <= seg, e = low ? -1 : 1, k = (low ? seg - t : t - seg - 1) / seg; q.setComponent(a, e * (H[a] - R)); v.setComponent(a, e * Math.tan(k * Math.PI / 4)); } v.normalize(); N.setXYZ(i, v.x, v.y, v.z); p.setXYZ(i, q.x + v.x * R, q.y + v.y * R, q.z + v.z * R); }
   kept.set(key, g); return g;
 }
 // box with its edges cut off: 44 triangles instead of 108, for the many small parts of a cabin
@@ -19,7 +26,7 @@ function cut(w, h, d, r) {
   g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(p, 3)); g.setAttribute('normal', new T.Float32BufferAttribute(n, 3)); g.setIndex(i); kept.set(key, g); return g;
 }
 export const chip = (b, x, y, z, w, h, d, r, c, rx = 0, ry = 0, rz = 0) => b.geo(cut(w, h, d, r), M(x, y, z, rx, ry, rz), typeof c === 'string' ? rgb(c) : c);
-export const pad = (b, x, y, z, w, h, d, r, c, rx = 0, ry = 0, rz = 0) => b.geo(soft(w, h, d, r), M(x, y, z, rx, ry, rz), typeof c === 'string' ? rgb(c) : c);
+export const pad = (b, x, y, z, w, h, d, r, c, rx = 0, ry = 0, rz = 0, seg = 1) => b.geo(soft(w, h, d, r, seg), M(x, y, z, rx, ry, rz), typeof c === 'string' ? rgb(c) : c);
 // one wheel, its face towards +x: tyre, rim, dish with holes, hub and nuts
 export function wheel(r, { rim, holes = 8, band, cap }) {
   const b = new Buf(), R = [[-.11, .6], [-.11, .9], [-.09, 1], [.11, 1], [.145, .955], [.152, .84], [.14, .735], [.15, .715], [.15, .675], [.134, .65], [.122, .6], [.12, .52], [.135, .3], [.138, .27], [.136, .2], [.152, .17], [.152, .001]];

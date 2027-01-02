@@ -5,7 +5,7 @@
 import { createRequire } from 'module'; import fs from 'fs'; const { chromium } = createRequire(process.env.NODE_MODULES || import.meta.url)('playwright');
 const [out = '.', cars = 'dolmus,midibus,servis', time = 'gunduz', up] = process.argv.slice(2), W = up ? 300 : 560, H = up ? 640 : 300;
 const b = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] }), p = await b.newPage({ viewport: { width: W, height: H } }); p.on('pageerror', e => console.log('ERR', e.message));
-await p.goto(`http://localhost:${process.env.PORT || 8123}/?tek`); await p.waitForFunction(() => window.game, null, { timeout: 120000 }); fs.mkdirSync(out, { recursive: true });
+await p.goto(`http://localhost:${process.env.PORT || 8123}/?tek`); await p.waitForFunction(() => window.game, null, { timeout: 45000 }); fs.mkdirSync(out, { recursive: true });
 for (const car of cars.split(',')) {
   const d = await p.evaluate(async ([car, time, W, H]) => {
     const G = game; (await import('/js/fleet.js')).FLEET.forEach(f => f.soon = false); G.renderer.setAnimationLoop(null); document.querySelectorAll('.sheet,#hud').forEach(e => e.style.display = 'none'); G.save.car = car; G.choose(car); G.look.set(time === 'delik' ? 'gunduz' : time); G.weather.set('acik', true); G.start(G.LINES[0], false); G.mode = 'cabin'; let n = performance.now(); for (let k = 0; k < 4; k++) G.frame(n += 33); let holes = 0; const hunt = time === 'delik', T = G.scene.constructor && await import('/vendor/three.module.min.js'), keep = new Set();

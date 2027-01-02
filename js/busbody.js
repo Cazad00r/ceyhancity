@@ -10,7 +10,7 @@ import { Screen, Mirror } from './weather.js';
 import { wheelAngle } from './controls.js';
 import { Rig, Sheet } from './rig.js';
 import * as ART from './busart.js';
-import { chip, pad, wheel, shape, round, rim, pane as win, seam, frame, handle, band, bowl, frit, cooler } from './bodyparts.js';
+import { chip, pad, soft, wheel, shape, round, rim, pane as win, seam, frame, handle, band, bowl, frit, cooler } from './bodyparts.js';
 
 const M = (x, y, z, rx = 0, ry = 0, rz = 0) => new T.Matrix4().compose(new T.Vector3(x, y, z), new T.Quaternion().setFromEuler(new T.Euler(rx, ry, rz)), new T.Vector3(1, 1, 1));
 const FONT = '"Barlow Semi Condensed",Arial', K = '#282d31', lerp = (a, b, t) => a + (b - a) * t, clamp = (v, a, b) => Math.max(a, Math.min(b, v));
@@ -54,6 +54,8 @@ class Skin {
       const put = (buf, col, flip) => { const v = q.map(([a, b]) => { const p = P(a, b), t = N[a][b], g = flip ? -1 : 1; if (buf === inn) p.addScaledVector(t, -.025); return buf.v(p.x * s, p.y, p.z, t.x * s * g, t.y * g, t.z * g, 0, 0, low ? dusty(col, (1 - clamp((p.y - .3) / .5, 0, 1)) * (.3 + .12 * Math.sin(p.z * 2.3 + s) + .08 * Math.sin(p.z * 5.1))) : col); }), w = (s > 0) !== !!flip; buf.i.push(...(w ? [v[0], v[2], v[1], v[0], v[3], v[2]] : [v[0], v[1], v[2], v[0], v[2], v[3]])); };
       if (c === 'glass' || c === 'screen') { put(c === 'glass' ? side : front, rgb(c === 'glass' ? '#1a2229' : '#5b7480')); put(back, rgb('#bcd3da'), true); } else { low = y < .8; put(out, shade(rgb(c), .88 + .12 * clamp((y - .3) / 1.2, 0, 1))); low = false; const l = lining(y, where); if (l) put(inn, rgb(l), true); }
     }
+    // the last outline is closed: without this one sees the sky through the middle of the ceiling
+    { const r = this.rows[m - 1], g = G[m - 1], col = rgb(paint({ y: r[0], z: 0, x: 0, s: 1, part: 'side', k: 7 }) || '#ffffff'), low = rgb(lining(r[0])); for (let k = 0; k < n - 1; k++) { const [x0, z0] = g[k], [x1, z1] = g[k + 1]; if (z1 - z0 < 1e-4) continue; const A = y => [[-x0, y, z0], [x0, y, z0], [x1, y, z1], [-x1, y, z1]], up = A(r[0]), dn = A(r[0] - .025); out.quad(up[3], up[2], up[1], up[0], col); inn.quad(...dn, low); } }
     return { out, inn, side, front, back };
   }
   frontZ(x, y) { const [, f, , w, cf] = this.row(y), a = Math.min(Math.abs(x), w - .002), c = w - cf, q = f + this.bow * Math.min(a, c) ** 2; return a <= c ? q : q + cf * (1 - Math.sqrt(Math.max(0, 1 - ((a - c) / cf) ** 2))); }
@@ -84,6 +86,41 @@ function skin3(b, rows, cols) {
   for (let j = 0; j < m - 1; j++) for (let i = 0; i < n - 1; i++) { const A = o + j * n + i, D = A + n; b.i.push(A, D, D + 1, A, D + 1, A + 1); }
 }
 
+// The floor of the cabin from wall to wall, whatever the outline of the body: rubber with ribs, darker at the edges, a skirting along the walls, a metal strip at the door,
+// round wheel arches, and in front of the driver's feet a sloping board up under the dashboard with three pedals. Nothing of the road may be seen past it
+function ground(b, k, skin, car, zf, zr) {
+  const Y = .5, [ex, , ez] = k.eye, tone = rgb({ dolmus: '#6a655c', midibus: '#59616a', servis: '#55585b' }[car.id]), rug = rgb({ dolmus: '#3d3b37', midibus: '#2f343a', servis: '#303336' }[car.id]), [d0, d1] = car.door, toe = ez - 1.0, edge = skin.half(skin.row(Y)).map(([x, z]) => [Math.max(0, x - .008), z]).filter((p, i, a) => !i || p[1] - a[i - 1][1] > -1e-4), LINES = [[0, 1], [.5, 1], [.8, .97], [.93, .82], [1, .5]];
+  const cut = []; edge.forEach((p, i) => { const q = edge[i + 1]; if (q && p[1] < toe && q[1] > toe) cut.push([lerp(p[0], q[0], (toe - p[1]) / (q[1] - p[1])), toe]); if (p[1] >= toe) cut.push(p); });
+  for (let i = 0; i < cut.length - 1; i++) { const [x0, z0] = cut[i], [x1, z1] = cut[i + 1]; for (const s of [-1, 1]) {
+    for (let j = 0; j < LINES.length - 1; j++) { const [a, f] = LINES[j], [c, g] = LINES[j + 1], q = [[s * x0 * a, Y, z0], [s * x0 * c, Y, z0], [s * x1 * c, Y, z1], [s * x1 * a, Y, z1]], C = [shade(tone, f), shade(tone, g), shade(tone, g), shade(tone, f)]; if (s > 0) b.quad(q[3], q[2], q[1], q[0], [C[3], C[2], C[1], C[0]]); else b.quad(...q, C); }
+    const o = s > 0 ? [[x1, z1], [x0, z0]] : [[-x0, z0], [-x1, z1]]; b.quad([o[0][0], Y - .1, o[0][1]], [o[1][0], Y - .1, o[1][1]], [o[1][0], Y, o[1][1]], [o[0][0], Y, o[0][1]], shade(tone, .45));
+    if (s > 0 && (z0 + z1) / 2 > d0 - .04 && (z0 + z1) / 2 < d1 + .04) continue; const t = .05, L = Math.hypot(x1 - x0, z1 - z0); if (L < .01) continue; const e = ([x, z]) => [x - Math.sign(x) * (Math.abs(x) > .5 ? t : 0), z - (z > 3 || Math.abs(x) < .5 ? t : 0)], [A, B] = o, P = e(A), Q = e(B);   // skirting
+    b.quad([Q[0], Y, Q[1]], [P[0], Y, P[1]], [P[0], Y + .13, P[1]], [Q[0], Y + .13, Q[1]], [shade(rug, .7), shade(rug, .7), shade(rug, 1.2), shade(rug, 1.2)]); b.quad([Q[0], Y + .13, Q[1]], [P[0], Y + .13, P[1]], [A[0], Y + .145, A[1]], [B[0], Y + .145, B[1]], shade(rug, 1.45));
+  } }
+  const end = cut[cut.length - 1][1] - .1; for (let x = -.84; x < .85; x += .07) b.quad([x - .011, Y + .002, end], [x + .011, Y + .002, end], [x + .011, Y + .002, toe], [x - .011, Y + .002, toe], shade(tone, 1.13));
+  { const x = skin.row(Y)[3]; chip(b, x - .045, Y + .006, (d0 + d1) / 2, .07, .014, d1 - d0 - .02, .005, '#b9bfc2'); for (let i = 0; i < 3; i++) block(b, x - .066 + i * .018, x - .06 + i * .018, Y + .013, Y + .0155, d0 + .05, d1 - .05, '#767d81'); }
+  for (const s of [-1, 1]) for (const z of [zf, zr]) { const R = k.wheel + .125, n = 20, x0 = s * .715, x1 = s * (skin.row(.6)[3] - .01), at = (a, r, x) => [x, Math.max(Y, k.wheel + Math.sin(a) * r), z + Math.cos(a) * r]; for (let i = 0; i < n; i++) { const a = Math.PI * i / n, c = Math.PI * (i + 1) / n, f = .75 + .5 * Math.sin((a + c) / 2), top = [at(a, R, x0 + s * .03), at(c, R, x0 + s * .03), at(c, R, x1), at(a, R, x1)], rim = [at(a, R - .03, x0), at(c, R - .03, x0), at(c, R, x0 + s * .03), at(a, R, x0 + s * .03)], side = [[x0, Y, z + Math.cos(a) * (R - .03)], [x0, Y, z + Math.cos(c) * (R - .03)], at(c, R - .03, x0), at(a, R - .03, x0)]; for (const [q, g] of [[top, f], [rim, f * 1.1], [side, .8]]) b.quad(...(s > 0 ? q.reverse() : q), shade(tone, g * .8)); } }
+  // the board under the dashboard, a heel mat and the pedals: clutch, brake, and a long one for the gas
+  const w = skin.row(.7)[3] - .012; sweep(b, [[ez - 1.16, 1.02, shade(rug, .25)], [ez - 1.14, .86, shade(rug, .55)], [ez - 1.1, .68, shade(rug, .85)], [ez - 1.05, .57, rug], [ez - .97, .502, shade(rug, 1.1)]], -w, w, 2);
+  if (car.id !== 'dolmus') { chip(b, ex, Y + .01, ez - .68, .62, .018, .56, .008, '#1d2022'); for (let i = 0; i < 8; i++) block(b, ex - .27, ex + .27, Y + .018, Y + .023, ez - .9 + i * .06, ez - .885 + i * .06, '#2f3437'); }
+  for (const [x, y, h, lean] of [[-.15, .66, .07, .5], [.02, .665, .07, .5], [.15, .605, .17, .72]]) { const z = ez - 1.0 + (h > .1 ? .02 : .03), m = M(ex + x, y, z, -lean), q = new Buf(); if (h < .1) tube(b, [ex + x, y, z - .01], [ex + x, .93, ez - 1.1], .009, '#8d969a', 7); chip(q, 0, 0, 0, .066, h, .016, .006, '#17191b'); for (let i = 0; i < h / .018 - 1; i++) chip(q, 0, -h / 2 + .016 + i * .018, .009, .05, .006, .004, .002, '#4b5256'); chip(q, 0, 0, -.007, .074, h + .008, .008, .003, '#a9b1b5'); b.join(q.turn(m)); }
+}
+// inside of a front door: card with a lighter field, soft sill, arm rest, pull handle, loudspeaker and a pocket. s: side, z0..z1: its ends
+function doorCard(b, skin, s, z0, z1, { card, field, dark, metal, sill }) {
+  const W = y => skin.row(y)[3], x = y => s * (W(y) - .03), L = z1 - z0, z = (z0 + z1) / 2; pad(b, s * (W(sill) - .035), sill, z, .07, .07, L, .03, dark); chip(b, x(.92), (.56 + sill - .05) / 2, z, .04, sill - .61, L - .02, .018, card); chip(b, x(1.1) - s * .018, sill - .16, z, .018, .17, L - .1, .008, field); chip(b, x(1.1) - s * .024, sill - .25, z, .012, .01, L - .1, .004, metal);
+  pad(b, x(1) - s * .035, .965, z + .04, .075, .06, L * .62, .026, dark); chip(b, x(1) - s * .03, sill - .14, z - L * .3, .016, .036, .12, .007, metal); for (const e of [-.05, .05]) b.geo(new T.BoxGeometry(.03, .012, .012), M(x(1) - s * .02, sill - .14, z - L * .3 + e), rgb('#2a2e31'));
+  const sp = z0 + .17; b.geo(new T.CylinderGeometry(.085, .09, .016, 24), M(x(.72) - s * .022, .73, sp, 0, 0, Math.PI / 2), rgb(dark)); for (const r of [.02, .04, .06]) b.geo(new T.TorusGeometry(r, .0035, 4, 20), M(x(.72) - s * .031, .73, sp, 0, Math.PI / 2), rgb('#565d61')); chip(b, x(.72) - s * .03, .7, sp + .12 + (z1 - sp - .14) / 2, .06, .15, z1 - sp - .16, .02, dark); chip(b, x(.72) - s * .03, .773, sp + .12 + (z1 - sp - .14) / 2, .04, .012, z1 - sp - .2, .005, '#0e1012');
+}
+// ceiling of padded cloth, arched from wall to wall: it covers the sheet of the roof and the feet of everything that stands on it
+function headliner(b, skin, y0, y1, c, c2) {
+  const e = skin.half(skin.row(y0)).map(([x, z]) => [Math.max(0, x - .004), z]), o = [...e, ...e.slice(1, -1).reverse().map(([x, z]) => [-x, z])], n = o.length, zs = e.map(p => p[1]), za = Math.min(...zs), zb = Math.max(...zs), L = [[1, 0], [.985, .1], [.95, .24], [.88, .45], [.78, .66], [.62, .84], [.4, .95], [.18, 1]], W = e.reduce((m, p) => Math.max(m, p[0]), 0), col = rgb(c).map((v, i) => v * [.95, 1.15, 1.6][i]), at = b.p.length / 3, V = L.map(([k, h]) => o.map(([x, z]) => { const r = W * (1 - k), y = y0 + (y1 - y0) * h, X = Math.sign(x) * Math.min(Math.abs(x * k), skin.row(y)[3] - .012 - .02 * h); return [X, y, clamp(z, Math.max(za + r, skin.frontZ(X, y) + .02 + .07 * h), Math.min(zb - r, skin.rearZ(X, y) - .02 - .05 * h))]; }));
+  V.forEach((r, j) => r.forEach((p, i) => { const q = V[Math.min(L.length - 1, j + 1)][i], s = V[Math.max(0, j - 1)][i], d = new T.Vector3(q[0] - s[0], q[1] - s[1], q[2] - s[2]), h = Math.hypot(d.x, d.z) || 1e-6, N = new T.Vector3(d.x / h * d.y, -h, d.z / h * d.y).normalize(); b.v(...p, N.x, N.y, N.z, 0, 0, shade(col, .8 + .2 * Math.min(1, j / 3))); }));
+  const mid = b.v(0, y1, (za + zb) / 2, 0, -1, 0, 0, 0, col), face = (A, B, C) => { const P = k => new T.Vector3(b.p[k * 3], b.p[k * 3 + 1], b.p[k * 3 + 2]), a = P(A); if (P(B).sub(a).cross(P(C).sub(a)).y > 0) b.i.push(A, C, B); else b.i.push(A, B, C); };
+  for (let j = 0; j < L.length - 1; j++) for (let i = 0; i < n; i++) { const A = at + j * n + i, B = at + j * n + (i + 1) % n; face(A, B, B + n); face(A, B + n, A + n); }
+  const top = at + (L.length - 1) * n; for (let i = 0; i < n; i++) face(top + i, top + (i + 1) % n, mid);
+  // seams across, each a narrow band bent like the ceiling
+  for (let z = za + .75; z < zb - .5; z += .8) for (let i = 1; i < L.length; i++) for (const s of [-1, 1]) { const [k0, h0] = L[i - 1], [k1, h1] = L[i], A = [s * W * k0, y0 + (y1 - y0) * h0 - .004], B = [s * W * k1 * (i === L.length - 1 ? 0 : 1), y0 + (y1 - y0) * h1 - .004], q = [[A[0], A[1], z - .014], [A[0], A[1], z + .014], [B[0], B[1], z + .014], [B[0], B[1], z - .014]]; b.quad(...(s > 0 ? q.reverse() : q), rgb(c2).map((v, i) => v * [.95, 1.15, 1.6][i])); }
+}
 // folding step below the door, with a yellow edge
 const stepPlate = (b, k, z0, z1, y) => { const x = k.row(.5)[3]; pad(b, x + .03, y, (z0 + z1) / 2, .24, .035, z1 - z0, .014, '#4a5156'); pad(b, x + .145, y + .004, (z0 + z1) / 2, .02, .042, z1 - z0, .009, '#e5b02c'); };
 
@@ -102,7 +139,7 @@ export const MODELS = {
   // classic turquoise and white dolmuş
   dolmus: {
     rows: [[.3, -3.24, 3.24, .97, .22, .12], [.5, -3.32, 3.28, 1, .26, .14], [.78, -3.3, 3.28, 1.02, .3, .14], [1.02, -3.2, 3.28, 1.025, .32, .15], [1.18, -3.02, 3.27, 1.025, .32, .15], [1.28, -2.86, 3.27, 1.02, .3, .15], [2.1, -2.36, 3.2, .95, .26, .18], [2.34, -2.2, 3.14, .92, .28, .22], [2.52, -1.98, 3.02, .84, .32, .28], [2.62, -1.7, 2.8, .66, .3, .3], [2.66, -1.3, 2.4, .3, .2, .2]],
-    ys: [.62, .94, 1.06, 1.2, 1.36, 1.92, 2.08, 2.2], zs: [-2.05, -1.98, -1.62, -1.22, -1.14, -.1, -.02, .6, 1.2, 1.28, 2.1, 2.18, 2.9, 2.98], bow: .1, wheel: .37, eye: [-.5, 1.82, -1.42], hub: '#d8dbdc', white: true, roof: 2.64,
+    ys: [.62, .94, 1.06, 1.2, 1.36, 1.92, 2.08, 2.2], zs: [-2.05, -1.98, -1.62, -1.22, -1.14, -.1, -.02, .6, 1.2, 1.28, 2.1, 2.18, 2.9, 2.98], bow: .1, wheel: .37, eye: [-.5, 1.82, -1.42], hub: '#d8dbdc', white: true, roof: 2.64, ceil: [2.35, 2.5, '#d8d0bd', '#b3aa94'],
     paint(q) {
       const t = '#1fa3ae', w = '#f5f4ef', o = '#e2922f';
       if (q.y > 2.2) return w;
@@ -113,7 +150,7 @@ export const MODELS = {
       if (q.y > 2.08) return w; if (q.y > 1.36) { const post = q.z > -2.05 && q.z < -1.98 || q.z > -1.22 && q.z < -1.14 || q.z > -.1 && q.z < -.02 || q.z > 1.2 && q.z < 1.28 || q.z > 2.1 && q.z < 2.18 || q.z > 2.9; return q.z > 2.98 ? w : post ? K : 'glass'; }
       return q.y < .5 ? w : q.y > 1.2 ? w : q.y > 1.06 ? (q.z > -1.6 ? o : w) : t;
     },
-    lining: y => y > 2.3 ? '#77746d' : y > 1.3 ? '#d9d7cf' : '#6f7275',
+    lining: y => y > 1.3 ? '#d9d7cf' : '#6f7275',
     seats: [[-.66, -.75], [-.22, -.75], [-.66, .05], [-.22, .05], [-.66, .85], [-.22, .85], [-.66, 1.65], [-.22, 1.65], [.66, -1.0], [.66, -.35], [-.66, 2.45], [-.25, 2.45], [.25, 2.45], [.66, 2.45]], seat: ['#274a68', '#4fa3b5'],
     outside(b, k, body, bus) {
       const c = '#c9d1d4', t = '#14747d', g = '#e4e3dc', d = '#2b3134';
@@ -180,7 +217,7 @@ export const MODELS = {
         chip(b, s * .935, 1.03, -1.5, .07, .055, .42, .024, '#33383b'); chip(b, s * .945, .84, -1.62, .05, .15, .6, .02, '#5e5a51'); chip(b, s * .95, 1.16, -1.86, .014, .035, .1, .006, '#c3c9cb'); b.geo(new T.CylinderGeometry(.022, .026, .022, 12), M(s * .945, 1.13, -1.42, 0, 0, Math.PI / 2), rgb('#2a2d30')); tube(b, [s * .93, 1.13, -1.42], [s * .925, 1.2, -1.48], .007, '#aeb6b8', 6); chip(b, s * .91, 1.2, -1.48, .035, .024, .024, .01, '#1a1d1f');
         chip(b, s * .962, 1.72, -2.012, .018, .78, .078, .008, (x, y) => shade(rgb('#d6cfbb'), .62 + .38 * clamp((y - 1.34) / .3, 0, 1)), 0, 0, s * .087);
       }
-      chip(b, -.5, .512, -1.9, .56, .022, .6, .008, '#23272a'); for (let i = 0; i < 9; i++) block(b, -.75, -.25, .522, .529, -2.15 + i * .06, -2.13 + i * .06, '#33383b'); chip(b, .6, .512, -1.9, .56, .022, .6, .008, '#23272a');
+      chip(b, -.5, .512, -1.9, .56, .022, .6, .008, '#23272a'); for (let i = 0; i < 9; i++) block(b, -.75, -.25, .522, .529, -2.15 + i * .06, -2.13 + i * .06, '#33383b'); chip(b, .56, .512, -1.9, .56, .022, .6, .008, '#23272a'); for (let i = 0; i < 9; i++) block(b, .31, .81, .522, .529, -2.15 + i * .06, -2.13 + i * .06, '#33383b');
       mirror(b, .02, 2.0, -2.26, bus); bus.cosy(b);
       bus.cluster({ w: .5, h: .16, m: M(-.5, 1.238, -2.229, -.2), style: 'classic' });
       const gh = bus.ghost = quadTex(bus.ctex, .42, .12, M(-.56, 1.43, k.frontZ(.56, 1.43) + .045, .5, 0, 0).multiply(new T.Matrix4().makeScale(1, -1, 1)), bus.body); Object.assign(gh.material, { transparent: true, opacity: .34, blending: T.AdditiveBlending, depthWrite: false, side: T.DoubleSide, forceSinglePass: true }); gh.visible = false;   // at night the lit dials stand faintly in the windscreen
@@ -198,7 +235,7 @@ export const MODELS = {
   // light blue low city midibus
   midibus: {
     rows: [[.26, -2.84, 2.9, .96, .3, .14], [.46, -2.93, 2.94, 1, .34, .16], [.75, -2.95, 2.95, 1.02, .36, .17], [1.0, -2.92, 2.95, 1.03, .36, .17], [1.22, -2.84, 2.95, 1.03, .35, .17], [2.18, -2.42, 2.9, .985, .3, .2], [2.38, -2.3, 2.84, .95, .32, .24], [2.52, -2.1, 2.72, .86, .34, .28], [2.6, -1.8, 2.5, .68, .3, .3], [2.63, -1.4, 2.1, .3, .2, .2]],
-    ys: [.36, .6, .98, 1.12, 1.26, 1.34, 1.4, 2.06, 2.14, 2.26], zs: [-2.02, -1.95, -1.42, -1.36, -1.3, -.6, .1, .16, .22, 1.2, 1.26, 2.3, 2.36, 2.6], bow: .12, wheel: .37, eye: [-.48, 1.84, -1.34], hub: '#e3e6e7', roof: 2.6,
+    ys: [.36, .6, .98, 1.12, 1.26, 1.34, 1.4, 2.06, 2.14, 2.26], zs: [-2.02, -1.95, -1.42, -1.36, -1.3, -.6, .1, .16, .22, 1.2, 1.26, 2.3, 2.36, 2.6], bow: .12, wheel: .37, eye: [-.48, 1.84, -1.34], hub: '#e3e6e7', roof: 2.6, ceil: [2.38, 2.5, '#d3d9dd', '#a9b2b8'],
     paint(q) {
       const B = '#9dc6e6';
       if (q.y > 2.26) return B;
@@ -239,7 +276,7 @@ export const MODELS = {
       // tower with the touch screen, turned to the driver
       const t = new T.Matrix4().makeTranslation(.33, 0, -2.12).multiply(new T.Matrix4().makeRotationY(-.22)), q = new Buf(); prism(q, [[-.18, .8], [-.18, 1.52], [-.12, 1.54], [.02, 1.13], [.16, 1.05], [.2, .92], [.1, .8]], -.24, .24, '#25282b'); prism(q, [[-.185, 1.5], [-.19, 1.56], [-.1, 1.56], [-.1, 1.5]], -.2, .2, '#8f9699'); for (let i = 0; i < 8; i++) q.geo(new T.BoxGeometry(.036, .022, .012), M(-.175 + i * .05, 1.105, .05, -.5), rgb(i === 0 || i === 2 ? '#d5392b' : '#454b4f')); q.geo(new T.CylinderGeometry(.03, .034, .03, 16), M(0, 1.07, .12, .5), rgb('#b9c0c3')); q.geo(new T.TorusGeometry(.036, .005, 5, 18), M(0, 1.065, .12, -1.1), rgb('#4aa3ff')); b.geo(q.build(), t, '#fff'); { const c = q.c, n = b.c.length - c.length; for (let i = 0; i < c.length; i++) b.c[n + i] = c[i]; }
       bus.screen({ w: .38, h: .24, m: t.clone().multiply(M(0, 1.325, -.035, -.33)), style: 'tower' }); prism(b, [[-1.9, .95], [-1.9, 1.03], [-1.45, 1.03], [-1.4, .95]], -.22, -.14, '#232629');
-      for (const s of [-1, 1]) { tube(b, [s * .93, 1.55, -2.5], [s * .9, 1.95, -2.32], .02, '#b9c0c4'); } block(b, -1.0, -.95, .7, 1.3, -1.95, -1.42, '#232629'); mirror(b, .1, 2.05, -2.3, bus);
+      for (const s of [-1, 1]) { tube(b, [s * .93, 1.55, -2.5], [s * .9, 1.95, -2.32], .02, '#b9c0c4'); } const D = { card: '#4d555c', field: '#2f74b5', dark: '#24282b', metal: '#b9c0c4', sill: 1.27 }; doorCard(b, bus.skin, -1, -2.16, -1.22, D); doorCard(b, bus.skin, 1, -2.16, -1.38, D); mirror(b, .1, 2.05, -2.3, bus);
       for (const [x, z] of [[.4, -1.3], [.4, .12], [-.02, 1.4]]) tube(b, [x, .5, z], [x, 2.5, z], .02, '#f0c31f'); for (const x of [-.02, .4]) tube(b, [x, 2.3, -1.1], [x, 2.3, 2.5], .018, '#f0c31f'); tube(b, [.4, 1.2, -1.3], [.95, 1.2, -1.34], .018, '#f0c31f'); tube(b, [.4, 1.2, .12], [.95, 1.2, .14], .018, '#f0c31f');
       bus.cluster({ w: .42, h: .18, m: M(-.48, 1.385, -2.165, -.3), style: 'digital' });
       block(b, -.245, -.115, 1.028, 1.036, -1.93, -1.74, '#15171a');
@@ -250,7 +287,7 @@ export const MODELS = {
   // white high-roof shuttle with a bonnet
   servis: {
     rows: [[.28, -3.3, 3.4, .95, .32, .12], [.46, -3.42, 3.44, .99, .36, .12], [.8, -3.42, 3.44, 1.01, .38, .13], [1.0, -3.34, 3.44, 1.015, .38, .13], [1.1, -3.14, 3.44, 1.015, .36, .13], [1.24, -2.62, 3.44, 1.01, .3, .14], [2.06, -1.92, 3.42, .935, .24, .15], [2.3, -1.66, 3.4, .905, .26, .17], [2.5, -1.3, 3.36, .87, .3, .2], [2.66, -.9, 3.24, .76, .3, .25], [2.74, -.4, 3.0, .5, .25, .25], [2.76, .2, 2.6, .2, .1, .1]],
-    ys: [.56, .78, 1.3, 1.36, 2.02, 2.08, 2.16], zs: [-1.9, -1.82, -1.08, -1, -.4, .2, .28, 1.3, 1.36, 2.4, 2.46, 3.06, 3.14], bow: .14, wheel: .36, eye: [-.48, 1.76, -1.06], hub: '#c9cdd0', roof: 2.72,
+    ys: [.56, .78, 1.3, 1.36, 2.02, 2.08, 2.16], zs: [-1.9, -1.82, -1.08, -1, -.4, .2, .28, 1.3, 1.36, 2.4, 2.46, 3.06, 3.14], bow: .14, wheel: .36, eye: [-.48, 1.76, -1.06], hub: '#c9cdd0', roof: 2.72, ceil: [2.4, 2.6, '#d5d6d6', '#aeb1b3'],
     paint(q) {
       const w = '#f7f7f5', d = '#3a3d40';
       if (q.y < .56) return d;
@@ -262,7 +299,7 @@ export const MODELS = {
       if (q.y > 1.3 && q.y < 2.08 && q.z < 3.06) return q.z < -1 || q.z > .2 && q.z < .28 || q.z > 1.3 && q.z < 1.36 || q.z > 2.4 && q.z < 2.46 || q.y > 2.02 || q.y < 1.36 ? K : 'glass';
       return w;
     },
-    lining: y => y > 2.2 ? '#d9dadb' : y > 1.3 ? '#b9bcbe' : '#63686c',
+    lining: y => y > 2.35 ? '#c6d2ee' : y > 2.2 ? '#d9dadb' : y > 1.3 ? '#b9bcbe' : '#63686c',
     seats: [[.27, -1.35], [.66, -1.35], [-.66, -.35], [-.22, -.35], [-.66, .45], [-.22, .45], [-.66, 1.25], [-.22, 1.25], [-.66, 2.05], [-.22, 2.05], [.66, .78], [.66, 1.6], [-.66, 2.9], [-.25, 2.9], [.25, 2.9], [.66, 2.9]], seat: ['#3c4045', '#3c4045'],
     outside(b, k, body, bus) {
       const d = '#32363a', c = '#c6ccd0', g = '#c4c6c5', w = '#f7f7f5';
@@ -292,8 +329,8 @@ export const MODELS = {
       prism(b, [[-2.06, 1.0], [-2.06, 1.3], [-1.95, 1.3], [-1.89, 1.04], [-1.92, 1.0]], -.16, .44, '#15171a'); for (const x of [-.1, .38]) vent(b, x, 1.2, -1.9, .052, c, .22); vent(b, -.86, 1.12, -1.92, .062, c, .15); vent(b, .87, 1.14, -1.92, .055, c, .15);
       for (let i = 0; i < 7; i++) block(b, 0 + i * .042, .03 + i * .042, 1.045, 1.062, -1.885, -1.875, '#5a6064'); block(b, -.02, .3, .93, .98, -1.95, -1.91, '#1b1e20'); for (let i = 0; i < 5; i++) block(b, .01 + i * .058, .05 + i * .058, .945, .965, -1.91, -1.902, i === 2 ? '#d5392b' : '#4d5357');
       prism(b, [[-2.1, .7], [-2.0, .9], [-1.72, .84], [-1.66, .78], [-1.7, .7]], -.12, .36, '#33373a'); b.geo(new T.ConeGeometry(.085, .1, 4, 1), M(.0, .88, -1.79, .25, .785), rgb('#17191b')); for (const x of [.18, .28]) { b.geo(new T.CylinderGeometry(.042, .038, .03, 16), M(x, .862, -1.8, .2), rgb('#101214')); b.geo(new T.TorusGeometry(.042, .005, 5, 16), M(x, .878, -1.8, Math.PI / 2 + .2), rgb('#5a6064')); }
-      for (const s of [-1, 1]) { block(b, s > 0 ? .93 : -.97, s > 0 ? .97 : -.93, .6, 1.25, -1.8, -1.1, '#33373a'); block(b, s > 0 ? .9 : -.94, s > 0 ? .94 : -.9, .95, 1.0, -1.6, -1.25, '#1f2225'); tube(b, [s * .91, 1.08, -1.66], [s * .91, 1.12, -1.55], .012, c); }
-      prism(b, [[-1.66, 2.2], [-1.6, 2.08], [-1.5, 2.1], [-1.45, 2.32]], -.14, .18, '#2c2f32'); mirror(b, .02, 1.87, -1.64, bus); block(b, .0, .09, 1.27, 1.32, -2.02, -1.98, '#8f979b');
+      for (const s of [-1, 1]) doorCard(b, bus.skin, s, -1.95, -1.03, { card: '#484d51', field: '#73797d', dark: '#232629', metal: c, sill: 1.27 });
+      prism(b, [[-1.58, 2.42], [-1.6, 2.33], [-1.5, 2.285], [-1.28, 2.34], [-1.2, 2.53]], -.17, .21, '#8f9497'); for (const x of [-.09, .13]) { pad(b, x, 2.303, -1.41, .12, .02, .1, .009, '#f3f1e6', -.24); } chip(b, .02, 2.3, -1.42, .05, .016, .05, .005, '#33383b', -.24); mirror(b, .02, 1.87, -1.64, bus); block(b, .0, .09, 1.27, 1.32, -2.02, -1.98, '#8f979b');
       bus.cluster({ w: .44, h: .15, m: M(-.48, 1.265, -1.935, -.18), style: 'twin' }); bus.screen({ w: .33, h: .15, m: M(.14, 1.2, -1.9, -.22), style: 'wide' });
       return { at: [-.48, 1.16, -1.74], tilt: -.55, r: .205, lever: [0, 1.04, -1.76], foot: [0, .86, -1.795], make(s) { ring(s, .205, .021, '#1b1e20'); s.geo(new T.CylinderGeometry(.075, .08, .035, 20), M(0, 0, .012, Math.PI / 2), rgb('#1f2224')); s.geo(new T.TorusGeometry(.036, .005, 6, 22), M(0, 0, .034), rgb('#dfe4e6')); s.geo(new T.CylinderGeometry(.012, .012, .01, 10), M(0, 0, .034, Math.PI / 2), rgb('#dfe4e6')); for (const x of [-1, 1]) { s.geo(new T.BoxGeometry(.125, .045, .02), M(x * .128, .012, .004, 0, 0, x * .1), rgb('#202326')); s.geo(new T.BoxGeometry(.12, .009, .022), M(x * .128, -.016, .008, 0, 0, x * .1), rgb('#c9ced1')); } s.geo(new T.BoxGeometry(.05, .12, .02), M(0, -.135, .004), rgb('#b4bbbf')); s.geo(new T.BoxGeometry(.012, .1, .024), M(0, -.135, .006), rgb('#2b2f32')); } };
     },
@@ -340,10 +377,9 @@ export class Bus {
     const mz = skin.frontZ(.9, 1.5) + .12; for (const s of [-1, 1]) { const x = s * (W(1.6) - .02), w = car.id === 'dolmus' ? .11 : .1, X = s * (W(1.6) + .2); tube(o, [x, 1.72, mz], [X, 1.74, mz - .08], .022, K); tube(o, [x, 1.42, mz], [X, 1.44, mz - .08], .022, K); pad(o, X + s * .05, 1.58, mz - .105, w * 2.1, .43, .1, .045, K, 0, s * -.18); o.geo(new T.BoxGeometry(w * 1.7, .34, .01), M(X + s * .05, 1.58, mz - .05, 0, s * -.18), rgb('#b7c9d1')); this.mirrors.push(MIRROR.pane(body, w * 1.7, .34, M(X + s * .05, 1.58, mz - .05, 0, s * -.18).multiply(M(0, 0, .008)), s)); }
     const u = new Buf(); block(u, -.9, .9, .24, .3, k.rows[0][1] + .3, k.rows[0][2] - .2, '#1b1d1f'); mesh(u, two, false); mesh(q.out, paint).receiveShadow = true; mesh(o, two).receiveShadow = true;
     // ---------- inside ----------
-    const back = k.rows[2][2] - .12, fl = '#7c8084'; block(i, -.96, .96, .44, .5, zf - .2, back, fl); this.seats = k.seats; const seat = (x, z, c) => { const e = shade(rgb(c), 1); const dim = shade(e, .6), soft = mid => q => Math.abs(q - x) > .17 ? dim : mid; pad(i, x, .91, z, .42, .14, .46, .055, soft(e)); pad(i, x, 1.3, z + .24, .42, .64, .12, .05, soft(e), -.12); pad(i, x, 1.7, z + .29, .25, .17, .09, .04, shade(e, .75), -.12); i.geo(new T.BoxGeometry(.3, .026, .03), M(x, 1.6, z + .345, -.12), rgb(car.id === 'midibus' ? '#f0c31f' : '#8f989d')); i.geo(new T.BoxGeometry(.06, .38, .32), M(x, .68, z + .04), rgb('#33383c')); if (car.id === 'dolmus') { this.cloth(.31, .52, M(x, 1.295, z + .24, -.12).multiply(M(0, 0, -.064, 0, Math.PI)), this.art.back); this.cloth(.31, .345, M(x, .983, z - .005, -Math.PI / 2), this.art.cushion); this.cloth(.235, .16, M(x, 1.705, z + .29, -.12).multiply(M(0, 0, -.049, 0, Math.PI)), this.art.doily); } };
+    ground(i, k, skin, car, zf, zr); const [c0, c1, cc, ce] = k.ceil; headliner(i, skin, c0, c1, cc, ce); this.seats = k.seats; const seat = (x, z, c) => { const e = shade(rgb(c), 1); const dim = shade(e, .6), weave = mid => q => Math.abs(q - x) > .17 ? dim : mid; const near = c === k.seat[0] && x === k.eye[0] ? 3 : z < 0 ? 2 : 1; pad(i, x, .91, z, .42, .14, .46, .055, weave(e), 0, 0, 0, near); pad(i, x, 1.3, z + .24, .42, .64, .12, .058, weave(e), -.12, 0, 0, near); pad(i, x, 1.7, z + .29, .25, .17, .09, .043, shade(e, .75), -.12, 0, 0, near); if (car.id !== 'dolmus') { const lit = shade(e, car.id === 'servis' ? 1.5 : 1.22); for (let j = 0; j < 4; j++) chip(i, x, .981, z - .15 + j * .088, .29, .012, .08, .005, lit); for (let j = 0; j < 5; j++) { const A = M(x, 1.3, z + .24, -.12); i.geo(soft(.29, .088, .014, .006), A.multiply(M(0, -.2 + j * .097, -.06)), lit); } } for (const s of [-1, 1]) tube(i, [x + s * .07, 1.57, z + .275], [x + s * .07, 1.66, z + .285], .008, '#b9c0c3'); i.geo(new T.BoxGeometry(.3, .026, .03), M(x, 1.6, z + .345, -.12), rgb(car.id === 'midibus' ? '#f0c31f' : '#8f989d')); chip(i, x, .69, z + .03, .3, .3, .34, .03, '#2a2e31'); chip(i, x, .515, z + .03, .36, .03, .42, .01, '#3b4145'); if (car.id === 'dolmus') { this.cloth(.31, .52, M(x, 1.295, z + .24, -.12).multiply(M(0, 0, -.064, 0, Math.PI)), this.art.back); this.cloth(.31, .345, M(x, .983, z - .005, -Math.PI / 2), this.art.cushion); this.cloth(.235, .16, M(x, 1.705, z + .29, -.12).multiply(M(0, 0, -.049, 0, Math.PI)), this.art.doily); } };
     const ex = k.eye[0], ez = k.eye[2]; seat(ex, ez - .04, k.seat[0]); k.seats.forEach(([x, z]) => seat(x, z, k.seat[1])); if (car.id === 'dolmus') { tube(i, [.45, .5, d0], [.45, 2.5, d0], .02, '#c9ced0'); tube(i, [-.06, 2.3, -1], [-.06, 2.3, 2.6], .018, '#c9ced0'); }
-    for (const s of [-1, 1]) for (const z of [zf, zr]) i.geo(new T.BoxGeometry(.24, .34, .9), M(s * .84, .66, z), rgb(fl));
-    for (const z of [-.2, 1.1, 2.1]) for (const s of [-1, 1]) { const y = k.roof - .17; block(i, s * .36 - .07, s * .36 + .07, y, y + .03, z - .3, z + .3, '#f4f5f0'); }   // ceiling lamps
+    for (const z of [-.2, 1.1, 2.1]) for (const s of [-1, 1]) { const y = c0 + (c1 - c0) * .88; chip(i, s * .42, y, z, .17, .03, .64, .012, '#8f9698'); block(i, s * .42 - .068, s * .42 + .068, y - .02, y, z - .3, z + .3, '#f7f6ee'); { const n = i.c.length; for (let q = n - 72; q < n; q += 3) { i.c[q + 1] *= 1.2; i.c[q + 2] *= 1.7; } } }   // ceiling lamps
     const col = k.cabin(i, this), IN = [q.inn, i].reduce((a, b) => { const n = a.p.length / 3; for (const c of ['p', 'n', 'u', 'c']) for (const v of b[c]) a[c].push(v); for (const v of b.i) a.i.push(v + n); return a; }); this.inside = mesh(IN, lam, false); this.inside.userData.inside = true; // one mesh for everything inside
     const sw = new Buf(); col.make(sw); const hold = new T.Group(); this.wheel = new T.Mesh(sw.build(), lam); this.wheel.userData.moves = this.wheel.userData.inside = true; hold.add(this.wheel); hold.position.set(...col.at); hold.rotation.x = col.tilt; body.add(hold); const st = new Buf(); tube(st, [col.at[0], col.at[1], col.at[2]], [col.at[0], col.at[1] - .16, col.at[2] - .24], .035, '#26292c'); mesh(st, lam, false);
     // ---------- doors ----------
@@ -353,13 +389,13 @@ export class Bus {
       else if (car.id === 'midibus') { strip(.36, .44, () => K); strip(.44, 2.14, n => n === 1 ? 'glass' : K); strip(2.14, 2.26, () => K); } else { const t = '#1fa3ae'; strip(.5, .78, n => n === 1 ? t : K); strip(.78, 1.06, n => n === 1 ? t : K); strip(1.06, 1.2, n => n === 1 ? '#e2922f' : K); strip(1.2, 1.36, n => n === 1 ? '#f5f4ef' : K); strip(1.36, 2.1, n => n === 1 ? 'glass' : K); strip(2.1, 2.2, () => K); }
       return [b, gl]; };
     this.leaves = (slide ? [[d0, d1, 0]] : [[d0, (d0 + d1) / 2, -1], [(d0 + d1) / 2, d1, 1]]).map(([a, b, h]) => { const hz = h > 0 ? b : a, p = new T.Group(), px = slide ? 0 : W(1.2), [s, w] = leaf(a, b); for (const [f, m, n] of [[s, paint, 0], [w, GLASS.side, 62]]) { const e = new T.Mesh(f.build(), m === GLASS.side ? (this.doorGlass ||= new T.MeshLambertMaterial({ vertexColors: true, transparent: true, opacity: .5, side: T.DoubleSide, depthWrite: false, forceSinglePass: true })) : m); e.position.set(-px, 0, -hz); e.renderOrder = n; e.castShadow = e.receiveShadow = !n; p.add(e); } p.position.set(px, 0, hz); p.userData.moves = true; body.add(p); return { p, h, px, hz }; }); this.glow = [0, 0, 0, 0, 0];   // how far each lamp is lit: head, tail, left, right, ceiling
-    if (k.ramp) { const b = new Buf(); block(b, .5, .99, .48, .52, d0 + .08, d1 - .08, '#b53a2c'); mesh(b, lam, false); }
+    if (k.ramp) { const b = new Buf(); block(b, .5, .985, .48, .512, d0 + .08, d1 - .08, '#a83a2e'); for (let i = 0; i < 9; i++) block(b, .53 + i * .047, .548 + i * .047, .512, .516, d0 + .11, d1 - .11, '#8c2c23'); block(b, .945, .985, .512, .517, d0 + .08, d1 - .08, '#e5b02c'); mesh(b, lam, false); }
     pane(q.back, GLASS.inner, 0); pane(q.side, GLASS.side, 1); pane(q.front, GLASS.front, 2);
     // ---------- lamps, plates ----------
     const lamp = (c, f) => { const b = new Buf(); f(b); const m = new T.Mesh(b.build(), new T.MeshBasicMaterial({ color: c, vertexColors: true })); body.add(m); return m; }, mir = p => [p[1], p[0], p[3], p[2]].map(([x, y]) => [-x, y]), one = (b, f, p, s) => skin.patch(b, f, s > 0 ? p : mir(p), '#ffffff', .03, 3);
     this.head = lamp('#c3cbcc', b => { for (const [x, y, w] of k.head) for (const s of [-1, 1]) { skin.disc(b, 'f', x * s, y, w, '#ffffff', .03, '#77858d'); skin.disc(b, 'f', x * s, y, w * .34, '#dfe8ea', .036, '#ffffff'); } }); this.tail = lamp('#6b1512', b => { for (const s of [-1, 1]) one(b, 'r', k.tail, s); });
     [this.left, this.right] = [-1, 1].map(s => lamp('#7a4a12', b => { one(b, 'f', k.sigF, s); one(b, 'r', k.sigR, s); }));
-    if (car.id === 'dolmus') this.strip = lamp('#8893a0', b => { const c = '#ffffff'; for (const s of [-1, 1]) block(b, s * .7 - .012, s * .7 + .012, 2.385, 2.4, -1.75, 2.55, c); block(b, -.72, .72, 2.235, 2.25, -2.155, -2.135, c); });   // blue light along the ceiling at night
+    if (car.id === 'dolmus') this.strip = lamp('#8893a0', b => { const c = '#ffffff'; for (const s of [-1, 1]) block(b, s * .74 - .012, s * .74 + .012, 2.432, 2.446, -1.4, 2.35, c); block(b, -.72, .72, 2.235, 2.25, -2.155, -2.135, c); });   // blue light along the ceiling at night
     const pl = PLATE(), [pf, pr] = k.plate; for (const m of [M(0, pf, skin.frontZ(0, pf) - k.plateOut, 0, Math.PI), M(0, pr, skin.rearZ(0, pr) + .03)]) this.sheet.put(this.boards.lit, new T.PlaneGeometry(.5, .115), m, pl);
     // ---------- wheels ----------
     const geo = wheel(r, { rim: k.hub, holes: car.id === 'servis' ? 5 : 8, band: k.white && '#eceae2', cap: k.white && '#b2352c' }); this.wheels = [[-1, zf], [1, zf], [-1, zr], [1, zr]].map(([s, z]) => { const h = new T.Group(), w = new T.Mesh(geo, lam); w.castShadow = true; w.scale.x = s; h.position.set(s * (W(.5) - .1), r, z); h.add(w); h.w = w; h.userData.moves = true; h.rotation.order = 'YXZ'; g.add(h); return h; });
@@ -379,7 +415,8 @@ export class Bus {
     // plate with the destination behind the windscreen
     this.sign({ w: .44, h: .094, m: M(.52, 1.347, -2.735, .25, Math.PI), bg: '#fbfaf5', ink: '#b3201d' }); pad(b, .52, 1.345, -2.726, .46, .105, .01, .004, '#3a3f42', -.25);
     for (const z of [-.6, .1, .8, 1.5, 2.2]) { b.geo(new T.BoxGeometry(.022, .15, .006), M(-.06, 2.22, z), rgb('#4a2f20')); b.geo(new T.TorusGeometry(.042, .007, 4, 12), M(-.06, 2.105, z), rgb('#d8d2c2')); }
-    b.geo(new T.CylinderGeometry(.045, .045, .26, 10), M(.84, .68, -1.72), rgb('#b3201d')); b.geo(new T.CylinderGeometry(.016, .03, .06, 8), M(.84, .84, -1.72), rgb('#22262a'));
+    // fire extinguisher in its holder on the door: a cup below, a strap round the middle, a neck with its lever and hose
+    { const x = .872, z = -1.72, g = (r0, r1, h, y, c, q = 20) => b.geo(new T.CylinderGeometry(r0, r1, h, q), M(x, y, z), rgb(c)); g(.043, .043, .2, .745, '#c0241f'); b.geo(new T.SphereGeometry(.043, 20, 8, 0, 6.2832, 0, 1.5708), M(x, .845, z), rgb('#c0241f')); g(.0445, .0445, .07, .76, '#eee9dc'); g(.049, .049, .05, .65, '#24282b'); g(.0465, .0465, .016, .805, '#24282b'); g(.014, .016, .035, .9, '#aeb6b8', 10); chip(b, x - .012, .928, z, .085, .016, .022, .005, '#1a1c1e', 0, 0, .12); chip(b, x - .016, .952, z, .07, .01, .018, .004, '#1a1c1e', 0, 0, .34); tube(b, [x, .91, z + .012], [x - .028, .87, z + .048], .006, '#1a1c1e', 7); tube(b, [x - .028, .87, z + .048], [x - .026, .77, z + .05], .006, '#1a1c1e', 7); chip(b, .922, .74, z, .016, .3, .07, .005, '#33383b'); }
     // blue bead on a cord under the mirror; it swings with the vehicle
     const q = new Buf(), disc = (r, z, c) => q.geo(new T.CylinderGeometry(r, r, .003, 16), M(0, -.058, z, Math.PI / 2), rgb(c)); tube(q, [0, 0, 0], [0, -.04, 0], .0012, '#c9b98f', 4); q.geo(new T.SphereGeometry(.0045, 6, 5), M(0, -.036, 0), rgb('#d9982f')); q.geo(new T.CylinderGeometry(.0205, .0205, .007, 18), M(0, -.058, 0, Math.PI / 2), rgb('#153f94')); for (const s of [-1, 1]) { disc(.0135, s * .003, '#f4f7f5'); disc(.009, s * .0038, '#5fb4e2'); disc(.0045, s * .0046, '#111418'); }
     this.bead = new T.Mesh(q.build(), lam); this.bead.position.set(.02, 1.945, -2.25); this.bead.userData.moves = this.bead.userData.inside = true; this.body.add(this.bead);
