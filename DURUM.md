@@ -17,6 +17,7 @@ Yeni bir oturum veya başka bir yapay zekâ [AGENTS.md](AGENTS.md) ile başlar. 
 
 ### Yapılan işin günlüğü (en yenisi üstte)
 
+- **2 Ocak 16.40, Sürüm 0.39, kokpit (istek 85):** zemin duvardan duvara ve ayak tablası, pedallar, kumaş tavan, yuvarlak koltuklar, kapı döşemeleri, askılı yangın tüpü, şoförün kendinde gördüğü gövde, aşağı bakınca öne eğilen baş. Delik noktası dolmuş 12.040, midibüs 7.515, servis 4.330 iken 0, 0 ve 1. Denemeler: robot 4 hat kazasız, steer, keep, fuzz, whole, update; gece, dik ekran, kapı açık resimleri.
 - **2 Ocak 15.45, Sürüm 0.38:** 719 kayıtlı söz (21 yolcu ve şoför), 32 olay, radyo onarımı, camiler, istasyon. Denemeler: robot (4 hat, kazasız, konfor 88-100), güncelleme, çevrimdışı, heard, talk, street, keep, fuzz, ui. tools/app.py artık yayından önce her dosyanın yazımını denetler, bozuk dosyada durur.
 - Camiler: kubbe kasnağı ve pencereleri, köşe kubbeleri, kemerli son cemaat yeri, şerefeli ve hoparlörlü minare; Bahçelievler Camii eklendi (tools/open.py çitin 90 m arkasındaki camileri de alır). Cami kapısına araç park etmez.
 - Radyo hatası: sokak sesleri `<audio>` ile çalınıyordu, tarayıcı bekletince radyo düğmesine dokunmak onları başlatıyor ve radyo iyice kısılıyordu. Artık yerinden çalınan, radyodan ayrı seslerdir (tools/street.mjs).
