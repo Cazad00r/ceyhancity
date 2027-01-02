@@ -22,7 +22,7 @@ import { CityMap } from './map.js';
 import { Pace } from './pace.js'; import { Tea } from './tea.js'; import { First } from './first.js'; import { Lost } from './lost.js'; import { Photo } from './photo.js';
 import { values, pixels, bind, FRESH } from './settings.js';
 import { Economy, UPGRADES } from './economy.js';
-import { Sound } from './sound.js'; import { MENU, OWN } from './radio.js'; import { Talk, CAST } from './talk.js'; import { PACK, VOICED } from './voices.js'; import { look as looks } from './people.js';
+import { Sound } from './sound.js'; import { MENU, OWN } from './radio.js'; import { Talk, CAST } from './talk.js'; import { Moods } from './mood.js'; import { PACK, VOICED } from './voices.js'; import { look as looks } from './people.js';
 import { Traffic, prepareTraffic, LEVELS } from './traffic.js';
 import { Puffs } from './puff.js'; import { Bumps } from './bumps.js';
 import { keep, fresh, back as goOn } from './keep.js';
@@ -109,8 +109,8 @@ function around(dt) {
   if (nextLife > 0) return; nextLife = 12; if (wet > .2 || talk.now || talk.wait) return;
   if (clock - lastEzan > 900 && W.places.some(p => p.k === 'place_of_worship' && Math.hypot(p.x - v.x, p.z - v.z) < 260)) { if (sound.street('ezan')) { lastEzan = clock; nextLife = 240; } } else if (sound.street(n > .5 || Math.random() < .3 ? 'davul' : 'karpuz')) nextLife = 170 + Math.random() * 130;
 }
-const bumps = new Bumps((k, a) => {
-  if (k === 'thud') return sound.thud(a); const up = n => trip.comfort = Math.min(100, trip.comfort + n);
+const moods = new Moods(), bumps = new Bumps((k, a) => {
+  if (k === 'thud') return sound.thud(a); if (k === 'shake') moods.fright(trip.flow.people); const up = n => trip.comfort = Math.min(100, trip.comfort + n);
   if (k === 'shake') { up(-1); hear('rough'); hud.say(a === 'kasis' ? 'Kasise hızlı girdin, yolcular zıpladı' : 'Çukura hızlı girdin, yolcular sarsıldı', 3, 'bad'); }
   else if (k === 'gentle') { up(1); hud.say('Kasiste yavaşladın, yolcular memnun', 3, 'good'); }
   else { up(.5); trip.dodged = (trip.dodged || 0) + 1; if (trip.dodged % 4 === 1) hud.say('Çukurun yanından süzüldün, kimse sarsılmadı', 3, 'good'); }
@@ -125,14 +125,16 @@ function chatter(dt) {
 }
 // "Müsait bir yerde": the words on the screen when there is no recording of them
 const WISH = { old: ['Evladım, müsait bir yerde iniver beni.', 'Yavrum, müsait bir yerde inecek var.', 'Evladım şurada, müsait bir yerde...'], young: ['Kaptan, müsait bir yerde inebilir miyim?', 'Müsait bir yerde inecek var kaptan!', 'Abi müsait bir yerde alalım.', 'Ustam, müsait bir yerde lütfen.'], stop: ['Kaptan, durakta inecek var!', 'İlk durakta alalım kaptan.'], thanks: ['Eyvallah kaptan, tam yerinde.', 'Allah razı olsun evladım.', 'Ellerine sağlık kaptan.'], no: ['Neyse kaptan, durakta inerim.', 'Geçtik be kaptan, yürürüz artık.'] };
-function mutter(l, p) { const n = CAST[voice(p)].name, old = /Dede|Amca|Teyze|Nine/.test(n); if (l === 'wish') l = WISH[old ? 'old' : 'young']; hud.say(`${n}: ${l[Math.floor(Math.random() * l.length)]}`, 4.5, 'info'); }
+function mutter(l, p) { p.mumble = 1.7; const n = CAST[voice(p)].name, old = /Dede|Amca|Teyze|Nine/.test(n); if (l === 'wish') l = WISH[old ? 'old' : 'young']; hud.say(`${n}: ${l[Math.floor(Math.random() * l.length)]}`, 4.5, 'info'); }
 function wish(k, a) {
+  if (k === 'wished') { if (a.why) a.p.sulk = 8; else moods.glad(a.p, 8); } else if (k === 'unwished') { a.sulk = 12; a.glad = 0; }
   if (k === 'wish') { trip.asked = trip.stop.i; if (!hear('ask', [a.p], a.off)) mutter(a.off ? 'wish' : WISH.stop, a.p); if (a.off && !save.wishTip) { save.wishTip = 1; hud.later = ['Sağa yanaş, yeşil yanınca dur ve kapıyı aç. İstersen durağa devam et', 7, 'info']; } }
   else if (k === 'unwished') { if (!hear('grumble', [a])) mutter(WISH.no, a); }
   else if (a.why) hud.say(a.why === 'Sağa yanaş' ? 'Yol ortasında indirdin, tehlikeli!' : `${a.why}: burada indirmek tehlikeli!`, 3.5, 'bad'); else if (!hear('thanks', [a.p])) mutter(WISH.thanks, a.p);
 }
 function event(k, a) {
   if (k === 'wish' || k === 'wished' || k === 'unwished') return wish(k, a);
+  if (k === 'crash' || k === 'scare') moods.fright(trip?.flow.people || [], k === 'crash' ? 1 : .6); else if (k === 'off') moods.glad(a, 6); else if (k === 'silk' && a && a % 3 === 0) trip.aboard.forEach(p => moods.glad(p, 3));
   if (k === 'on') hear(a.pupil && Math.random() < .5 ? 'pupil' : Math.random() < .3 ? 'pay' : 'on', [a]); else if (k === 'off') hear('off', [a]); else if (k === 'crash' || k === 'missed') hear(k);
   if (k === 'on' && a.owner) { const q = lost.met(a); if (q) { trip.tips += q.tip; trip.found = q.thing; trip.comfort = Math.min(100, trip.comfort + 3); sound.money('right'); hud.later = null; hud.say(`${CAST[voice(a)].name}: ${q.thing.thanks} +${q.tip} TL`, 5.5, 'good'); store(); } }
   if (k === 'on') { if (trip.line.def.kind !== 'servis' && !(save.change === 'ben' && trip.desk.add(a.pupil))) sound.cash(); }
@@ -292,7 +294,7 @@ export function frame(now) {
   if (running) { hud.update(dt, v, trip, blink, save, eco.tank); till.draw(dt, !!trip && !trip.done && v.kmh < 5, !!trip?.at && v.doorOpen && !trip.ready); hud.screen(bus, mode === 'cabin', dt, v); } MIRROR.render(look, bus, inside, pace.level > 1 ? 5 : pace.level ? 4 : 2, weather.list, cam); look.render(cam, dt, inside ? CABIN : running ? CHASE : STILL);
   if (running) { const jam = inp.gas > .4 && v.kmh < 1 && v.gear && !v.hand && !v.doorOpen && !v.limp; jamT = jam ? jamT + dt : v.off ? Math.min(4, jamT + dt * .6) : Math.max(0, jamT - dt * 2); const r = $('#rescueBtn'), show = jamT > 2.5; if (r.hidden === show) r.hidden = !show; }
   if (running && first.on) first.step(dt, v, trip, till.open && trip?.desk.now, hud.t <= 0 && !talk.now, (...a) => hud.say(...a));
-  if (running) { chatter(dt); pace.may = v.kmh < 2; pace.tick(real); } if (gfx.show && running) count(real);
+  if (running) { chatter(dt); if (trip) moods.step(dt, trip.flow.people, v, trip.comfort, talk.mouth); pace.may = v.kmh < 2; pace.tick(real); } if (gfx.show && running) count(real);
 }
 
 // Called on every refresh of the screen. Behind a menu the picture stands still and costs nothing; the map covers everything.

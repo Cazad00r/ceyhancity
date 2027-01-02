@@ -55,6 +55,8 @@ export class Talk {
   }
   turn() { const s = this.now.say[this.now.at]; this.now.end = this.t + 1.5; if (this.now.rank < 1) this.mark(s.file); return s; }
   talking(s) { if (this.now) this.now.end = this.t + s + .18 + this.r() * .3; }
+  // whose lips move now
+  get mouth() { const n = this.now; return n && this.t < n.end - .25 ? n.say[n.at].who : null; }
   hush() { this.now = this.wait = null; }
   // a new trip: new people, no story from before
   begin() { this.hush(); this.tale = null; this.rest = this.t + 8 + this.r() * 14; }

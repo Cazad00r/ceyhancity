@@ -1,0 +1,7 @@
+// The faces of the passengers (js/mood.js): hard braking startles, then sulky; getting on, off and a kept wish bring a smile; only who speaks moves the lips. Run: node tools/mood.mjs
+import assert from 'assert'; import { Moods } from '../js/mood.js';
+const M = new Moods(), v = { acc: 0, lat: 0, kmh: 40 }, P = Array.from({ length: 20 }, (q, i) => ({ look: i / 20 + .013, voice: 'x' + i, does: 'sits', did: 'sits', b: { bus: i < 18 } })), run = (s, says) => { let top = P.map(() => 0); for (let i = 0; i < s * 60; i++) { M.step(1 / 60, P, v, 90, says); top = top.map((t, k) => Math.max(t, P[k].mood[0])); for (const p of P) { assert(p.mood.every(Number.isFinite)); assert(p.mood[0] >= 0 && p.mood[0] <= 1 && p.mood[1] <= 1 && Math.abs(p.mood[2]) <= 1); } } return top; };
+let t = run(3, 'x4'); assert(t[4] > .5); t.forEach((a, i) => i !== 4 && assert(a < .01)); run(1);
+v.acc = -8; run(.3); v.acc = 0; for (const p of P) assert(p.b.bus ? p.mood[1] > .6 : p.mood[1] < .01); run(3); for (const p of P) if (p.b.bus) assert(p.mood[1] < .05 && p.mood[2] < -.3);
+M.glad(P[2], 8); run(1); assert(P[2].mood[2] > .7); run(20); assert(P.every(p => p.mood[2] > -.05)); P[3].does = 'enters'; run(1); assert(P[3].mood[2] > .7);
+run(40); const nod = P.filter(p => p.mood[3] > .9).length; assert(nod > 0 && nod < 8); M.fright(P); run(.5); assert(P.every(p => p.mood[3] < .1)); console.log('yüz ifadesi OK,', nod, 'uyuklayan');

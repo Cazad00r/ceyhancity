@@ -5,7 +5,7 @@ import * as T from '../vendor/three.module.min.js';
 import { Buf, rgb } from './buf.js';
 
 const M = (x, y, z, rx = 0, ry = 0, rz = 0, sx = 1, sy = sx, sz = sx) => new T.Matrix4().compose(new T.Vector3(x, y, z), new T.Quaternion().setFromEuler(new T.Euler(rx, ry, rz)), new T.Vector3(sx, sy, sz));
-const BODY = 0, HEAD = 9, PHONE = 10, BAG = 11, FIX = 0, TOP = 1, LEG = 2, HAIR = 3, SKIN = 4, PI = Math.PI, H = PI / 2, ID = new T.Matrix4();
+const BODY = 0, HEAD = 9, PHONE = 10, BAG = 11, LIP = 13, LIP2 = 14, MOUTH = 15, BROW = 16, LID = 17, EYES = 18, LASH = 19, FIX = 0, TOP = 1, LEG = 2, HAIR = 3, SKIN = 4, PI = Math.PI, H = PI / 2, ID = new T.Matrix4();
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v)), mix = (a, b, t) => a + (b - a) * t, soft = (a, b, v) => { const t = clamp((v - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
 const noise = (x, y, z) => { const v = Math.sin(Math.round(x * 31) * 12.9 + Math.round(y * 29) * 78.2 + Math.round(z * 31) * 37.7) * 43758.5; return v - Math.floor(v); };
 // the skull: [height, half width, to the front, to the back]
@@ -53,15 +53,15 @@ function head(k, f) {
   if (f.scarf || f.woman) k.lips = '#b24d49'; if (fine) {
     for (const s of [-1, 1]) {
       const x = s * .0345; k.ball(x, 1.6515, -.0775, .0158, HEAD, FIX, '#f4f0ea', 1.12, .68, .72, 8, 6); k.ball(x - s * .0005, 1.651, -.0865, .0082, HEAD, FIX, f.light ? '#54422c' : '#25160f', 1, 1.06, .42, 7, 5); k.ball(x + .003, 1.6545, -.0898, .0021, HEAD, FIX, '#ffffff', 1, 1, .5, 4, 3);
-      k.ball(x, 1.6585, -.0785, .0168, HEAD, SKIN, .86, 1.12, .5, .74, 8, 5); k.box(s * .035, 1.6608, -.0895, .031, .0026, .004, HEAD, FIX, f.woman ? '#1a110d' : '#3d281d', 0, s * .22, s * -.06);   // lid and lashes
-      const B = covered || f.grey ? FIX : HAIR, c = f.grey ? '#8f8a82' : covered ? '#33241b' : .7; k.box(s * .0255, 1.6745, -.0945, .018, f.woman ? .0045 : .0072, .006, HEAD, B, c, 0, s * .1, s * .1); k.box(s * .0425, 1.674, -.0905, .019, f.woman ? .0035 : .0058, .006, HEAD, B, c, 0, s * .34, s * -.16);
+      k.ball(x, 1.6585, -.0785, .0168, LID, SKIN, .86, 1.12, .5, .74, 8, 5); k.box(s * .035, 1.6608, -.0895, .031, .0026, .004, LASH, FIX, f.woman ? '#1a110d' : '#3d281d', 0, s * .22, s * -.06);   // lid and lashes
+      const B = covered || f.grey ? FIX : HAIR, c = f.grey ? '#8f8a82' : covered ? '#33241b' : .7; k.box(s * .0255, 1.6745, -.0945, .018, f.woman ? .0045 : .0072, .006, BROW, B, c, 0, s * .1, s * .1); k.box(s * .0425, 1.674, -.0905, .019, f.woman ? .0035 : .0058, .006, BROW, B, c, 0, s * .34, s * -.16);
       if (!f.scarf) { k.ball(s * .0905, 1.642, .012, .0265, HEAD, SKIN, .9, .42, 1.18, .72, 8, 6, .12, s * -.12); k.ball(s * .0985, 1.644, .009, .0145, HEAD, SKIN, .68, .32, 1.2, .7, 6, 4, .12); }
     }
     k.loft([[1.667, .0065, .006, .01, 0, -.0885], [1.64, .008, .014, .01, 0, -.0885], [1.62, .0115, .0235, .01, 0, -.0885], [1.607, .0165, .0275, .01, 0, -.0885], [1.5975, .0135, .016, .01, 0, -.0885]], HEAD, SKIN, { n: 8, col: (x, y) => y < 1.6 ? .78 : .97 });
-    k.ball(0, 1.5735, -.0915, .0205, HEAD, FIX, f.woman ? '#b9524d' : '#9a5b4b', 1, f.woman ? .2 : .15, .36, 8, 4); k.ball(0, 1.5685, -.0905, .018, HEAD, FIX, f.woman ? '#c76560' : '#b0705c', 1, f.woman ? .26 : .2, .38, 8, 4); k.box(0, 1.5713, -.0985, .034, .0016, .002, HEAD, FIX, '#5a2a24');
+    k.ball(0, 1.5735, -.0915, .0205, LIP, FIX, f.woman ? '#b9524d' : '#9a5b4b', 1, f.woman ? .2 : .15, .36, 8, 4); k.ball(0, 1.5685, -.0905, .018, LIP2, FIX, f.woman ? '#c76560' : '#b0705c', 1, f.woman ? .26 : .2, .38, 8, 4); k.box(0, 1.5713, -.0985, .034, .0016, .002, MOUTH, FIX, '#4a1f1b');
     if (f.glasses) { for (const s of [-1, 1]) { k.put(new T.TorusGeometry(.0205, .0018, 4, 14), M(s * .034, 1.65, -.105, 0, s * .1, 0, 1.1, .88, 1), HEAD, FIX, '#1b1b1e'); k.box(s * .079, 1.653, -.05, .002, .004, .1, HEAD, FIX, '#1b1b1e', 0, s * .33); } k.box(0, 1.653, -.108, .016, .0022, .002, HEAD, FIX, '#1b1b1e'); }
   }
-  if (k.lite === 1) for (const s of [-1, 1]) { k.box(s * .034, 1.653, -.084, .026, .011, .012, HEAD, FIX, '#2a1c15', 0, s * .25); if (f.moustache) k.box(s * .016, 1.584, -.096, .03, .01, .012, HEAD, f.grey ? FIX : HAIR, f.grey ? '#a8a39a' : .8, 0, s * .2); }
+  if (k.lite === 1) k.box(0, 1.5713, -.0935, .036, .0045, .012, MOUTH, FIX, f.woman ? '#a5443f' : '#7d4438'); if (k.lite === 1) for (const s of [-1, 1]) { k.box(s * .034, 1.6525, -.083, .027, .0135, .012, EYES, FIX, '#d9d2c8', 0, s * .25); k.box(s * .034, 1.6525, -.0855, .0125, .0135, .012, EYES, FIX, '#25160f', 0, s * .25); k.box(s * .035, 1.6735, -.0865, .036, .006, .012, BROW, covered || f.grey ? FIX : HAIR, f.grey ? '#8f8a82' : covered ? '#33241b' : .7, 0, s * .25); if (f.moustache) k.box(s * .016, 1.584, -.096, .03, .01, .012, HEAD, f.grey ? FIX : HAIR, f.grey ? '#a8a39a' : .8, 0, s * .2); }
   const G = f.grey ? FIX : HAIR, strand = (d = .8) => (x, y, z) => { const v = d + .2 * soft(1.6, 1.77, y) - .12 * noise(Math.atan2(x, z) * .5, 0, 0); return f.grey ? rgb('#b3aea5').map(c => c * v) : v; };
   if (f.beard) { const q = [-H - 1.45, -H + 1.45]; k.shell(...q, () => 1.514, a => mix(1.64, 1.56, soft(.2, .8, front(a))), (t, a) => .001 + .0055 * Math.sin(t * 2.6) * soft(.1, .6, front(a)), G, { col: strand(.84), n: 14, m: 4, full: false }); }
   if (f.moustache && fine) for (const s of [-1, 1]) { k.ball(s * .0125, 1.586, -.097, .0155, HEAD, G, f.grey ? '#a8a39a' : .8, 1.1, .42, .55, 7, 5, 0, s * -.22); k.ball(s * .028, 1.5815, -.0905, .0105, HEAD, G, f.grey ? '#a8a39a' : .78, 1.2, .42, .5, 6, 4, 0, s * -.5); }

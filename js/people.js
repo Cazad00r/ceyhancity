@@ -8,16 +8,26 @@ import { Herd } from './herd.js'; import { model, MODELS, OF, KID, SMALL, isKid 
 const S = T.ShaderChunk;
 S.uv_pars_vertex += `
 #ifdef PEOPLE
-attribute vec4 part; vec4 act; uniform float uTime, uNight, uRain;
+attribute vec4 part; vec4 act, mood; uniform float uTime, uNight, uRain;
 void bend(inout vec3 p, inout vec3 n, float y, float z, float a){ float c=cos(a), s=sin(a); vec2 q=p.yz-vec2(y,z); p.yz=vec2(q.x*c-q.y*s+y, q.x*s+q.y*c+z); n.yz=vec2(n.y*c-n.z*s, n.y*s+n.z*c); }
 // the foot on the ground moves back evenly, as fast as the body moves on
 float step2(float a){ return asin(.96*sin(a))*.72; }
 // What people do is packed into act.z (see doing()): up to 1 how far somebody sits, down to -1 how low they bend for the door, 2..4 sits and looks aside,
 // 5..6 sits and hands money forward, from -2 down a gesture of the right arm: 1 waves the dolmuş down, 2 holds the rail, 3 hand on the heart, 4 talks.
+// The face (joints 13 upper lip, 14 lower lip, 15 inside of the mouth, 16 brows, 17 lids, 19 lashes, 18 eyes of the simple model): mood is mouth open, startled, smile, lids down (mood.js).
+void looks(inout vec3 p, inout float j, float chat){
+ float y0=1.5713, x=abs(p.x), bt=fract(uTime*.21+fract(act.w)*13.7), blink=max(smoothstep(.022,.008,abs(bt-.5)),smoothstep(.02,.008,abs(bt-.56))*step(.6,fract(act.w*5.3))), shut=max(mood.w,blink*(1.-mood.y)), open=max(mood.x,chat), c=min(1.,x/.02); c*=c;
+ if(j<15.5){ float w=1.+.34*max(0.,mood.z)+.1*min(0.,mood.z)-.3*mood.y*open-.12*chat; if(j<13.5) p.y+=.0025*open; else if(j<14.5) p.y-=.0155*open*(1.-.55*c); else { p.y+=(sign(p.y-y0)*.0068-.0055)*open; p.x*=1.-.12*open; } p.x*=w; p.y+=mood.z*.0085*(c-.3); p.z+=max(0.,mood.z)*.0065*c; }
+ else if(j<16.5){ p.y+=.0085*mood.y+.0015*mood.z+.002*chat; p.y-=max(0.,-mood.z)*.004*(1.-min(1.,x/.045)); }
+ else if(j<17.5){ p.y=mix(p.y+.0016+.0075*mood.y-.0016*max(0.,-mood.z),1.6512+(p.y-1.6585)*1.55,shut); p.z-=.0032*shut; }
+ else if(j>18.5){ p.y+=mix(.0016+.0075*mood.y,-.0165,shut); p.z-=.0022*shut; }
+ else p.y=1.653+(p.y-1.653)*(1.+.5*mood.y-.8*shut);
+ j=9.; }
 // act.w is the seed plus 1 for the old (short steps, bent, a stick) and plus 2 for children (they swing their arms).
 void pose(inout vec3 p, inout vec3 n){ float j=part.x, old=step(1.,act.w)*step(act.w,1.9999), tot=step(2.,act.w), id=old>.5?.3:fract(act.w*7.31+.13), az=act.z, ges=0., amt=0., face=0., pay=0.;
  if(az<-1.5){ ges=floor(-az*.5); amt=-az-2.*ges; az=0.; } else if(az>4.5){ pay=az-5.; az=1.; } else if(az>1.5){ face=az-3.; az=1.; }
- float idle=(1.-smoothstep(.05,.3,act.y))*(az==0.?1.:0.), still=idle*(1.-amt), look=id<.18?still:0., pock=id>.24&&id<.38?still:0., talk=id>.38&&id<.55?still:0., peer=id>.55&&id<.76?still*smoothstep(.15,.45,sin(uTime*.5+act.w*31.)):0., fan=id>.76&&id<.9?still*(1.-uNight)*(1.-step(.05,uRain))*smoothstep(-.3,0.,sin(uTime*.41+act.w*23.)):0.;
+ float idle=(1.-smoothstep(.05,.3,act.y))*(az==0.?1.:0.), still=idle*(1.-amt), look=id<.18?still:0., pock=id>.24&&id<.38?still:0., talk=id>.38&&id<.55?still:0., chat=max(talk,ges>3.5?amt:0.)*max(0.,sin(uTime*23.+act.w*60.+sin(uTime*7.3)*2.))*smoothstep(-.2,.5,sin(uTime*3.1+act.w*21.)), peer=id>.55&&id<.76?still*smoothstep(.15,.45,sin(uTime*.5+act.w*31.)):0., fan=id>.76&&id<.9?still*(1.-uNight)*(1.-step(.05,uRain))*smoothstep(-.3,0.,sin(uTime*.41+act.w*23.)):0.;
+ if(j>12.5) looks(p,j,chat); else if(j>8.5&&j<9.5&&p.y<1.58&&p.z<-.03) p.y-=max(mood.x,chat)*.009*smoothstep(-.03,-.07,p.z)*smoothstep(1.58,1.55,p.y);
  if(j>11.5){ if(az>.5){ p=vec3(0.,.7,0.); return; } float d=p.y/.9, w=act.y, c=cos(act.x); p.z+=mix(-.5*step2(act.x)*w-.07*(1.-w),-(.34*sin(act.x)+.05)*w-.05,d); p.y+=.1*w*max(0.,c)*(1.-d*.5); return; }   // the stick goes with the left foot and stands still on the ground
  if(j>10.5){   // a bag hangs straight down from the left hand; who sits has put it away
   if(az>.5){ p=vec3(0.,.7,0.); return; } vec3 q=vec3(0.,.84,0.), e=vec3(0.,1.,0.); float a=act.x; bend(q,e,1.13,0.,.16+act.y*(.35+.25*sin(a+3.14))+talk*.1+pock*.28); bend(q,e,1.4,0.,sin(a+3.1416)*.46*act.y+sin(uTime*1.1+act.w*9.)*.03-pock*.12); p.yz+=q.yz-vec2(.84,0.); j=7.; p.y-=.065*act.y*pow(sin(act.x),2.); return; }
@@ -39,7 +49,7 @@ void pose(inout vec3 p, inout vec3 n){ float j=part.x, old=step(1.,act.w)*step(a
  // leans forward to get through the door
  if(duck>0.&&(j<.5&&p.y>.86||j>4.5)) bend(p,n,.9,0.,-.42*duck*(j<.5?smoothstep(.86,1.05,p.y):1.)); p.y-=.07*duck; }
 #endif`;
-S.uv_vertex += '\n#ifdef PEOPLE\nact=herd(3);\n#endif';
+S.uv_vertex += '\n#ifdef PEOPLE\nact=herd(3); mood=herd(7);\n#endif';
 S.beginnormal_vertex += '\n#ifdef PEOPLE\n{ vec3 pp=position; pose(pp,objectNormal); }\n#endif';
 S.begin_vertex += '\n#ifdef PEOPLE\n{ vec3 pn=vec3(0.,1.,0.); pose(transformed,pn); }\n#endif';
 // the inside of a coat is dark: at the edge of the body single pixels of it would shine in the sun
@@ -73,7 +83,7 @@ const tint = new T.Color(), colors = l => l.rgb ||= Float32Array.from(['top', 'l
 // One person as an object of its own, for the stops, the seats and the playgrounds: it has a place among the other objects, but the crowd draws it.
 const figures = new Set();
 class Figure extends T.Object3D {
-  constructor(l, sit) { super(); this.l = l; this.big = !sit; this.sit = sit ? 1 : 0; this.phase = this.swing = 0; this.castShadow = !sit; /* the vehicle around them throws the shadow */ this.scale.setScalar(sit ? 1 : l.h); figures.add(this); }
+  constructor(l, sit) { super(); this.l = l; this.big = !sit; this.sit = sit ? 1 : 0; this.phase = this.swing = 0; this.mood = null; this.castShadow = !sit; /* the vehicle around them throws the shadow */ this.scale.setScalar(sit ? 1 : l.h); figures.add(this); }
   near(on) { this.big = on; }
   pose(phase, swing, sit) { this.phase = phase; this.swing = swing; this.sit = sit; }
 }
@@ -85,15 +95,15 @@ export const doing = (sit, face, g, k, lean) => sit >= 1 ? (g === 5 && k > .02 ?
 
 // everybody, drawn with one order: n walkers and the figures
 export class Crowd {
-  constructor(scene, n) { this.scene = scene; const K = Array.from({ length: MODELS }, (q, k) => k); this.K = MODELS; this.herd = new Herd(scene, { models: [K.map(k => model(k, 0)), K.map(k => model(k, 1)), K.map(k => model(k, 2))], shade: 2, mat, cells: 7, size: 1.1, room: n + 120, casts: () => true }); this.herd.least = 1; /* in the mirrors the simpler one is enough */ this.who = new WeakMap(); this.small = new WeakMap(); this.eye = { x: 0, z: 0 }; }
+  constructor(scene, n) { this.scene = scene; const K = Array.from({ length: MODELS }, (q, k) => k); this.K = MODELS; this.herd = new Herd(scene, { models: [K.map(k => model(k, 0)), K.map(k => model(k, 1)), K.map(k => model(k, 2))], shade: 2, mat, cells: 8, size: 1.1, room: n + 120, casts: () => true }); this.herd.least = 1; /* in the mirrors the simpler one is enough */ this.who = new WeakMap(); this.small = new WeakMap(); this.eye = { x: 0, z: 0 }; }
   begin() { this.herd.begin(); }
   look(w) { let l = this.who.get(w); if (!l) { this.who.set(w, l = look(w.seed)); if (l.kind === 2) w.pace *= .66; else if (l.kind === 5) w.pace *= 1.08; } return l; }
-  one(l, big, e, cast, phase, swing, sit) { const h = this.herd, id = h.put(big * this.K + (l.model ??= OF[l.kind][0]), e, cast); if (id < 0) return; const c = colors(l); h.extra(id, 3, phase, swing, sit, l.act ??= l.seed % 1 * .999 + (l.kind === 2 ? 1 : isKid(l.model) ? 2 : 0)); for (let k = 0; k < 3; k++) h.extra(id, 4 + k, c[k * 4], c[k * 4 + 1], c[k * 4 + 2], c[k * 4 + 3]); }
+  one(l, big, e, cast, phase, swing, sit, m) { const h = this.herd, id = h.put(big * this.K + (l.model ??= OF[l.kind][0]), e, cast); if (id < 0) return; const c = colors(l); h.extra(id, 3, phase, swing, sit, l.act ??= l.seed % 1 * .999 + (l.kind === 2 ? 1 : isKid(l.model) ? 2 : 0)); if (m) h.extra(id, 7, m[0], m[1], m[2], m[3]); else h.extra(id, 7, 0, 0, l.seed * 29 % 1 * .6 - .1, 0); for (let k = 0; k < 3; k++) h.extra(id, 4 + k, c[k * 4], c[k * 4 + 1], c[k * 4 + 2], c[k * 4 + 3]); }
   // the model for this distance: every detail up to 9 m, the far one from 36 m on
   far(x, z) { const d = (x - this.eye.x) ** 2 + (z - this.eye.z) ** 2; return d < 90 ? 0 : d < 1300 ? 1 : 2; }
   add(w, mat4, phase, swing) { this.one(this.look(w), this.far(w.x, w.z), mat4.elements, 1, phase, swing, 0); }
   // some women have a child at their side, away from the road
   child(w) { let l = this.small.get(w); if (l === undefined) { const k = this.look(w).kind; this.small.set(w, l = (k === 3 || k === 4) && w.seed * 977 % 1 < .42 ? kid(w.seed * 31 % 1) : null); } return l; }
   lead(w, l, mat4) { this.one(l, Math.max(0, this.far(w.x, w.z)), mat4.elements, 1, w.phase * 1.32 + 1, w.swing, 0); }
-  end() { for (const f of figures) { let q = f, on = true, top; while (q) { on &&= q.visible; top = q; q = q.parent; } if (!on || top !== this.scene) continue; f.updateWorldMatrix(true, false); const E = f.matrixWorld.elements; this.one(f.l, Math.max(f.big ? 0 : 1, this.far(E[12], E[14])), f.matrixWorld.elements, f.only ? 2 : f.castShadow ? 1 : 0, f.phase, f.swing, f.sit); } this.herd.finish(); }
+  end() { for (const f of figures) { let q = f, on = true, top; while (q) { on &&= q.visible; top = q; q = q.parent; } if (!on || top !== this.scene) continue; f.updateWorldMatrix(true, false); const E = f.matrixWorld.elements; this.one(f.l, Math.max(f.big ? 0 : 1, this.far(E[12], E[14])), f.matrixWorld.elements, f.only ? 2 : f.castShadow ? 1 : 0, f.phase, f.swing, f.sit, f.mood); } this.herd.finish(); }
 }

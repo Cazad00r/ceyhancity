@@ -17,6 +17,7 @@ Yeni bir oturum veya başka bir yapay zekâ [AGENTS.md](AGENTS.md) ile başlar. 
 
 ### Yapılan işin günlüğü (en yenisi üstte)
 
+- Yüz ifadesi: konuşanın ağzı oynar, sert frende ve çukurda yolcular irkilir sonra küser, teşekkürde ve binerken gülümser, sakin yolda bazıları uyuklar, herkes göz kırpar; iç aynada da görünür. Deneme: tools/mood.mjs ve yakın çekimler.
 - Yolcu çeşitleri: 10 yeni beden (genç, çiftçi, şakacı dede, neşeli nine, anne, öğretmen, üniversiteli, liseli, iki ilkokul çocuğu); her beden kendi sesiyle konuşur, aynı beden art arda gelmez, kısa etek otururken düzgün durur. Deneme: tools/talk.mjs, otobüs içi ve durak görüntüleri.
 - Dolu dolmuş kasiste ağır yaylanıyor, boş dolmuş zıplıyor, yolcular birlikte sarsılıyor. Çukurun yanından geçmek ve kasiste yavaşlamak konforu artırıyor, hızlı girmek düşürüyor (js/bumps.js, tools/bumps.mjs).
 - Toprak yolda toz, kalkışta egzoz, ağaç altında savrulan yapraklar, kebapçı ve fırın çatılarında tüten bacalar (js/puff.js).
