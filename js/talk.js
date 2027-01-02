@@ -1,7 +1,7 @@
 // What people in the vehicle say, and when. Rules only: the words are in lines.js, sound.js plays them, hud.js writes them. Every line is a recording
 // in konusma/; what has no recording is never said (js/voices.js lists them, tools/voices.py makes it). Run: node tools/talk.mjs
 // One thing is said at a time, always. What was heard longest ago comes first, also in the next game (past is kept by main.js), so no two trips are alike.
-import { VOICED } from './voices.js'; import { CAST, SAYS, STORIES } from './lines.js'; export { CAST };
+import { VOICED } from './voices.js'; import { VOICE } from './bodies.js'; import { CAST, SAYS, STORIES } from './lines.js'; export { CAST };
 const split = (x, by) => x.split(by), plain = x => { const m = x.match(/^\[(.*?)\] (.+)$/); return m ? { mood: m[1], text: m[2] } : { text: x }; }, line = (who, x, file) => ({ who, file: `${who}-${file}`, ...plain(x) });
 // moments: { id, on, when, say: [line, ..] }
 export const LINES = Object.entries(SAYS).flatMap(([v, m]) => Object.entries(m).flatMap(([on, all]) => split(all, ' | ').map((x, i) => { const [say, when] = split(x, ' @'), [q, a] = split(say, ' > '), n = `${on}${i + 1}`; return { id: `${v}-${n}`, on, when, say: [line(v, q, n), ...a ? [line('s', a, `${v}-${n}`)] : []] }; })));
@@ -21,7 +21,8 @@ export class Talk {
   // one of those that were used longest ago: the never used ones by chance, otherwise among the older half
   old(all, id = q => q.id) { const a = q => this.past[id(q)] || 0, l = [...all].sort((p, q) => a(p) - a(q)), n = l.filter(q => !a(q)).length || Math.ceil(l.length / 2); return l[Math.floor(this.r() * n)]; }
   // a voice for somebody who gets on: one that fits, that nobody aboard has, and that was not heard lately
-  voice(look, aboard = []) { const l = Object.keys(CAST).filter(v => CAST[v].kinds?.includes(look.kind) && !(look.kind === 5 && CAST[v].girl && look.model !== 10)), free = l.filter(v => !aboard.includes(v)), v = this.old(free.length ? free : l, v => 'v-' + v); this.mark('v-' + v); return v; }
+  // the voice that belongs to the body; if it is already on board, another one that fits
+  voice(look, aboard = []) { const own = VOICE[look.model]; if (own && !aboard.includes(own)) { this.mark('v-' + own); return own; } const l = Object.keys(CAST).filter(v => CAST[v].kinds?.includes(look.kind) && (look.kind !== 5 || !!CAST[v].girl === !!CAST[own]?.girl)), free = l.filter(v => !aboard.includes(v)), v = this.old(free.length ? free : l, v => 'v-' + v); this.mark('v-' + v); return v; }
   // on: the moment, voices: who is there to say it, is: what is true now { hospital, night, rain, radio, off: wants to get off away from a stop }
   hear(on, voices, is = {}) {
     const [rank, keep, chance, rest] = MOMENT[on]; if (this.t - (this.last[on] ?? -1e9) < rest || this.r() > chance || this.wait && this.wait.rank > rank) return false;

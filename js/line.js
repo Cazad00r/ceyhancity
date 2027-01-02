@@ -1,4 +1,5 @@
 // Lines, stops, passengers and the cash box. Pure rules; people and shelters are drawn by stopview.js.
+import { look as bodyOf } from './people.js';
 import { Flow } from './boarding.js'; import { Wish, wishes } from './wish.js';
 import { W, route, groundAt, buildingAt, hoodAt, openAt } from './world.js';
 
@@ -60,7 +61,7 @@ function nameFor(s, used) {
 }
 
 // what somebody looks like is one number (people.js, look): the school service carries schoolchildren only, and who looks like one pays like one
-const schoolchild = r => (r * 48.83 + .31) % 1 >= .86, someone = pupils => { let r = Math.random(); while (pupils && !schoolchild(r)) r = Math.random(); return r; };
+const schoolchild = r => (r * 48.83 + .31) % 1 >= .86, LAST = [], someone = pupils => { let r, m, n = 0; do { r = Math.random(); m = bodyOf(r).model; } while (pupils && !schoolchild(r) || n++ < 30 && LAST.includes(m)); LAST.push(m); if (LAST.length > (pupils ? 4 : 13)) LAST.splice(0, LAST.length - (pupils ? 4 : 13)); return r; };   // nobody meets the same body twice in a row
 // One trip along a line.
 const SILK = 3.3;   // m/s², a halt softer than this is not felt
 export class Trip {

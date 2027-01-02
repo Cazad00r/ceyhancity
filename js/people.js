@@ -3,7 +3,7 @@
 // costs one draw call per kind. Every vertex knows its body part and which of the four colours of that person it takes.
 import * as T from '../vendor/three.module.min.js';
 import './look.js';
-import { Herd } from './herd.js'; import { model, MODELS, OF, KID } from './bodies.js';
+import { Herd } from './herd.js'; import { model, MODELS, OF, KID, SMALL, isKid } from './bodies.js';
 
 const S = T.ShaderChunk;
 S.uv_pars_vertex += `
@@ -32,7 +32,7 @@ void pose(inout vec3 p, inout vec3 n){ float j=part.x, old=step(1.,act.w)*step(a
   if(j>6.5) bend(p,n,1.13,0.,mix(fo,.9-sg*.6*pay,sit)); bend(p,n,1.4,0.,mix(up,.28+sg*.95*pay,sit)); }
  else if(j>8.5){ float no=-.42*look-.16*old-(ges>2.5&&ges<3.5?.3*amt:0.); if(no<0.) bend(p,n,1.5,.01,no); float a=face*1.25+(act.z>1.5&&act.z<4.5?0.:sin(uTime*.37+act.w*40.)*.55*smoothstep(.1,.9,abs(sin(uTime*.19+act.w*17.)))*(1.-w*.8)*(1.-look*.8)*(1.-peer)*(1.-amt))+peer*(.95+.12*sin(uTime*1.3))+(ges>.5&&ges<1.5?.7*amt:0.), c=cos(a), s=sin(a); p.xz=vec2(p.x*c+p.z*s,p.z*c-p.x*s); n.xz=vec2(n.x*c+n.z*s,n.z*c-n.x*s); }
  // a long coat opens with the step and lies over the knees of who sits
- if(j<.5&&p.y<.8){ float k=smoothstep(.85,.25,p.y); p.z*=1.+w*1.2*k*abs(sin(act.x)); if(sit>0.){ p.z*=1.-.1*sit*smoothstep(.85,.6,p.y); if(p.y<.49) bend(p,n,.49,-.04,-1.3*sit); bend(p,n,.88,0.,1.4*sit); } }
+ if(j<.5&&p.y<.8){ float k=smoothstep(.85,.25,p.y); p.z*=1.+w*1.2*k*abs(sin(act.x)); if(sit>0.){ p.z*=1.+(p.z<0.?.1:-.08-.32*smoothstep(.49,.57,p.y))*sit*smoothstep(.85,.6,p.y); if(p.y<.49) bend(p,n,.49,-.04,-1.3*sit); bend(p,n,.9,0.,1.44*sit); } }
  if(sit<.5){ float q=j>.5&&j<4.5?-.7:j>4.5&&j<8.5?1.:j>8.5?0.:mix(-.7,1.,smoothstep(.9,1.36,p.y))*smoothstep(1.56,1.44,p.y); p.z-=p.x*q*tw; }   // shoulders turn against the hips
  if(j<.5||j>4.5) p.z-=(p.y-.9)*(.06*w+.1*old*(1.-sit)); else if(j<.5) p.xz*=1.+sin(uTime*1.7+act.w*20.)*.008; p.y-=.32*sit+.065*w*pow(sin(act.x),2.); p.x+=.022*w*cos(act.x)*smoothstep(0.,.9,p.y)*(1.-sit);   // the weight lies over the foot that stands
  p.x+=still*sin(uTime*.33+act.w*30.)*.028*smoothstep(0.,.9,p.y);   // the weight goes from one leg to the other
@@ -55,10 +55,15 @@ const WEAR = [   // for each model: [upper part, legs, hair]
   [['#5d5a52', '#4a4f57', '#6f5b45'], ['#4a463e', '#3a3d42', '#5b4f40'], ['#5d5a52', '#3c3f45', '#7a6a52']], [['#7a4a38', '#55654c', '#4b5870', '#8a7350'], ['#3f3c38', '#4c4a44'], ['#e9e4d6', '#4a4f57', '#6d5a46']],
   [['#b4475a', '#3f7f80', '#e4dcc8', '#c8823c', '#5d6f9a', '#56764f'], LEGS, ['#3d2819', '#6a4023', '#241812', '#8a5a30']], [['#e4dcc8', '#c8923c', '#3f7f80', '#f0ece2'], ['#a33e3a', '#2f5878', '#4f7350', '#b5713a'], HAIRS],
   [['#5c4a63', '#3f5568', '#7a6650', '#54624f', '#73404a', '#8a8375'], ['#3a3a40'], ['#c9566a', '#4b7f95', '#b98bb0', '#d99a4a', '#5f8f6a', '#e9dcc3']], [['#8c3f48', '#4f6f58', '#6a5a80', '#3f6f80'], ['#7a2f45', '#3a5a86', '#3f6a4c', '#6a3f70'], ['#f1ebdf', '#efe3cf', '#e8d8dc']],
-  [TOPS, ['#41597a', '#2f3742'], HAIRS], [['#2f5878', '#39424c', '#8c2f38'], ['#2f3742', '#6b5a48'], HAIRS]];
+  [TOPS, ['#41597a', '#2f3742'], HAIRS], [['#2f5878', '#39424c', '#8c2f38'], ['#2f3742', '#6b5a48'], HAIRS], , , , ,
+  [['#3f7f80', '#c8603c', '#2f5878', '#7a8f4a'], ['#41597a', '#33465f', '#5c6f86'], HAIRS], [['#a5543a', '#5f7f9b', '#7f8f5a', '#b0906a'], ['#4a4238', '#3b3a3c', '#5a5346'], ['#5d5a52', '#7a6a52', '#3c3f45']],
+  [['#dfe3ea', '#e6dcc4', '#c9d6c4', '#d8c4b4'], ['#3f3c38', '#4a4f57', '#5a4f42'], HAIRS], [['#7a4a8a', '#3f7f80', '#a5543a', '#4f6fa0'], ['#8c3f48', '#3a5a86', '#3f6a4c', '#7a5a2f'], ['#f1ebdf', '#e9c65a', '#d98aa4', '#8fc0b4']],
+  [['#c8a878', '#8f9f6a', '#7f8fa8', '#b56a5a'], ['#33465f', '#3a3a40', '#5a4a3c'], ['#3d2819', '#6a4023', '#8a5a30', '#241812']], [['#39424c', '#5d4a63', '#4f5f4a', '#6f3a42'], ['#39424c', '#4a4238', '#5a5f6a'], ['#6a4023', '#57381f', '#3d2819']],
+  [['#5f86b0', '#486b94', '#7f9bb8'], ['#33465f', '#23272d', '#5c6f86'], ['#8a5a30', '#241812', '#a06a3a', '#3d2819']], [['#2f3f5f', '#7a2f3a', '#3f5a4a'], ['#7a4a4a', '#4a5a7a', '#5a6a4a'], HAIRS],
+  [['#3b82c4', '#d8763a', '#3f9f6c', '#c9483a'], ['#33465f', '#2f3742', '#6b5a48'], HAIRS], [['#e2503f', '#8d5bb0', '#3f9f8c', '#e8a02f'], ['#4a5a8a', '#b5506a', '#3f6f80'], HAIRS]];
 export function look(r) {
-  const f = k => (r * (k * 37.13 + 11.7) + k * .31) % 1, p = (l, k) => l[Math.floor(f(k) * l.length)], q = f(1), kind = q < .2 ? 0 : q < .38 ? 1 : q < .52 ? 2 : q < .7 ? 3 : q < .86 ? 4 : 5, model = OF[kind][f(7) < (kind === 0 ? .72 : kind === 1 ? .7 : .55) ? 0 : 1], w = WEAR[model], legs = Math.floor(f(4) * w[1].length);
-  return { kind, model, seed: r, skin: p(SK, 2), top: w[0][model === 1 ? Math.min(legs, w[0].length - 1) : Math.floor(f(3) * w[0].length)], leg: w[1][legs], hair: p(w[2], 5), h: (kind > 2 && kind < 5 ? .93 : kind === 2 ? .955 : kind === 5 ? .94 : .975) + f(6) * .07 };
+  const f = k => (r * (k * 37.13 + 11.7) + k * .31) % 1, p = (l, k) => l[Math.floor(f(k) * l.length)], q = f(1), kind = q < .2 ? 0 : q < .38 ? 1 : q < .52 ? 2 : q < .7 ? 3 : q < .86 ? 4 : 5, model = OF[kind][Math.floor(f(7) * OF[kind].length)], w = WEAR[model], legs = Math.floor(f(4) * w[1].length);
+  return { kind, model, seed: r, skin: p(SK, 2), top: w[0][model === 1 ? Math.min(legs, w[0].length - 1) : Math.floor(f(3) * w[0].length)], leg: w[1][legs], hair: p(w[2], 5), h: SMALL.has(model) ? .75 + f(6) * .05 : (kind > 2 && kind < 5 ? .93 : kind === 2 ? .955 : kind === 5 ? .94 : .975) + f(6) * .07 };
 }
 // a small child, who goes with a grown-up or plays: boy or girl
 const TOY = ['#e2503f', '#f4b92f', '#3f9f8c', '#3b82c4', '#e8607f', '#8d5bb0', '#f08a3c'];
@@ -83,7 +88,7 @@ export class Crowd {
   constructor(scene, n) { this.scene = scene; const K = Array.from({ length: MODELS }, (q, k) => k); this.K = MODELS; this.herd = new Herd(scene, { models: [K.map(k => model(k, 0)), K.map(k => model(k, 1)), K.map(k => model(k, 2))], shade: 2, mat, cells: 7, size: 1.1, room: n + 120, casts: () => true }); this.herd.least = 1; /* in the mirrors the simpler one is enough */ this.who = new WeakMap(); this.small = new WeakMap(); this.eye = { x: 0, z: 0 }; }
   begin() { this.herd.begin(); }
   look(w) { let l = this.who.get(w); if (!l) { this.who.set(w, l = look(w.seed)); if (l.kind === 2) w.pace *= .66; else if (l.kind === 5) w.pace *= 1.08; } return l; }
-  one(l, big, e, cast, phase, swing, sit) { const h = this.herd, id = h.put(big * this.K + (l.model ??= OF[l.kind][0]), e, cast); if (id < 0) return; const c = colors(l); h.extra(id, 3, phase, swing, sit, l.act ??= l.seed % 1 * .999 + (l.kind === 2 ? 1 : l.model >= KID ? 2 : 0)); for (let k = 0; k < 3; k++) h.extra(id, 4 + k, c[k * 4], c[k * 4 + 1], c[k * 4 + 2], c[k * 4 + 3]); }
+  one(l, big, e, cast, phase, swing, sit) { const h = this.herd, id = h.put(big * this.K + (l.model ??= OF[l.kind][0]), e, cast); if (id < 0) return; const c = colors(l); h.extra(id, 3, phase, swing, sit, l.act ??= l.seed % 1 * .999 + (l.kind === 2 ? 1 : isKid(l.model) ? 2 : 0)); for (let k = 0; k < 3; k++) h.extra(id, 4 + k, c[k * 4], c[k * 4 + 1], c[k * 4 + 2], c[k * 4 + 3]); }
   // the model for this distance: every detail up to 9 m, the far one from 36 m on
   far(x, z) { const d = (x - this.eye.x) ** 2 + (z - this.eye.z) ** 2; return d < 90 ? 0 : d < 1300 ? 1 : 2; }
   add(w, mat4, phase, swing) { this.one(this.look(w), this.far(w.x, w.z), mat4.elements, 1, phase, swing, 0); }
